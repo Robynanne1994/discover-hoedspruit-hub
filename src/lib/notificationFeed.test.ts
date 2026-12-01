@@ -10,9 +10,16 @@ describe("notificationFeed", () => {
   it("keeps a single business alert linked to that business", () => {
     expect(notifDestination({ id: "alert-1", kind: "listing_new", title: "Rewild", link: "/listing/rewild", ref_ids: ["rewild"] })).toBe("/listing/rewild");
   });
-  it("leaves other notification destinations unchanged", () => {
-    expect(notifDestination({ id: "alert-1", kind: "event_new", title: "Concert & 1 other", link: "/my-notifications/events/alert-1" })).toBe("/events");
-    expect(notifDestination({ id: "a", kind: "special_new", title: "Deal & 2 others", link: "/special/x" })).toBe("/specials");
+  it("opens only the new events included in a grouped alert", () => {
+    expect(notifDestination({ id: "alert-1", kind: "event_new", title: "Concert & 1 other", link: "/events/concert" })).toBe("/my-notifications/events/alert-1");
+    expect(notifDestination({ id: "alert-2", kind: "event_new", title: "New events", link: "/events/concert", ref_ids: ["concert", "market"] })).toBe("/my-notifications/events/alert-2");
+  });
+  it("opens only the new specials included in a grouped alert", () => {
+    expect(notifDestination({ id: "a", kind: "special_new", title: "Deal & 2 others", link: "/special/x" })).toBe("/my-notifications/specials/a");
+    expect(notifDestination({ id: "b", kind: "special_new", title: "New specials", link: "/special/x", ref_ids: ["x", "y"] })).toBe("/my-notifications/specials/b");
+  });
+  it("keeps single event and special alerts linked to their item", () => {
+    expect(notifDestination({ id: "a", kind: "event_new", title: "Concert", link: "/events/x", ref_ids: ["x"] })).toBe("/events/x");
     expect(notifDestination({ id: "a", kind: "special_new", title: "Deal", link: "/special/x", ref_ids: ["x"] })).toBe("/special/x");
   });
   it("puts each content kind under its own tab and everything under All", () => {

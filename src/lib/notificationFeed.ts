@@ -39,14 +39,14 @@ export function notifUnreadCounts<T extends { kind: string; is_read: boolean }>(
 
 const isGrouped = (title: string) => /&\s*\d+\s+others?\b/i.test(title || "");
 
-/** Grouped listing alerts open all referenced businesses, not the first business. */
+/** Grouped alerts open a page containing only their referenced items. */
 export function notifDestination(n: { id: string; kind: string; title: string; link: string | null; ref_ids?: string[] | null }): string | null {
   if (n.kind === "listing_new" && (new Set(n.ref_ids ?? []).size > 1 || isGrouped(n.title))) {
     return `/my-notifications/listings/${n.id}`;
   }
   const many = new Set(n.ref_ids ?? []).size > 1 || isGrouped(n.title);
-  if (many && n.kind === "event_new") return "/events";
-  if (many && n.kind === "special_new") return "/specials";
+  if (many && n.kind === "event_new") return `/my-notifications/events/${n.id}`;
+  if (many && n.kind === "special_new") return `/my-notifications/specials/${n.id}`;
   return n.link;
 }
 
