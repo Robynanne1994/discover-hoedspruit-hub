@@ -270,9 +270,9 @@ export default function MyNotifications() {
 
   const markAllRead = useCallback(async () => {
     if (!user) return;
-    const unread = notifs.filter((n) => !n.is_read).map((n) => n.id);
-    if (unread.length === 0) return;
-    await supabase.from("business_notifications").update({ is_read: true }).in("id", unread);
+    // Clears every unread alert, including older ones beyond the loaded list,
+    // so the home badge reaches zero too.
+    await supabase.from("business_notifications").update({ is_read: true }).eq("user_id", user.id).eq("is_read", false);
       announceNotificationsRead();
     setAllNotifs((prev) => prev.map((n) => ({ ...n, is_read: true })));
   }, [user, notifs, load]);

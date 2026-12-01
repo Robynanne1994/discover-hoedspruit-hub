@@ -23,11 +23,14 @@ export const useUnreadNotifications = () => {
     }
     const { data } = await supabase
       .from("business_notifications")
-      .select("kind,link")
+      .select("kind,link,is_read")
       .eq("user_id", user.id)
-      .eq("is_read", false)
+      .order("created_at", { ascending: false })
       .limit(200);
-    setRows((data ?? []) as unknown as { kind: string; link: string | null }[]);
+    // Count only within the same newest 200 the notifications page lists, so
+    // the badge never counts alerts the user cannot see or read there.
+    const unread = ((data ?? []) as unknown as { kind: string; link: string | null; is_read: boolean }[]).filter((r) => !r.is_read);
+    setRows(unread);
   }, [user]);
 
   useEffect(() => {
