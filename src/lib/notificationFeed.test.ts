@@ -11,7 +11,9 @@ describe("notificationFeed", () => {
     expect(notifDestination({ id: "alert-1", kind: "listing_new", title: "Rewild", link: "/listing/rewild", ref_ids: ["rewild"] })).toBe("/listing/rewild");
   });
   it("leaves other notification destinations unchanged", () => {
-    expect(notifDestination({ id: "alert-1", kind: "event_new", title: "Concert & 1 other", link: "/my-notifications/events/alert-1" })).toBe("/my-notifications/events/alert-1");
+    expect(notifDestination({ id: "alert-1", kind: "event_new", title: "Concert & 1 other", link: "/my-notifications/events/alert-1" })).toBe("/events");
+    expect(notifDestination({ id: "a", kind: "special_new", title: "Deal & 2 others", link: "/special/x" })).toBe("/specials");
+    expect(notifDestination({ id: "a", kind: "special_new", title: "Deal", link: "/special/x", ref_ids: ["x"] })).toBe("/special/x");
   });
   it("puts each content kind under its own tab and everything under All", () => {
     expect(matchesNotifFilter("event_reminder_1d", "events")).toBe(true);

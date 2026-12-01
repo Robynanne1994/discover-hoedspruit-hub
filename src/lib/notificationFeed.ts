@@ -31,6 +31,9 @@ export function notifDestination(n: { id: string; kind: string; title: string; l
   if (n.kind === "listing_new" && (new Set(n.ref_ids ?? []).size > 1 || isGrouped(n.title))) {
     return `/my-notifications/listings/${n.id}`;
   }
+  const many = new Set(n.ref_ids ?? []).size > 1 || isGrouped(n.title);
+  if (many && n.kind === "event_new") return "/events";
+  if (many && n.kind === "special_new") return "/specials";
   return n.link;
 }
 
