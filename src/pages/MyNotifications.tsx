@@ -24,7 +24,7 @@ import { visibleNotifications } from "@/lib/notificationVisibility";
 import { titleCaseSubject } from "@/lib/titleCaseSubject";
 import hhLogo from "@/assets/hh-logo.png";
 import { MUTED as TOKEN_MUTED } from "@/lib/type";
-import { NOTIF_FILTERS, NotifFilter, matchesNotifFilter, notifEyebrow, notifInitials, notifDisplayTitle } from "@/lib/notificationFeed";
+import { NOTIF_FILTERS, NotifFilter, matchesNotifFilter, notifEyebrow, notifInitials, notifDisplayTitle, notifSection } from "@/lib/notificationFeed";
 
 // The notification thumbnail is the saved-card crop, with the rest of the row's
 // pictures behind it so a row that only has one never shows a blank circle.
@@ -614,7 +614,19 @@ function NotifCard({
           <div style={{ flex: 1, minWidth: 0 }}>
             <p style={{ margin: 0, fontSize: 16, fontWeight: 700, lineHeight: 1.3, color: INK }}>{title}</p>
             {body && (
-              <p style={{ margin: "4px 0 0", fontSize: 14, lineHeight: 1.4, color: BODY }}>{body}</p>
+              <p
+                style={{
+                  margin: "4px 0 0",
+                  fontSize: 14,
+                  lineHeight: 1.4,
+                  color: BODY,
+                  ...(notifSection(n.kind) === "listings"
+                    ? { whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }
+                    : {}),
+                }}
+              >
+                {body}
+              </p>
             )}
             {n.kind === "feedback_reply" && feedbackSubject && (
               <p style={{ margin: "4px 0 0", fontSize: 12, color: MUTED, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
