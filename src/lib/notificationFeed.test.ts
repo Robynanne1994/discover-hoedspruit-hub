@@ -9,6 +9,16 @@ describe("notificationFeed", () => {
     expect(matchesNotifFilter("new_follower", "events")).toBe(false);
     expect(matchesNotifFilter("new_follower", "all")).toBe(true);
   });
+  it("shows everything that is not an event, special or listing under Other", () => {
+    expect(matchesNotifFilter("new_follower", "other")).toBe(true);
+    expect(matchesNotifFilter("follow_request", "other")).toBe(true);
+    expect(matchesNotifFilter("app_update", "other")).toBe(true);
+    expect(matchesNotifFilter("feedback_reply", "other")).toBe(true);
+    expect(matchesNotifFilter("moderation", "other")).toBe(true);
+    expect(matchesNotifFilter("listing_new", "other")).toBe(false);
+    expect(matchesNotifFilter("event_new", "other")).toBe(false);
+    expect(matchesNotifFilter("special_new", "other")).toBe(false);
+  });
   it("uses a plural eyebrow for grouped alerts", () => {
     expect(notifEyebrow("special_new", "Flash Sale & 1 other")).toBe("New Specials");
     expect(notifEyebrow("listing_new", "Vodacom Shop")).toBe("New Listing");

@@ -1,11 +1,12 @@
 // Filter tabs and card eyebrow labels for the Notifications page.
-export type NotifFilter = "all" | "events" | "specials" | "listings";
+export type NotifFilter = "all" | "events" | "specials" | "listings" | "other";
 
 export const NOTIF_FILTERS: { key: NotifFilter; label: string }[] = [
   { key: "all", label: "All" },
   { key: "events", label: "Events" },
   { key: "specials", label: "Specials" },
   { key: "listings", label: "Listings" },
+  { key: "other", label: "Other" },
 ];
 
 /** Which filter tab a notification belongs to; null means it only shows under All. */
@@ -18,7 +19,9 @@ export function notifSection(kind: string): Exclude<NotifFilter, "all"> | null {
 }
 
 export function matchesNotifFilter(kind: string, filter: NotifFilter): boolean {
-  return filter === "all" || notifSection(kind) === filter;
+  if (filter === "all") return true;
+  if (filter === "other") return notifSection(kind) === null;
+  return notifSection(kind) === filter;
 }
 
 const isGrouped = (title: string) => /&\s*\d+\s+others?\b/i.test(title || "");
