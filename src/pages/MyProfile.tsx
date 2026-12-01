@@ -1,3 +1,4 @@
+import { inPastWindow, specialEndedAt } from "@/lib/savedPastWindow";
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -270,7 +271,9 @@ const MyProfile = () => {
         .select(`id, title, title_override, business_name, valid_until, badge_override, day_of_week, discount_type, discount_value, freebie_text, card_deal_text, redemption_note, tag, card_footer_text, price, price_label, original_price, savings, ${SPECIAL_IMAGE_COLUMNS}`)
         .eq("is_active", true)
         .in("id", ids);
-      const map = Object.fromEntries((specials || []).map((s: any) => [s.id, s]));
+      // Always-valid deals the admin switched off in the last 3 months.
+      const { data: ended } = await (supabase as any).rpc("my_recently_ended_specials");
+      const map = Object.fromEntries([...(ended || []), ...(specials || [])].map((s: any) => [s.id, s]));
       return favs.map((f) => ({ ...map[f.item_id], created_at: f.created_at })).filter((s) => s.id);
     },
     enabled: !!id,
@@ -331,9 +334,11 @@ const MyProfile = () => {
       tags: it.categories?.title ? [chipLabel(it.categories.title)] : [],
     }));
 
-    const specials: SavedItem[] = (savedSpecials ?? []).map((it: any) => {
-      const endsAt = it.valid_until ? at(it.valid_until) : null;
-      return {
+    const specials: SavedItem[] = (savedSpecials ?? []).flatMap((it: any) => {
+      const endedAt = specialEndedAt(it);
+      if (endedAt != null && !inPastWindow(endedAt)) return [];
+      const endsAt = endedAt ?? (it.valid_until ? at(it.valid_until) : null);
+      return [{
         id: it.id,
         type: "special" as const,
         raw: it,
@@ -342,18 +347,19 @@ const MyProfile = () => {
         title: titleCase(it.title),
         savedAt: at(it.created_at),
         dueAt: endsAt,
-        isPast: endsAt != null && endsAt < now,
+        isPast: endedAt != null,
         search: `${it.title ?? ""} ${it.business_name ?? ""} ${it.tag ?? ""}`.toLowerCase(),
         tags: [],
-      };
+      }];
     });
 
-    const events: SavedItem[] = (savedEvents ?? []).map((it: any) => {
+    const events: SavedItem[] = (savedEvents ?? []).flatMap((it: any) => {
       // Runs until the end date, but the date that matters for ordering is when
       // it starts — that's what you'd be counting down to.
       const ref = it.end_date || it.start_date;
       const past = ref ? at(ref) < now : false;
-      return {
+      if (past && !inPastWindow(at(ref))) return [];
+      return [{
         id: it.id,
         type: "event" as const,
         raw: it,
@@ -374,7 +380,7 @@ const MyProfile = () => {
         isPast: past,
         search: `${it.title ?? ""} ${it.location ?? ""} ${it.tag ?? ""}`.toLowerCase(),
         tags: [],
-      };
+      }];
     });
 
     const resources: SavedItem[] = (savedResources ?? []).map((it: any) => {
@@ -455,7 +461,7 @@ const MyProfile = () => {
         onChange: (v: string) => setEventsSub(v as "upcoming" | "past"),
         options: [
           { id: "upcoming", label: "Upcoming", count: liveCount },
-          { id: "past", label: "Past", count: overCount },
+          { id: "past", label: "Past 3 Months", count: overCount },
         ],
       };
     if (tab === "deals")
@@ -465,7 +471,7 @@ const MyProfile = () => {
         onChange: (v: string) => setDealsSub(v as "active" | "expired"),
         options: [
           { id: "active", label: "Active", count: liveCount },
-          { id: "expired", label: "Expired", count: overCount },
+          { id: "expired", label: "Expired 3 Months", count: overCount },
         ],
       };
     // Resources always surface their platform chips so you can see at a glance
@@ -920,7 +926,7 @@ const MyProfile = () => {
                   // when it's off, so the two rows never compete.
                   background: active ? DARK_BROWN : "transparent",
                   color: active ? WHITE : INK,
-                  border: `1px solid ${active ? DARK_BROWN : "rgba(26,26,26,0.14)"}`,
+                  border: `1.5px solid ${active ? DARK_BROWN : "rgba(66,51,36,0.45)"}`,
                   borderRadius: 999,
                   padding: "6px 14px",
                   cursor: "pointer",
@@ -937,7 +943,7 @@ const MyProfile = () => {
 
       {/* Result count */}
       <div style={{ padding: "16px 20px 0" }}>
-        <span style={type.meta}>
+        <span style={{ ...type.meta, fontSize: 14, fontWeight: 600, color: "#2B2420" }}>
           {current.length === 1 ? "1 Item" : `${current.length} Items`}
         </span>
       </div>

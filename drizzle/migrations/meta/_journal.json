@@ -239,6 +239,13 @@
       "when": 1795694381301,
       "tag": "0033_specials_links_done",
       "breakpoints": true
+    },
+    {
+      "idx": 34,
+      "version": "7",
+      "when": 1796132885828,
+      "tag": "0034_specials_deactivated_at",
+      "breakpoints": true
     }
   ]
 }

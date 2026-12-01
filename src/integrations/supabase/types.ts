@@ -2330,6 +2330,7 @@ export type Database = {
           contact_whatsapp: string | null
           created_at: string
           day_of_week: string[] | null
+          deactivated_at: string | null
           deal_type: string | null
           description: string | null
           detail_image_url: string | null
@@ -2396,6 +2397,7 @@ export type Database = {
           contact_whatsapp?: string | null
           created_at?: string
           day_of_week?: string[] | null
+          deactivated_at?: string | null
           deal_type?: string | null
           description?: string | null
           detail_image_url?: string | null
@@ -2461,6 +2463,7 @@ export type Database = {
           contact_whatsapp?: string | null
           created_at?: string
           day_of_week?: string[] | null
+          deactivated_at?: string | null
           deal_type?: string | null
           description?: string | null
           detail_image_url?: string | null
@@ -2933,6 +2936,81 @@ export type Database = {
           source_queue: string
         }
         Returns: number
+      }
+      my_recently_ended_specials: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          additional_email_labels: string[]
+          additional_emails: string[]
+          additional_phone_labels: string[]
+          additional_phones: string[]
+          additional_whatsapp_labels: string[]
+          additional_whatsapps: string[]
+          auto_activate_on_image: boolean
+          badge_override: string | null
+          booking_link: string | null
+          booking_link_label: string | null
+          booking_link_type: string | null
+          booking_required: boolean
+          business_id: string | null
+          business_name: string
+          card_deal_text: string | null
+          card_footer_text: string | null
+          contact_email: string | null
+          contact_phone: string | null
+          contact_whatsapp: string | null
+          created_at: string
+          day_of_week: string[] | null
+          deactivated_at: string | null
+          deal_type: string | null
+          description: string | null
+          detail_image_url: string | null
+          discount_type: string | null
+          discount_value: number | null
+          email_label: string | null
+          featured_image_url: string | null
+          freebie_text: string | null
+          gallery_images: string[]
+          homepage_image_url: string | null
+          id: string
+          image_url: string | null
+          is_active: boolean
+          is_done: boolean
+          is_featured: boolean
+          original_price: string | null
+          phone_label: string | null
+          price: string | null
+          price_label: string | null
+          promo_code: string | null
+          redemption_note: string | null
+          saved_image_url: string | null
+          savings: string | null
+          search_image_url: string | null
+          social_media_label: string | null
+          social_media_link: string | null
+          sort_position: number | null
+          special_link: string | null
+          special_link_label: string | null
+          special_type: string | null
+          sub_tag_1: string | null
+          sub_tag_2: string | null
+          tag: string | null
+          tags: string[]
+          terms: string | null
+          title: string
+          title_override: string | null
+          updated_at: string
+          valid_from: string | null
+          valid_until: string | null
+          whatsapp_label: string | null
+          whos_it_for: string[] | null
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "specials"
+          isOneToOne: false
+          isSetofReturn: true
+        }
       }
       purge_expired_verification_codes: {
         Args: Record<PropertyKey, never>

@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { BedDouble, Calendar, Clock, Coffee, Compass, Facebook, Flower, Globe, Heart, MapPin, MessageCircle, Mountain, ShoppingBag, Store, Tag, Utensils, Wrench } from "lucide-react";
 import InstagramIcon from "@/components/ui/InstagramIcon";
 import { channelImage, eventImage, listingImage, specialSurfaceImage } from "@/lib/imageFallback";
+import { listingStatus } from "@/components/listing/ListingCardMeta";
 import { getHoursSchedules, headlineSchedule, isAlwaysOpen, isOpenNow, opensAt, todayHours } from "@/lib/openHours";
 import { specialCard } from "@/lib/specialCard";
 import { countdownLabel, hasStarted, isEndingSoon } from "@/lib/specialValue";
@@ -143,7 +144,7 @@ type Meta = {
 
 const buildContent = (it: any, type: CardType) => {
   const lines: (Meta | null)[] = [];
-  let status: { items: { text: string; tone: string }[] } | null = null;
+  let status: { items: { text: string; tone: string; detail?: string; detailTone?: string; lift?: boolean }[] } | null = null;
   // "deal" is the loud discount voice, "quiet" the olive one (day/season
   // labels), "ended" the greyed-out chip. Tones match SpecialBadgePill.
   let badge: { text: string; tone: "deal" | "quiet" | "ended" } | null = null;
@@ -165,24 +166,17 @@ const buildContent = (it: any, type: CardType) => {
     // A listing can keep a second set of hours (a bar that outlasts the
     // kitchen). Report whichever set is open, and name it when there is more
     // than one so "Open" can't stand for the wrong counter.
-    const schedules = getHoursSchedules(it);
-    const schedule = headlineSchedule(schedules);
-    if (schedule) {
-      const hours = schedule.hours;
-      const prefix = schedules.length > 1 ? `${schedule.label} ` : "";
-      if (isAlwaysOpen(todayHours(hours))) {
-        status = { items: [{ text: `${prefix}Always Open`, tone: SAGE }] };
-      } else if (isOpenNow(hours)) {
-        const until = closesAt(hours);
-        status = { items: [{ text: until ? `${prefix}Open · Closes ${until}` : `${prefix}Open Now`, tone: SAGE }] };
-      } else {
-        const opens = to12h(opensAt(hours));
-        status = { items: [{ text: opens ? `${prefix}Closed · Opens ${opens}` : `${prefix}Closed Now`, tone: CLAY }] };
-      }
-    } else {
-      // No hours captured yet: keep the bar so cards stay uniform, in brown.
-      status = { items: [{ text: "Hours Unknown", tone: BROWN }] };
-    }
+    // Same words and colours as the category page cards.
+    const st = listingStatus(it);
+    status = {
+      items: [{
+        text: st.label,
+        tone: st.tone,
+        detail: st.detail,
+        detailTone: st.detail?.startsWith("Opens ") ? SAGE : st.detail?.startsWith("Closes ") ? CLAY : st.tone,
+        lift: true,
+      }],
+    };
 
   }
 
@@ -603,8 +597,8 @@ const SavedCard = ({
             // Listing open/closed rows read "Open · Closes 9:00 PM". Keep the
             // leading state word bold (Open/Closed) but render the time detail
             // at normal weight, matching the category listing cards.
-            const [head, ...tail] = s.text.split(" · ");
-            const detail = tail.join(" · ");
+            const [head, ...tail] = s.detail !== undefined ? [s.text] : s.text.split(" · ");
+            const detail = s.detail ?? tail.join(" · ");
             return (
               <div
                 key={i}
@@ -626,11 +620,12 @@ const SavedCard = ({
                     borderRadius: 9999,
                     background: s.tone,
                     flexShrink: 0,
+                    transform: s.lift ? "translateY(-1.7px)" : undefined,
                   }}
                 />
                 <span style={{ fontWeight: 600 }}>{head}</span>
                 {detail && (
-                  <span style={{ fontWeight: 400 }}> · {detail}</span>
+                  <span style={{ fontWeight: 400 }}> · <span style={{ color: s.detailTone ?? s.tone }}>{detail}</span></span>
                 )}
               </div>
             );

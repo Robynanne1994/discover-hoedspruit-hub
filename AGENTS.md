@@ -47,8 +47,8 @@
 - Keep the listing action bar's two-tile top-up rule in actionBarFill.
 - Keep the quick-filter card's line rule in quickCardLines: category names take a second line unless title and location have both already used two, measured from rendered heights.
 - Keep the specials default (All) order in specialOrder: unpositioned first (newest), then admin sort_position; featured specials are lifted above it.
-- Keep Featured Events carousel order in featuredEventOrder; the list below stays date-ordered.
-- Keep the past-events window and default order in eventPastWindow.
+- Featured Events carousel order: featuredEventOrder; list stays date-ordered.
+- Past-events window/order: eventPastWindow.
 - Keep the event weekday tag in eventDayLabel's shortWeekday so listed cards and carousel cards share one bracketed form ("4 Nov (Wed)"); listed cards tag only one-day runs, carousel cards every card.
 - Keep carousel poster card date/location rows on one shared style (no time) and carousel gaps on one value.
 - Keep the specials page's section headings on the events page's group-heading treatment; neither specials heading carries an icon or a hairline rule, and the featured rail's gap equals the carousels'.
@@ -58,12 +58,12 @@
 - Keep the events filters row's active-filter count and Clear all visibility in eventFilterState.
 - Clear address-backed filters in one updateParams call: separate calls each read the address as it stood at press time, so only the last survives.
 - Keep search's category matching and title-first ranking in smartSearch so the home search and Explore search agree.
-- Keep listing sheet contact cells in listingContactCsv so import and export agree.
-- Keep listing sheet opening-hours cells ("Label {json}", extras pipe-separated) in listingHoursCsv so import and export agree.
+- Listing sheet contact cells: listingContactCsv; hours cells ("Label {json}", pipe extras): listingHoursCsv.
 
-- Use EventEditDialog from the admin table and event page so editing stays identical.
+- EventEditDialog serves admin table and event page.
 - Keep events sheet host cells in eventHostsCsv; hosts past three live in events.extra_hosts.
-- Keep event social pipe parsing in eventSocials.
+- Event social pipes: eventSocials.
 
 - Titles render as typed; a DB trigger syncs title_override to title, so no toggle or CSV column.
 - Keep specials' pipe-separated link/booking pairs and the Done rule in specialLinks.
+- Saved past/expired 3-month window: savedPastWindow (uses specials.deactivated_at).
