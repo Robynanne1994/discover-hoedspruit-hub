@@ -24,6 +24,7 @@ import { visibleNotifications } from "@/lib/notificationVisibility";
 import { titleCaseSubject } from "@/lib/titleCaseSubject";
 import hhLogo from "@/assets/hh-logo.png";
 import { MUTED as TOKEN_MUTED } from "@/lib/type";
+import { NOTIF_FILTERS, NotifFilter, matchesNotifFilter, notifEyebrow, notifInitials, notifDisplayTitle } from "@/lib/notificationFeed";
 
 // The notification thumbnail is the saved-card crop, with the rest of the row's
 // pictures behind it so a row that only has one never shows a blank circle.
@@ -131,7 +132,6 @@ export default function MyNotifications() {
   const load = useCallback(async () => {
     if (!user) {
       setAllNotifs([]);
-      setLoaded(true);
       return;
     }
     const { data, error } = await supabase
@@ -181,31 +181,23 @@ export default function MyNotifications() {
     };
   }, [user, load]);
 
-  useEffect(() => {
-    if (!loaded || notifs.length === 0 || !user) return;
-    const t = setTimeout(async () => {
-      const unread = notifs.filter((n) => !n.is_read).map((n) => n.id);
-      if (unread.length > 0) {
-        await supabase.from("business_notifications").update({ is_read: true }).in("id", unread);
-      announceNotificationsRead();
-      }
-    }, 1500);
-    return () => clearTimeout(t);
-  }, [loaded, notifs, user]);
-
   // Counts what is still on screen: a notification that has since been hidden
   // or deleted must not keep inflating the "N Unread" line.
-  const unreadCount = useMemo(() => {
-    const initial = initialUnreadRef.current;
-    if (!initial) return 0;
-    return notifs.filter((n) => initial.has(n.id)).length;
-  }, [notifs]);
+  const unreadCount = useMemo(() => notifs.filter((n) => !n.is_read).length, [notifs]);
+  const [filter, setFilter] = useState<NotifFilter>("all");
+  const shown = useMemo(() => notifs.filter((n) => matchesNotifFilter(n.kind, filter)), [notifs, filter]);
+
+  const markRead = useCallback(async (id: string) => {
+    setAllNotifs((prev) => prev.map((x) => (x.id === id ? { ...x, is_read: true } : x)));
+    await supabase.from("business_notifications").update({ is_read: true }).eq("id", id);
+    announceNotificationsRead();
+  }, []);
 
   const buckets = useMemo(() => {
     const groups: Record<string, Notif[]> = { today: [], yesterday: [], week: [], month: [], earlier: [] };
-    notifs.forEach((n) => groups[bucketOf(n.created_at)].push(n));
+    shown.forEach((n) => groups[bucketOf(n.created_at)].push(n));
     return groups;
-  }, [notifs]);
+  }, [shown]);
 
   // Includes the resolved kinds (declined / withdrawn / accepted): their
   // follows row may be gone, but the card still shows the person, so the
@@ -281,8 +273,7 @@ export default function MyNotifications() {
     if (unread.length === 0) return;
     await supabase.from("business_notifications").update({ is_read: true }).in("id", unread);
       announceNotificationsRead();
-    initialUnreadRef.current = new Set();
-    load();
+    setAllNotifs((prev) => prev.map((n) => ({ ...n, is_read: true })));
   }, [user, notifs, load]);
 
   const respondFollowRequest = useCallback(async (n: Notif, accept: boolean) => {
@@ -358,75 +349,55 @@ export default function MyNotifications() {
 
 
 
-  const isEmpty = loaded && notifs.length === 0;
+  const isEmpty = loaded && !!user && shown.length === 0;
   const hasUnread = unreadCount > 0;
 
   return (
     <div style={{ minHeight: "100vh", background: BG, fontFamily: SANS, color: INK }}>
-      {/* Top bar */}
       <PageHeader
         title="Notifications"
-        subtitle={
-          hasUnread ? (
-            <div
-              style={{
-                fontFamily: SANS,
-                fontWeight: 400,
-                fontSize: 11,
-                letterSpacing: "1.4px",
-                textTransform: "uppercase",
-                color: MUTED,
-              }}
-            >
-              {unreadCount} Unread
-            </div>
-          ) : undefined
-        }
         right={
-          <>
-            {hasUnread && (
-              <button
-                onClick={markAllRead}
-                aria-label="Mark all as read"
-                style={{
-                  width: 40,
-                  height: 40,
-                  borderRadius: 999,
-                  background: CARD,
-                  border: `1px solid ${HAIRLINE}`,
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  cursor: "pointer",
-                  padding: 0,
-                }}
-              >
-                <CheckCheck size={20} strokeWidth={2} color={INK} />
-              </button>
-            )}
-            <button
-              onClick={() => navigate("/notification-preferences")}
-              aria-label="Notification settings"
-              style={{
-                width: 40,
-                height: 40,
-                borderRadius: "50%",
-                background: CARD,
-                border: "none",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                cursor: "pointer",
-                padding: 0,
-              }}
-            >
-              <Settings size={18} strokeWidth={1.8} color={INK} />
-            </button>
-          </>
+          <button
+            onClick={() => navigate("/notification-preferences")}
+            aria-label="Notification settings"
+            style={{ width: 40, height: 40, borderRadius: "50%", background: CARD, border: "none", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", padding: 0 }}
+          >
+            <Settings size={18} strokeWidth={1.8} color={INK} />
+          </button>
         }
       />
 
-      {/* List */}
+      <div style={{ padding: "0 20px", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, minHeight: 40 }}>
+        <span style={{ fontSize: 14, fontWeight: 600, color: MUTED }}>
+          {hasUnread ? `${unreadCount} unread` : "All caught up"}
+        </span>
+        {hasUnread && (
+          <button
+            onClick={markAllRead}
+            style={{ height: 40, padding: "0 18px", borderRadius: 999, background: BROWN, color: "#fff", border: "none", display: "inline-flex", alignItems: "center", gap: 8, fontFamily: SANS, fontSize: 14, fontWeight: 600, cursor: "pointer" }}
+          >
+            <CheckCheck size={16} strokeWidth={2} /> Mark All as Read
+          </button>
+        )}
+      </div>
+
+      <div role="tablist" aria-label="Filter notifications" style={{ display: "flex", gap: 8, overflowX: "auto", padding: "14px 20px 16px", borderBottom: "1px solid rgba(26,26,26,0.10)" }}>
+        {NOTIF_FILTERS.map((f) => {
+          const on = filter === f.key;
+          return (
+            <button
+              key={f.key}
+              role="tab"
+              aria-selected={on}
+              onClick={() => setFilter(on ? "all" : f.key)}
+              style={{ flexShrink: 0, height: 36, padding: "0 16px", borderRadius: 999, background: on ? BROWN : "transparent", color: on ? "#fff" : INK, border: on ? "none" : "1px solid rgba(66,51,36,0.22)", fontFamily: SANS, fontSize: 14, fontWeight: 600, cursor: "pointer" }}
+            >
+              {f.label}
+            </button>
+          );
+        })}
+      </div>
+
       <div style={{ padding: "0 20px 100px" }}>
         {(["today", "yesterday", "week", "month", "earlier"] as const).map((key) => {
           const items = buckets[key];
@@ -437,27 +408,25 @@ export default function MyNotifications() {
             : key === "week" ? "This Week"
             : key === "month" ? "This Month"
             : "Earlier";
+          const newCount = items.filter((n) => !n.is_read).length;
           return (
             <div key={key}>
-              <div
-                style={{
-                  padding: "18px 0 10px",
-                  fontFamily: SANS,
-                  fontWeight: 700,
-                  fontSize: 15,
-                  color: INK,
-                  letterSpacing: "-0.1px",
-                }}
-              >
-                {label}
+              <div style={{ display: "flex", alignItems: "center", gap: 12, padding: "20px 0 12px" }}>
+                <span style={{ fontFamily: '"Nohemi", ' + SANS, fontWeight: 550, fontSize: 20, letterSpacing: "-0.02em", color: INK }}>{label}</span>
+                <span aria-hidden style={{ flex: 1, height: 1, background: "rgba(66,51,36,0.18)" }} />
+                {newCount > 0 && <span style={{ fontSize: 12, fontWeight: 600, color: MUTED }}>{newCount} new</span>}
               </div>
               <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
                 {items.map((n) => (
                   <NotifCard
                     key={n.id}
                     n={n}
-                    isUnread={initialUnreadRef.current?.has(n.id) ?? false}
-                    onClick={n.link ? () => navigate(n.link!) : undefined}
+                    isUnread={!n.is_read}
+                    onClick={() => {
+                      if (!n.is_read) markRead(n.id);
+                      if (n.link) navigate(n.link);
+                    }}
+                    onMarkRead={markRead}
                     onRespond={respondFollowRequest}
                     isResponding={!!n.ref_id && responding.has(n.ref_id)}
                     onDelete={deleteNotif}
@@ -517,7 +486,7 @@ export default function MyNotifications() {
                     margin: "0 0 6px",
                   }}
                 >
-                  You're all caught up
+                  {filter === "all" ? "You're all caught up" : "Nothing here yet"}
                 </p>
                 <p
                   style={{
@@ -540,10 +509,18 @@ export default function MyNotifications() {
   );
 }
 
+const AVATAR_TONES = ["#A8432F", "#B8A383", "#423324", "#715A3D", "#9C8F7A", "#B8916A"];
+const toneFor = (seed: string) => {
+  let h = 0;
+  for (let i = 0; i < seed.length; i++) h = (h * 31 + seed.charCodeAt(i)) >>> 0;
+  return AVATAR_TONES[h % AVATAR_TONES.length];
+};
+
 function NotifCard({
   n,
   isUnread,
   onClick,
+  onMarkRead,
   onRespond,
   isResponding,
   onDelete,
@@ -554,6 +531,7 @@ function NotifCard({
   n: Notif;
   isUnread: boolean;
   onClick?: () => void;
+  onMarkRead?: (id: string) => void;
   onRespond?: (n: Notif, accept: boolean) => void;
   isResponding?: boolean;
   onDelete?: (id: string) => void;
@@ -574,7 +552,11 @@ function NotifCard({
   const isUserRelated = isFollowActorKind(n.kind);
   const actorProfile = actorForNotif(n.kind, actor);
   const avatarUrl = imageOverride || (isUserRelated ? actorProfile?.avatar_url : null);
-
+  const isApp = n.kind === "app_update";
+  const title = isApp ? n.title || "App Updates" : notifDisplayTitle(n.title);
+  const body = n.body;
+  const initialsSource = isUserRelated ? actorProfile?.display_name || title : title;
+  const surface = isUnread ? CARD : "#F0EBDD";
 
   return (
     <div
@@ -584,183 +566,112 @@ function NotifCard({
         display: "flex",
         alignItems: "flex-start",
         gap: 14,
-        background: isUnread ? CARD : "transparent",
+        background: surface,
         borderRadius: 16,
-        border: isUnread ? `1px solid ${HAIRLINE}` : "none",
-        padding: isUnread ? "14px 16px" : "6px 4px",
-        cursor: n.link ? "pointer" : "default",
+        border: `1px solid ${isUnread ? "rgba(66,51,36,0.14)" : HAIRLINE}`,
+        boxShadow: isUnread ? "0 1px 4px rgba(0,0,0,0.04)" : "none",
+        padding: "16px 14px 16px 16px",
+        cursor: n.link || isUnread ? "pointer" : "default",
       }}
     >
-      {/* Avatar with badge */}
-      <div style={{ position: "relative", width: 48, height: 48, flexShrink: 0 }}>
+      <div style={{ position: "relative", width: 60, height: 60, flexShrink: 0 }}>
         <div
           style={{
-            width: 48,
-            height: 48,
-            borderRadius: "50%",
-            background: AVATAR_BG,
-            overflow: "hidden",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
+            width: 60, height: 60, borderRadius: "50%",
+            background: avatarUrl ? AVATAR_BG : toneFor(initialsSource || n.id),
+            overflow: "hidden", display: "flex", alignItems: "center", justifyContent: "center",
+            color: "#fff", fontFamily: SANS, fontWeight: 700, fontSize: 20,
           }}
         >
           {avatarUrl ? (
             <img src={avatarUrl} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
-          ) : null}
+          ) : (
+            notifInitials(initialsSource || "")
+          )}
         </div>
         <div
           style={{
-            position: "absolute",
-            bottom: -2,
-            left: -2,
-            width: 22,
-            height: 22,
-            borderRadius: "50%",
-            background: BROWN,
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            border: `2px solid ${isUnread ? CARD : BG}`,
+            position: "absolute", bottom: -2, right: -4, width: 28, height: 28, borderRadius: "50%",
+            background: BROWN, display: "flex", alignItems: "center", justifyContent: "center",
+            border: `2px solid ${surface}`,
           }}
         >
-          <Icon size={11} strokeWidth={2.2} color="#fff" />
+          <Icon size={13} strokeWidth={2} color="#fff" />
         </div>
       </div>
 
-      <div style={{ flex: 1, minWidth: 0, paddingRight: 28 }}>
-        <p
-          style={{
-            margin: 0,
-            fontFamily: SANS,
-            fontSize: 14.5,
-            lineHeight: 1.4,
-            color: INK,
-            letterSpacing: "-0.1px",
-          }}
-        >
-          <span style={{ fontWeight: 700 }}>{n.kind === "app_update" ? "App Updates" : n.title}</span>
-          {n.kind === "app_update" ? (
-            <>
-              {n.title && <span style={{ fontWeight: 400 }}> {n.title}</span>}
-              {n.body && <span style={{ fontWeight: 400 }}> {n.body}</span>}
-            </>
-          ) : (
-            n.body && <span style={{ fontWeight: 400 }}> {n.body}</span>
-          )}
-          <span style={{ fontWeight: 400, color: MUTED, marginLeft: 6 }}>
-            {relativeShort(n.created_at)}
+      <div style={{ flex: 1, minWidth: 0 }}>
+        <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 8 }}>
+          <span style={{ fontSize: 11, fontWeight: 600, letterSpacing: "0.14em", textTransform: "uppercase", color: BODY }}>
+            {notifEyebrow(n.kind, n.title)}
           </span>
-        </p>
-        {n.kind === "feedback_reply" && feedbackSubject && (
-          <p
-            style={{
-              margin: "4px 0 0",
-              fontFamily: SANS,
-              fontSize: 12,
-              color: MUTED,
-              whiteSpace: "nowrap",
-              overflow: "hidden",
-              textOverflow: "ellipsis",
-            }}
-          >
-            <span style={{ fontWeight: 600 }}>Subject:</span>{" "}
-            <span>{titleCaseSubject(feedbackSubject)}</span>
-          </p>
-        )}
-        {n.kind === "follow_request" && n.ref_id && onRespond && (
-          <div style={{ display: "flex", gap: 8, marginTop: 10 }}>
-            <button
-              disabled={isResponding}
-              onClick={(e) => { e.stopPropagation(); onRespond(n, true); }}
-              style={{
-                height: 32, padding: "0 16px", borderRadius: 999,
-                background: BROWN, color: "#fff", border: "none",
-                cursor: isResponding ? "default" : "pointer", opacity: isResponding ? 0.6 : 1,
-                fontFamily: SANS, fontSize: 13, fontWeight: 600,
-                display: "inline-flex", alignItems: "center", gap: 6,
-              }}
-            >
-              <Check size={14} strokeWidth={2.4} /> Accept
-            </button>
-            <button
-              disabled={isResponding}
-              onClick={(e) => { e.stopPropagation(); onRespond(n, false); }}
-              style={{
-                height: 32, padding: "0 16px", borderRadius: 999,
-                background: "transparent", color: INK,
-                border: `1px solid ${HAIRLINE}`,
-                cursor: isResponding ? "default" : "pointer", opacity: isResponding ? 0.6 : 1,
-                fontFamily: SANS, fontSize: 13, fontWeight: 600,
-              }}
-            >
-              Decline
-            </button>
+          <span style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 13, color: BODY, flexShrink: 0 }}>
+            {relativeShort(n.created_at)}
+            {isUnread && <span aria-label="Unread" style={{ width: 7, height: 7, borderRadius: 999, background: INK }} />}
+          </span>
+        </div>
+        <div style={{ display: "flex", alignItems: "flex-start", gap: 10, marginTop: 4 }}>
+          <div style={{ flex: 1, minWidth: 0 }}>
+            <p style={{ margin: 0, fontSize: 16, fontWeight: 700, lineHeight: 1.3, color: INK }}>{title}</p>
+            {body && (
+              <p style={{ margin: "4px 0 0", fontSize: 14, lineHeight: 1.4, color: BODY }}>{body}</p>
+            )}
+            {n.kind === "feedback_reply" && feedbackSubject && (
+              <p style={{ margin: "4px 0 0", fontSize: 12, color: MUTED, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+                <span style={{ fontWeight: 600 }}>Subject:</span> <span>{titleCaseSubject(feedbackSubject)}</span>
+              </p>
+            )}
+            {n.kind === "follow_request" && n.ref_id && onRespond && (
+              <div style={{ display: "flex", gap: 8, marginTop: 10 }}>
+                <button
+                  disabled={isResponding}
+                  onClick={(e) => { e.stopPropagation(); onRespond(n, true); }}
+                  style={{ height: 32, padding: "0 16px", borderRadius: 999, background: BROWN, color: "#fff", border: "none", cursor: isResponding ? "default" : "pointer", opacity: isResponding ? 0.6 : 1, fontFamily: SANS, fontSize: 13, fontWeight: 600, display: "inline-flex", alignItems: "center", gap: 6 }}
+                >
+                  <Check size={14} strokeWidth={2.4} /> Accept
+                </button>
+                <button
+                  disabled={isResponding}
+                  onClick={(e) => { e.stopPropagation(); onRespond(n, false); }}
+                  style={{ height: 32, padding: "0 16px", borderRadius: 999, background: "transparent", color: INK, border: `1px solid ${HAIRLINE}`, cursor: isResponding ? "default" : "pointer", opacity: isResponding ? 0.6 : 1, fontFamily: SANS, fontSize: 13, fontWeight: 600 }}
+                >
+                  Decline
+                </button>
+              </div>
+            )}
           </div>
-        )}
+          {isUnread ? (
+            <button
+              onClick={(e) => { e.stopPropagation(); onMarkRead?.(n.id); }}
+              aria-label="Mark as read"
+              style={{ width: 38, height: 38, borderRadius: 999, background: "transparent", border: "1px solid rgba(66,51,36,0.22)", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", padding: 0, flexShrink: 0 }}
+            >
+              <Check size={18} strokeWidth={2} color={INK} />
+            </button>
+          ) : (
+            <button
+              onClick={(e) => { e.stopPropagation(); setMenuOpen((v) => !v); }}
+              aria-label="Options"
+              style={{ width: 38, height: 38, borderRadius: 999, background: "transparent", border: "none", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", padding: 0, flexShrink: 0 }}
+            >
+              <MoreHorizontal size={18} color={MUTED} strokeWidth={2} />
+            </button>
+          )}
+        </div>
       </div>
 
-      {/* Three-dot menu */}
-      <button
-        onClick={(e) => { e.stopPropagation(); setMenuOpen((v) => !v); }}
-        aria-label="Options"
-        style={{
-          position: "absolute",
-          top: isUnread ? 12 : 4,
-          right: isUnread ? 10 : 0,
-          width: 28, height: 28, borderRadius: 999,
-          background: "transparent", border: "none",
-          display: "flex", alignItems: "center", justifyContent: "center",
-          cursor: "pointer", padding: 0,
-        }}
-      >
-        <MoreHorizontal size={18} color={MUTED} strokeWidth={2} />
-      </button>
       {menuOpen && (
         <div
           onClick={(e) => e.stopPropagation()}
-          style={{
-            position: "absolute",
-            top: isUnread ? 40 : 32,
-            right: isUnread ? 10 : 0,
-            background: CARD,
-            border: `1px solid ${HAIRLINE}`,
-            borderRadius: 12,
-            boxShadow: "0 8px 24px rgba(0,0,0,0.12)",
-            padding: 4,
-            zIndex: 10,
-            minWidth: 180,
-          }}
+          style={{ position: "absolute", top: 80, right: 12, background: CARD, border: `1px solid ${HAIRLINE}`, borderRadius: 12, boxShadow: "0 8px 24px rgba(0,0,0,0.12)", padding: 4, zIndex: 10, minWidth: 180 }}
         >
           <button
             onClick={() => { setMenuOpen(false); onDelete?.(n.id); }}
-            style={{
-              width: "100%", textAlign: "left",
-              padding: "10px 12px", borderRadius: 8,
-              background: "transparent", border: "none",
-              cursor: "pointer", fontFamily: SANS, fontSize: 14,
-              fontWeight: 500, color: INK,
-            }}
+            style={{ width: "100%", textAlign: "left", padding: "10px 12px", borderRadius: 8, background: "transparent", border: "none", cursor: "pointer", fontFamily: SANS, fontSize: 14, fontWeight: 500, color: INK }}
           >
-            Delete notification
+            Delete Notification
           </button>
         </div>
-      )}
-
-      {isUnread && (
-        <span
-          aria-hidden
-          style={{
-            position: "absolute",
-            top: "50%",
-            right: 14,
-            transform: "translateY(-50%)",
-            width: 9,
-            height: 9,
-            borderRadius: 999,
-            background: DOT,
-          }}
-        />
       )}
     </div>
   );

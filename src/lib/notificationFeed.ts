@@ -1,0 +1,55 @@
+// Filter tabs and card eyebrow labels for the Notifications page.
+export type NotifFilter = "all" | "events" | "specials" | "listings";
+
+export const NOTIF_FILTERS: { key: NotifFilter; label: string }[] = [
+  { key: "all", label: "All" },
+  { key: "events", label: "Events" },
+  { key: "specials", label: "Specials" },
+  { key: "listings", label: "Listings" },
+];
+
+/** Which filter tab a notification belongs to; null means it only shows under All. */
+export function notifSection(kind: string): Exclude<NotifFilter, "all"> | null {
+  const k = (kind || "").toLowerCase();
+  if (k.startsWith("event")) return "events";
+  if (k.startsWith("special")) return "specials";
+  if (k.startsWith("listing")) return "listings";
+  return null;
+}
+
+export function matchesNotifFilter(kind: string, filter: NotifFilter): boolean {
+  return filter === "all" || notifSection(kind) === filter;
+}
+
+const isGrouped = (title: string) => /&\s*\d+\s+others?\b/i.test(title || "");
+
+/** Small uppercase line above the card title, e.g. "New Listing" or "New Specials". */
+export function notifEyebrow(kind: string, title: string): string {
+  const k = (kind || "").toLowerCase();
+  const many = isGrouped(title);
+  if (k === "listing_new") return many ? "New Listings" : "New Listing";
+  if (k === "event_new") return many ? "New Events" : "New Event";
+  if (k === "special_new") return many ? "New Specials" : "New Special";
+  if (k.startsWith("event_reminder")) return "Event Reminder";
+  if (k.startsWith("special_reminder")) return "Special Ending";
+  if (k === "follow_request") return "Follow Request";
+  if (k.includes("follow")) return "Followers";
+  if (k === "app_update") return "App Update";
+  if (k === "feedback_reply") return "Feedback Reply";
+  if (k === "moderation" || k === "content_removed" || k === "report_update") return "Account";
+  return "Hello Hoedspruit";
+}
+
+/** Initials for the fallback avatar circle: two words give two letters. */
+export function notifInitials(title: string): string {
+  const words = (title || "").replace(/&\s*\d+\s+others?/i, "").split(/\s+/).filter((w) => /[A-Za-z0-9]/.test(w));
+  const first = words[0]?.[0] ?? "";
+  const grouped = isGrouped(title);
+  const second = grouped ? words[1]?.[0] ?? "" : "";
+  return (first + second).toUpperCase() || "H";
+}
+
+/** Card title without the "New special:" style prefix, which the eyebrow already says. */
+export function notifDisplayTitle(title: string): string {
+  return (title || "").replace(/^\s*new\s+(listings?|events?|specials?)\s*:\s*/i, "");
+}
