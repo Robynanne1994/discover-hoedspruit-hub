@@ -415,7 +415,7 @@ export default function MyNotifications() {
               <div style={{ display: "flex", alignItems: "center", gap: 12, padding: "20px 0 12px" }}>
                 <span style={{ fontFamily: '"Nohemi", ' + SANS, fontWeight: 550, fontSize: 20, letterSpacing: "-0.02em", color: INK }}>{label}</span>
                 <span aria-hidden style={{ flex: 1, height: 1, background: "rgba(66,51,36,0.18)" }} />
-                {newCount > 0 && <span style={{ fontSize: 12, fontWeight: 600, color: MUTED }}>{newCount} new</span>}
+                {newCount > 0 && <span style={{ fontSize: 12, fontWeight: 600, color: MUTED }}>{newCount}{" "}New</span>}
               </div>
               <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
                 {items.map((n) => (
