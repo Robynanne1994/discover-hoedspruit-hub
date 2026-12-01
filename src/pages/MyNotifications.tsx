@@ -24,7 +24,7 @@ import { visibleNotifications } from "@/lib/notificationVisibility";
 import { titleCaseSubject } from "@/lib/titleCaseSubject";
 import hhLogo from "@/assets/hh-logo.png";
 import { MUTED as TOKEN_MUTED } from "@/lib/type";
-import { NOTIF_FILTERS, NotifFilter, matchesNotifFilter, notifEyebrow, notifInitials, notifDisplayTitle, notifSection, notifDestination, notifUnreadCounts } from "@/lib/notificationFeed";
+import { NOTIF_FILTERS, NotifFilter, matchesNotifFilter, notifEyebrow, notifInitials, notifDisplayTitle, notifSection, notifDestination, notifUnreadCounts, notifSubtitle } from "@/lib/notificationFeed";
 
 // The notification thumbnail is the saved-card crop, with the rest of the row's
 // pictures behind it so a row that only has one never shows a blank circle.
@@ -560,7 +560,7 @@ function NotifCard({
   const avatarUrl = imageOverride || (isUserRelated ? actorProfile?.avatar_url : null);
   const isApp = n.kind === "app_update";
   const title = isApp ? n.title || "App Updates" : notifDisplayTitle(n.title);
-  const body = n.body;
+  const body = notifSubtitle(n);
   const initialsSource = isUserRelated ? actorProfile?.display_name || title : title;
   // Unread cards keep a white fill; read cards drop the fill entirely and are
   // carried by a darker outline instead.

@@ -11,7 +11,7 @@ import { useBlockedUsers } from "@/hooks/useBlockedUsers";
 import { visibleNotifications } from "@/lib/notificationVisibility";
 import { titleCaseSubject } from "@/lib/titleCaseSubject";
 import { MUTED as TOKEN_MUTED } from "@/lib/type";
-import { notifDestination } from "@/lib/notificationFeed";
+import { notifDestination, notifSubtitle } from "@/lib/notificationFeed";
 
 const INK = "#2A2A24";
 const CREAM = "#EEE8DA";
@@ -462,7 +462,7 @@ export const NotificationsBell = ({ background = CREAM }: Props) => {
                           <span style={{ fontWeight: 500 }}>{titleCaseSubject(feedbackSubjects[n.ref_id])}</span>
                         </p>
                       )}
-                      {n.body && (
+                      {notifSubtitle(n) && (
                         <p
                           style={{
                             margin: "3px 0 0",
@@ -476,7 +476,7 @@ export const NotificationsBell = ({ background = CREAM }: Props) => {
                             overflow: "hidden",
                           }}
                         >
-                          {n.body}
+                          {notifSubtitle(n)}
                         </p>
                       )}
                       {n.kind === "follow_request" && n.ref_id && (

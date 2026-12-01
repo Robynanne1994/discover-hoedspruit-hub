@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { matchesNotifFilter, notifEyebrow, notifDisplayTitle, notifDestination, notifUnreadCounts } from "./notificationFeed";
+import { matchesNotifFilter, notifEyebrow, notifDisplayTitle, notifDestination, notifUnreadCounts, notifSubtitle } from "./notificationFeed";
 
 describe("notificationFeed", () => {
   it("opens all listings for an alert containing more than one business", () => {
@@ -50,5 +50,16 @@ describe("notificationFeed", () => {
   it("drops the New special prefix from the card title", () => {
     expect(notifDisplayTitle("New specials: Flash Sale & 1 other")).toBe("Flash Sale & 1 other");
     expect(notifDisplayTitle("Vodacom Shop")).toBe("Vodacom Shop");
+  });
+  it("says what a grouped alert opens, in place of the saved body", () => {
+    expect(notifSubtitle({ kind: "listing_new", title: "Rewild & 1 other", body: "Saved body", ref_ids: ["a", "b"] })).toBe("Tap to view all listings");
+    expect(notifSubtitle({ kind: "special_new", title: "Flash Sale & 2 others", body: "Saved body", ref_ids: ["a"] })).toBe("Tap to view all specials");
+    expect(notifSubtitle({ kind: "event_new", title: "Fun Run", body: "Saved body", ref_ids: ["a", "b"] })).toBe("Tap to view all events");
+  });
+  it("keeps the saved body for a single-item alert", () => {
+    expect(notifSubtitle({ kind: "listing_new", title: "Rewild", body: "Hoedspruit", ref_ids: ["a"] })).toBe("Hoedspruit");
+    expect(notifSubtitle({ kind: "special_new", title: "Flash Sale", body: "20% off", ref_ids: ["a"] })).toBe("20% off");
+    expect(notifSubtitle({ kind: "event_new", title: "Fun Run", body: "Saturday 06:00", ref_ids: ["a"] })).toBe("Saturday 06:00");
+    expect(notifSubtitle({ kind: "new_follower", title: "Robyn", body: "Started following you", ref_ids: ["a"] })).toBe("Started following you");
   });
 });
