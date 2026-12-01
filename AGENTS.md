@@ -67,3 +67,4 @@
 - Titles render as typed; a DB trigger syncs title_override to title, so no toggle or CSV column.
 - Keep specials' pipe-separated link/booking pairs and the Done rule in specialLinks.
 - Saved past/expired 3-month window: savedPastWindow (uses specials.deactivated_at).
+- Keep the saved deal card's foot strip wording in specialCard's specialSavedBar so every saved card gets one and the offer colour stays shared with the value bar.

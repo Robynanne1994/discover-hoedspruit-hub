@@ -5,6 +5,9 @@ import {
   type SpecialBadgeLike,
 } from "./specialBadge";
 import {
+  countdownLabel,
+  hasStarted,
+  isEndingSoon,
   savingLabel,
   specialMeta,
   specialValue,
@@ -30,6 +33,13 @@ export interface SpecialCardLike extends SpecialLike, SpecialBadgeLike {
 }
 
 export type SpecialSurface = "home" | "list" | "saved" | "detail" | "featured" | "search";
+
+/**
+ * The written offer's red. The value bar prints "20% Off" in it and the saved
+ * grid's foot strip prints the same words in the same ink, so an offer never
+ * changes colour between screens.
+ */
+export const SPECIAL_OFFER_INK = "#B4522E";
 
 const SURFACE_SLOT: Record<SpecialSurface, SpecialImageSlotKey> = {
   home: "homepage",
@@ -89,4 +99,49 @@ export const specialCard = (
     meta: specialMeta(s, { compact: compact && value.kind !== "none" }),
     saving,
   };
+};
+
+/* ------------------------------------------------------------------ */
+/* Saved-grid bottom bar                                               */
+/* ------------------------------------------------------------------ */
+
+// How urgent a saved deal's bottom bar reads. The card that wears the bar
+// decides the exact colours; this only ranks the state.
+export type SavedBarState = "ended" | "urgent" | "calm";
+
+// Which ink the lead word wears: a price's near-black, a written offer's red,
+// or the calm grey a bare date line gets.
+export type SavedBarInk = "ink" | "offer" | "muted";
+
+export interface SpecialSavedBar {
+  /** Bold lead: the price, the written offer, or the validity when there is neither. */
+  head: string;
+  /** Trailing detail: the schedule or validity. Null when the head already says it all. */
+  detail: string | null;
+  state: SavedBarState;
+  ink: SavedBarInk;
+}
+
+// The saved grid puts a strip at the foot of every card — listings show their
+// open state, events their countdown, channels their member count. A deal used
+// to get one only when it had an end date, so an ongoing deal sat shorter than
+// its neighbours. This always answers with something: the offer, then the
+// schedule or validity beside it, so every saved card lines up.
+export const specialSavedBar = (s: SpecialCardLike): SpecialSavedBar => {
+  const ends = s.valid_until ? new Date(s.valid_until).getTime() : null;
+  if (ends != null && !Number.isNaN(ends) && ends < Date.now()) {
+    return { head: "Ended", detail: null, state: "ended", ink: "muted" };
+  }
+
+  const value = specialValue(s, { card: true });
+  // The bar is narrow, so the schedule shares the line with a price only in its
+  // short form — the same ranking the specials list cards use.
+  const meta = specialMeta(s, { compact: true });
+  const validity = meta.text || (s.valid_until ? countdownLabel(s) : "Ongoing");
+  const state: SavedBarState = hasStarted(s) && isEndingSoon(s) ? "urgent" : "calm";
+
+  if (value.kind === "price") return { head: value.price, detail: validity, state, ink: "ink" };
+  if (value.kind === "deal") return { head: value.text, detail: validity, state, ink: "offer" };
+  // Nothing to sell — the dates carry the line on their own.
+  return { head: validity, detail: null, state, ink: "muted" };
 };

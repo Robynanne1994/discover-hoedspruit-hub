@@ -5,8 +5,7 @@ import InstagramIcon from "@/components/ui/InstagramIcon";
 import { channelImage, eventImage, listingImage, specialSurfaceImage } from "@/lib/imageFallback";
 import { listingStatus } from "@/components/listing/ListingCardMeta";
 import { getHoursSchedules, headlineSchedule, isAlwaysOpen, isOpenNow, opensAt, todayHours } from "@/lib/openHours";
-import { specialCard } from "@/lib/specialCard";
-import { countdownLabel, hasStarted, isEndingSoon } from "@/lib/specialValue";
+import { specialCard, specialSavedBar, SPECIAL_OFFER_INK } from "@/lib/specialCard";
 import { compactDays, parseDays } from "@/lib/specialDays";
 import { getNextOccurrence } from "@/lib/eventSchedule";
 import { MUTED as TOKEN_MUTED, type as t } from "@/lib/type";
@@ -144,7 +143,7 @@ type Meta = {
 
 const buildContent = (it: any, type: CardType) => {
   const lines: (Meta | null)[] = [];
-  let status: { items: { text: string; tone: string; detail?: string; detailTone?: string; lift?: boolean }[] } | null = null;
+  let status: { items: { text: string; tone: string; detail?: string; detailTone?: string; headTone?: string; lift?: boolean }[] } | null = null;
   // "deal" is the loud discount voice, "quiet" the olive one (day/season
   // labels), "ended" the greyed-out chip. Tones match SpecialBadgePill.
   let badge: { text: string; tone: "deal" | "quiet" | "ended" } | null = null;
@@ -215,20 +214,25 @@ const buildContent = (it: any, type: CardType) => {
     const schedule = it.card_footer_text || (days ? (days === "Every day" ? days : `Every ${days}`) : null);
     lines.push(schedule ? { icon: Clock, text: schedule } : null);
 
-    const ends = it.valid_until ? new Date(it.valid_until).getTime() : null;
-    const expired = ends != null && ends < Date.now();
     const card = specialCard(it);
-    if (expired) badge = { text: "Ended", tone: "ended" };
+    // Every saved deal wears a foot strip, like the listing, event and channel
+    // cards beside it. "Ended" is the one state the picture's badge already
+    // carries, so the bar repeats it in the strip's own calm grey.
+    const bar = specialSavedBar(it);
+    if (bar.state === "ended") badge = { text: "Ended", tone: "ended" };
     else badge = { text: card.badge.text, tone: card.badge.tone === "discount" ? "deal" : "quiet" };
 
-    // Same countdown wording and the same 7-day urgency threshold as the
-    // specials list and the homepage rail, so a deal never reads as "ending
-    // soon" on one screen and calm on another. A special that has not started
-    // yet keeps quiet — it has no days left to count.
-    if (!expired && it.valid_until && hasStarted(it)) {
-      const urgent = isEndingSoon(it);
-      status = { items: [{ text: countdownLabel(it), tone: urgent ? CLAY : SAGE }] };
-    }
+    const urgent = bar.state === "urgent";
+    status = {
+      items: [{
+        text: bar.head,
+        tone: bar.state === "ended" ? MUTED : urgent ? CLAY : SAGE,
+        headTone: bar.ink === "offer" ? SPECIAL_OFFER_INK : bar.ink === "muted" ? MUTED : INK,
+        detail: bar.detail ?? undefined,
+        detailTone: urgent ? CLAY : bar.state === "ended" ? MUTED : SAGE,
+        lift: true,
+      }],
+    };
   }
 
   if (type === "resource") {
@@ -623,7 +627,7 @@ const SavedCard = ({
                     transform: s.lift ? "translateY(-1.7px)" : undefined,
                   }}
                 />
-                <span style={{ fontWeight: 600 }}>{head}</span>
+                <span style={{ fontWeight: 600, color: s.headTone }}>{head}</span>
                 {detail && (
                   <span style={{ fontWeight: 400 }}> · <span style={{ color: s.detailTone ?? s.tone }}>{detail}</span></span>
                 )}

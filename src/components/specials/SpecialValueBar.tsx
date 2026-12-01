@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { specialCard, type SpecialCardLike } from "@/lib/specialCard";
+import { specialCard, SPECIAL_OFFER_INK, type SpecialCardLike } from "@/lib/specialCard";
 import { MUTED } from "@/lib/type";
 
 const SANS = "'Helvetica Neue', Helvetica, Arial, sans-serif";
@@ -10,7 +10,7 @@ const BAR = {
   ink: "#1A1A1A",
   muted: MUTED,
   strike: "#9C9387",
-  accent: "#B4522E",
+  accent: SPECIAL_OFFER_INK,
 };
 
 // The offer gets its own full-bleed strip at the foot of the card. Money left,

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { specialCard, specialImage } from "@/lib/specialCard";
+import { specialCard, specialImage, specialSavedBar } from "@/lib/specialCard";
 import { getSpecialBadge, getSpecialBadgeExcluding, specialBadgeTone } from "@/lib/specialBadge";
 
 // Every specials surface renders the same three slots off this model, so these
@@ -105,5 +105,53 @@ describe("getSpecialBadgeExcluding", () => {
 describe("specialBadgeTone", () => {
   it("treats an empty label as quiet", () => {
     expect(specialBadgeTone(null)).toBe("neutral");
+  });
+});
+
+// The saved grid puts a strip at the foot of every card. A deal used to get one
+// only when it had an end date, so these tests hold the rule that it always
+// answers with something.
+describe("specialSavedBar", () => {
+  it("gives an ongoing deal with no dates a bar of its own", () => {
+    expect(specialSavedBar({ card_deal_text: "2 for 1" })).toEqual({
+      head: "2 for 1",
+      detail: "Ongoing",
+      state: "calm",
+      ink: "offer",
+    });
+  });
+
+  it("leads with the price and trails the schedule", () => {
+    expect(specialSavedBar({ price: "R150", day_of_week: "Wednesday" })).toEqual({
+      head: "R150",
+      detail: "Every Wednesday",
+      state: "calm",
+      ink: "ink",
+    });
+  });
+
+  it("marks a deal inside its final week urgent", () => {
+    const soon = new Date(Date.now() + 2 * 86400000).toISOString().slice(0, 10);
+    const bar = specialSavedBar({ price: "R150", valid_until: soon });
+    expect(bar.state).toBe("urgent");
+    expect(bar.head).toBe("R150");
+  });
+
+  it("says Ended once the last day has passed", () => {
+    expect(specialSavedBar({ price: "R150", valid_until: "2020-01-02" })).toEqual({
+      head: "Ended",
+      detail: null,
+      state: "ended",
+      ink: "muted",
+    });
+  });
+
+  it("carries the dates alone when the deal has no offer text", () => {
+    expect(specialSavedBar({ valid_until: "2030-08-12" })).toEqual({
+      head: "Until 12 Aug",
+      detail: null,
+      state: "calm",
+      ink: "muted",
+    });
   });
 });
