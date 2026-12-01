@@ -556,7 +556,7 @@ function NotifCard({
   const title = isApp ? n.title || "App Updates" : notifDisplayTitle(n.title);
   const body = n.body;
   const initialsSource = isUserRelated ? actorProfile?.display_name || title : title;
-  const surface = isUnread ? "#F6EFE1" : "#EADFC9";
+  const surface = isUnread ? "#ffffff" : "#EADFC9";
 
   return (
     <div
