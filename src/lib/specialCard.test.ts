@@ -117,7 +117,6 @@ describe("specialSavedBar", () => {
       head: "2 for 1",
       detail: "Ongoing",
       state: "calm",
-      ink: "offer",
     });
   });
 
@@ -126,7 +125,6 @@ describe("specialSavedBar", () => {
       head: "R150",
       detail: "Every Wednesday",
       state: "calm",
-      ink: "ink",
     });
   });
 
@@ -142,7 +140,6 @@ describe("specialSavedBar", () => {
       head: "Ended",
       detail: null,
       state: "ended",
-      ink: "muted",
     });
   });
 
@@ -151,7 +148,6 @@ describe("specialSavedBar", () => {
       head: "Until 12 Aug",
       detail: null,
       state: "calm",
-      ink: "muted",
     });
   });
 });

@@ -5,7 +5,7 @@ import InstagramIcon from "@/components/ui/InstagramIcon";
 import { channelImage, eventImage, listingImage, specialSurfaceImage } from "@/lib/imageFallback";
 import { listingStatus } from "@/components/listing/ListingCardMeta";
 import { getHoursSchedules, headlineSchedule, isAlwaysOpen, isOpenNow, opensAt, todayHours } from "@/lib/openHours";
-import { specialCard, specialSavedBar, SPECIAL_OFFER_INK } from "@/lib/specialCard";
+import { specialCard, specialSavedBar } from "@/lib/specialCard";
 import { compactDays, parseDays } from "@/lib/specialDays";
 import { getNextOccurrence } from "@/lib/eventSchedule";
 import { MUTED as TOKEN_MUTED, type as t } from "@/lib/type";
@@ -143,7 +143,7 @@ type Meta = {
 
 const buildContent = (it: any, type: CardType) => {
   const lines: (Meta | null)[] = [];
-  let status: { items: { text: string; tone: string; detail?: string; detailTone?: string; headTone?: string; lift?: boolean }[] } | null = null;
+  let status: { items: { text: string; tone: string; detail?: string; detailTone?: string; lift?: boolean }[] } | null = null;
   // "deal" is the loud discount voice, "quiet" the olive one (day/season
   // labels), "ended" the greyed-out chip. Tones match SpecialBadgePill.
   let badge: { text: string; tone: "deal" | "quiet" | "ended" } | null = null;
@@ -223,13 +223,16 @@ const buildContent = (it: any, type: CardType) => {
     else badge = { text: card.badge.text, tone: card.badge.tone === "discount" ? "deal" : "quiet" };
 
     const urgent = bar.state === "urgent";
+    // The line wears the same olive ink as a channel card's member count: one
+    // colour for the whole strip, with red only for a deal inside its last week
+    // and grey for one that has finished.
+    const ink = bar.state === "ended" ? MUTED : urgent ? CLAY : OLIVE;
     status = {
       items: [{
         text: bar.head,
-        tone: bar.state === "ended" ? MUTED : urgent ? CLAY : SAGE,
-        headTone: bar.ink === "offer" ? SPECIAL_OFFER_INK : bar.ink === "muted" ? MUTED : INK,
+        tone: ink,
         detail: bar.detail ?? undefined,
-        detailTone: urgent ? CLAY : bar.state === "ended" ? MUTED : SAGE,
+        detailTone: ink,
         lift: true,
       }],
     };
@@ -627,7 +630,7 @@ const SavedCard = ({
                     transform: s.lift ? "translateY(-1.7px)" : undefined,
                   }}
                 />
-                <span style={{ fontWeight: 600, color: s.headTone }}>{head}</span>
+                <span style={{ fontWeight: 600 }}>{head}</span>
                 {detail && (
                   <span style={{ fontWeight: 400 }}> · <span style={{ color: s.detailTone ?? s.tone }}>{detail}</span></span>
                 )}

@@ -67,4 +67,4 @@
 - Titles render as typed; a DB trigger syncs title_override to title, so no toggle or CSV column.
 - Specials link/booking pairs and the Done rule: specialLinks.
 - Saved past/expired 3-month window: savedPastWindow.
-- Keep the saved deal card's foot strip in specialSavedBar so every saved card gets one.
+- Saved deal card's foot strip: specialSavedBar, in the channel cards' olive ink.

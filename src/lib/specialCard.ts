@@ -109,17 +109,12 @@ export const specialCard = (
 // decides the exact colours; this only ranks the state.
 export type SavedBarState = "ended" | "urgent" | "calm";
 
-// Which ink the lead word wears: a price's near-black, a written offer's red,
-// or the calm grey a bare date line gets.
-export type SavedBarInk = "ink" | "offer" | "muted";
-
 export interface SpecialSavedBar {
   /** Bold lead: the price, the written offer, or the validity when there is neither. */
   head: string;
   /** Trailing detail: the schedule or validity. Null when the head already says it all. */
   detail: string | null;
   state: SavedBarState;
-  ink: SavedBarInk;
 }
 
 // The saved grid puts a strip at the foot of every card — listings show their
@@ -130,7 +125,7 @@ export interface SpecialSavedBar {
 export const specialSavedBar = (s: SpecialCardLike): SpecialSavedBar => {
   const ends = s.valid_until ? new Date(s.valid_until).getTime() : null;
   if (ends != null && !Number.isNaN(ends) && ends < Date.now()) {
-    return { head: "Ended", detail: null, state: "ended", ink: "muted" };
+    return { head: "Ended", detail: null, state: "ended" };
   }
 
   const value = specialValue(s, { card: true });
@@ -140,8 +135,8 @@ export const specialSavedBar = (s: SpecialCardLike): SpecialSavedBar => {
   const validity = meta.text || (s.valid_until ? countdownLabel(s) : "Ongoing");
   const state: SavedBarState = hasStarted(s) && isEndingSoon(s) ? "urgent" : "calm";
 
-  if (value.kind === "price") return { head: value.price, detail: validity, state, ink: "ink" };
-  if (value.kind === "deal") return { head: value.text, detail: validity, state, ink: "offer" };
+  if (value.kind === "price") return { head: value.price, detail: validity, state };
+  if (value.kind === "deal") return { head: value.text, detail: validity, state };
   // Nothing to sell — the dates carry the line on their own.
-  return { head: validity, detail: null, state, ink: "muted" };
+  return { head: validity, detail: null, state };
 };
