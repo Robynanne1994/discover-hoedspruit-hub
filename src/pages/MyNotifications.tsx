@@ -24,7 +24,7 @@ import { visibleNotifications } from "@/lib/notificationVisibility";
 import { titleCaseSubject } from "@/lib/titleCaseSubject";
 import hhLogo from "@/assets/hh-logo.png";
 import { MUTED as TOKEN_MUTED } from "@/lib/type";
-import { NOTIF_FILTERS, NotifFilter, matchesNotifFilter, notifEyebrow, notifInitials, notifDisplayTitle, notifSection } from "@/lib/notificationFeed";
+import { NOTIF_FILTERS, NotifFilter, matchesNotifFilter, notifEyebrow, notifInitials, notifDisplayTitle, notifSection, notifDestination } from "@/lib/notificationFeed";
 
 // The notification thumbnail is the saved-card crop, with the rest of the row's
 // pictures behind it so a row that only has one never shows a blank circle.
@@ -69,6 +69,7 @@ type Notif = {
   kind: string;
   ref_table: string | null;
   ref_id: string | null;
+  ref_ids: string[] | null;
 };
 
 const iconFor = (kind: string) => {
@@ -136,7 +137,7 @@ export default function MyNotifications() {
     }
     const { data, error } = await supabase
       .from("business_notifications")
-      .select("id,title,body,link,is_read,created_at,kind,ref_table,ref_id")
+      .select("id,title,body,link,is_read,created_at,kind,ref_table,ref_id,ref_ids")
       .eq("user_id", user.id)
       .order("created_at", { ascending: false })
       .limit(200);
@@ -424,7 +425,8 @@ export default function MyNotifications() {
                     isUnread={!n.is_read}
                     onClick={() => {
                       if (!n.is_read) markRead(n.id);
-                      if (n.link) navigate(n.link);
+                      const destination = notifDestination(n);
+                      if (destination) navigate(destination);
                     }}
                     onMarkRead={markRead}
                     onRespond={respondFollowRequest}

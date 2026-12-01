@@ -1,7 +1,18 @@
 import { describe, it, expect } from "vitest";
-import { matchesNotifFilter, notifEyebrow, notifDisplayTitle } from "./notificationFeed";
+import { matchesNotifFilter, notifEyebrow, notifDisplayTitle, notifDestination } from "./notificationFeed";
 
 describe("notificationFeed", () => {
+  it("opens all listings for an alert containing more than one business", () => {
+    expect(notifDestination({ id: "alert-1", kind: "listing_new", title: "Rewild & 1 other", link: "/listing/rewild", ref_ids: ["rewild", "other"] })).toBe("/my-notifications/listings/alert-1");
+    expect(notifDestination({ id: "alert-2", kind: "listing_new", title: "Businesses added", link: "/listing/rewild", ref_ids: ["rewild", "other"] })).toBe("/my-notifications/listings/alert-2");
+    expect(notifDestination({ id: "alert-3", kind: "listing_new", title: "Rewild & 2 others", link: "/listing/rewild" })).toBe("/my-notifications/listings/alert-3");
+  });
+  it("keeps a single business alert linked to that business", () => {
+    expect(notifDestination({ id: "alert-1", kind: "listing_new", title: "Rewild", link: "/listing/rewild", ref_ids: ["rewild"] })).toBe("/listing/rewild");
+  });
+  it("leaves other notification destinations unchanged", () => {
+    expect(notifDestination({ id: "alert-1", kind: "event_new", title: "Concert & 1 other", link: "/my-notifications/events/alert-1" })).toBe("/my-notifications/events/alert-1");
+  });
   it("puts each content kind under its own tab and everything under All", () => {
     expect(matchesNotifFilter("event_reminder_1d", "events")).toBe(true);
     expect(matchesNotifFilter("special_new", "specials")).toBe(true);

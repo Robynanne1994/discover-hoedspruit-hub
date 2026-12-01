@@ -11,6 +11,7 @@ import { useBlockedUsers } from "@/hooks/useBlockedUsers";
 import { visibleNotifications } from "@/lib/notificationVisibility";
 import { titleCaseSubject } from "@/lib/titleCaseSubject";
 import { MUTED as TOKEN_MUTED } from "@/lib/type";
+import { notifDestination } from "@/lib/notificationFeed";
 
 const INK = "#2A2A24";
 const CREAM = "#EEE8DA";
@@ -30,6 +31,7 @@ type Notif = {
   kind: string;
   ref_table: string | null;
   ref_id: string | null;
+  ref_ids: string[] | null;
 };
 
 const timeAgo = (iso: string) => {
@@ -64,7 +66,7 @@ export const NotificationsBell = ({ background = CREAM }: Props) => {
     if (!user) { setAllNotifs([]); setLoaded(true); return; }
     const { data } = await supabase
       .from("business_notifications")
-      .select("id,title,body,link,is_read,created_at,kind,ref_table,ref_id")
+      .select("id,title,body,link,is_read,created_at,kind,ref_table,ref_id,ref_ids")
       .eq("user_id", user.id)
       .order("created_at", { ascending: false })
       .limit(20);
@@ -144,7 +146,8 @@ export const NotificationsBell = ({ background = CREAM }: Props) => {
       announceNotificationsRead();
       setAllNotifs((prev) => prev.map((x) => (x.id === n.id ? { ...x, is_read: true } : x)));
     }
-    if (n.link) navigate(n.link);
+    const destination = notifDestination(n);
+    if (destination) navigate(destination);
   };
 
   const markAllRead = async () => {

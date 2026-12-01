@@ -26,6 +26,14 @@ export function matchesNotifFilter(kind: string, filter: NotifFilter): boolean {
 
 const isGrouped = (title: string) => /&\s*\d+\s+others?\b/i.test(title || "");
 
+/** Grouped listing alerts open all referenced businesses, not the first business. */
+export function notifDestination(n: { id: string; kind: string; title: string; link: string | null; ref_ids?: string[] | null }): string | null {
+  if (n.kind === "listing_new" && (new Set(n.ref_ids ?? []).size > 1 || isGrouped(n.title))) {
+    return `/my-notifications/listings/${n.id}`;
+  }
+  return n.link;
+}
+
 /** Small uppercase line above the card title, e.g. "New Listing" or "New Specials". */
 export function notifEyebrow(kind: string, title: string): string {
   const k = (kind || "").toLowerCase();
