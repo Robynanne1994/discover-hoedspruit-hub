@@ -61,10 +61,10 @@
 - Listing sheet contact cells: listingContactCsv; hours cells ("Label {json}", pipe extras): listingHoursCsv.
 
 - EventEditDialog serves admin table and event page.
-- Keep events sheet host cells in eventHostsCsv; hosts past three live in events.extra_hosts.
+- Events sheet host cells: eventHostsCsv; hosts past three in events.extra_hosts.
 - Event social pipes: eventSocials.
 
 - Titles render as typed; a DB trigger syncs title_override to title, so no toggle or CSV column.
-- Keep specials' pipe-separated link/booking pairs and the Done rule in specialLinks.
-- Saved past/expired 3-month window: savedPastWindow (uses specials.deactivated_at).
-- Keep the saved deal card's foot strip wording in specialCard's specialSavedBar so every saved card gets one and the offer colour stays shared with the value bar.
+- Specials link/booking pairs and the Done rule: specialLinks.
+- Saved past/expired 3-month window: savedPastWindow.
+- Keep the saved deal card's foot strip in specialSavedBar so every saved card gets one.
