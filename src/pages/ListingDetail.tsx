@@ -1406,7 +1406,9 @@ const ListingDetail = () => {
         )}
         {socialRows.length > 0 && (
           <>
-            <h2 style={{ ...headStyle, margin: 0 }}>Socials</h2>
+            {/* Same breathing room the About tab gives "Good to Know": the
+                container's 14px gap plus 14px on the heading itself. */}
+            <h2 style={{ ...headStyle, margin: contactRows.length > 0 ? "14px 0 0" : 0 }}>Socials</h2>
             <div style={{ ...cardStyle, padding: "4px 20px" }}>{socialRows.map(linkRow)}</div>
           </>
         )}
