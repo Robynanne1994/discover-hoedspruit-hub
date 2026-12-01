@@ -450,12 +450,8 @@ const ListingDetail = () => {
   // 21:00 while the bar runs to midnight, and stating just one of those is
   // what makes the card wrong. Nearly every listing has exactly one schedule.
   const hoursSchedules: HoursSchedule[] = getHoursSchedules(l);
-  // Accommodation alone shows no hours — a lodge doesn't close at five. A
-  // lodge that is also a restaurant does have a kitchen to state hours for, so
-  // the hours card is only suppressed when accommodation is all the listing is.
-  const isAccommodationOnly =
-    (listingCategories?.length ?? 0) > 0 && (listingCategories ?? []).every((c) => isAccommodationCategory(c.title));
-  const hasHours = !isAccommodationOnly && hoursSchedules.length > 0;
+  // Any listing with saved hours, including accommodation, gets its Hours tab.
+  const hasHours = hoursSchedules.length > 0;
   const longDescription = l.long_description as string | null;
   const descriptionText = (longDescription || "").trim();
   const whatsappNum = l.whatsapp as string | null;
