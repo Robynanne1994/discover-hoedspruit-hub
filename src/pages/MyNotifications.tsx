@@ -562,7 +562,9 @@ function NotifCard({
   const title = isApp ? n.title || "App Updates" : notifDisplayTitle(n.title);
   const body = n.body;
   const initialsSource = isUserRelated ? actorProfile?.display_name || title : title;
-  const surface = isUnread ? "#ffffff" : "#F5F0E8";
+  // Unread cards keep a white fill; read cards drop the fill entirely and are
+  // carried by a darker outline instead.
+  const surface = isUnread ? "#ffffff" : "transparent";
 
   return (
     <div
@@ -574,7 +576,7 @@ function NotifCard({
         gap: 14,
         background: surface,
         borderRadius: 16,
-        border: `1px solid ${isUnread ? "rgba(66,51,36,0.32)" : "rgba(66,51,36,0.20)"}`,
+        border: `1px solid ${isUnread ? "rgba(66,51,36,0.32)" : "rgba(66,51,36,0.55)"}`,
         boxShadow: isUnread ? "0 1px 4px rgba(0,0,0,0.04)" : "none",
         padding: "16px 14px 16px 16px",
         cursor: n.link || isUnread ? "pointer" : "default",
