@@ -4,6 +4,9 @@ import { useAuth } from "@/hooks/useAuth";
 import { useBlockedUsers } from "@/hooks/useBlockedUsers";
 import { visibleNotifications } from "@/lib/notificationVisibility";
 
+export const NOTIFICATIONS_READ_EVENT = "hh:notifications-read";
+export const announceNotificationsRead = () => window.dispatchEvent(new Event(NOTIFICATIONS_READ_EVENT));
+
 export const useUnreadNotifications = () => {
   const { user } = useAuth();
   const [rows, setRows] = useState<{ kind: string; link: string | null }[]>([]);
@@ -30,6 +33,12 @@ export const useUnreadNotifications = () => {
   useEffect(() => {
     load();
     if (!user) return;
+    // Live table updates are not switched on for notifications, so the badge
+    // also refreshes whenever the app marks alerts read, and on return to the app.
+    const onRead = () => load();
+    const onVisible = () => { if (document.visibilityState === "visible") load(); };
+    window.addEventListener(NOTIFICATIONS_READ_EVENT, onRead);
+    document.addEventListener("visibilitychange", onVisible);
     const ch = supabase
       .channel("unread-notif-count")
       .on(
@@ -40,6 +49,8 @@ export const useUnreadNotifications = () => {
       .subscribe();
     return () => {
       supabase.removeChannel(ch);
+      window.removeEventListener(NOTIFICATIONS_READ_EVENT, onRead);
+      document.removeEventListener("visibilitychange", onVisible);
     };
   }, [user, load]);
 

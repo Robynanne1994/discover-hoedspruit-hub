@@ -1,3 +1,4 @@
+import { announceNotificationsRead } from "@/hooks/useUnreadNotifications";
 import { useEffect, useState, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
@@ -140,6 +141,7 @@ export const NotificationsBell = ({ background = CREAM }: Props) => {
     setOpen(false);
     if (!n.is_read) {
       await supabase.from("business_notifications").update({ is_read: true }).eq("id", n.id);
+      announceNotificationsRead();
       setAllNotifs((prev) => prev.map((x) => (x.id === n.id ? { ...x, is_read: true } : x)));
     }
     if (n.link) navigate(n.link);
@@ -150,6 +152,7 @@ export const NotificationsBell = ({ background = CREAM }: Props) => {
     const ids = notifs.filter((n) => !n.is_read).map((n) => n.id);
     if (ids.length === 0) return;
     await supabase.from("business_notifications").update({ is_read: true }).in("id", ids);
+      announceNotificationsRead();
     setAllNotifs((prev) => prev.map((n) => ({ ...n, is_read: true })));
   };
 

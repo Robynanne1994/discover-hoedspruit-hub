@@ -1,3 +1,4 @@
+import { announceNotificationsRead } from "@/hooks/useUnreadNotifications";
 import { useEffect, useState, useCallback, useRef, useMemo } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
@@ -186,6 +187,7 @@ export default function MyNotifications() {
       const unread = notifs.filter((n) => !n.is_read).map((n) => n.id);
       if (unread.length > 0) {
         await supabase.from("business_notifications").update({ is_read: true }).in("id", unread);
+      announceNotificationsRead();
       }
     }, 1500);
     return () => clearTimeout(t);
@@ -278,6 +280,7 @@ export default function MyNotifications() {
     const unread = notifs.filter((n) => !n.is_read).map((n) => n.id);
     if (unread.length === 0) return;
     await supabase.from("business_notifications").update({ is_read: true }).in("id", unread);
+      announceNotificationsRead();
     initialUnreadRef.current = new Set();
     load();
   }, [user, notifs, load]);
@@ -349,6 +352,7 @@ export default function MyNotifications() {
     initialUnreadRef.current?.delete(id);
     setAllNotifs((prev) => prev.filter((n) => n.id !== id));
     await supabase.from("business_notifications").delete().eq("id", id);
+      announceNotificationsRead();
   }, []);
 
 
