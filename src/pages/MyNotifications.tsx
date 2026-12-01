@@ -374,9 +374,9 @@ export default function MyNotifications() {
         {hasUnread && (
           <button
             onClick={markAllRead}
-            style={{ height: 40, padding: "0 18px", borderRadius: 999, background: BROWN, color: "#fff", border: "none", display: "inline-flex", alignItems: "center", gap: 8, fontFamily: SANS, fontSize: 14, fontWeight: 600, cursor: "pointer" }}
+            style={{ height: 32, padding: "0 14px", borderRadius: 999, background: BROWN, color: "#fff", border: "none", display: "inline-flex", alignItems: "center", gap: 6, fontFamily: SANS, fontSize: 13, fontWeight: 600, cursor: "pointer" }}
           >
-            <CheckCheck size={16} strokeWidth={2} /> Mark All as Read
+            <CheckCheck size={14} strokeWidth={2} /> Mark All as Read
           </button>
         )}
       </div>
