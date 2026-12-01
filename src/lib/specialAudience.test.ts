@@ -2,18 +2,17 @@ import { describe, it, expect } from "vitest";
 import { SPECIAL_AUDIENCE_OPTIONS, specialAudience, specialAudienceCsvPatch, specialAudienceToCsv, specialMatchesAudience, countSpecialAudiences } from "./specialAudience";
 
 describe("special audiences", () => {
-  it("matches All only when no audience is specified", () => {
-    expect(specialMatchesAudience(null, "all")).toBe(true);
-    expect(specialMatchesAudience([], "all")).toBe(true);
-    expect(specialMatchesAudience(["Kids"], "all")).toBe(false);
-    expect(specialMatchesAudience(["Kids"], "any")).toBe(true);
+  it("offers no All option and counts every special under Any", () => {
+    const rows = [{ whos_it_for: ["Kids"] }, { whos_it_for: null }];
+    const counts = countSpecialAudiences(rows);
+    expect(counts.some((option) => option.key === "all" || option.label === "All")).toBe(false);
+    expect(counts).toContainEqual({ key: "any", label: "Any", count: 2 });
   });
   it("matches named audiences and counts each special once", () => {
     const rows = [{ whos_it_for: ["Kids", "Kids", "Families"] }, { whos_it_for: null }];
     expect(specialMatchesAudience(["Newly Weds"], "Newlyweds")).toBe(true);
     expect(specialMatchesAudience(["Seniors"], "Kids")).toBe(false);
     expect(countSpecialAudiences(rows)).toContainEqual({ key: "Kids", label: "Kids", count: 1 });
-    expect(countSpecialAudiences(rows)).toContainEqual({ key: "all", label: "All", count: 1 });
   });
   it("offers Newlyweds and normalises legacy stored and CSV selections", () => {
     expect(SPECIAL_AUDIENCE_OPTIONS).toContain("Newlyweds");
@@ -21,9 +20,12 @@ describe("special audiences", () => {
     expect(specialAudienceToCsv(["Newly Weds"])).toBe("Newlyweds");
     expect(specialAudienceCsvPatch({ whos_it_for: "Newly Weds" })).toEqual({ whos_it_for: ["Newlyweds"] });
   });
-  it("offers South African Residents Only and normalises the choice", () => {
-    expect(SPECIAL_AUDIENCE_OPTIONS).toContain("South African Residents Only");
-    expect(specialAudience("south african residents only")).toEqual(["South African Residents Only"]);
+  it("offers South African Residents and normalises the legacy Only spelling", () => {
+    expect(SPECIAL_AUDIENCE_OPTIONS).toContain("South African Residents");
+    expect(SPECIAL_AUDIENCE_OPTIONS).not.toContain("South African Residents Only");
+    expect(specialAudience("south african residents only")).toEqual(["South African Residents"]);
+    expect(specialAudience("South African Residents")).toEqual(["South African Residents"]);
+    expect(specialMatchesAudience(["South African Residents Only"], "South African Residents")).toBe(true);
   });
   it("accepts the requested audiences and multiple choices", () => {
     expect(specialAudience("Kids|Families|Seniors|Couples")).toEqual(["Kids", "Families", "Seniors", "Couples"]);

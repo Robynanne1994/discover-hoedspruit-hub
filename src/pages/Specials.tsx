@@ -93,7 +93,7 @@ const Specials = () => {
   const [bookingFilter, setBookingFilter] = useState<SpecialBookingFilter>(persisted?.bookingFilter ?? "any");
   const [specialTypeFilter, setSpecialTypeFilter] = useState<SpecialTypeFilter>(persisted?.specialTypeFilter ?? "any");
   const [kindFilter, setKindFilter] = useState<string>(persisted?.kindFilter ?? "");
-  const [audienceFilter, setAudienceFilter] = useState<string>(persisted?.audienceFilter ?? "any");
+  const [audienceFilter, setAudienceFilter] = useState<string>(persisted?.audienceFilter === "all" ? "any" : persisted?.audienceFilter ?? "any");
   const [activeTab, setActiveTab] = useState<string>(persisted?.activeTab ?? ALL_TAB);
   const [validityFilter, setValidityFilter] = useState<SpecialValidity>(
     persisted?.validityFilter ?? (activeTab === UPCOMING_TAB ? "upcoming" : activeTab === ENDING_SOON_TAB ? "ending-soon" : activeTab === ONGOING_TAB ? "ongoing" : "all")
@@ -215,7 +215,7 @@ const Specials = () => {
   if (specialTypeFilter !== "any")
     appliedChips.push({ key: "type", label: SPECIAL_TYPE_OPTIONS.find((o) => o.key === specialTypeFilter)?.label ?? String(specialTypeFilter), onRemove: () => setSpecialTypeFilter("any") });
   if (kindFilter) appliedChips.push({ key: "kind", label: kindFilter, onRemove: () => setKindFilter("") });
-  if (audienceFilter !== "any") appliedChips.push({ key: "audience", label: audienceFilter === "all" ? "All Audiences" : specialAudience([audienceFilter])[0] ?? audienceFilter, onRemove: () => setAudienceFilter("any") });
+  if (audienceFilter !== "any") appliedChips.push({ key: "audience", label: specialAudience([audienceFilter])[0] ?? audienceFilter, onRemove: () => setAudienceFilter("any") });
   const activeFilterCount = appliedChips.length;
   const filtersOn = activeFilterCount > 0;
   // One filter names the results; more than one reads plain "Specials".
@@ -485,13 +485,13 @@ const Specials = () => {
         </RefineSection>
 
         <RefineSection
-          label="Who's This For?"
+          label="Who's it For?"
           onClear={audienceFilter !== "any" ? () => setAudienceFilter("any") : undefined}
-          summary={audienceFilter === "any" ? undefined : audienceFilter === "all" ? "All" : audienceFilter}
+          summary={audienceFilter === "any" ? undefined : audienceFilter}
           open={openSection === "audience"}
           onToggle={() => setOpenSection(openSection === "audience" ? null : "audience")}
         >
-          {facets.audience.filter((o) => o.key === "any" || o.key === "all" || o.count > 0 || audienceFilter === o.key).map((o) => (
+          {facets.audience.filter((o) => o.key === "any" || o.count > 0 || audienceFilter === o.key).map((o) => (
             <RefineRectOption
               key={o.key}
               label={`${o.label} (${o.count})`}
