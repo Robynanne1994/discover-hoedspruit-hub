@@ -1051,11 +1051,6 @@ const AdminListings = () => {
   const isRestaurantType = categories?.some((c) => selectedCatIds.includes(c.id) && /restaurant|caf[eé]/i.test(c.title));
   const isShoppingType = categories?.some((c) => selectedCatIds.includes(c.id) && isShoppingCategory(c.title));
   const isAccommodationType = categories?.some((c) => selectedCatIds.includes(c.id) && isAccommodationCategory(c.title));
-  // Accommodation doesn't keep opening hours — a lodge doesn't shut at five.
-  // But a lodge that is *also* a restaurant does, and hiding the hours editor
-  // on it left the kitchen with nowhere to be typed in at all.
-  const selectedCatTitles = (categories ?? []).filter((c) => selectedCatIds.includes(c.id)).map((c) => c.title);
-  const isAccommodationOnly = selectedCatTitles.length > 0 && selectedCatTitles.every((t) => isAccommodationCategory(t));
   const isNGOType = categories?.some((c) => selectedCatIds.includes(c.id) && isNGOCategory(c.title));
   const isTradesType = categories?.some((c) => selectedCatIds.includes(c.id) && isTradesCategory(c.title));
   const isHomeGardenType = categories?.some((c) => selectedCatIds.includes(c.id) && isHomeGardenCategory(c.title));
@@ -1584,7 +1579,6 @@ const AdminListings = () => {
 
 
 
-                {!isAccommodationOnly && (
                 <div>
                   <p className="mb-3 text-xl font-bold border-2 border-primary-hover text-center bg-primary text-primary-foreground">Open Hours</p>
                   <div className="flex items-center justify-end gap-3 flex-wrap">
@@ -1671,7 +1665,6 @@ const AdminListings = () => {
                     </div>
                   ))}
                 </div>
-                )}
 
                 {isRestaurantType && (
                   <div className="border-t border-border pt-4 mt-2 space-y-4">
