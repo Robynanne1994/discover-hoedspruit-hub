@@ -1598,20 +1598,18 @@ const AdminListings = () => {
                     </Button>
                   </div>
 
-                  {/* A single set needs no name: the app just calls it "Opening Hours". */}
-                  {form.additional_hours.length > 0 && (
-                    <div className="mt-3 space-y-2">
-                      <Label className="inline-block w-fit rounded-md bg-[var(--filter-ink)] px-3 py-1 text-lg font-bold text-primary-foreground">Primary Open Hours</Label>
-                      <div className="grid grid-cols-[100px_1fr] items-center gap-2 lg:w-[calc(50%-16px)]">
-                        <span className="text-sm font-semibold text-foreground">Title</span>
-                        <Input
-                          value={form.opening_hours_label}
-                          onChange={(e) => setForm({ ...form, opening_hours_label: e.target.value })}
-                          placeholder="Name this set of hours, e.g. Kitchen"
-                        />
-                      </div>
+                  {/* A single set may be named too; blank still reads "Opening Hours". */}
+                  <div className="mt-3 space-y-2">
+                    <Label className="inline-block w-fit rounded-md bg-[var(--filter-ink)] px-3 py-1 text-lg font-bold text-primary-foreground">Primary Open Hours</Label>
+                    <div className="grid grid-cols-[100px_1fr] items-center gap-2 lg:w-[calc(50%-16px)]">
+                      <span className="text-sm font-semibold text-foreground">Title</span>
+                      <Input
+                        value={form.opening_hours_label}
+                        onChange={(e) => setForm({ ...form, opening_hours_label: e.target.value })}
+                        placeholder="Name this set of hours, e.g. Kitchen"
+                      />
                     </div>
-                  )}
+                  </div>
 
                   <div className="space-y-2 mt-2 lg:space-y-0 lg:grid lg:grid-cols-2 lg:gap-x-8 lg:gap-y-2">
                     {DAY_LABELS.map((day) => (

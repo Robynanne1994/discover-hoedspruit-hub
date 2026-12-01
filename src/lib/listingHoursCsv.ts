@@ -1,6 +1,6 @@
 // Listing opening-hours cells on the universal sheet.
-// opening_hours: `{json}` for a single schedule, `Label {json}` when the listing
-// keeps extra schedules. additional_hours: `Label {json}|Label {json}`.
+// opening_hours: `{json}` or `Label {json}` for one or more schedules.
+// additional_hours: `Label {json}|Label {json}`.
 // The opening_hours_label column is retired; its value travels in front of the JSON.
 import { parseAdditionalHours } from "./openHours";
 
@@ -40,7 +40,7 @@ export function hoursCellsForExport(row: Record<string, unknown>) {
   const primary = cleanHours(row.opening_hours);
   const extras = parseAdditionalHours(row.additional_hours);
   const hasPrimary = Object.keys(primary).length > 0;
-  const label = extras.length > 0 ? String(row.opening_hours_label ?? "") : "";
+  const label = String(row.opening_hours_label ?? "");
   return {
     opening_hours: hasPrimary ? setCell(label, primary) : "",
     additional_hours: extras.map((s) => setCell(s.label, s.hours)).join("|"),
