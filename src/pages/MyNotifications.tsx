@@ -556,7 +556,7 @@ function NotifCard({
   const title = isApp ? n.title || "App Updates" : notifDisplayTitle(n.title);
   const body = n.body;
   const initialsSource = isUserRelated ? actorProfile?.display_name || title : title;
-  const surface = isUnread ? CARD : "#F0EBDD";
+  const surface = isUnread ? "#F6EFE1" : "#EADFC9";
 
   return (
     <div
@@ -568,7 +568,7 @@ function NotifCard({
         gap: 14,
         background: surface,
         borderRadius: 16,
-        border: `1px solid ${isUnread ? "rgba(66,51,36,0.14)" : HAIRLINE}`,
+        border: `1px solid ${isUnread ? "rgba(66,51,36,0.32)" : "rgba(66,51,36,0.20)"}`,
         boxShadow: isUnread ? "0 1px 4px rgba(0,0,0,0.04)" : "none",
         padding: "16px 14px 16px 16px",
         cursor: n.link || isUnread ? "pointer" : "default",
