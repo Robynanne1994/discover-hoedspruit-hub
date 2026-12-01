@@ -390,7 +390,7 @@ export default function MyNotifications() {
               role="tab"
               aria-selected={on}
               onClick={() => setFilter(on ? "all" : f.key)}
-              style={{ flexShrink: 0, height: 36, padding: "0 16px", borderRadius: 999, background: on ? BROWN : "transparent", color: on ? "#fff" : INK, border: on ? "none" : "1px solid rgba(66,51,36,0.22)", fontFamily: SANS, fontSize: 14, fontWeight: 600, cursor: "pointer" }}
+              style={{ flexShrink: 0, height: 30, padding: "0 13px", borderRadius: 999, background: on ? BROWN : "#FFFFFF", color: on ? "#fff" : INK, border: on ? "none" : "1px solid rgba(66,51,36,0.45)", fontFamily: SANS, fontSize: 13, fontWeight: 600, cursor: "pointer" }}
             >
               {f.label}
             </button>
