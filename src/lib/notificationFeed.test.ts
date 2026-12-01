@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { matchesNotifFilter, notifEyebrow, notifDisplayTitle, notifDestination } from "./notificationFeed";
+import { matchesNotifFilter, notifEyebrow, notifDisplayTitle, notifDestination, notifUnreadCounts } from "./notificationFeed";
 
 describe("notificationFeed", () => {
   it("opens all listings for an alert containing more than one business", () => {
@@ -31,6 +31,17 @@ describe("notificationFeed", () => {
     expect(matchesNotifFilter("listing_new", "other")).toBe(false);
     expect(matchesNotifFilter("event_new", "other")).toBe(false);
     expect(matchesNotifFilter("special_new", "other")).toBe(false);
+  });
+  it("counts unread notifications per filter tab", () => {
+    const counts = notifUnreadCounts([
+      { kind: "event_new", is_read: false },
+      { kind: "event_reminder_1d", is_read: true },
+      { kind: "special_new", is_read: false },
+      { kind: "listing_new", is_read: false },
+      { kind: "new_follower", is_read: false },
+      { kind: "app_update", is_read: true },
+    ]);
+    expect(counts).toEqual({ all: 4, events: 1, specials: 1, listings: 1, other: 1 });
   });
   it("uses a plural eyebrow for grouped alerts", () => {
     expect(notifEyebrow("special_new", "Flash Sale & 1 other")).toBe("New Specials");

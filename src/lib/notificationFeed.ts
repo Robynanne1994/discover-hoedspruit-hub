@@ -24,6 +24,19 @@ export function matchesNotifFilter(kind: string, filter: NotifFilter): boolean {
   return notifSection(kind) === filter;
 }
 
+/** Unread notifications per filter tab, so each tab can show its own count. */
+export function notifUnreadCounts<T extends { kind: string; is_read: boolean }>(rows: T[]): Record<NotifFilter, number> {
+  const counts: Record<NotifFilter, number> = { all: 0, events: 0, specials: 0, listings: 0, other: 0 };
+  rows.forEach((row) => {
+    if (row.is_read) return;
+    counts.all += 1;
+    const section = notifSection(row.kind);
+    if (section) counts[section] += 1;
+    else counts.other += 1;
+  });
+  return counts;
+}
+
 const isGrouped = (title: string) => /&\s*\d+\s+others?\b/i.test(title || "");
 
 /** Grouped listing alerts open all referenced businesses, not the first business. */

@@ -24,7 +24,7 @@ import { visibleNotifications } from "@/lib/notificationVisibility";
 import { titleCaseSubject } from "@/lib/titleCaseSubject";
 import hhLogo from "@/assets/hh-logo.png";
 import { MUTED as TOKEN_MUTED } from "@/lib/type";
-import { NOTIF_FILTERS, NotifFilter, matchesNotifFilter, notifEyebrow, notifInitials, notifDisplayTitle, notifSection, notifDestination } from "@/lib/notificationFeed";
+import { NOTIF_FILTERS, NotifFilter, matchesNotifFilter, notifEyebrow, notifInitials, notifDisplayTitle, notifSection, notifDestination, notifUnreadCounts } from "@/lib/notificationFeed";
 
 // The notification thumbnail is the saved-card crop, with the rest of the row's
 // pictures behind it so a row that only has one never shows a blank circle.
@@ -187,6 +187,9 @@ export default function MyNotifications() {
   const unreadCount = useMemo(() => notifs.filter((n) => !n.is_read).length, [notifs]);
   const [filter, setFilter] = useState<NotifFilter>("all");
   const shown = useMemo(() => notifs.filter((n) => matchesNotifFilter(n.kind, filter)), [notifs, filter]);
+  // Each filter tab carries its own unread tally, so a tab with nothing new
+  // does not advertise a zero.
+  const unreadByFilter = useMemo(() => notifUnreadCounts(notifs), [notifs]);
 
   const markRead = useCallback(async (id: string) => {
     setAllNotifs((prev) => prev.map((x) => (x.id === id ? { ...x, is_read: true } : x)));
@@ -394,6 +397,7 @@ export default function MyNotifications() {
               style={{ flexShrink: 0, height: 30, padding: "0 13px", borderRadius: 999, background: on ? BROWN : "#FFFFFF", color: on ? "#fff" : INK, border: on ? "none" : "1px solid rgba(66,51,36,0.45)", fontFamily: SANS, fontSize: 13, fontWeight: 600, cursor: "pointer" }}
             >
               {f.label}
+              {unreadByFilter[f.key] > 0 ? ` (${unreadByFilter[f.key]})` : ""}
             </button>
           );
         })}
