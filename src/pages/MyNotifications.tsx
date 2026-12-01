@@ -656,17 +656,17 @@ function NotifCard({
             <button
               onClick={(e) => { e.stopPropagation(); onMarkRead?.(n.id); }}
               aria-label="Mark as read"
-              style={{ width: 38, height: 38, borderRadius: 999, background: "transparent", border: "1px solid rgba(66,51,36,0.22)", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", padding: 0, flexShrink: 0 }}
+              style={{ width: 30, height: 30, borderRadius: 999, background: "transparent", border: "1px solid rgba(66,51,36,0.22)", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", padding: 0, flexShrink: 0 }}
             >
-              <Check size={18} strokeWidth={2} color={INK} />
+              <Check size={15} strokeWidth={2} color={INK} />
             </button>
           ) : (
             <button
               onClick={(e) => { e.stopPropagation(); setMenuOpen((v) => !v); }}
               aria-label="Options"
-              style={{ width: 38, height: 38, borderRadius: 999, background: "transparent", border: "none", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", padding: 0, flexShrink: 0 }}
+              style={{ width: 30, height: 30, borderRadius: 999, background: "transparent", border: "none", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", padding: 0, flexShrink: 0 }}
             >
-              <MoreHorizontal size={18} color={MUTED} strokeWidth={2} />
+              <MoreHorizontal size={15} color={MUTED} strokeWidth={2} />
             </button>
           )}
         </div>
