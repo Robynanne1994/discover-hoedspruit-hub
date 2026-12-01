@@ -29,6 +29,7 @@ import { getHoursSchedules, DEFAULT_HOURS_LABEL, formatClock12, type HoursSchedu
 import { sanitizeDashes } from "@/lib/sanitizeListing";
 import { formatSAPhone } from "@/lib/formatPhone";
 import { collectContacts, isUsableSocialLink, isUsableWebsite, websiteHref, websiteKind } from "@/lib/contacts";
+import { listingSocialRows, listingWebsiteRows } from "@/lib/listingSocials";
 import { formatServiceLabel } from "@/lib/serviceLabels";
 import { formatDetailLabel } from "@/lib/detailLabel";
 import { restaurantDetailFields } from "@/lib/restaurantDetailFields";
@@ -1344,70 +1345,75 @@ const ListingDetail = () => {
     );
   };
 
-  const renderContact = () => (
-    <div style={{ padding: "16px 20px 20px", display: "flex", flexDirection: "column", gap: 14 }}>
-      <h2 style={{ ...headStyle, margin: 0 }}>Contact</h2>
-      <div style={{ ...cardStyle, padding: "4px 20px" }}>
-        {(() => {
-          const phones = collectContacts(listing.phone, (listing as any).additional_phones);
-          const whatsapps = collectContacts(whatsappNum, (listing as any).additional_whatsapps);
-          const emails = collectContacts(listing.email, (listing as any).additional_emails);
-          const phoneLabels = [((listing as any).phone_label || "").trim(), ...((((listing as any).additional_phone_labels) || []) as string[]).map((s) => (s || "").trim())];
-          const waLabels = [((listing as any).whatsapp_label || "").trim(), ...((((listing as any).additional_whatsapp_labels) || []) as string[]).map((s) => (s || "").trim())];
-          const emailLabels = [((listing as any).email_label || "").trim(), ...((((listing as any).additional_email_labels) || []) as string[]).map((s) => (s || "").trim())];
-          const rows: any[] = [];
-          phones.forEach((p, i) => rows.push({ label: phoneLabels[i] || (i === 0 ? "Phone" : `Phone ${i + 1}`), custom: !!phoneLabels[i], value: formatSAPhone(p), href: `tel:${p}`, Icon: Phone }));
-          // The number itself stays hidden — the row shows the listing's chat
-          // call-to-action ("Chat on WhatsApp" unless the editor overrode it).
-          whatsapps.forEach((w, i) => {
-            const clean = w.replace(/[^0-9]/g, "");
-            rows.push({ label: waLabels[i] || (i === 0 ? "WhatsApp" : `WhatsApp ${i + 1}`), custom: !!waLabels[i], value: whatsappCta, href: `https://wa.me/${clean}`, Icon: WhatsAppIcon });
-          });
-          emails.forEach((e, i) => rows.push({ label: emailLabels[i] || (i === 0 ? "Email" : `Email ${i + 1}`), custom: !!emailLabels[i], value: e, href: `mailto:${e}`, Icon: Mail }));
-          // A Facebook or Instagram page saved in the website column reads as
-          // that social page, not as a globe pointing at "facebook.com/...".
-          websiteEntries.forEach(({ url, label }) => {
-            const kind = websiteKind(url);
-            const Icon = kind === "facebook" ? FacebookIcon : kind === "instagram" ? InstagramIcon : Globe;
-            // The saved label names the link; a blank label reads "Website".
-            const text = label || (kind === "facebook" ? "Facebook" : kind === "instagram" ? "Instagram" : "Website");
-            rows.push({ label: "", custom: false, value: text, href: websiteHref(url), Icon });
-          });
-          // Only when the website column isn't already showing that same page.
-          const websiteKinds = new Set(websiteEntries.map(({ url }) => websiteKind(url)));
-          if (facebookLink && !websiteKinds.has("facebook")) rows.push({ label: "Facebook", value: "Facebook", href: websiteHref(facebookLink), Icon: FacebookIcon });
-          if (instagramLink && !websiteKinds.has("instagram")) rows.push({ label: "Instagram", value: "Instagram", href: websiteHref(instagramLink), Icon: InstagramIcon });
-          (((listing as any).other_socials || []) as string[]).forEach((url, i) => {
-            if (!isUsableSocialLink(url)) return;
-            const label = ((((listing as any).other_socials_labels || []) as string[])[i] || "").trim();
-            const text = label && label !== "-" ? label : "Social";
-            rows.push({ label: "", custom: false, value: text, href: websiteHref(String(url).trim()), Icon: socialIconFor(text, String(url)) });
-          });
-          return rows;
-        })().map((r: any, i) => (
-          <a key={`${r.label}-${i}`} href={r.href} target="_blank" rel="noopener noreferrer" style={{
-            display: "flex", alignItems: "center", gap: 14,
-            padding: "16px 0", textDecoration: "none",
-            borderTop: i === 0 ? "none" : `1px solid ${C.divider}`,
-          }}>
-            <r.Icon size={20} strokeWidth={1.5} color={C.primary} />
-            <div style={{ flex: 1, minWidth: 0, wordBreak: "break-word" }}>
-              {r.custom && (
-                <div style={{ fontFamily: FONT, fontSize: 10, fontWeight: 400, letterSpacing: "0.08em", textTransform: "uppercase", color: C.muted, marginBottom: 2 }}>
-                  {r.label}
-                </div>
-              )}
-              <div style={{ fontSize: 15, fontWeight: 400, color: C.heading }}>
-                {r.value}
-              </div>
-            </div>
-            <ArrowUpRight size={16} color={C.muted} />
-          </a>
-        ))}
+  // One row shape, shared by the Contact and Socials cards: glyph, optional
+  // custom label, link text and an arrow.
+  const linkRow = (r: { label: string; custom: boolean; value: string; href: string; Icon: IconComp }, i: number) => (
+    <a key={`${r.label}-${i}`} href={r.href} target="_blank" rel="noopener noreferrer" style={{
+      display: "flex", alignItems: "center", gap: 14,
+      padding: "16px 0", textDecoration: "none",
+      borderTop: i === 0 ? "none" : `1px solid ${C.divider}`,
+    }}>
+      <r.Icon size={20} strokeWidth={1.5} color={C.primary} />
+      <div style={{ flex: 1, minWidth: 0, wordBreak: "break-word" }}>
+        {r.custom && (
+          <div style={{ fontFamily: FONT, fontSize: 10, fontWeight: 400, letterSpacing: "0.08em", textTransform: "uppercase", color: C.muted, marginBottom: 2 }}>
+            {r.label}
+          </div>
+        )}
+        <div style={{ fontSize: 15, fontWeight: 400, color: C.heading }}>
+          {r.value}
+        </div>
       </div>
-      <SuggestEditCard onClick={() => setSuggestEditOpen(true)} />
-    </div>
+      <ArrowUpRight size={16} color={C.muted} />
+    </a>
   );
+
+  const renderContact = () => {
+    const phones = collectContacts(listing.phone, (listing as any).additional_phones);
+    const whatsapps = collectContacts(whatsappNum, (listing as any).additional_whatsapps);
+    const emails = collectContacts(listing.email, (listing as any).additional_emails);
+    const phoneLabels = [((listing as any).phone_label || "").trim(), ...((((listing as any).additional_phone_labels) || []) as string[]).map((s) => (s || "").trim())];
+    const waLabels = [((listing as any).whatsapp_label || "").trim(), ...((((listing as any).additional_whatsapp_labels) || []) as string[]).map((s) => (s || "").trim())];
+    const emailLabels = [((listing as any).email_label || "").trim(), ...((((listing as any).additional_email_labels) || []) as string[]).map((s) => (s || "").trim())];
+    const contactRows: any[] = [];
+    phones.forEach((p, i) => contactRows.push({ label: phoneLabels[i] || (i === 0 ? "Phone" : `Phone ${i + 1}`), custom: !!phoneLabels[i], value: formatSAPhone(p), href: `tel:${p}`, Icon: Phone }));
+    // The number itself stays hidden — the row shows the listing's chat
+    // call-to-action ("Chat on WhatsApp" unless the editor overrode it).
+    whatsapps.forEach((w, i) => {
+      const clean = w.replace(/[^0-9]/g, "");
+      contactRows.push({ label: waLabels[i] || (i === 0 ? "WhatsApp" : `WhatsApp ${i + 1}`), custom: !!waLabels[i], value: whatsappCta, href: `https://wa.me/${clean}`, Icon: WhatsAppIcon });
+    });
+    emails.forEach((e, i) => contactRows.push({ label: emailLabels[i] || (i === 0 ? "Email" : `Email ${i + 1}`), custom: !!emailLabels[i], value: e, href: `mailto:${e}`, Icon: Mail }));
+    // Plain websites only: a Facebook or Instagram page belongs under Socials.
+    listingWebsiteRows(listing as any).forEach((w) =>
+      contactRows.push({ label: "", custom: false, value: w.label, href: w.href, Icon: Globe }),
+    );
+    // Instagram, then Facebook, then every other social link the listing has.
+    const socialRows = listingSocialRows(listing as any).map((s) => ({
+      label: "",
+      custom: false,
+      value: s.label,
+      href: s.href,
+      Icon: s.kind === "instagram" ? InstagramIcon : s.kind === "facebook" ? FacebookIcon : socialIconFor(s.label, s.href),
+    }));
+    return (
+      <div style={{ padding: "16px 20px 20px", display: "flex", flexDirection: "column", gap: 14 }}>
+        {contactRows.length > 0 && (
+          <>
+            <h2 style={{ ...headStyle, margin: 0 }}>Contact</h2>
+            <div style={{ ...cardStyle, padding: "4px 20px" }}>{contactRows.map(linkRow)}</div>
+          </>
+        )}
+        {socialRows.length > 0 && (
+          <>
+            <h2 style={{ ...headStyle, margin: 0 }}>Socials</h2>
+            <div style={{ ...cardStyle, padding: "4px 20px" }}>{socialRows.map(linkRow)}</div>
+          </>
+        )}
+        <SuggestEditCard onClick={() => setSuggestEditOpen(true)} />
+      </div>
+    );
+  };
 
 
   const renderDetails = () => (
