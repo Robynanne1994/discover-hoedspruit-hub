@@ -369,7 +369,7 @@ export default function MyNotifications() {
 
       <div style={{ padding: "0 20px", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, minHeight: 40 }}>
         <span style={{ fontSize: 14, fontWeight: 600, color: MUTED }}>
-          {hasUnread ? `${unreadCount} unread` : "All caught up"}
+          {hasUnread ? `${unreadCount} Unread` : "All caught up"}
         </span>
         {hasUnread && (
           <button
