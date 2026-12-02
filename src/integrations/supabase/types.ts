@@ -1527,6 +1527,8 @@ export type Database = {
           long_description: string | null
           longitude: number | null
           meal: string[] | null
+          menu_labels: string[]
+          menus: string[]
           min_nights: number | null
           nappy_changing_station: boolean | null
           opening_hours: Json | null
@@ -1696,6 +1698,8 @@ export type Database = {
           long_description?: string | null
           longitude?: number | null
           meal?: string[] | null
+          menu_labels?: string[]
+          menus?: string[]
           min_nights?: number | null
           nappy_changing_station?: boolean | null
           opening_hours?: Json | null
@@ -1864,6 +1868,8 @@ export type Database = {
           long_description?: string | null
           longitude?: number | null
           meal?: string[] | null
+          menu_labels?: string[]
+          menus?: string[]
           min_nights?: number | null
           nappy_changing_station?: boolean | null
           opening_hours?: Json | null

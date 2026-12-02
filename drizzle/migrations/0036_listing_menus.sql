@@ -1,0 +1,1 @@
+ALTER TABLE public.listings ADD COLUMN IF NOT EXISTS menus text[] NOT NULL DEFAULT '{}', ADD COLUMN IF NOT EXISTS menu_labels text[] NOT NULL DEFAULT '{}';

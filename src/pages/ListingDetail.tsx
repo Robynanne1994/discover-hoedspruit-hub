@@ -15,6 +15,7 @@ import {
   Tag, ClipboardList, Baby, Accessibility, Home, Sofa, Utensils, Soup, Music, Wine,
   CalendarDays, Circle,
   Download,
+  UtensilsCrossed,
 } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { useRequireAuth } from "@/hooks/useGuestAuth";
@@ -30,6 +31,7 @@ import { getHoursSchedules, DEFAULT_HOURS_LABEL, formatClock12, type HoursSchedu
 import { sanitizeDashes } from "@/lib/sanitizeListing";
 import { formatSAPhone } from "@/lib/formatPhone";
 import { collectContacts, isUsableSocialLink, isUsableWebsite, websiteHref, websiteKind } from "@/lib/contacts";
+import { listingMenus, menuCardTitle } from "@/lib/listingMenus";
 import { listingSocialRows, listingWebsiteRows } from "@/lib/listingSocials";
 import { listingAppLinks } from "@/lib/listingAppLinks";
 import { formatServiceLabel } from "@/lib/serviceLabels";
@@ -117,7 +119,7 @@ const toTitleCase = (s: string) =>
   s.split(" ").map(w => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase()).join(" ");
 
 
-type TabKey = "about" | "hours" | "contact" | "details" | "specials" | "events" | "resources" | "gallery" | "location";
+type TabKey = "about" | "hours" | "contact" | "details" | "specials" | "events" | "resources" | "gallery" | "menus" | "location";
 
 const ListingDetail = () => {
   const { isAdmin, user } = useAuth();
@@ -949,6 +951,8 @@ const ListingDetail = () => {
   const appLinks = listingAppLinks((listing as any).app_links);
   const appName = (((listing as any).app_name as string | null) || "").trim();
   const hasApp = appLinks.length > 0;
+  const menus = listingMenus((listing as any).menus, (listing as any).menu_labels);
+  const hasMenus = menus.length > 0;
   const hasDetails = sections.length > 0 || hasApp;
   // Hours moved out of About into their own tab, so About no longer counts them.
   const hasAboutTab = hasAbout || goodToKnow.length > 0 || customRows.length > 0;
@@ -960,6 +964,7 @@ const ListingDetail = () => {
     ...(hasSpecials ? [{ key: "specials" as TabKey, label: "Specials" }] : []),
     ...(hasEvents ? [{ key: "events" as TabKey, label: "Events" }] : []),
     ...(hasResources ? [{ key: "resources" as TabKey, label: "Resources" }] : []),
+    ...(hasMenus ? [{ key: "menus" as TabKey, label: "Menus" }] : []),
     ...(hasGallery ? [{ key: "gallery" as TabKey, label: "Gallery" }] : []),
     ...(hasLocation ? [{ key: "location" as TabKey, label: "Location" }] : []),
   ];
@@ -1984,6 +1989,14 @@ const ListingDetail = () => {
         {activeTab === "specials" && renderSpecials()}
         {activeTab === "events" && renderEvents()}
         {activeTab === "resources" && renderResources()}
+        {activeTab === "menus" && (
+          <div style={{ padding: "16px 20px 20px", display: "flex", flexDirection: "column", gap: 14 }}>
+            <h2 style={{ ...headStyle, margin: 0 }}>{menuCardTitle(menus.length)}</h2>
+            <div style={{ ...cardStyle, padding: "4px 20px" }}>
+              {menus.map((m, i) => linkRow({ label: "", custom: false, value: m.label, href: m.href, Icon: UtensilsCrossed }, i))}
+            </div>
+          </div>
+        )}
         {activeTab === "gallery" && renderGallery()}
         {activeTab === "location" && renderLocation()}
       </section>
