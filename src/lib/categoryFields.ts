@@ -73,6 +73,10 @@ export const LISTING_FIELD_SPECS = {
   additional_hours: { type: "json" },
   good_to_know: { type: "str_array" },
 
+  // ---------- Universal: app downloads ----------
+  app_name: { type: "str" },
+  app_links: { type: "str_array" },
+
   // ---------- Universal: custom blocks ----------
   custom_title_1: { type: "str" },
   custom_text_1: { type: "str" },
@@ -215,6 +219,7 @@ export const UNIVERSAL_FIELDS = [
   // Hours cells carry their own labels ("Restaurant {json}"); see listingHoursCsv.
   // details_display_mode is deliberately absent: it is set in the backend editor only.
   "opening_hours", "additional_hours",
+  "app_name", "app_links",
   "custom_title_1", "custom_text_1",
   "custom_title_2", "custom_text_2",
   "custom_title_3", "custom_text_3",

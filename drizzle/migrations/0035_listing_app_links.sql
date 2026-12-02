@@ -1,0 +1,1 @@
+ALTER TABLE public.listings ADD COLUMN IF NOT EXISTS app_name text, ADD COLUMN IF NOT EXISTS app_links text[] NOT NULL DEFAULT '{}';

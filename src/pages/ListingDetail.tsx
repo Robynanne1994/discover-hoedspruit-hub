@@ -14,6 +14,7 @@ import {
   ShoppingBag, CreditCard, Package, MessageCircleMore, Calendar, Wrench, Leaf,
   Tag, ClipboardList, Baby, Accessibility, Home, Sofa, Utensils, Soup, Music, Wine,
   CalendarDays, Circle,
+  Download,
 } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { useRequireAuth } from "@/hooks/useGuestAuth";
@@ -30,6 +31,7 @@ import { sanitizeDashes } from "@/lib/sanitizeListing";
 import { formatSAPhone } from "@/lib/formatPhone";
 import { collectContacts, isUsableSocialLink, isUsableWebsite, websiteHref, websiteKind } from "@/lib/contacts";
 import { listingSocialRows, listingWebsiteRows } from "@/lib/listingSocials";
+import { listingAppLinks } from "@/lib/listingAppLinks";
 import { formatServiceLabel } from "@/lib/serviceLabels";
 import { formatDetailLabel } from "@/lib/detailLabel";
 import { restaurantDetailFields } from "@/lib/restaurantDetailFields";
@@ -944,7 +946,10 @@ const ListingDetail = () => {
       })
     : sections;
 
-  const hasDetails = sections.length > 0;
+  const appLinks = listingAppLinks((listing as any).app_links);
+  const appName = (((listing as any).app_name as string | null) || "").trim();
+  const hasApp = appLinks.length > 0;
+  const hasDetails = sections.length > 0 || hasApp;
   // Hours moved out of About into their own tab, so About no longer counts them.
   const hasAboutTab = hasAbout || goodToKnow.length > 0 || customRows.length > 0;
   const visibleTabs: { key: TabKey; label: string }[] = [
@@ -1420,6 +1425,14 @@ const ListingDetail = () => {
 
   const renderDetails = () => (
     <div style={{ padding: "16px 20px 20px" }}>
+      {hasApp && (
+        <div style={{ marginBottom: 14 }}>
+          <h2 style={{ ...headStyle, margin: "0 0 14px" }}>{appName ? `${appName} App` : "App"}</h2>
+          <div style={{ ...cardStyle, padding: "4px 20px" }}>
+            {appLinks.map((a, i) => linkRow({ label: "", custom: false, value: a.label, href: a.href, Icon: Download }, i))}
+          </div>
+        </div>
+      )}
       {categoryDetailTabs.length > 1 && (
         <div
           role="tablist"

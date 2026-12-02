@@ -1434,6 +1434,8 @@ export type Database = {
           air_conditioned: boolean | null
           airport_shuttle_free: boolean | null
           amenities: string[] | null
+          app_links: string[]
+          app_name: string | null
           auto_activate_on_image: boolean
           avg_price_per_couple_per_night: string | null
           avg_price_per_person_per_night: string | null
@@ -1601,6 +1603,8 @@ export type Database = {
           air_conditioned?: boolean | null
           airport_shuttle_free?: boolean | null
           amenities?: string[] | null
+          app_links?: string[]
+          app_name?: string | null
           auto_activate_on_image?: boolean
           avg_price_per_couple_per_night?: string | null
           avg_price_per_person_per_night?: string | null
@@ -1767,6 +1771,8 @@ export type Database = {
           air_conditioned?: boolean | null
           airport_shuttle_free?: boolean | null
           amenities?: string[] | null
+          app_links?: string[]
+          app_name?: string | null
           auto_activate_on_image?: boolean
           avg_price_per_couple_per_night?: string | null
           avg_price_per_person_per_night?: string | null
