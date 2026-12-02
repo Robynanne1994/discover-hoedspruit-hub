@@ -299,7 +299,7 @@ const ListingDetail = () => {
     // (after the loading early return), so it cannot be read here. A listing
     // with no hours never offers the tab, and the render-level fallback below
     // already drops a stale "hours" selection to the first tab with content.
-    const keys: TabKey[] = ["about", "hours", "contact", "details", ...(hasS ? ["specials" as TabKey] : []), ...(hasE ? ["events" as TabKey] : []), ...(hasR ? ["resources" as TabKey] : []), ...(hasG ? ["gallery" as TabKey] : []), "location"];
+    const keys: TabKey[] = ["about", "hours", "contact", "details", ...(hasS ? ["specials" as TabKey] : []), ...(hasE ? ["events" as TabKey] : []), ...(hasR ? ["resources" as TabKey] : []), ...(hasG ? ["gallery" as TabKey] : []), ...(((listing as any)?.menus?.length ?? 0) > 0 ? ["menus" as TabKey] : []), "location"];
     if (!keys.includes(tab)) setTab("about");
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [relatedSpecials, relatedEvents, relatedChannels, listing, tab]);
