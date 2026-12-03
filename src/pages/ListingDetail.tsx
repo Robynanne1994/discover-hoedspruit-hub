@@ -821,11 +821,6 @@ const ListingDetail = () => {
     if (services.length) {
       sections.push({ key: "hg-services", title: "Services", iconComp: Wrench, fields: services.map((label: string) => ({ label: formatServiceLabel(label), on: true })) });
     }
-    let tenureLabel: string | null = null;
-    if (l.business_started_year) tenureLabel = `Since ${l.business_started_year}`;
-    if (tenureLabel) {
-      sections.push({ key: "hg-tenure", title: "In business", iconComp: Calendar, fields: [{ label: tenureLabel, on: true }] });
-    }
   }
 
   if (isListingWeddingsEvents) {

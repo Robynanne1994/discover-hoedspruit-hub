@@ -2233,16 +2233,6 @@ const AdminListings = () => {
                     ))}
 
 
-                    <div className="space-y-2 w-1/2">
-                      <Label>Year Business Started</Label>
-                      <Input
-                        type="number"
-                        value={form.business_started_year ?? ""}
-                        onChange={(e) => setForm({ ...form, business_started_year: e.target.value ? parseInt(e.target.value, 10) : null })}
-                        placeholder="e.g. 2008"
-                      />
-                    </div>
-
                   </div>
                 )}
 
