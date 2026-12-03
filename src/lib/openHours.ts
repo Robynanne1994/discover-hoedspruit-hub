@@ -206,3 +206,18 @@ export async function withHoursColumns<T>(run: (hoursColumns: string) => Promise
     return await run(LEGACY_HOURS_COLUMNS);
   }
 }
+
+/**
+ * How a schedule's name reads in the pills row on a listing's Hours tab:
+ * capitalised, never shouting. A label stored in all caps ("RESTAURANT") is
+ * softened to a single leading capital; anything already typed in mixed case
+ * ("Kitchen & Bar") is left exactly as it was written.
+ */
+export const schedulePillLabel = (label: string | null | undefined): string => {
+  const text = (label ?? "").trim();
+  if (!text) return "";
+  const letters = text.replace(/[^A-Za-z]/g, "");
+  const flattened = letters === letters.toUpperCase();
+  const body = flattened ? text.toLowerCase() : text;
+  return body.charAt(0).toUpperCase() + body.slice(1);
+};

@@ -11,6 +11,7 @@ import {
   isAnyOpenNow,
   isOpenNow,
   parseAdditionalHours,
+  schedulePillLabel,
 } from "./openHours";
 
 // Sleepers: the kitchen shuts at 21:00, the bar carries on to midnight. Stating
@@ -148,5 +149,13 @@ describe("withHoursColumns", () => {
     expect(isMissingHoursColumn({ message: "Could not find the 'opening_hours_label' column of 'listings' in the schema cache" })).toBe(true);
     expect(isMissingHoursColumn({ message: "permission denied for table listings" })).toBe(false);
     expect(isMissingHoursColumn(null)).toBe(false);
+  });
+
+  it("capitalises a schedule name for the pills row instead of shouting it", () => {
+    expect(schedulePillLabel("RESTAURANT")).toBe("Restaurant");
+    expect(schedulePillLabel("BREAKFAST & BRUNCH")).toBe("Breakfast & brunch");
+    expect(schedulePillLabel("Kitchen & Bar")).toBe("Kitchen & Bar");
+    expect(schedulePillLabel("  garden  ")).toBe("Garden");
+    expect(schedulePillLabel(null)).toBe("");
   });
 });

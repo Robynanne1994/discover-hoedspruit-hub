@@ -27,7 +27,7 @@ import BottomNav from "@/components/BottomNav";
 import ImageLightbox from "@/components/ImageLightbox";
 import { toast } from "sonner";
 import { getWeekPublicHolidays, getSADate } from "@/lib/southAfricaHolidays";
-import { getHoursSchedules, DEFAULT_HOURS_LABEL, formatClock12, type HoursSchedule } from "@/lib/openHours";
+import { getHoursSchedules, DEFAULT_HOURS_LABEL, formatClock12, schedulePillLabel, type HoursSchedule } from "@/lib/openHours";
 import { sanitizeDashes } from "@/lib/sanitizeListing";
 import { formatSAPhone } from "@/lib/formatPhone";
 import { collectContacts, isUsableSocialLink, isUsableWebsite, websiteHref, websiteKind } from "@/lib/contacts";
@@ -1250,7 +1250,7 @@ const ListingDetail = () => {
                   style={{
                     flexShrink: 0,
                     display: "inline-flex", alignItems: "center", gap: 7,
-                    padding: "8px 14px",
+                    padding: "5px 12px",
                     borderRadius: 999,
                     // An unselected pill needs a visible edge to invite the tap,
                     // so it carries the brown hairline rather than the pale card
@@ -1260,17 +1260,15 @@ const ListingDetail = () => {
                     color: selected ? "#fff" : C.heading,
                     fontFamily: FONT,
                     fontSize: 12,
-                    fontWeight: 500,
-                    letterSpacing: "0.08em",
-                    textTransform: "uppercase",
+                    fontWeight: 600,
+                    letterSpacing: "0.02em",
                     cursor: "pointer",
                   }}
                 >
-                  {sched.label}
-                  {/* The dot rides above the pill's centre: centring it on the
-                      line box leaves it under the middle of the capitals,
-                      because the line box keeps descender space below the
-                      baseline. */}
+                  {/* The dot leads the label so the state reads before the name.
+                      It rides above the pill's centre: centring it on the line
+                      box leaves it under the middle of the capitals, because the
+                      line box keeps descender space below the baseline. */}
                   <span style={{
                     width: 6, height: 6, borderRadius: "50%", flexShrink: 0,
                     transform: "translateY(-1.5px)",
@@ -1278,6 +1276,7 @@ const ListingDetail = () => {
                       ? (selected ? "#7BC48C" : C.open)
                       : (selected ? "#E0A78F" : C.closed),
                   }} />
+                  {schedulePillLabel(sched.label)}
                 </button>
               );
             })}
