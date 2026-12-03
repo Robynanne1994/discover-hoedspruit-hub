@@ -54,9 +54,9 @@ export function notifDestination(n: { id: string; kind: string; title: string; l
 export function notifSubtitle(n: { kind: string; title: string; body: string | null; ref_ids?: string[] | null }): string | null {
   const many = new Set(n.ref_ids ?? []).size > 1 || isGrouped(n.title);
   if (!many) return n.body;
-  if (n.kind === "listing_new") return "Tap to view all listings";
-  if (n.kind === "special_new") return "Tap to view all specials";
-  if (n.kind === "event_new") return "Tap to view all events";
+  if (n.kind === "listing_new") return "Tap to view all new listings";
+  if (n.kind === "special_new") return "Tap to view all new specials";
+  if (n.kind === "event_new") return "Tap to view all new events";
   return n.body;
 }
 

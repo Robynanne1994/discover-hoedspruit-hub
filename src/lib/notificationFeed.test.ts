@@ -59,9 +59,9 @@ describe("notificationFeed", () => {
     expect(notifDisplayTitle("Vodacom Shop")).toBe("Vodacom Shop");
   });
   it("says what a grouped alert opens, in place of the saved body", () => {
-    expect(notifSubtitle({ kind: "listing_new", title: "Rewild & 1 other", body: "Saved body", ref_ids: ["a", "b"] })).toBe("Tap to view all listings");
-    expect(notifSubtitle({ kind: "special_new", title: "Flash Sale & 2 others", body: "Saved body", ref_ids: ["a"] })).toBe("Tap to view all specials");
-    expect(notifSubtitle({ kind: "event_new", title: "Fun Run", body: "Saved body", ref_ids: ["a", "b"] })).toBe("Tap to view all events");
+    expect(notifSubtitle({ kind: "listing_new", title: "Rewild & 1 other", body: "Saved body", ref_ids: ["a", "b"] })).toBe("Tap to view all new listings");
+    expect(notifSubtitle({ kind: "special_new", title: "Flash Sale & 2 others", body: "Saved body", ref_ids: ["a"] })).toBe("Tap to view all new specials");
+    expect(notifSubtitle({ kind: "event_new", title: "Fun Run", body: "Saved body", ref_ids: ["a", "b"] })).toBe("Tap to view all new events");
   });
   it("keeps the saved body for a single-item alert", () => {
     expect(notifSubtitle({ kind: "listing_new", title: "Rewild", body: "Hoedspruit", ref_ids: ["a"] })).toBe("Hoedspruit");
