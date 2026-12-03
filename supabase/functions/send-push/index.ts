@@ -89,7 +89,11 @@ Deno.serve(async (req) => {
     }
     const { title, subtitle, body } = pushNotificationContent({ ...notif, itemTitle });
     const data = {
-      link: notif.link ?? "",
+      // Phone builds older than the grouped list pages 404 on
+      // /my-notifications/<type>/<id>, so they get the notifications list;
+      // newer builds read group_link and open the grouped page.
+      link: /^\/my-notifications\/(listings|events|specials)\//.test(notif.link ?? "") ? "/my-notifications" : (notif.link ?? ""),
+      group_link: notif.link ?? "",
       notification_id: String(notif.id),
       kind: notif.kind ?? "",
     };

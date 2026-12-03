@@ -50,7 +50,8 @@ export async function initNativePush(navigate: NavigateFn): Promise<void> {
 
     // User tapped the notification (app was backgrounded / closed) -> deep link.
     await PushNotifications.addListener("pushNotificationActionPerformed", (action) => {
-      const link = (action?.notification?.data as any)?.link;
+      const d = (action?.notification?.data as any) ?? {};
+      const link = d.group_link || d.link;
       if (link) navigate(String(link));
     });
 

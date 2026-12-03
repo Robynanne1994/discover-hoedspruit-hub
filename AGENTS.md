@@ -69,3 +69,4 @@
 - Specials link/booking pairs and the Done rule: specialLinks.
 - Saved past/expired 3-month window: savedPastWindow.
 - Saved deal card's foot strip: specialSavedBar, in the channel cards' olive ink.
+- Push: grouped pages go in group_link, link stays /my-notifications (old builds lack those routes).
