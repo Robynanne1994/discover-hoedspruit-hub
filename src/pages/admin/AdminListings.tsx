@@ -2279,7 +2279,7 @@ const AdminListings = () => {
                             Add
                           </Button>
                         </div>
-                        <p className="text-[11px] text-muted-foreground mt-1">Custom types you add here are saved and available for all future Weddings & Events listings.</p>
+                        <p className="text-[11px] text-muted-foreground mt-1"></p>
                       </div>
                     </div>
                   );
