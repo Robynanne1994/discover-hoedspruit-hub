@@ -165,6 +165,7 @@ const AdminListings = () => {
   const [selectedSubSubIds, setSelectedSubSubIds] = useState<string[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
   const [customRowsVisible, setCustomRowsVisible] = useState(0);
+  const [appsOpen, setAppsOpen] = useState(false);
   const longDescRef = useRef<HTMLTextAreaElement>(null);
   const [newCatName, setNewCatName] = useState("");
   const [showNewCat, setShowNewCat] = useState(false);
@@ -781,7 +782,7 @@ const AdminListings = () => {
     onError: (e) => toast.error(e.message),
   });
 
-  const resetForm = () => { setForm(emptyForm); setEditing(null); setSelectedCatIds([]); setCatCardLabels({}); setSelectedSubIds([]); setSelectedSubSubIds([]); setCustomRowsVisible(0); setOpen(false); };
+  const resetForm = () => { setForm(emptyForm); setEditing(null); setSelectedCatIds([]); setCatCardLabels({}); setSelectedSubIds([]); setSelectedSubSubIds([]); setCustomRowsVisible(0); setAppsOpen(false); setOpen(false); };
 
   /**
    * Close without saving — the same path the dialog's own dismiss takes, so a
@@ -963,6 +964,8 @@ const AdminListings = () => {
     });
     const populatedCustom = [1, 2, 3].filter((n) => ((l as any)[`custom_title_${n}`] || (l as any)[`custom_text_${n}`])).length;
     setCustomRowsVisible(populatedCustom);
+    const appLinks: string[] = ((l as any).app_links ?? []) as string[];
+    setAppsOpen(Boolean((l as any).app_name?.trim()) || appLinks.some((u) => Boolean(u?.trim())));
     setOpen(true);
   };
 
@@ -1494,14 +1497,22 @@ const AdminListings = () => {
                   />
                 </div>
                 <p className="mb-3 text-xl font-bold border-2 border-primary-hover text-center bg-primary text-primary-foreground">Apps</p>
-                <div className={ADMIN_FIELD_GRID}>
-                  <div><Label>App Name</Label><Input value={form.app_name} onChange={(e) => setForm({ ...form, app_name: e.target.value })} placeholder="e.g. Bootleggers" /></div>
-                  <div className="space-y-2">
-                    <div><Label>iOS / Apple</Label><Input value={form.app_ios} onChange={(e) => setForm({ ...form, app_ios: e.target.value })} placeholder="https://apps.apple.com/..." /></div>
-                    <div><Label>Android / Google Play</Label><Input value={form.app_android} onChange={(e) => setForm({ ...form, app_android: e.target.value })} placeholder="https://play.google.com/..." /></div>
-                    <div><Label>Huawei / AppGallery</Label><Input value={form.app_huawei} onChange={(e) => setForm({ ...form, app_huawei: e.target.value })} placeholder="https://appgallery.huawei.com/..." /></div>
+                {appsOpen ? (
+                  <div className={ADMIN_FIELD_GRID}>
+                    <div><Label>App Name</Label><Input value={form.app_name} onChange={(e) => setForm({ ...form, app_name: e.target.value })} placeholder="e.g. Bootleggers" /></div>
+                    <div className="space-y-2">
+                      <div><Label>iOS / Apple</Label><Input value={form.app_ios} onChange={(e) => setForm({ ...form, app_ios: e.target.value })} placeholder="https://apps.apple.com/..." /></div>
+                      <div><Label>Android / Google Play</Label><Input value={form.app_android} onChange={(e) => setForm({ ...form, app_android: e.target.value })} placeholder="https://play.google.com/..." /></div>
+                      <div><Label>Huawei / AppGallery</Label><Input value={form.app_huawei} onChange={(e) => setForm({ ...form, app_huawei: e.target.value })} placeholder="https://appgallery.huawei.com/..." /></div>
+                    </div>
                   </div>
-                </div>
+                ) : (
+                  <div className="mb-3">
+                    <Button type="button" className="h-7 px-2.5 text-xs gap-1" onClick={() => setAppsOpen(true)}>
+                      <Plus className="h-3.5 w-3.5" /> Add
+                    </Button>
+                  </div>
+                )}
                 {isRestaurantType && (
                   <>
                     <p className="mb-3 text-xl font-bold border-2 border-primary-hover text-center bg-primary text-primary-foreground">Menus</p>
