@@ -1468,6 +1468,7 @@ export type Database = {
           email_label: string | null
           emergency_24hr: boolean | null
           event_types: string[]
+          exclusive_use: boolean | null
           facebook: string | null
           first_live_at: string | null
           foods: string[]
@@ -1552,6 +1553,7 @@ export type Database = {
           saved_image_url: string | null
           search_image_url: string | null
           seating: string[] | null
+          self_catering: string | null
           service_type: string[] | null
           services_offered: string[] | null
           shop_type: string | null
@@ -1639,6 +1641,7 @@ export type Database = {
           email_label?: string | null
           emergency_24hr?: boolean | null
           event_types?: string[]
+          exclusive_use?: boolean | null
           facebook?: string | null
           first_live_at?: string | null
           foods?: string[]
@@ -1723,6 +1726,7 @@ export type Database = {
           saved_image_url?: string | null
           search_image_url?: string | null
           seating?: string[] | null
+          self_catering?: string | null
           service_type?: string[] | null
           services_offered?: string[] | null
           shop_type?: string | null
@@ -1809,6 +1813,7 @@ export type Database = {
           email_label?: string | null
           emergency_24hr?: boolean | null
           event_types?: string[]
+          exclusive_use?: boolean | null
           facebook?: string | null
           first_live_at?: string | null
           foods?: string[]
@@ -1893,6 +1898,7 @@ export type Database = {
           saved_image_url?: string | null
           search_image_url?: string | null
           seating?: string[] | null
+          self_catering?: string | null
           service_type?: string[] | null
           services_offered?: string[] | null
           shop_type?: string | null

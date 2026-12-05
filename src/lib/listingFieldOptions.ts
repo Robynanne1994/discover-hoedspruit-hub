@@ -80,6 +80,8 @@ const FIELD_REFERENCE_OVERRIDES: Record<string, string> = {
   amenities: "pipe-separated free text, e.g. Pool | Wi-Fi | Air-con",
   sleeps: "integer total adult guest capacity",
   min_nights: "integer, minimum number of nights per stay",
+  exclusive_use: "TRUE or FALSE (leave blank for unknown)",
+  self_catering: "TRUE, FALSE or BOTH (leave blank for unknown)",
   rooms_count: "integer",
   avg_price_per_person_per_night: "text, e.g. R1 200",
   avg_price_per_couple_per_night: "text, e.g. R2 400",

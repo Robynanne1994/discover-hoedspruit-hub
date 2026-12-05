@@ -260,6 +260,13 @@
       "when": 1796220051638,
       "tag": "0036_listing_menus",
       "breakpoints": true
+    },
+    {
+      "idx": 37,
+      "version": "7",
+      "when": 1796472015863,
+      "tag": "0037_accommodation_exclusive_use_and_self_catering",
+      "breakpoints": true
     }
   ]
 }

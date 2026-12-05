@@ -36,3 +36,22 @@ export function accommodationPriceForExport(value: unknown): string {
   const digits = raw.replace(/[^0-9]/g, "");
   return digits || raw;
 }
+
+export type SelfCateringValue = "TRUE" | "FALSE" | "BOTH";
+
+/** Canonical values shared by the accommodation sheet, editor and filters. */
+export function normalizeSelfCatering(value: unknown): SelfCateringValue | null {
+  if (value === null || value === undefined) return null;
+  const key = String(value).trim().toUpperCase();
+  return key === "TRUE" || key === "FALSE" || key === "BOTH" ? key : null;
+}
+
+export function selfCateringForExport(value: unknown): string {
+  return normalizeSelfCatering(value) ?? "";
+}
+
+/** These classifications now have dedicated fields and must not be recreated. */
+export function isRetiredAccommodationSubcategory(categoryTitle: string | null, value: unknown): boolean {
+  return categoryTitle?.trim().toLowerCase() === "accommodation"
+    && ["exclusive use", "self-catering"].includes(String(value ?? "").trim().toLowerCase());
+}

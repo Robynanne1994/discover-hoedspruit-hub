@@ -1,0 +1,34 @@
+import { normalizeSelfCatering } from "./accommodationCsv";
+
+export type AccommodationFoodDrinkKey = "self_catering" | "has_bar" | "has_restaurant";
+
+export const ACCOMMODATION_FOOD_DRINK_OPTIONS: { key: AccommodationFoodDrinkKey; label: string }[] = [
+  { key: "self_catering", label: "Self-Catering" },
+  { key: "has_bar", label: "Has Bar" },
+  { key: "has_restaurant", label: "Has Restaurant" },
+];
+
+export type AccommodationFoodDrinkListing = {
+  self_catering?: unknown;
+  has_bar?: boolean | null;
+  has_restaurant?: boolean | null;
+};
+
+export function matchesAccommodationFoodDrink(
+  listing: AccommodationFoodDrinkListing,
+  key: AccommodationFoodDrinkKey,
+): boolean {
+  if (key === "self_catering") {
+    const value = normalizeSelfCatering(listing.self_catering);
+    return value === "TRUE" || value === "BOTH";
+  }
+  return listing[key] === true;
+}
+
+/** Food & Drinks choices are any-of; an empty selection is the All choice. */
+export function matchesAccommodationFoodDrinks(
+  listing: AccommodationFoodDrinkListing,
+  selected: AccommodationFoodDrinkKey[],
+): boolean {
+  return selected.length === 0 || selected.some((key) => matchesAccommodationFoodDrink(listing, key));
+}

@@ -36,10 +36,10 @@ describe("universal vs category CSV columns", () => {
   it("retires plant_types from Home & Garden imports, exports and references", () => {
     expect(getCSVHeadersForCategory("Home & Garden")).toEqual([
       "title", "card_primary_subcategory", "subcategories",
-      "services_offered", "business_started_year",
+      "services_offered",
     ]);
     expect(getCategorySpecificFields("Home & Garden")).toEqual([
-      "services_offered", "business_started_year",
+      "services_offered",
     ]);
     expect(LISTING_FIELD_SPECS).not.toHaveProperty("plant_types");
     expect(getUniversalDbFields()).not.toContain("plant_types");
@@ -110,6 +110,20 @@ describe("universal vs category CSV columns", () => {
   it("leaves amenities off the Accommodation sheet — each amenity has its own column", () => {
     expect(getCSVHeadersForCategory("Accommodation")).not.toContain("amenities");
     expect(getUniversalCSVHeaders()).not.toContain("amenities");
+  });
+
+  it("puts exclusive_use and self_catering immediately after min_nights on the Accommodation sheet", () => {
+    const headers = getCSVHeadersForCategory("Accommodation");
+    const minNights = headers.indexOf("min_nights");
+    expect(headers.slice(minNights, minNights + 3)).toEqual([
+      "min_nights", "exclusive_use", "self_catering",
+    ]);
+    expect(LISTING_FIELD_SPECS.exclusive_use.type).toBe("bool");
+    expect(LISTING_FIELD_SPECS.self_catering.type).toBe("str");
+    expect(getFieldReference("exclusive_use")).toContain("TRUE or FALSE");
+    expect(getFieldReference("self_catering")).toContain("TRUE, FALSE or BOTH");
+    expect(getUniversalCSVHeaders()).not.toContain("exclusive_use");
+    expect(getUniversalCSVHeaders()).not.toContain("self_catering");
   });
 });
 

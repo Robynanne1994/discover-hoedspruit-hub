@@ -33,6 +33,9 @@ import {
   accommodationPriceForExport,
   formatAccommodationPrice,
   normalizeAccommodationPriceRange,
+  normalizeSelfCatering,
+  selfCateringForExport,
+  isRetiredAccommodationSubcategory,
 } from "@/lib/accommodationCsv";
 import { parseAdditionalHours } from "@/lib/openHours";
 import { activeCsvPatch } from "@/lib/contentActive";
@@ -635,7 +638,17 @@ const AdminImport = () => {
         // universal sheet has no category to scope them to, so it doesn't ask.
         const subNames = isAllCategories || isBlankPlaceholder(row[CATEGORY_SUBCATEGORY_FIELD])
           ? []
-          : row[CATEGORY_SUBCATEGORY_FIELD].split("|").map((s) => s.trim()).filter((s) => s && !isBlankPlaceholder(s));
+          : row[CATEGORY_SUBCATEGORY_FIELD]
+              .split("|")
+              .map((s) => s.trim())
+              .filter((s) => s && !isBlankPlaceholder(s))
+              .filter((s) => {
+                if (!isRetiredAccommodationSubcategory(selectedCategoryTitle, s)) return true;
+                results.errors.push(
+                  `Row ${i + 2}: "${s}" is no longer an Accommodation subcategory. Use the ${s === "Exclusive Use" ? "exclusive_use" : "self_catering"} column instead; the old subcategory was not recreated`,
+                );
+                return false;
+              });
         // Blank on update means "keep this category's subcategories", matching
         // every other column; "-" clears them (an empty list that still syncs).
         const subsProvided = !isAllCategories && (
@@ -826,6 +839,15 @@ const AdminImport = () => {
             }
             if (fieldName === "km_from_town") {
               payloadRecord[fieldName] = normalizeKm(parsed.value);
+            } else if (fieldName === "self_catering" && isAccommodation) {
+              const selfCatering = normalizeSelfCatering(parsed.value);
+              if (parsed.value !== null && selfCatering === null) {
+                results.errors.push(
+                  `Row ${i + 2}: self_catering must be TRUE, FALSE or BOTH. Left unchanged`,
+                );
+                continue;
+              }
+              payloadRecord[fieldName] = selfCatering;
             } else if (fieldName === "price_range" && isAccommodation) {
               const priceRange = normalizeAccommodationPriceRange(parsed.value);
               if (parsed.value !== null && priceRange === null) {
@@ -1369,6 +1391,7 @@ const AdminImport = () => {
         if (isContactLabelColumn(h)) continue;
         if (h === "opening_hours" || h === "additional_hours") { fieldMap[h] = hoursCellsForExport(lr)[h]; continue; }
         if (h === "avg_price_per_person_per_night" || h === "avg_price_per_couple_per_night") { fieldMap[h] = accommodationPriceForExport(lr[h]); continue; }
+        if (h === "self_catering") { fieldMap[h] = selfCateringForExport(lr[h]); continue; }
         const spec = (LISTING_FIELD_SPECS as Record<string, { type: FieldType } | undefined>)[h];
         if (!spec) { fieldMap[h] = ""; continue; }
         fieldMap[h] = serializeField(lr[h], spec.type);

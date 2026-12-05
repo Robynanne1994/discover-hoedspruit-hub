@@ -34,6 +34,12 @@ import { categoryClearAllVisible, pillToggle } from "@/lib/filterPill";
 import { useFilterBarReset } from "@/hooks/useFilterBarReset";
 import { PILL_ICON_SIZE, PILL_ICON_NUDGE, PILL_BADGE_SIZE, PILL_BADGE_NUDGE } from "@/lib/pillIcon";
 import { NOHEMI, tab as tabStyle } from "@/lib/type";
+import {
+  ACCOMMODATION_FOOD_DRINK_OPTIONS,
+  matchesAccommodationFoodDrink,
+  matchesAccommodationFoodDrinks,
+  type AccommodationFoodDrinkKey,
+} from "@/lib/accommodationFilters";
 const PILL_HEIGHT = 29;
 
 
@@ -48,8 +54,6 @@ const ACCOM_AMENITY_OPTIONS: { key: string; label: string }[] = [
   { key: "breakfast_included", label: "Free Breakfast" },
   { key: "has_aircon", label: "Aircon" },
   { key: "has_swimming_pool", label: "Swimming Pool" },
-  { key: "has_restaurant", label: "Restaurant" },
-  { key: "has_bar", label: "Bar" },
   { key: "has_room_service", label: "Room Service" },
   { key: "has_spa", label: "Spa" },
   { key: "has_fitness_centre", label: "Fitness Centre" },
@@ -58,6 +62,7 @@ const ACCOM_AMENITY_OPTIONS: { key: string; label: string }[] = [
   { key: "has_secure_parking", label: "Secure Parking" },
   { key: "child_friendly", label: "Child-Friendly" },
   { key: "pets_allowed", label: "Pet-Friendly" },
+  { key: "exclusive_use", label: "Exclusive Use" },
 ];
 
 // Restaurant boolean facets. Each is a boolean column on `listings`; only the
@@ -244,7 +249,7 @@ const CategoryPage = () => {
   const [sortBy, setSortBy] = useState<SortKey>(persisted?.sortBy ?? "default");
   const [search, setSearch] = useState<string>(persisted?.search ?? "");
   const [openSection, setOpenSection] = useState<
-    "sort" | "subcategory" | "cuisine" | "vibe" | "meal" | "seating" | "list" | "amenities" | "proptype" | "minstay" | "grading" | "accomamen" | "kids" | "drinks" | "foods" | "servicetype" | "access" | "shoptype" | "pricerange" | "shopservices" | "prodcat" | null
+    "sort" | "subcategory" | "cuisine" | "vibe" | "meal" | "seating" | "list" | "amenities" | "proptype" | "minstay" | "grading" | "accomamen" | "fooddrinks" | "kids" | "drinks" | "foods" | "servicetype" | "access" | "shoptype" | "pricerange" | "shopservices" | "prodcat" | null
   >(null);
 
 
@@ -272,6 +277,7 @@ const CategoryPage = () => {
   const [filterMinNights, setFilterMinNights] = useState<number[]>(persisted?.filterMinNights ?? []);
   const [filterGrading, setFilterGrading] = useState<number[]>(persisted?.filterGrading ?? []);
   const [filterAccomAmenities, setFilterAccomAmenities] = useState<string[]>(persisted?.filterAccomAmenities ?? []);
+  const [filterFoodDrinks, setFilterFoodDrinks] = useState<AccommodationFoodDrinkKey[]>(persisted?.filterFoodDrinks ?? []);
   // Shopping-only filters
   const [filterShopTypes, setFilterShopTypes] = useState<string[]>(persisted?.filterShopTypes ?? []);
   const [filterPriceRanges, setFilterPriceRanges] = useState<string[]>(persisted?.filterPriceRanges ?? []);
@@ -290,7 +296,7 @@ const CategoryPage = () => {
           filterChildFriendly, filterPetFriendly, filterWheelchair, filterWifi,
           hoursFilter, filterSaved, filterBeenTo,
           filterMaxKm,
-          filterPropertyTypes, filterMinNights, filterGrading, filterAccomAmenities,
+          filterPropertyTypes, filterMinNights, filterGrading, filterAccomAmenities, filterFoodDrinks,
           filterFoods, filterServiceType, filterKids, filterDrinks, filterAccessibility,
           filterShopTypes, filterPriceRanges, filterShopServices, filterProductCategories,
         },
@@ -302,7 +308,7 @@ const CategoryPage = () => {
     filterCuisine, filterVibe, filterMeal, filterSeating,
     filterChildFriendly, filterPetFriendly, filterWheelchair, filterWifi,
     hoursFilter, filterSaved, filterBeenTo, filterMaxKm,
-    filterPropertyTypes, filterMinNights, filterGrading, filterAccomAmenities,
+    filterPropertyTypes, filterMinNights, filterGrading, filterAccomAmenities, filterFoodDrinks,
     filterFoods, filterServiceType, filterKids, filterDrinks, filterAccessibility,
     filterShopTypes, filterPriceRanges, filterShopServices, filterProductCategories,
   ]);
@@ -673,6 +679,7 @@ const CategoryPage = () => {
     filterMinNights.length > 0 ? 1 : 0,
     filterGrading.length > 0 ? 1 : 0,
     filterAccomAmenities.length > 0 ? 1 : 0,
+    filterFoodDrinks.length > 0 ? 1 : 0,
     filterFoods.length > 0 ? 1 : 0,
     filterServiceType.length > 0 ? 1 : 0,
     filterKids.length > 0 ? 1 : 0,
@@ -707,6 +714,7 @@ const CategoryPage = () => {
     setFilterMinNights([]);
     setFilterGrading([]);
     setFilterAccomAmenities([]);
+    setFilterFoodDrinks([]);
     setFilterFoods([]);
     setFilterServiceType([]);
     setFilterKids([]);
@@ -720,7 +728,7 @@ const CategoryPage = () => {
   };
 
 
-  const toggleArrayFilter = (arr: string[], val: string, setter: (v: string[]) => void) => {
+  const toggleArrayFilter = <T,>(arr: T[], val: T, setter: (v: T[]) => void) => {
     setter(arr.includes(val) ? arr.filter((v) => v !== val) : [...arr, val]);
   };
 
@@ -782,6 +790,7 @@ const CategoryPage = () => {
     if (skip !== "product_categories" && filterProductCategories.length > 0 && !anyOf(l.primary_product_categories, filterProductCategories)) return false;
     if (filterShopServices.length > 0 && !filterShopServices.every((k) => l[k] === true)) return false;
     if (filterAccomAmenities.length > 0 && !filterAccomAmenities.every((k) => l[k] === true)) return false;
+    if (skip !== "food_drinks" && !matchesAccommodationFoodDrinks(l, filterFoodDrinks)) return false;
     return true;
   };
   const poolFor = (skip?: string): any[] => (listings || []).filter((l: any) => passesFilters(l, skip));
@@ -911,6 +920,11 @@ const CategoryPage = () => {
   })();
 
   const accomAmenityOptions = isAccom && listings ? boolOptions(ACCOM_AMENITY_OPTIONS, filterAccomAmenities) : [];
+  const foodDrinkPool = isAccom ? poolFor("food_drinks") : [];
+  const foodDrinkOptions = ACCOMMODATION_FOOD_DRINK_OPTIONS.map((option) => ({
+    ...option,
+    count: foodDrinkPool.filter((listing) => matchesAccommodationFoodDrink(listing, option.key)).length,
+  }));
 
   // Shopping facets, derived from the listings so new values appear on their own.
   const shopTypeOptions = isShopping ? scalarOptions("shop_type", filterShopTypes, (k) => k) : [];
@@ -1006,7 +1020,7 @@ const CategoryPage = () => {
     }
     return pinFeatured(result);
 
-  }, [listings, filterCuisine, filterVibe, filterMeal, filterSeating, filterFoods, filterServiceType, filterKids, filterDrinks, filterAccessibility, filterChildFriendly, filterPetFriendly, filterWheelchair, filterWifi, hoursFilter, filterSaved, filterBeenTo, filterMaxKm, filterPropertyTypes, filterMinNights, filterGrading, filterAccomAmenities, filterShopTypes, filterPriceRanges, filterShopServices, filterProductCategories, savedIds, beenIds, sortBy, search, categoryRatingMean]);
+  }, [listings, filterCuisine, filterVibe, filterMeal, filterSeating, filterFoods, filterServiceType, filterKids, filterDrinks, filterAccessibility, filterChildFriendly, filterPetFriendly, filterWheelchair, filterWifi, hoursFilter, filterSaved, filterBeenTo, filterMaxKm, filterPropertyTypes, filterMinNights, filterGrading, filterAccomAmenities, filterFoodDrinks, filterShopTypes, filterPriceRanges, filterShopServices, filterProductCategories, savedIds, beenIds, sortBy, search, categoryRatingMean]);
 
   const totalCount = listings?.length ?? 0;
   // The count only appears once the listings have actually arrived — a header
@@ -1209,6 +1223,10 @@ const CategoryPage = () => {
           ...filterAccomAmenities.map((k) => ({
             label: ACCOM_AMENITY_OPTIONS.find((o) => o.key === k)?.label ?? k,
             onRemove: () => setFilterAccomAmenities(filterAccomAmenities.filter((x) => x !== k)),
+          })),
+          ...filterFoodDrinks.map((key) => ({
+            label: ACCOMMODATION_FOOD_DRINK_OPTIONS.find((option) => option.key === key)?.label ?? key,
+            onRemove: () => setFilterFoodDrinks(filterFoodDrinks.filter((selected) => selected !== key)),
           })),
           ...filterShopTypes.map((t) => ({
             label: shopTypeOptions.find((o) => o.value === t)?.plain ?? t,
@@ -1687,6 +1705,32 @@ const CategoryPage = () => {
           </RefineSection>
         )}
 
+
+        {isAccom && (
+          <RefineSection
+            label="Food & Drinks"
+            onClear={filterFoodDrinks.length > 0 ? () => setFilterFoodDrinks([]) : undefined}
+            summary={filterFoodDrinks.length > 0 ? `${filterFoodDrinks.length} selected` : undefined}
+            open={openSection === "fooddrinks"}
+            onToggle={() => setOpenSection(openSection === "fooddrinks" ? null : "fooddrinks")}
+          >
+            <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+              <RefineChip
+                label={`All (${foodDrinkPool.length})`}
+                active={filterFoodDrinks.length === 0}
+                onClick={() => setFilterFoodDrinks([])}
+              />
+              {foodDrinkOptions.map((option) => (
+                <RefineChip
+                  key={option.key}
+                  label={`${option.label} (${option.count})`}
+                  active={filterFoodDrinks.includes(option.key)}
+                  onClick={() => toggleArrayFilter(filterFoodDrinks, option.key, setFilterFoodDrinks)}
+                />
+              ))}
+            </div>
+          </RefineSection>
+        )}
 
         {isShopping && shopTypeOptions.length > 0 && (
           <RefineSection

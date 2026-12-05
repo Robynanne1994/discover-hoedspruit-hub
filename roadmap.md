@@ -4,6 +4,7 @@
 (none)
 
 ## Done
+- Accommodation: Exclusive Use and Self-Catering moved from subcategories into dedicated fields after min_nights on the category sheet. Existing tags migrated (16 Exclusive Use, 35 Self-Catering), old CSV subcategories cannot recreate them, and the editor supports yes/no plus TRUE/FALSE/BOTH. Amenities now includes Exclusive Use; Food & Drinks has counted All, Self-Catering, Has Bar and Has Restaurant options with refinement-aware counts. Thirty-one tests passed; live individual/combined filters, phone editor layout, real export, CSV import/save/reopen and temporary-data cleanup passed.
 - Admin Upcoming Events table: drafts (not yet active) sit on top newest-added first, then live events soonest date first with undated recurring events last. Six ordering tests and a signed-in check passed with a temporary draft added and removed.
 - Event Hosts: CSV download, template and confirmed upload added with ID-first/name matching and no deletion of omitted hosts. Eighteen tests passed; signed-in create/update/reload/export and desktop/mobile checks passed, temporary host removed and all 25 original hosts unchanged.
 - Listing contacts: primary and added email, phone and WhatsApp rows have bin controls; value and label removals save together, including the final remaining contact. Four component tests and a signed-in create/save/remove/reopen check passed; the temporary listing was deleted.
