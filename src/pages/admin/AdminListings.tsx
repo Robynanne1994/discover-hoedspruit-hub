@@ -2010,19 +2010,7 @@ const AdminListings = () => {
 
                     <div className={ADMIN_TOGGLE_GRID}>
                       {[
-                        { label: "Restaurant", key: "has_restaurant" as const },
-                        { label: "Bar", key: "has_bar" as const },
-                        { label: "Room Service", key: "has_room_service" as const },
-                        { label: "Breakfast", key: "has_breakfast" as const },
-                      ].map(({ label, key }) => (
-                        <TriStateToggle key={key} label={label} value={form[key] as boolean | null} onChange={(v) => setForm({ ...form, [key]: v })} />
-                      ))}
-
-                      {form.has_breakfast === true && (
-                        <TriStateToggle label="Breakfast Included" value={form.breakfast_included} onChange={(v) => setForm({ ...form, breakfast_included: v })} />
-                      )}
-
-                      {[
+                        { label: "Exclusive Use", key: "exclusive_use" as const },
                         { label: "Swimming Pool", key: "has_swimming_pool" as const },
                         { label: "Laundry Service", key: "has_laundry" as const },
                         { label: "Child Friendly", key: "child_friendly" as const },
@@ -2040,19 +2028,24 @@ const AdminListings = () => {
                       ))}
                     </div>
 
-                    <div className={ADMIN_FIELD_GRID}>
-                      <TriStateToggle
-                        label="Exclusive Use"
-                        value={form.exclusive_use}
-                        onChange={(v) => setForm({ ...form, exclusive_use: v })}
-                      />
-                      <div className="space-y-1.5">
+                    <p className="mb-3 text-xl font-bold border-2 border-primary-hover text-center bg-primary text-primary-foreground">Food and Drinks</p>
+                    <div className={ADMIN_TOGGLE_GRID}>
+                      {[
+                        { label: "Restaurant", key: "has_restaurant" as const },
+                        { label: "Bar", key: "has_bar" as const },
+                        { label: "Room Service", key: "has_room_service" as const },
+                        { label: "Breakfast", key: "has_breakfast" as const },
+                        { label: "Free Breakfast", key: "breakfast_included" as const },
+                      ].map(({ label, key }) => (
+                        <TriStateToggle key={key} label={label} value={form[key]} onChange={(v) => setForm({ ...form, [key]: v })} />
+                      ))}
+                      <div className="flex items-center justify-between gap-3">
                         <Label>Self-Catering</Label>
                         <Select
                           value={form.self_catering || "__none__"}
                           onValueChange={(v) => setForm({ ...form, self_catering: v === "__none__" ? "" : v })}
                         >
-                          <SelectTrigger><SelectValue placeholder="Not set" /></SelectTrigger>
+                          <SelectTrigger className="w-36 shrink-0"><SelectValue placeholder="Not set" /></SelectTrigger>
                           <SelectContent>
                             <SelectItem value="__none__">Not Set</SelectItem>
                             <SelectItem value="TRUE">TRUE</SelectItem>
