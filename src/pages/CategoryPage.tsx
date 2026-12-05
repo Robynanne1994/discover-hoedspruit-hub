@@ -935,6 +935,8 @@ const CategoryPage = () => {
             return rank(x.value) - rank(y.value) || x.plain.localeCompare(y.plain);
           })
       : [];
+  // "Any" for Price Range: every listing that survives the other filters, whatever its price band.
+  const priceRangePool = (isShopping || isAccom) ? poolFor("price_range") : [];
   const productCategoryOptions = (() => {
     if (!isShopping || !listings) return [];
     // Filter-only field: the displayed `product_categories` never contribute.
@@ -1758,6 +1760,13 @@ const CategoryPage = () => {
             onToggle={() => setOpenSection(openSection === "pricerange" ? null : "pricerange")}
           >
             <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+              {isShopping && (
+                <RefineChip
+                  label={withCount("Any", priceRangePool.length)}
+                  active={filterPriceRanges.length === 0}
+                  onClick={() => setFilterPriceRanges([])}
+                />
+              )}
               {priceRangeOptions.map((t) => (
                 <RefineChip
                   key={t.value}
