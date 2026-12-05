@@ -6,9 +6,9 @@ import {
 } from "./accommodationFilters";
 
 describe("accommodation Food & Drinks filters", () => {
-  it("offers Self-Catering, Has Bar and Has Restaurant in the requested order", () => {
+  it("offers Self-Catering, Catering Provided, Has Bar and Has Restaurant in the requested order", () => {
     expect(ACCOMMODATION_FOOD_DRINK_OPTIONS.map((option) => option.label)).toEqual([
-      "Self-Catering", "Has Bar", "Has Restaurant",
+      "Self-Catering", "Catering Provided", "Has Bar", "Has Restaurant",
     ]);
   });
 
@@ -17,6 +17,13 @@ describe("accommodation Food & Drinks filters", () => {
     expect(matchesAccommodationFoodDrink({ self_catering: "BOTH" }, "self_catering")).toBe(true);
     expect(matchesAccommodationFoodDrink({ self_catering: "FALSE" }, "self_catering")).toBe(false);
     expect(matchesAccommodationFoodDrink({ self_catering: null }, "self_catering")).toBe(false);
+  });
+
+  it("matches Catering Provided for FALSE and BOTH, but not TRUE or blank", () => {
+    expect(matchesAccommodationFoodDrink({ self_catering: "FALSE" }, "catering_provided")).toBe(true);
+    expect(matchesAccommodationFoodDrink({ self_catering: "BOTH" }, "catering_provided")).toBe(true);
+    expect(matchesAccommodationFoodDrink({ self_catering: "TRUE" }, "catering_provided")).toBe(false);
+    expect(matchesAccommodationFoodDrink({ self_catering: null }, "catering_provided")).toBe(false);
   });
 
   it("matches Has Bar and Has Restaurant only when their values are true", () => {

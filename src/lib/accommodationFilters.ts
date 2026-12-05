@@ -1,9 +1,10 @@
 import { normalizeSelfCatering } from "./accommodationCsv";
 
-export type AccommodationFoodDrinkKey = "self_catering" | "has_bar" | "has_restaurant";
+export type AccommodationFoodDrinkKey = "self_catering" | "catering_provided" | "has_bar" | "has_restaurant";
 
 export const ACCOMMODATION_FOOD_DRINK_OPTIONS: { key: AccommodationFoodDrinkKey; label: string }[] = [
   { key: "self_catering", label: "Self-Catering" },
+  { key: "catering_provided", label: "Catering Provided" },
   { key: "has_bar", label: "Has Bar" },
   { key: "has_restaurant", label: "Has Restaurant" },
 ];
@@ -21,6 +22,10 @@ export function matchesAccommodationFoodDrink(
   if (key === "self_catering") {
     const value = normalizeSelfCatering(listing.self_catering);
     return value === "TRUE" || value === "BOTH";
+  }
+  if (key === "catering_provided") {
+    const value = normalizeSelfCatering(listing.self_catering);
+    return value === "FALSE" || value === "BOTH";
   }
   return listing[key] === true;
 }
