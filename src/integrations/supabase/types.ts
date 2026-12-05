@@ -1566,6 +1566,7 @@ export type Database = {
           star_rating: number | null
           title: string
           title_override: string | null
+          treatment_filters: string[] | null
           treatments: string[] | null
           updated_at: string
           venue_accommodation_sleeps: number | null
@@ -1740,6 +1741,7 @@ export type Database = {
           star_rating?: number | null
           title: string
           title_override?: string | null
+          treatment_filters?: string[] | null
           treatments?: string[] | null
           updated_at?: string
           venue_accommodation_sleeps?: number | null
@@ -1913,6 +1915,7 @@ export type Database = {
           star_rating?: number | null
           title?: string
           title_override?: string | null
+          treatment_filters?: string[] | null
           treatments?: string[] | null
           updated_at?: string
           venue_accommodation_sleeps?: number | null

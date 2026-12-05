@@ -4,6 +4,7 @@
 (none)
 
 ## Done
+- Wellness & Beauty: treatment_filters is a pipe-separated category sheet column and editor field; the Treatments filter offers Any plus counted treatments. Tests, signed-in save/reopen/export and browser filter checks passed; temporary data removed.
 - Shopping: Any resets Shopping Options only; Shop In-Store, Order Online and Delivery remain available with refinement-aware counts. Added nullable TRUE/FALSE shop_in-store immediately before order_online on category sheets without changing existing data. Twenty-six tests and real shopping CSV download plus desktop/phone filter checks passed.
 - Accommodation: Exclusive Use and Self-Catering moved from subcategories into dedicated fields after min_nights on the category sheet. Existing tags migrated (16 Exclusive Use, 35 Self-Catering), old CSV subcategories cannot recreate them, and the editor supports yes/no plus TRUE/FALSE/BOTH. Amenities now includes Exclusive Use; Food & Drinks has counted All, Self-Catering, Has Bar and Has Restaurant options with refinement-aware counts. Thirty-one tests passed; live individual/combined filters, phone editor layout, real export, CSV import/save/reopen and temporary-data cleanup passed.
 - Admin Upcoming Events table: drafts (not yet active) sit on top newest-added first, then live events soonest date first with undated recurring events last. Six ordering tests and a signed-in check passed with a temporary draft added and removed.

@@ -33,6 +33,14 @@ const CATEGORIES = [
 ];
 
 describe("universal vs category CSV columns", () => {
+  it("adds treatment_filters as pipe-separated values on the Wellness & Beauty sheet only", () => {
+    expect(getCSVHeadersForCategory("Wellness & Beauty")).toContain("treatment_filters");
+    expect(getCategorySpecificFields("Wellness & Beauty")).toContain("treatment_filters");
+    expect(LISTING_FIELD_SPECS.treatment_filters.type).toBe("str_array");
+    expect(getFieldReference("treatment_filters")).toContain("Massage|Facials|Waxing");
+    expect(getUniversalCSVHeaders()).not.toContain("treatment_filters");
+    expect(getCSVHeadersForCategory("Shopping")).not.toContain("treatment_filters");
+  });
   it("puts the TRUE/FALSE shop_in-store field directly before order_online on Shopping sheets", () => {
     const headers = getCSVHeadersForCategory("Shopping");
     expect(headers[headers.indexOf("order_online") - 1]).toBe("shop_in-store");

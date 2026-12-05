@@ -274,6 +274,13 @@
       "when": 1796473079749,
       "tag": "0038_shopping_in_store_option",
       "breakpoints": true
+    },
+    {
+      "idx": 39,
+      "version": "7",
+      "when": 1796474470417,
+      "tag": "0039_wellness_treatment_filters",
+      "breakpoints": true
     }
   ]
 }

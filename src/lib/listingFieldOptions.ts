@@ -105,6 +105,7 @@ const FIELD_REFERENCE_OVERRIDES: Record<string, string> = {
 
   // Wellness & Beauty
   treatments: "pipe-separated free text",
+  treatment_filters: "pipe-separated treatments, e.g. Massage|Facials|Waxing (no spaces around |)",
 
 
   // Additional contacts

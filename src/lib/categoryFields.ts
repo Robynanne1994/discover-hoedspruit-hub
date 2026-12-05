@@ -197,6 +197,7 @@ export const LISTING_FIELD_SPECS = {
 
   // ---------- Wellness & Beauty ----------
   treatments: { type: "str_array" },
+  treatment_filters: { type: "str_array" },
 } as const satisfies Record<string, FieldSpec>;
 
 export type ListingFieldName = keyof typeof LISTING_FIELD_SPECS;
@@ -313,6 +314,7 @@ export const WEDDINGS_EVENTS_ONLY_FIELDS = [
 
 export const WELLNESS_BEAUTY_ONLY_FIELDS = [
   "treatments",
+  "treatment_filters",
 ] as const;
 
 // ----- Category detection -----
