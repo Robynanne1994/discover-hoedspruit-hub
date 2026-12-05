@@ -1556,6 +1556,7 @@ export type Database = {
           self_catering: string | null
           service_type: string[] | null
           services_offered: string[] | null
+          "shop_in-store": boolean | null
           shop_type: string | null
           show_attributes: boolean
           sleeps: number | null
@@ -1729,6 +1730,7 @@ export type Database = {
           self_catering?: string | null
           service_type?: string[] | null
           services_offered?: string[] | null
+          "shop_in-store"?: boolean | null
           shop_type?: string | null
           show_attributes?: boolean
           sleeps?: number | null
@@ -1901,6 +1903,7 @@ export type Database = {
           self_catering?: string | null
           service_type?: string[] | null
           services_offered?: string[] | null
+          "shop_in-store"?: boolean | null
           shop_type?: string | null
           show_attributes?: boolean
           sleeps?: number | null

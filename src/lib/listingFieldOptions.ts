@@ -27,6 +27,7 @@ const VENUE_INDOOR_OUTDOOR_OPTIONS = ["Indoor", "Outdoor", "Both"];
 // Field-specific overrides. When a field is not here, we fall back to the
 // generic reference for its FieldType (see `formatReferenceForType`).
 const FIELD_REFERENCE_OVERRIDES: Record<string, string> = {
+  "shop_in-store": "TRUE or FALSE (leave blank to keep, \"-\" to clear)",
   // Virtual / categorical
   categories: "pipe-separated category names — every category this listing belongs to, e.g. Home & Garden | Building & Renovation. Set here only: the category sheets never ask again. Leave blank to keep the stored ones",
   subcategories: "pipe-separated subcategory names for THIS category only, e.g. Nurseries | Landscaping — the same listing's subcategories under its other categories are filled in on those categories' sheets. Leave blank to keep the stored ones, \"-\" to clear them",

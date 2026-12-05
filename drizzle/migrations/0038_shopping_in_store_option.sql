@@ -1,0 +1,2 @@
+ALTER TABLE public.listings ADD COLUMN IF NOT EXISTS "shop_in-store" boolean;
+COMMENT ON COLUMN public.listings."shop_in-store" IS 'Shopping category CSV TRUE/FALSE Shop In-Store option; null means unknown.';

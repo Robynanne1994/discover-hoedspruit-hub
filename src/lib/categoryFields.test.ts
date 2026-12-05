@@ -33,6 +33,13 @@ const CATEGORIES = [
 ];
 
 describe("universal vs category CSV columns", () => {
+  it("puts the TRUE/FALSE shop_in-store field directly before order_online on Shopping sheets", () => {
+    const headers = getCSVHeadersForCategory("Shopping");
+    expect(headers[headers.indexOf("order_online") - 1]).toBe("shop_in-store");
+    expect(LISTING_FIELD_SPECS["shop_in-store"].type).toBe("bool");
+    expect(getFieldReference("shop_in-store")).toContain("TRUE or FALSE");
+    expect(getUniversalCSVHeaders()).not.toContain("shop_in-store");
+  });
   it("retires plant_types from Home & Garden imports, exports and references", () => {
     expect(getCSVHeadersForCategory("Home & Garden")).toEqual([
       "title", "card_primary_subcategory", "subcategories",

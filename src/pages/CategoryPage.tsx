@@ -1,4 +1,5 @@
 import { formatDetailLabel } from "@/lib/detailLabel";
+import { SHOPPING_SERVICE_OPTIONS, matchesShoppingOptions, shoppingOptionCounts } from "@/lib/shoppingOptions";
 import { useParams, useNavigate, useSearchParams, useLocation } from "react-router-dom";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useQuery, useQueryClient, useMutation } from "@tanstack/react-query";
@@ -92,12 +93,6 @@ const ACCESSIBILITY_OPTIONS: { key: string; label: string }[] = [
   { key: "wheelchair_entrance", label: "Wheelchair Entrance" },
   { key: "wheelchair_seating", label: "Wheelchair Seating" },
   { key: "wheelchair_toilet", label: "Wheelchair Toilet" },
-];
-
-// Shopping boolean facets.
-const SHOPPING_SERVICE_OPTIONS: { key: string; label: string }[] = [
-  { key: "order_online", label: "Order Online" },
-  { key: "delivery_available", label: "Delivery" },
 ];
 
 
@@ -788,7 +783,7 @@ const CategoryPage = () => {
       if (!pr || !filterPriceRanges.includes(pr)) return false;
     }
     if (skip !== "product_categories" && filterProductCategories.length > 0 && !anyOf(l.primary_product_categories, filterProductCategories)) return false;
-    if (filterShopServices.length > 0 && !filterShopServices.every((k) => l[k] === true)) return false;
+    if (skip !== "shop_services" && !matchesShoppingOptions(l, filterShopServices)) return false;
     if (filterAccomAmenities.length > 0 && !filterAccomAmenities.every((k) => l[k] === true)) return false;
     if (skip !== "food_drinks" && !matchesAccommodationFoodDrinks(l, filterFoodDrinks)) return false;
     return true;
@@ -957,7 +952,8 @@ const CategoryPage = () => {
       .map(([key, label]) => ({ value: key, label: withCount(label, counts.get(key)), plain: label }));
   })();
 
-  const shopServiceOptions = isShopping && listings ? boolOptions(SHOPPING_SERVICE_OPTIONS, filterShopServices) : [];
+  const shopServicePool = isShopping ? poolFor("shop_services") : [];
+  const shopServiceOptions = shoppingOptionCounts(shopServicePool);
 
 
   const displayTitle = categoryTitle;
@@ -1795,7 +1791,7 @@ const CategoryPage = () => {
           </RefineSection>
         )}
 
-        {isShopping && shopServiceOptions.length > 0 && (
+        {isShopping && (
           <RefineSection
             label="Shopping Options"
             onClear={filterShopServices.length > 0 ? () => setFilterShopServices([]) : undefined}
@@ -1804,10 +1800,15 @@ const CategoryPage = () => {
             onToggle={() => setOpenSection(openSection === "shopservices" ? null : "shopservices")}
           >
             <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+              <RefineChip
+                label={withCount("Any", shopServicePool.length)}
+                active={filterShopServices.length === 0}
+                onClick={() => setFilterShopServices([])}
+              />
               {shopServiceOptions.map((o) => (
                 <RefineChip
                   key={o.key}
-                  label={o.label}
+                  label={withCount(o.label, o.count)}
                   active={filterShopServices.includes(o.key)}
                   onClick={() => toggleArrayFilter(filterShopServices, o.key, setFilterShopServices)}
                 />
