@@ -1,5 +1,6 @@
 import { formatDetailLabel } from "@/lib/detailLabel";
 import { SHOPPING_SERVICE_OPTIONS, matchesShoppingOptions, shoppingOptionCounts } from "@/lib/shoppingOptions";
+import { TRADES_AFTER_HOURS_OPTIONS, matchesTradesAfterHours, tradesAfterHoursCounts } from "@/lib/tradesAfterHours";
 import { useParams, useNavigate, useSearchParams, useLocation } from "react-router-dom";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useQuery, useQueryClient, useMutation } from "@tanstack/react-query";
@@ -14,7 +15,7 @@ import StickyHeader from "@/components/StickyHeader";
 
 import { useAuth } from "@/hooks/useAuth";
 import { useRequireAuth } from "@/hooks/useGuestAuth";
-import { isRestaurantCategory, isAccommodationCategory, isShoppingCategory } from "@/lib/categoryFields";
+import { isRestaurantCategory, isAccommodationCategory, isShoppingCategory, isTradesCategory } from "@/lib/categoryFields";
 import { buildSubOptions, subIdsForKey, type SubOption } from "@/lib/subcategoryGroups";
 import { sanitizeDashesList } from "@/lib/sanitizeListing";
 import { formatServiceLabel } from "@/lib/serviceLabels";
@@ -244,7 +245,7 @@ const CategoryPage = () => {
   const [sortBy, setSortBy] = useState<SortKey>(persisted?.sortBy ?? "default");
   const [search, setSearch] = useState<string>(persisted?.search ?? "");
   const [openSection, setOpenSection] = useState<
-    "sort" | "subcategory" | "cuisine" | "vibe" | "meal" | "seating" | "list" | "amenities" | "proptype" | "minstay" | "grading" | "accomamen" | "fooddrinks" | "kids" | "drinks" | "foods" | "servicetype" | "access" | "shoptype" | "pricerange" | "shopservices" | "prodcat" | null
+    "sort" | "subcategory" | "cuisine" | "vibe" | "meal" | "seating" | "list" | "amenities" | "proptype" | "minstay" | "grading" | "accomamen" | "fooddrinks" | "kids" | "drinks" | "foods" | "servicetype" | "access" | "shoptype" | "pricerange" | "shopservices" | "prodcat" | "afterhours" | null
   >(null);
 
 
@@ -278,6 +279,7 @@ const CategoryPage = () => {
   const [filterPriceRanges, setFilterPriceRanges] = useState<string[]>(persisted?.filterPriceRanges ?? []);
   const [filterShopServices, setFilterShopServices] = useState<string[]>(persisted?.filterShopServices ?? []);
   const [filterProductCategories, setFilterProductCategories] = useState<string[]>(persisted?.filterProductCategories ?? []);
+  const [filterAfterHours, setFilterAfterHours] = useState<string[]>(persisted?.filterAfterHours ?? []);
 
 
   useEffect(() => {
@@ -294,6 +296,7 @@ const CategoryPage = () => {
           filterPropertyTypes, filterMinNights, filterGrading, filterAccomAmenities, filterFoodDrinks,
           filterFoods, filterServiceType, filterKids, filterDrinks, filterAccessibility,
           filterShopTypes, filterPriceRanges, filterShopServices, filterProductCategories,
+          filterAfterHours,
         },
       },
     });
@@ -306,6 +309,7 @@ const CategoryPage = () => {
     filterPropertyTypes, filterMinNights, filterGrading, filterAccomAmenities, filterFoodDrinks,
     filterFoods, filterServiceType, filterKids, filterDrinks, filterAccessibility,
     filterShopTypes, filterPriceRanges, filterShopServices, filterProductCategories,
+    filterAfterHours,
   ]);
 
 
@@ -684,6 +688,7 @@ const CategoryPage = () => {
     filterPriceRanges.length > 0 ? 1 : 0,
     filterShopServices.length > 0 ? 1 : 0,
     filterProductCategories.length > 0 ? 1 : 0,
+    filterAfterHours.length > 0 ? 1 : 0,
   ].reduce((a, b) => a + b, 0);
   const filterBarRef = useRef<HTMLDivElement | null>(null);
   useFilterBarReset(filterBarRef, activeFilterCount > 0 || !!search.trim());
@@ -719,6 +724,7 @@ const CategoryPage = () => {
     setFilterPriceRanges([]);
     setFilterShopServices([]);
     setFilterProductCategories([]);
+    setFilterAfterHours([]);
     setOpenSection(null);
   };
 
@@ -731,6 +737,7 @@ const CategoryPage = () => {
   const isRestaurant = category ? isRestaurantCategory(category.title) : false;
   const isAccom = category ? isAccommodationCategory(category.title) : false;
   const isShopping = category ? isShoppingCategory(category.title) : false;
+  const isTrades = category ? isTradesCategory(category.title) : false;
 
   // Faceted filtering: each option list counts against the listings that
   // already pass every other active filter, so the drawer never offers a
@@ -784,6 +791,7 @@ const CategoryPage = () => {
     }
     if (skip !== "product_categories" && filterProductCategories.length > 0 && !anyOf(l.primary_product_categories, filterProductCategories)) return false;
     if (skip !== "shop_services" && !matchesShoppingOptions(l, filterShopServices)) return false;
+    if (skip !== "after_hours" && !matchesTradesAfterHours(l, filterAfterHours)) return false;
     if (filterAccomAmenities.length > 0 && !filterAccomAmenities.every((k) => l[k] === true)) return false;
     if (skip !== "food_drinks" && !matchesAccommodationFoodDrinks(l, filterFoodDrinks)) return false;
     return true;
@@ -956,6 +964,7 @@ const CategoryPage = () => {
 
   const shopServicePool = isShopping ? poolFor("shop_services") : [];
   const shopServiceOptions = shoppingOptionCounts(shopServicePool);
+  const afterHoursOptions = tradesAfterHoursCounts(isTrades ? poolFor("after_hours") : []);
 
 
   const displayTitle = categoryTitle;
@@ -982,7 +991,7 @@ const CategoryPage = () => {
       // unrated listings drop out entirely while that sort is active.
       if (sortBy === "rating" && !hasGoogleRating(l)) return false;
       if (q) {
-        return (l.title || "").toLowerCase().includes(q) && listingMatchesHours(l, hoursFilter);
+        return (l.title || "").toLowerCase().includes(q) && listingMatchesHours(l, hoursFilter) && matchesTradesAfterHours(l, filterAfterHours);
       }
       return passesFilters(l);
     });
@@ -1018,7 +1027,7 @@ const CategoryPage = () => {
     }
     return pinFeatured(result);
 
-  }, [listings, filterCuisine, filterVibe, filterMeal, filterSeating, filterFoods, filterServiceType, filterKids, filterDrinks, filterAccessibility, filterChildFriendly, filterPetFriendly, filterWheelchair, filterWifi, hoursFilter, filterSaved, filterBeenTo, filterMaxKm, filterPropertyTypes, filterMinNights, filterGrading, filterAccomAmenities, filterFoodDrinks, filterShopTypes, filterPriceRanges, filterShopServices, filterProductCategories, savedIds, beenIds, sortBy, search, categoryRatingMean]);
+  }, [listings, filterCuisine, filterVibe, filterMeal, filterSeating, filterFoods, filterServiceType, filterKids, filterDrinks, filterAccessibility, filterChildFriendly, filterPetFriendly, filterWheelchair, filterWifi, hoursFilter, filterSaved, filterBeenTo, filterMaxKm, filterPropertyTypes, filterMinNights, filterGrading, filterAccomAmenities, filterFoodDrinks, filterShopTypes, filterPriceRanges, filterShopServices, filterProductCategories, filterAfterHours, savedIds, beenIds, sortBy, search, categoryRatingMean]);
 
   const totalCount = listings?.length ?? 0;
   // The count only appears once the listings have actually arrived — a header
@@ -1241,6 +1250,10 @@ const CategoryPage = () => {
           ...filterShopServices.map((k) => ({
             label: SHOPPING_SERVICE_OPTIONS.find((o) => o.key === k)?.label ?? k,
             onRemove: () => setFilterShopServices(filterShopServices.filter((x) => x !== k)),
+          })),
+          ...filterAfterHours.map((k) => ({
+            label: TRADES_AFTER_HOURS_OPTIONS.find((o) => o.key === k)?.label ?? k,
+            onRemove: () => setFilterAfterHours(filterAfterHours.filter((x) => x !== k)),
           })),
         ];
   const filtersOn = activeFilterCount > 0;
@@ -1820,6 +1833,27 @@ const CategoryPage = () => {
                   label={withCount(o.label, o.count)}
                   active={filterShopServices.includes(o.key)}
                   onClick={() => toggleArrayFilter(filterShopServices, o.key, setFilterShopServices)}
+                />
+              ))}
+            </div>
+          </RefineSection>
+        )}
+
+        {isTrades && (
+          <RefineSection
+            label="After-Hours"
+            onClear={filterAfterHours.length > 0 ? () => setFilterAfterHours([]) : undefined}
+            summary={filterAfterHours.length > 0 ? `${filterAfterHours.length} selected` : undefined}
+            open={openSection === "afterhours"}
+            onToggle={() => setOpenSection(openSection === "afterhours" ? null : "afterhours")}
+          >
+            <div className="flex flex-wrap gap-1.5">
+              {afterHoursOptions.map((option) => (
+                <RefineChip
+                  key={option.key}
+                  label={`${option.label} (${option.count})`}
+                  active={filterAfterHours.includes(option.key)}
+                  onClick={() => toggleArrayFilter(filterAfterHours, option.key, setFilterAfterHours)}
                 />
               ))}
             </div>
