@@ -1167,6 +1167,43 @@ const ListingDetail = () => {
     </div>
   );
 
+  // The open/closed line that sits under a hours title: state dot, the state
+  // itself, then the next change. Shared so the special hours card says the
+  // same thing, in the same voice, as the everyday card.
+  const hoursStatusLine = (status: OpenStatus | null) => {
+    if (!status) return null;
+    const color = status.state === "open" ? C.open : C.closed;
+    const text = status.state === "open"
+      ? "Open Now"
+      : status.state === "temporarily_closed"
+        ? "Temporarily Closed"
+        : "Closed Now";
+    // The line also names the next change: when the doors open if it is shut
+    // now, or when they close if it is open. Times follow the card rule
+    // ("Opens 7:30AM"), and "Today" is dropped because it is already obvious.
+    let note: string | null = null;
+    // A place that never shuts has no next change to name, so the line says
+    // what it is instead of when it moves.
+    if (status.state === "open" && status.alwaysOpen) note = "Always Open";
+    else if (status.state === "open" && status.closes) note = `Closes ${formatClock12(status.closes)}`;
+    else if (status.state === "closed" && status.opensAt) {
+      const day = status.opensDay && status.opensDay !== "Today" ? ` ${status.opensDay}` : "";
+      note = `Opens ${formatClock12(status.opensAt)}${day}`;
+    }
+    return (
+      <span style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: 7, marginTop: 5 }}>
+        <span style={{ width: 7, height: 7, borderRadius: "50%", background: color, flexShrink: 0 }} />
+        <span style={{ fontSize: 15, fontWeight: 600, color }}>{text}</span>
+        {note && (
+          <span style={{ display: "flex", alignItems: "center", gap: 6, marginLeft: 3 }}>
+            <Circle size={7} strokeWidth={1} color={C.heading} fill={C.heading} style={{ flexShrink: 0 }} />
+            <span style={{ fontSize: 15, fontWeight: 400, color: C.heading }}>{note}</span>
+          </span>
+        )}
+      </span>
+    );
+  };
+
   // Opening hours get their own tab: the title, the open/closed line directly
   // under it, then the hours card itself.
   const renderHours = () => {
@@ -1176,9 +1213,18 @@ const ListingDetail = () => {
     const leadsHours = specialHoursCover(specialSets, todayIso);
     // The room above the title matches the About tab's "Good to Know": the
     // container's 14px gap plus 14px on the heading itself.
-    const renderSpecialCards = (hasAbove: boolean) => specialSets.map(({ title, entries: specialHoursEntries }, si) => (
+    const renderSpecialCards = (hasAbove: boolean) => specialSets.map(({ title, entries: specialHoursEntries }, si) => {
+      // On the date itself the card carries the same open/closed line the
+      // everyday card has, read from that day's special hours.
+      const todayEntry = specialHoursEntries.find((e) => e.date === todayIso);
+      const specialStatus = todayEntry
+        ? computeOpenStatus({ [todayLabel.toLowerCase()]: todayEntry.hours })
+        : null;
+      const top = hasAbove || si > 0 ? "14px" : "0";
+      return (
       <div key={si}>
-        <h2 style={{ ...headStyle, margin: hasAbove || si > 0 ? "14px 0 10px" : "0 0 10px" }}>{title}</h2>
+        <h2 style={{ ...headStyle, margin: `${top} 0 ${specialStatus ? "0" : "10px"}` }}>{title}</h2>
+        {specialStatus ? <div style={{ marginBottom: 14 }}>{hoursStatusLine(specialStatus)}</div> : null}
         <div style={{ ...cardStyle, padding: "6px 18px" }}>
           {specialHoursEntries.map((e, i) => {
             const closed = /^closed$/i.test(e.hours.trim());
@@ -1199,7 +1245,8 @@ const ListingDetail = () => {
           })}
         </div>
       </div>
-    ));
+      );
+    });
     if (scheduleStatuses.length === 0) {
       return <div style={{ padding: "16px 20px 20px", display: "flex", flexDirection: "column", gap: 14 }}>{renderSpecialCards(false)}</div>;
     }
@@ -1211,53 +1258,17 @@ const ListingDetail = () => {
     const activeHours = active.hours;
     const activeStatus = active.status;
     const alwaysOpen = activeStatus?.state === "open" && activeStatus?.alwaysOpen;
-    const statusColor = activeStatus?.state === "open" ? C.open : C.closed;
-    const statusText = activeStatus?.state === "open"
-      ? "Open Now"
-      : activeStatus?.state === "temporarily_closed"
-        ? "Temporarily Closed"
-        : "Closed Now";
     // One named schedule still reads as its own thing ("Kitchen Hours"); the
     // unnamed everyday case keeps the heading it has always had.
     const heading = multipleSchedules
       ? "Opening Hours"
       : active.label === DEFAULT_HOURS_LABEL ? "Opening Hours" : `${active.label} Hours`;
-    // The status line also names the next change: when the doors open if it is
-    // shut now, or when they close if it is open. Times follow the card rule
-    // ("Opens 7:30AM"), and "Today" is dropped because it is already obvious.
-    const nextNote = (() => {
-      if (!activeStatus) return null;
-      // A place that never shuts has no next change to name, so the line says
-      // what it is instead of when it moves.
-      if (activeStatus.state === "open" && activeStatus.alwaysOpen) return "Always Open";
-      if (activeStatus.state === "open" && !activeStatus.alwaysOpen && activeStatus.closes) {
-        return `Closes ${formatClock12(activeStatus.closes)}`;
-      }
-      if (activeStatus.state === "closed" && activeStatus.opensAt) {
-        const day = activeStatus.opensDay && activeStatus.opensDay !== "Today"
-          ? ` ${activeStatus.opensDay}`
-          : "";
-        return `Opens ${formatClock12(activeStatus.opensAt)}${day}`;
-      }
-      return null;
-    })();
     return (
       <div style={{ padding: "16px 20px 20px", display: "flex", flexDirection: "column", gap: 14 }}>
         {leadsHours ? renderSpecialCards(false) : null}
         <div>
           <h2 style={{ ...headStyle, margin: 0 }}>{heading}</h2>
-          {activeStatus ? (
-            <span style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: 7, marginTop: 5 }}>
-              <span style={{ width: 7, height: 7, borderRadius: "50%", background: statusColor, flexShrink: 0 }} />
-              <span style={{ fontSize: 15, fontWeight: 600, color: statusColor }}>{statusText}</span>
-              {nextNote && (
-                <span style={{ display: "flex", alignItems: "center", gap: 6, marginLeft: 3 }}>
-                  <Circle size={7} strokeWidth={1} color={C.heading} fill={C.heading} style={{ flexShrink: 0 }} />
-                  <span style={{ fontSize: 15, fontWeight: 400, color: C.heading }}>{nextNote}</span>
-                </span>
-              )}
-            </span>
-          ) : null}
+          {hoursStatusLine(activeStatus)}
         </div>
         <div style={{ ...cardStyle, padding: 0, overflow: "hidden" }}>
 
