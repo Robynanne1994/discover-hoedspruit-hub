@@ -281,6 +281,13 @@
       "when": 1796474470417,
       "tag": "0039_wellness_treatment_filters",
       "breakpoints": true
+    },
+    {
+      "idx": 40,
+      "version": "7",
+      "when": 1796642665097,
+      "tag": "0040_listing_favourite_count",
+      "breakpoints": true
     }
   ]
 }

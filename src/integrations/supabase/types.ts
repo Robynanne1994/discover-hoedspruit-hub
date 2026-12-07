@@ -2889,6 +2889,10 @@ export type Database = {
           username: string
         }[]
       }
+      get_listing_favourite_count: {
+        Args: { _listing_id: string }
+        Returns: number
+      }
       get_public_profiles: {
         Args: { _ids: string[] }
         Returns: {

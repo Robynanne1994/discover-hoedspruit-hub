@@ -35,6 +35,17 @@ export const useIsFavourited = (itemId: string, itemType: ItemType) => {
   return data?.has(`${itemType}:${itemId}`) ?? false;
 };
 
+export const useListingFavouriteCount = (listingId: string | undefined) => useQuery({
+  queryKey: ["listing-favourite-count", listingId],
+  queryFn: async () => {
+    if (!listingId) return 0;
+    const { data, error } = await supabase.rpc("get_listing_favourite_count", { _listing_id: listingId });
+    if (error) throw error;
+    return data ?? 0;
+  },
+  enabled: !!listingId,
+});
+
 export const useToggleFavourite = () => {
   const { user } = useAuth();
   const qc = useQueryClient();
@@ -78,7 +89,10 @@ export const useToggleFavourite = () => {
     onError: (_e, _v, ctx) => {
       if (ctx?.prev) qc.setQueryData(KEY(user?.id), ctx.prev);
     },
-    onSuccess: () => {
+    onSuccess: (_data, { itemId, itemType }) => {
+      if (itemType === "listing") {
+        qc.invalidateQueries({ queryKey: ["listing-favourite-count", itemId], refetchType: "all" });
+      }
       // Refresh the saved lists and counts (not the heart set, which is
       // already updated optimistically) so Saved pages show the change.
       //

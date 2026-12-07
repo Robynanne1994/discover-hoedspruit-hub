@@ -21,7 +21,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { useRequireAuth } from "@/hooks/useGuestAuth";
 import { useShare } from "@/hooks/useShare";
 import { copyToClipboard } from "@/lib/share";
-import { useIsFavourited, useToggleFavourite } from "@/hooks/useFavourites";
+import { useIsFavourited, useToggleFavourite, useListingFavouriteCount } from "@/hooks/useFavourites";
 import { isRestaurantCategory, isShoppingCategory, isAccommodationCategory, isNGOCategory, isTradesCategory, isHomeGardenCategory, isWeddingsEventsCategory, isWellnessBeautyCategory } from "@/lib/categoryFields";
 import BottomNav from "@/components/BottomNav";
 import ImageLightbox from "@/components/ImageLightbox";
@@ -255,7 +255,8 @@ const ListingDetail = () => {
     enabled: !!id,
   });
 
-  const isFavourited = useIsFavourited(id!, "listing");
+  const { data: favouriteCount, isError: favouriteCountError } = useListingFavouriteCount(id);
+  const isFavourited = useIsFavourited(id || "", "listing");
   const toggleFavourite = useToggleFavourite();
 
   const { data: displayDefaults } = useQuery({
@@ -1931,7 +1932,7 @@ const ListingDetail = () => {
           </div>
         )}
 
-        {(l.google_rating != null || kmFromTown) && (
+        <div>
           <div style={{ marginTop: 12, display: "flex", alignItems: "center", flexWrap: "wrap", gap: "10px 18px" }}>
             {l.google_rating != null && (() => {
               const reviewsHref: string | null = l.google_reviews_url || null;
@@ -1955,14 +1956,19 @@ const ListingDetail = () => {
                 : <div style={row}>{inner}</div>;
             })()}
 
-            {kmFromTown && (
-              <div style={{ ...metaRow, ...type.meta, alignItems: "center", lineHeight: "20px" }}>
+            <div className="inline-flex items-center gap-[5px] text-foreground text-[13px] leading-5 whitespace-nowrap" aria-live="polite">
+              <Heart size={14} strokeWidth={0} className="shrink-0 fill-primary text-primary" />
+              <span>Favourited <span className="font-bold">({favouriteCount ?? (favouriteCountError ? "—" : "…")})</span></span>
+            </div>
+          </div>
+
+          {kmFromTown && (
+              <div style={{ ...metaRow, ...type.meta, marginTop: 10, alignItems: "center", lineHeight: "20px" }}>
                 <MapPin size={14} strokeWidth={1.75} color={MUTED} style={{ ...metaIcon(), alignSelf: "center", transform: "none" }} />
                 <span>{kmFromTown}</span>
               </div>
-            )}
-          </div>
-        )}
+          )}
+        </div>
 
       </div>
 
