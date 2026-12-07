@@ -44,6 +44,12 @@ export const useListingFavouriteCount = (listingId: string | undefined) => useQu
     return data ?? 0;
   },
   enabled: !!listingId,
+  // Override the app's long-lived caches: totals belong to all users.
+  staleTime: 0,
+  refetchOnMount: "always",
+  refetchOnWindowFocus: true,
+  refetchOnReconnect: true,
+  refetchInterval: 30_000,
 });
 
 export const useToggleFavourite = () => {

@@ -15,7 +15,7 @@ vi.mock("@/integrations/supabase/client", () => ({ supabase: {
 } }));
 
 function setup() {
-  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false, refetchOnMount: false, staleTime: 300_000 } } });
   const wrapper = ({ children }: { children: ReactNode }) => <QueryClientProvider client={client}>{children}</QueryClientProvider>;
   return renderHook(() => ({ count: useListingFavouriteCount("listing-1"), toggle: useToggleFavourite() }), { wrapper });
 }
@@ -34,5 +34,14 @@ describe("listing favourite totals", () => {
     await waitFor(() => expect(result.current.count.data).toBe(12));
     await act(async () => { await result.current.toggle.mutateAsync({ itemId: "listing-1", itemType: "listing", currentlyFavourited }); });
     await waitFor(() => expect(result.current.count.data).toBe(currentlyFavourited ? 11 : 13));
+  });
+  it("fetches a fresh total when a cached listing is reopened after another user saves it", async () => {
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false, refetchOnMount: false, staleTime: 300_000 } } });
+    client.setQueryData(["listing-favourite-count", "listing-1"], 12);
+    rpc.mockResolvedValue({ data: 13, error: null });
+    const wrapper = ({ children }: { children: ReactNode }) => <QueryClientProvider client={client}>{children}</QueryClientProvider>;
+    const { result } = renderHook(() => useListingFavouriteCount("listing-1"), { wrapper });
+    await waitFor(() => expect(result.current.data).toBe(13));
+    expect(rpc).toHaveBeenCalledTimes(1);
   });
 });
