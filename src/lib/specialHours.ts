@@ -93,3 +93,19 @@ export const serializeSpecialHoursSets = (sets: SpecialHoursSet[]) => {
 export function specialHoursTodaySets(hoursRaw: unknown, now: Date = new Date()): (string | null)[] {
   return splitSpecialSets(hoursRaw).map((cell) => specialHoursToday(cell, now));
 }
+
+/**
+ * The sets worth showing on a listing page: only the dates still to come, and a
+ * set whose last date has already passed drops out entirely so its card never
+ * outlives the final special date.
+ */
+export function upcomingSpecialHoursSets(
+  labelRaw: unknown,
+  hoursRaw: unknown,
+  now: Date = new Date(),
+): SpecialHoursSet[] {
+  const today = johannesburgDate(now);
+  return parseSpecialHoursSets(labelRaw, hoursRaw)
+    .map((set) => ({ label: set.label, entries: set.entries.filter((e) => e.date >= today) }))
+    .filter((set) => set.entries.length > 0);
+}

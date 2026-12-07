@@ -49,3 +49,32 @@ describe("two sets of special hours", () => {
     expect(serializeSpecialHoursSets(sets)).toEqual({ labels: "Kitchen|Bar", hours: "24 Dec 2026: 08:00 - 13:00||24 Dec 2026: Closed" });
   });
 });
+
+describe("special hours cards on the listing page", () => {
+  const today = new Date("2026-12-07T10:00:00+02:00"); // 7 Dec 2026 in Johannesburg
+  it("keeps today and every later date", async () => {
+    const { upcomingSpecialHoursSets } = await import("./specialHours");
+    const sets = upcomingSpecialHoursSets(
+      "Festive",
+      "02 Dec 2026: 08:00 - 14:00|07 Dec 2026: Closed|08 Dec 2026: Closed",
+      today,
+    );
+    expect(sets).toHaveLength(1);
+    expect(sets[0].entries.map((e) => e.date)).toEqual(["2026-12-07", "2026-12-08"]);
+  });
+  it("drops the card once the last date has passed", async () => {
+    const { upcomingSpecialHoursSets } = await import("./specialHours");
+    expect(
+      upcomingSpecialHoursSets("Festive", "02 Dec 2026: 08:00 - 14:00|06 Dec 2026: Closed", today),
+    ).toEqual([]);
+  });
+  it("drops only the set whose dates have passed", async () => {
+    const { upcomingSpecialHoursSets } = await import("./specialHours");
+    const sets = upcomingSpecialHoursSets(
+      "Kitchen|Bar",
+      "06 Dec 2026: Closed||24 Dec 2026: 18:00 - 22:00",
+      today,
+    );
+    expect(sets.map((s) => s.label)).toEqual(["Bar"]);
+  });
+});

@@ -27,7 +27,7 @@ import BottomNav from "@/components/BottomNav";
 import ImageLightbox from "@/components/ImageLightbox";
 import { toast } from "sonner";
 import { getWeekPublicHolidays, getSADate } from "@/lib/southAfricaHolidays";
-import { parseSpecialHoursSets, formatSpecialDate, johannesburgDate } from "@/lib/specialHours";
+import { upcomingSpecialHoursSets, formatSpecialDate, johannesburgDate } from "@/lib/specialHours";
 import { getHoursSchedules, DEFAULT_HOURS_LABEL, formatClock12, schedulePillLabel, type HoursSchedule } from "@/lib/openHours";
 import { sanitizeDashes } from "@/lib/sanitizeListing";
 import { formatSAPhone } from "@/lib/formatPhone";
@@ -458,10 +458,10 @@ const ListingDetail = () => {
   // what makes the card wrong. Nearly every listing has exactly one schedule.
   const hoursSchedules: HoursSchedule[] = getHoursSchedules(l);
   // Any listing with saved hours, including accommodation, gets its Hours tab.
-  const specialTodayIso = johannesburgDate();
-  const specialSets = parseSpecialHoursSets(l.special_hours_label, l.special_open_hours)
-    .map((set) => ({ title: set.label || "Special Hours", entries: set.entries.filter((e) => e.date >= specialTodayIso) }))
-    .filter((set) => set.entries.length > 0);
+  // A set whose last date has already passed drops out, so its card never
+  // outlives the final special date.
+  const specialSets = upcomingSpecialHoursSets(l.special_hours_label, l.special_open_hours)
+    .map((set) => ({ title: set.label || "Special Hours", entries: set.entries }));
   const hasHours = hoursSchedules.length > 0 || specialSets.length > 0;
   const longDescription = l.long_description as string | null;
   const descriptionText = (longDescription || "").trim();
@@ -1172,9 +1172,11 @@ const ListingDetail = () => {
   const renderHours = () => {
     if (!hasHours) return null;
     const todayIso = johannesburgDate();
-    const specialCard = specialSets.map(({ title, entries: specialHoursEntries }, si) => (
+    // The room above the title matches the About tab's "Good to Know": the
+    // container's 14px gap plus 14px on the heading itself.
+    const renderSpecialCards = (hasAbove: boolean) => specialSets.map(({ title, entries: specialHoursEntries }, si) => (
       <div key={si}>
-        <h2 style={{ ...headStyle, margin: "0 0 10px" }}>{title}</h2>
+        <h2 style={{ ...headStyle, margin: hasAbove || si > 0 ? "14px 0 10px" : "0 0 10px" }}>{title}</h2>
         <div style={{ ...cardStyle, padding: "6px 18px" }}>
           {specialHoursEntries.map((e, i) => {
             const closed = /^closed$/i.test(e.hours.trim());
@@ -1197,7 +1199,7 @@ const ListingDetail = () => {
       </div>
     ));
     if (scheduleStatuses.length === 0) {
-      return <div style={{ padding: "16px 20px 20px", display: "flex", flexDirection: "column", gap: 14 }}>{specialCard}</div>;
+      return <div style={{ padding: "16px 20px 20px", display: "flex", flexDirection: "column", gap: 14 }}>{renderSpecialCards(false)}</div>;
     }
     // With two schedules the card shows one at a time behind a small switch,
     // opening on whichever is running now.
@@ -1382,7 +1384,7 @@ const ListingDetail = () => {
           })}
         </div>
         </div>
-        {specialCard}
+        {renderSpecialCards(true)}
       </div>
     );
   };
