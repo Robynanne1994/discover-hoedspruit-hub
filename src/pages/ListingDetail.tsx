@@ -1373,14 +1373,21 @@ const ListingDetail = () => {
                 {isToday && coveringTitle && (
                   <div style={{
                     fontSize: 10, fontWeight: 600, letterSpacing: "0.12em", textTransform: "uppercase",
-                    color: C.muted, marginBottom: 3,
+                    color: C.muted,
+                    // The line belongs to the day below it, so it rides down the
+                    // band towards that row instead of hanging under the card's
+                    // top edge.
+                    paddingTop: 13,
+                    marginBottom: 0,
                   }}>
                     {coveringTitle}
                   </div>
                 )}
                 <div style={{
                   display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12,
-                  padding: "13px 0",
+                  // With the special title above, the day row gives back its top
+                  // space so the two lines read as one pair.
+                  padding: isToday && coveringTitle ? "0px 0 13px" : "13px 0",
                 }}>
 
                   <span style={{ display: "flex", alignItems: "baseline", gap: 6, minWidth: 0 }}>
