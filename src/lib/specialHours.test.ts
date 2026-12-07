@@ -84,6 +84,14 @@ describe("special hours cards on the listing page", () => {
     const later = upcomingSpecialHoursSets("Festive", "24 Dec 2026: Closed", today);
     expect(specialHoursCover(later, "2026-12-07")).toBe(false);
   });
+  it("names the special hours running today for the everyday card", async () => {
+    const { upcomingSpecialHoursSets, specialHoursTitleCovering } = await import("./specialHours");
+    const asCards = (raw: unknown) =>
+      upcomingSpecialHoursSets("Private Function", raw, today)
+        .map((s) => ({ title: s.label || "Special Hours", entries: s.entries }));
+    expect(specialHoursTitleCovering(asCards("07 Dec 2026: 09:00 - 16:00"), "2026-12-07")).toBe("Private Function");
+    expect(specialHoursTitleCovering(asCards("24 Dec 2026: Closed"), "2026-12-07")).toBe(null);
+  });
 });
 
 import { parseSpecialHours as _p, serializeSpecialHours as _s, expandSpecialHours as _e } from "./specialHours";

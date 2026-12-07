@@ -161,3 +161,15 @@ export function upcomingSpecialHoursSets(
 export function specialHoursCover(sets: { entries: SpecialHoursEntry[] }[], dateIso: string): boolean {
   return sets.some((set) => set.entries.some((e) => e.date === dateIso));
 }
+
+/**
+ * The title of the set that covers the given Johannesburg date, or null when
+ * none does. The everyday hours card uses it to name the special hours on the
+ * day itself, instead of leaving its own hours standing there unexplained.
+ */
+export function specialHoursTitleCovering(
+  sets: { title: string; entries: SpecialHoursEntry[] }[],
+  dateIso: string,
+): string | null {
+  return sets.find((set) => set.entries.some((e) => e.date === dateIso))?.title ?? null;
+}

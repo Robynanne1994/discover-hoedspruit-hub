@@ -27,7 +27,7 @@ import BottomNav from "@/components/BottomNav";
 import ImageLightbox from "@/components/ImageLightbox";
 import { toast } from "sonner";
 import { getWeekPublicHolidays, getSADate } from "@/lib/southAfricaHolidays";
-import { upcomingSpecialHoursSets, specialHoursCover, formatSpecialDate, johannesburgDate } from "@/lib/specialHours";
+import { upcomingSpecialHoursSets, specialHoursCover, specialHoursTitleCovering, formatSpecialDate, johannesburgDate } from "@/lib/specialHours";
 import { getHoursSchedules, DEFAULT_HOURS_LABEL, formatClock12, schedulePillLabel, type HoursSchedule } from "@/lib/openHours";
 import { sanitizeDashes } from "@/lib/sanitizeListing";
 import { formatSAPhone } from "@/lib/formatPhone";
@@ -1211,6 +1211,9 @@ const ListingDetail = () => {
     const todayIso = johannesburgDate();
     // Today inside the special dates puts that card above the everyday one.
     const leadsHours = specialHoursCover(specialSets, todayIso);
+    // The special hours running today, so the everyday card can name them on
+    // the day itself rather than leave its own hours standing there alone.
+    const coveringTitle = specialHoursTitleCovering(specialSets, todayIso);
     // The room above the title matches the About tab's "Good to Know": the
     // container's 14px gap plus 14px on the heading itself.
     const renderSpecialCards = (hasAbove: boolean) => specialSets.map(({ title, entries: specialHoursEntries }, si) => {
@@ -1268,7 +1271,9 @@ const ListingDetail = () => {
         {leadsHours ? renderSpecialCards(false) : null}
         <div>
           <h2 style={{ ...headStyle, margin: 0 }}>{heading}</h2>
-          {hoursStatusLine(activeStatus)}
+          {/* The special hours card above already carries the open/closed line,
+              so the everyday card does not repeat it under its own title. */}
+          {!leadsHours ? hoursStatusLine(activeStatus) : null}
         </div>
         <div style={{ ...cardStyle, padding: 0, overflow: "hidden" }}>
 
@@ -1363,6 +1368,16 @@ const ListingDetail = () => {
                     : {}),
                 }),
               }}>
+                {/* On a special day the everyday row is not the whole story, so
+                    the row names the special hours it sits under. */}
+                {isToday && coveringTitle && (
+                  <div style={{
+                    fontSize: 10, fontWeight: 600, letterSpacing: "0.12em", textTransform: "uppercase",
+                    color: C.muted, marginBottom: 3,
+                  }}>
+                    {coveringTitle}
+                  </div>
+                )}
                 <div style={{
                   display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12,
                   padding: "13px 0",
