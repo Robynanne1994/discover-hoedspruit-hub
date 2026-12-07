@@ -27,7 +27,7 @@ import BottomNav from "@/components/BottomNav";
 import ImageLightbox from "@/components/ImageLightbox";
 import { toast } from "sonner";
 import { getWeekPublicHolidays, getSADate } from "@/lib/southAfricaHolidays";
-import { upcomingSpecialHours, formatSpecialDate, johannesburgDate } from "@/lib/specialHours";
+import { parseSpecialHoursSets, formatSpecialDate, johannesburgDate } from "@/lib/specialHours";
 import { getHoursSchedules, DEFAULT_HOURS_LABEL, formatClock12, schedulePillLabel, type HoursSchedule } from "@/lib/openHours";
 import { sanitizeDashes } from "@/lib/sanitizeListing";
 import { formatSAPhone } from "@/lib/formatPhone";
@@ -458,9 +458,11 @@ const ListingDetail = () => {
   // what makes the card wrong. Nearly every listing has exactly one schedule.
   const hoursSchedules: HoursSchedule[] = getHoursSchedules(l);
   // Any listing with saved hours, including accommodation, gets its Hours tab.
-  const specialHoursEntries = upcomingSpecialHours(l.special_open_hours);
-  const specialHoursTitle = ((l.special_hours_label as string | null) || "").trim() || "Special Hours";
-  const hasHours = hoursSchedules.length > 0 || specialHoursEntries.length > 0;
+  const specialTodayIso = johannesburgDate();
+  const specialSets = parseSpecialHoursSets(l.special_hours_label, l.special_open_hours)
+    .map((set) => ({ title: set.label || "Special Hours", entries: set.entries.filter((e) => e.date >= specialTodayIso) }))
+    .filter((set) => set.entries.length > 0);
+  const hasHours = hoursSchedules.length > 0 || specialSets.length > 0;
   const longDescription = l.long_description as string | null;
   const descriptionText = (longDescription || "").trim();
   const whatsappNum = l.whatsapp as string | null;
@@ -1170,9 +1172,9 @@ const ListingDetail = () => {
   const renderHours = () => {
     if (!hasHours) return null;
     const todayIso = johannesburgDate();
-    const specialCard = specialHoursEntries.length > 0 && (
-      <div>
-        <h2 style={{ ...headStyle, margin: "0 0 10px" }}>{specialHoursTitle}</h2>
+    const specialCard = specialSets.map(({ title, entries: specialHoursEntries }, si) => (
+      <div key={si}>
+        <h2 style={{ ...headStyle, margin: "0 0 10px" }}>{title}</h2>
         <div style={{ ...cardStyle, padding: "6px 18px" }}>
           {specialHoursEntries.map((e, i) => {
             const closed = /^closed$/i.test(e.hours.trim());
@@ -1193,7 +1195,7 @@ const ListingDetail = () => {
           })}
         </div>
       </div>
-    );
+    ));
     if (scheduleStatuses.length === 0) {
       return <div style={{ padding: "16px 20px 20px", display: "flex", flexDirection: "column", gap: 14 }}>{specialCard}</div>;
     }

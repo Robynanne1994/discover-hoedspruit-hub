@@ -65,3 +65,31 @@ export function upcomingSpecialHours(raw: unknown, now: Date = new Date()): Spec
   const today = johannesburgDate(now);
   return parseSpecialHours(raw).entries.filter((e) => e.date >= today);
 }
+
+// ----- Several sets (e.g. Kitchen and Bar) -----
+// Labels: "Kitchen|Bar". Hours: sets separated by "||".
+export type SpecialHoursSet = { label: string; entries: SpecialHoursEntry[] };
+
+export const splitSpecialSets = (raw: unknown): string[] =>
+  typeof raw === "string" && raw.trim() ? raw.split("||").map((s) => s.trim()) : [];
+
+export function parseSpecialHoursSets(labelRaw: unknown, hoursRaw: unknown): SpecialHoursSet[] {
+  const labels = typeof labelRaw === "string" ? labelRaw.split("|").map((s) => s.trim()) : [];
+  return splitSpecialSets(hoursRaw).map((cell, i) => ({
+    label: labels[i] && labels[i] !== "-" ? labels[i] : "",
+    entries: parseSpecialHours(cell).entries,
+  }));
+}
+
+export const serializeSpecialHoursSets = (sets: SpecialHoursSet[]) => {
+  const kept = sets.filter((s) => s.entries.some((e) => e.date && e.hours.trim()));
+  return {
+    hours: kept.map((s) => serializeSpecialHours(s.entries)).join("||"),
+    labels: kept.some((s) => s.label.trim()) ? kept.map((s) => s.label.trim() || "-").join("|") : "",
+  };
+};
+
+/** Today's special hours per set (null where that set has nothing today). */
+export function specialHoursTodaySets(hoursRaw: unknown, now: Date = new Date()): (string | null)[] {
+  return splitSpecialSets(hoursRaw).map((cell) => specialHoursToday(cell, now));
+}

@@ -1,4 +1,4 @@
-import { specialHoursToday, johannesburgDate } from "./specialHours";
+import { specialHoursTodaySets, johannesburgDate } from "./specialHours";
 
 const DAY_LABELS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
 
@@ -158,13 +158,18 @@ export const getHoursSchedules = (listing: HoursSource | null | undefined, now: 
   }
   const all = [...out, ...extras];
   // A special date (festive season) replaces today's weekday hours in every schedule.
-  const special = specialHoursToday(listing.special_open_hours, now);
-  if (!special) return all;
+  // One set applies to every schedule; with several, set N replaces schedule N.
+  // Dates not listed keep the standard hours.
+  const sets = specialHoursTodaySets(listing.special_open_hours, now);
+  if (!sets.some(Boolean)) return all;
   const [y, m, d] = johannesburgDate(now).split("-").map(Number);
   const dow = new Date(Date.UTC(y, m - 1, d)).getUTCDay();
   const key = DAY_KEYS[dow === 0 ? 6 : dow - 1];
-  if (all.length === 0) return [{ label: DEFAULT_HOURS_LABEL, hours: { [key]: special } }];
-  return all.map((s) => ({ ...s, hours: { ...s.hours, [key]: special } }));
+  if (all.length === 0) return sets[0] ? [{ label: DEFAULT_HOURS_LABEL, hours: { [key]: sets[0] } }] : [];
+  return all.map((s, i) => {
+    const special = sets.length === 1 ? sets[0] : sets[i];
+    return special ? { ...s, hours: { ...s.hours, [key]: special } } : s;
+  });
 };
 
 // True when *any* of the listing's schedules is open — the bar counts even

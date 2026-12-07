@@ -794,10 +794,10 @@ const AdminImport = () => {
             const cell = (row.special_open_hours ?? "").trim();
             if (cell === "") { if (!isUpdate) payloadRecord.special_open_hours = null; continue; }
             if (/^[-–—]+$/.test(cell)) { payloadRecord.special_open_hours = null; continue; }
-            const parsedSpecial = parseSpecialHours(cell);
-            if (parsedSpecial.invalid.length || !parsedSpecial.entries.length) {
-              results.errors.push(`Row ${i + 2}: special_open_hours could not be read — e.g. 24 Dec 2026: 08:00 - 13:00|25 Dec 2026: Closed. Left unchanged`);
-            } else payloadRecord.special_open_hours = serializeSpecialHours(parsedSpecial.entries);
+            const parsedSets = cell.split("||").map((c) => parseSpecialHours(c));
+            if (parsedSets.some((p) => p.invalid.length || !p.entries.length)) {
+              results.errors.push(`Row ${i + 2}: special_open_hours could not be read — e.g. 24 Dec 2026: 08:00 - 13:00|25 Dec 2026: Closed, with || between two sets. Left unchanged`);
+            } else payloadRecord.special_open_hours = parsedSets.map((p) => serializeSpecialHours(p.entries)).join("||");
             continue;
           }
           const spec = (LISTING_FIELD_SPECS as Record<string, { type: FieldType }>)[fieldName];
