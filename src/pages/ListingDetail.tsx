@@ -1221,7 +1221,22 @@ const ListingDetail = () => {
       // everyday card has, read from that day's special hours.
       const todayEntry = specialHoursEntries.find((e) => e.date === todayIso);
       const specialStatus = todayEntry
-        ? computeOpenStatus({ [todayLabel.toLowerCase()]: todayEntry.hours })
+        ? (() => {
+            // Next opening looks at the coming special dates first, and only
+            // falls back to the everyday hours for days they don't cover.
+            const base = (hoursSchedules[si] ?? hoursSchedules[0])?.hours ?? {};
+            const week: Record<string, string> = {};
+            const start = Date.parse(`${todayIso}T12:00:00Z`);
+            for (let i = 0; i < 7; i++) {
+              const d = new Date(start + i * 86400000);
+              const iso = d.toISOString().slice(0, 10);
+              const dow = d.getUTCDay();
+              const key = (dow === 0 ? "Sunday" : DAY_LABELS[dow - 1]).toLowerCase();
+              const special = specialHoursEntries.find((e) => e.date === iso);
+              week[key] = special ? special.hours : String((base as Record<string, string>)[key] ?? "");
+            }
+            return computeOpenStatus(week);
+          })()
         : null;
       const top = hasAbove || si > 0 ? "14px" : "0";
       return (
