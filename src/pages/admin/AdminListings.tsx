@@ -1,3 +1,4 @@
+import { parseSpecialHours, serializeSpecialHours, type SpecialHoursEntry } from "@/lib/specialHours";
 import { appPlatform } from "@/lib/listingAppLinks";
 import { normalizeSelfCatering } from "@/lib/accommodationCsv";
 import { useState, useEffect, useRef, useMemo } from "react";
@@ -97,7 +98,7 @@ const VENUE_STYLE_TAG_OPTIONS = ["Rustic", "Modern", "Classic", "Boho", "Safari"
 const VENUE_SETTING_OPTIONS = ["Bush", "Garden", "Riverside", "Farm", "Town", "Lodge"];
 const VENUE_INDOOR_OUTDOOR_OPTIONS = ["Indoor", "Outdoor", "Both"];
 
-const emptyForm = { treatment_filters: [] as string[], treatments: [] as string[], avg_price_per_person_per_night: "" as string, avg_price_per_couple_per_night: "" as string, rooms_count: null as number | null, star_rating: null as number | null, property_type: "" as string, drive_through: null as boolean | null, title: "", title_override: "" as string, card_primary_subcategory: "" as string, description: "", image_url: "", detail_image_url: "", saved_image_url: "", card_image_url: "", homepage_image_url: "", search_image_url: "", location: "", category_page_location: "" as string, phone: "", phone_label: "" as string, email: "", email_label: "" as string, website: "", website_label: "" as string, additional_websites: [] as string[], additional_website_labels: [] as string[], action_phone_index: 0 as number, action_email_index: 0 as number, action_whatsapp_index: 0 as number, action_website_index: 0 as number, facebook: "" as string, instagram: "" as string, other_socials: [] as string[], other_socials_labels: [] as string[], whatsapp: "", whatsapp_label: "" as string, additional_emails: [] as string[], additional_email_labels: [] as string[], additional_phones: [] as string[], additional_phone_labels: [] as string[], additional_whatsapps: [] as string[], additional_whatsapp_labels: [] as string[], google_maps_link: "", google_rating: null as number | null, google_reviews_count: null as number | null, google_reviews_url: "", google_place_id: "" as string, is_featured: false, is_active: true, auto_activate_on_image: false, long_description: "", good_to_know: [] as string[], gallery_images: "" as string, opening_hours: Object.fromEntries(DAY_LABELS.map((d) => [d, ""])) as Record<string, string>, opening_hours_label: "" as string, additional_hours: [] as HoursSetForm[], good_for_kids: null as boolean | null, pets_allowed: null as boolean | null, wheelchair_friendly: null as boolean | null, price_level: null as number | null, show_attributes: false, meal: [] as string[], vibe: [] as string[], cuisine: [] as string[], foods: [] as string[], seating: [] as string[], kids_playground: null as boolean | null, smoking_allowed: null as boolean | null, service_type: [] as string[], kids_menu: null as boolean | null, high_chairs: null as boolean | null, nappy_changing_station: null as boolean | null, wheelchair_car_park: null as boolean | null, wheelchair_entrance: null as boolean | null, wheelchair_seating: null as boolean | null, wheelchair_toilet: null as boolean | null, has_toilet: null as boolean | null, has_wifi: null as boolean | null, has_free_wifi: null as boolean | null, has_wine_list: null as boolean | null, has_cocktails: null as boolean | null, has_craft_beer: null as boolean | null, has_smoothies: null as boolean | null, has_coffee: null as boolean | null, has_champagne: null as boolean | null, has_milkshakes: null as boolean | null, has_mocktails: null as boolean | null, has_beers_ciders: null as boolean | null, has_iced_coffee: null as boolean | null, air_conditioned: null as boolean | null, payment_methods: [] as string[], delivery_available: null as boolean | null, "shop_in-store": null as boolean | null, order_online: null as boolean | null, parking_available: null as boolean | null, local_products: null as boolean | null, shop_type: "" as string, curio_or_gifts: null as boolean | null, primary_product_categories: [] as string[], product_categories: [] as string[], price_range: "" as string, amenities: [] as string[], sleeps: null as number | null, min_nights: null as number | null, exclusive_use: null as boolean | null, self_catering: "" as string, km_from_town: "" as string, has_restaurant: null as boolean | null, has_bar: null as boolean | null, has_room_service: null as boolean | null, has_breakfast: null as boolean | null, breakfast_included: null as boolean | null, has_swimming_pool: null as boolean | null, has_laundry: null as boolean | null, child_friendly: null as boolean | null, has_spa: null as boolean | null, has_fitness_centre: null as boolean | null, has_airport_shuttle: null as boolean | null, airport_shuttle_free: null as boolean | null, has_aircon: null as boolean | null, has_wifi_accom: null as boolean | null, has_free_parking: null as boolean | null, has_secure_parking: null as boolean | null, is_franchise: null as boolean | null, app_name: "" as string, app_ios: "" as string, app_android: "" as string, app_huawei: "" as string, menus: [] as string[], menu_labels: [] as string[], custom_title_1: "" as string, custom_text_1: "" as string, custom_title_2: "" as string, custom_text_2: "" as string, custom_title_3: "" as string, custom_text_3: "" as string, cause: "" as string, impact: "" as string, ways_to_give: "" as string, volunteering: "" as string, visiting: "" as string, business_started_year: null as number | null, after_hours_available: null as boolean | null, callout_fee: null as boolean | null, specialities: "" as string, services_offered: [] as string[], event_types: [] as string[], venue_onsite_accommodation: null as boolean | null, venue_accommodation_sleeps: null as number | null, venue_guest_capacity: null as number | null, venue_indoor_outdoor: "" as string, venue_style_tags: [] as string[], venue_setting_types: [] as string[], details_display_mode: {} as Record<string, DisplayMode | "default"> };
+const emptyForm = { treatment_filters: [] as string[], treatments: [] as string[], avg_price_per_person_per_night: "" as string, avg_price_per_couple_per_night: "" as string, rooms_count: null as number | null, star_rating: null as number | null, property_type: "" as string, drive_through: null as boolean | null, title: "", title_override: "" as string, card_primary_subcategory: "" as string, description: "", image_url: "", detail_image_url: "", saved_image_url: "", card_image_url: "", homepage_image_url: "", search_image_url: "", location: "", category_page_location: "" as string, phone: "", phone_label: "" as string, email: "", email_label: "" as string, website: "", website_label: "" as string, additional_websites: [] as string[], additional_website_labels: [] as string[], action_phone_index: 0 as number, action_email_index: 0 as number, action_whatsapp_index: 0 as number, action_website_index: 0 as number, facebook: "" as string, instagram: "" as string, other_socials: [] as string[], other_socials_labels: [] as string[], whatsapp: "", whatsapp_label: "" as string, additional_emails: [] as string[], additional_email_labels: [] as string[], additional_phones: [] as string[], additional_phone_labels: [] as string[], additional_whatsapps: [] as string[], additional_whatsapp_labels: [] as string[], google_maps_link: "", google_rating: null as number | null, google_reviews_count: null as number | null, google_reviews_url: "", google_place_id: "" as string, is_featured: false, is_active: true, auto_activate_on_image: false, long_description: "", good_to_know: [] as string[], gallery_images: "" as string, opening_hours: Object.fromEntries(DAY_LABELS.map((d) => [d, ""])) as Record<string, string>, opening_hours_label: "" as string, additional_hours: [] as HoursSetForm[], special_hours_label: "" as string, special_hours: [] as SpecialHoursEntry[], good_for_kids: null as boolean | null, pets_allowed: null as boolean | null, wheelchair_friendly: null as boolean | null, price_level: null as number | null, show_attributes: false, meal: [] as string[], vibe: [] as string[], cuisine: [] as string[], foods: [] as string[], seating: [] as string[], kids_playground: null as boolean | null, smoking_allowed: null as boolean | null, service_type: [] as string[], kids_menu: null as boolean | null, high_chairs: null as boolean | null, nappy_changing_station: null as boolean | null, wheelchair_car_park: null as boolean | null, wheelchair_entrance: null as boolean | null, wheelchair_seating: null as boolean | null, wheelchair_toilet: null as boolean | null, has_toilet: null as boolean | null, has_wifi: null as boolean | null, has_free_wifi: null as boolean | null, has_wine_list: null as boolean | null, has_cocktails: null as boolean | null, has_craft_beer: null as boolean | null, has_smoothies: null as boolean | null, has_coffee: null as boolean | null, has_champagne: null as boolean | null, has_milkshakes: null as boolean | null, has_mocktails: null as boolean | null, has_beers_ciders: null as boolean | null, has_iced_coffee: null as boolean | null, air_conditioned: null as boolean | null, payment_methods: [] as string[], delivery_available: null as boolean | null, "shop_in-store": null as boolean | null, order_online: null as boolean | null, parking_available: null as boolean | null, local_products: null as boolean | null, shop_type: "" as string, curio_or_gifts: null as boolean | null, primary_product_categories: [] as string[], product_categories: [] as string[], price_range: "" as string, amenities: [] as string[], sleeps: null as number | null, min_nights: null as number | null, exclusive_use: null as boolean | null, self_catering: "" as string, km_from_town: "" as string, has_restaurant: null as boolean | null, has_bar: null as boolean | null, has_room_service: null as boolean | null, has_breakfast: null as boolean | null, breakfast_included: null as boolean | null, has_swimming_pool: null as boolean | null, has_laundry: null as boolean | null, child_friendly: null as boolean | null, has_spa: null as boolean | null, has_fitness_centre: null as boolean | null, has_airport_shuttle: null as boolean | null, airport_shuttle_free: null as boolean | null, has_aircon: null as boolean | null, has_wifi_accom: null as boolean | null, has_free_parking: null as boolean | null, has_secure_parking: null as boolean | null, is_franchise: null as boolean | null, app_name: "" as string, app_ios: "" as string, app_android: "" as string, app_huawei: "" as string, menus: [] as string[], menu_labels: [] as string[], custom_title_1: "" as string, custom_text_1: "" as string, custom_title_2: "" as string, custom_text_2: "" as string, custom_title_3: "" as string, custom_text_3: "" as string, cause: "" as string, impact: "" as string, ways_to_give: "" as string, volunteering: "" as string, visiting: "" as string, business_started_year: null as number | null, after_hours_available: null as boolean | null, callout_fee: null as boolean | null, specialities: "" as string, services_offered: [] as string[], event_types: [] as string[], venue_onsite_accommodation: null as boolean | null, venue_accommodation_sleeps: null as number | null, venue_guest_capacity: null as number | null, venue_indoor_outdoor: "" as string, venue_style_tags: [] as string[], venue_setting_types: [] as string[], details_display_mode: {} as Record<string, DisplayMode | "default"> };
 
 const TreatmentsEditor = ({ value, onChange, revealOnAdd = false }: { value: string[]; onChange: (v: string[]) => void; revealOnAdd?: boolean }) => {
   const items = Array.isArray(value) ? value : [];
@@ -570,6 +571,8 @@ const AdminListings = () => {
           const sets = cleanHoursSets(values.additional_hours ?? []);
           return sets.length ? sets : null;
         })(),
+        special_hours_label: (values.special_hours_label || "").trim() || null,
+        special_open_hours: serializeSpecialHours(values.special_hours ?? []) || null,
         good_for_kids: values.good_for_kids,
         pets_allowed: values.pets_allowed,
         wheelchair_friendly: values.wheelchair_friendly,
@@ -865,6 +868,8 @@ const AdminListings = () => {
         label: set.label,
         hours: { ...Object.fromEntries(DAY_LABELS.map((d) => [d, ""])), ...set.hours },
       })),
+      special_hours_label: (l as any).special_hours_label ?? "",
+      special_hours: parseSpecialHours((l as any).special_open_hours).entries,
       good_for_kids: l.good_for_kids ?? null,
       pets_allowed: l.pets_allowed ?? null,
       wheelchair_friendly: l.wheelchair_friendly ?? null,
@@ -1727,6 +1732,53 @@ const AdminListings = () => {
                       </div>
                     </div>
                   ))}
+
+                  <div className="border-t border-border pt-4 mt-4 space-y-2">
+                    <div className="flex items-center justify-between gap-2">
+                      <Label className="inline-block w-fit rounded-md bg-[var(--filter-ink)] px-3 py-1 text-lg font-bold text-primary-foreground">Special Hours</Label>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={() => setForm({ ...form, special_hours: [...(form.special_hours ?? []), { date: "", hours: "" }] })}
+                      >
+                        <Plus className="h-4 w-4" /> Add Special Hours
+                      </Button>
+                    </div>
+                    <div className="grid grid-cols-[100px_1fr] items-center gap-2 lg:w-[calc(50%-16px)]">
+                      <span className="text-sm font-semibold text-foreground">Title</span>
+                      <Input
+                        value={form.special_hours_label}
+                        onChange={(e) => setForm({ ...form, special_hours_label: e.target.value })}
+                        placeholder="e.g. Festive Season Hours"
+                      />
+                    </div>
+                    {(form.special_hours ?? []).map((entry, idx) => (
+                      <div key={idx} className="grid grid-cols-[100px_1fr_1fr_auto] items-center gap-2 lg:w-[calc(75%)]">
+                        <span className="text-sm font-semibold text-foreground">Date {idx + 1}</span>
+                        <Input
+                          type="date"
+                          value={entry.date}
+                          onChange={(e) => setForm({ ...form, special_hours: form.special_hours.map((x, i) => i === idx ? { ...x, date: e.target.value } : x) })}
+                        />
+                        <Input
+                          value={entry.hours}
+                          onChange={(e) => setForm({ ...form, special_hours: form.special_hours.map((x, i) => i === idx ? { ...x, hours: e.target.value } : x) })}
+                          placeholder="e.g. 08:00 - 13:00 or Closed"
+                        />
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="icon"
+                          className="h-7 w-7 shrink-0 rounded-full bg-primary text-primary-foreground hover:bg-primary-hover hover:text-primary-foreground"
+                          onClick={() => setForm({ ...form, special_hours: form.special_hours.filter((_, i) => i !== idx) })}
+                          aria-label="Remove this date"
+                        >
+                          <X className="h-3.5 w-3.5" strokeWidth={2.5} />
+                        </Button>
+                      </div>
+                    ))}
+                  </div>
                 </div>
 
                 {isRestaurantType && (

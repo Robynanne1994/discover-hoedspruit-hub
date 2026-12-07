@@ -52,8 +52,8 @@
 - Keep the event weekday tag in eventDayLabel's shortWeekday so listed cards and carousel cards share one bracketed form ("4 Nov (Wed)"); listed cards tag only one-day runs, carousel cards every card.
 - Keep carousel poster card date/location rows on one shared style (no time) and carousel gaps on one value.
 - Keep the specials page's section headings on the events page's group-heading treatment; neither specials heading carries an icon or a hairline rule, and the featured rail's gap equals the carousels'.
-- Keep every specials section heading's bracketed count in dealCountLabel so the featured rail and the list below word the same number alike.
-- Keep the featured deal card's photo column in FEATURED_PHOTO_FRACTION, FEATURED_PHOTO_RATIO and the specials slide width (appLayout).
+- Specials heading counts: dealCountLabel.
+- Featured deal photo column: FEATURED_PHOTO_FRACTION/RATIO, slide width in appLayout.
 - Keep pill icons and the filter-count digit on pillIcon; keep the listed event card's three rows on one shared set in Events.tsx (ROW_*).
 - Keep the events filters row's active-filter count and Clear all visibility in eventFilterState.
 - Clear address-backed filters in one updateParams call: separate calls each read the address as it stood at press time, so only the last survives.
@@ -70,3 +70,4 @@
 - Saved past/expired 3-month window: savedPastWindow.
 - Saved deal card's foot strip: specialSavedBar, in the channel cards' olive ink.
 - Push: grouped pages go in group_link, link stays /my-notifications (old builds lack those routes).
+- Special-date hours: specialHours (applied in getHoursSchedules).

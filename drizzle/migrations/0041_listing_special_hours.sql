@@ -1,0 +1,1 @@
+ALTER TABLE public.listings ADD COLUMN IF NOT EXISTS special_hours_label text, ADD COLUMN IF NOT EXISTS special_open_hours text;

@@ -1,3 +1,4 @@
+import { parseSpecialHours, serializeSpecialHours } from "@/lib/specialHours";
 import { hoursCellsForExport, hoursPayloadFromCells } from "@/lib/listingHoursCsv";
 import { contactGroupForValue, contactPayloadFromCells, contactCellsForExport, isContactLabelColumn } from "@/lib/listingContactCsv";
 import { splitContactLabels } from "@/lib/eventContacts";
@@ -787,6 +788,16 @@ const AdminImport = () => {
             const hoursResult = hoursPayloadFromCells(row.opening_hours, row.additional_hours, isUpdate);
             hoursResult.errors.forEach((e) => results.errors.push(`Row ${i + 2}: ${e}`));
             Object.assign(payloadRecord, hoursResult.payload);
+            continue;
+          }
+          if (fieldName === "special_open_hours") {
+            const cell = (row.special_open_hours ?? "").trim();
+            if (cell === "") { if (!isUpdate) payloadRecord.special_open_hours = null; continue; }
+            if (/^[-–—]+$/.test(cell)) { payloadRecord.special_open_hours = null; continue; }
+            const parsedSpecial = parseSpecialHours(cell);
+            if (parsedSpecial.invalid.length || !parsedSpecial.entries.length) {
+              results.errors.push(`Row ${i + 2}: special_open_hours could not be read — e.g. 24 Dec 2026: 08:00 - 13:00|25 Dec 2026: Closed. Left unchanged`);
+            } else payloadRecord.special_open_hours = serializeSpecialHours(parsedSpecial.entries);
             continue;
           }
           const spec = (LISTING_FIELD_SPECS as Record<string, { type: FieldType }>)[fieldName];

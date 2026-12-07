@@ -1562,6 +1562,8 @@ export type Database = {
           sleeps: number | null
           sleeps_children: number | null
           smoking_allowed: boolean | null
+          special_hours_label: string | null
+          special_open_hours: string | null
           specialities: string | null
           star_rating: number | null
           title: string
@@ -1737,6 +1739,8 @@ export type Database = {
           sleeps?: number | null
           sleeps_children?: number | null
           smoking_allowed?: boolean | null
+          special_hours_label?: string | null
+          special_open_hours?: string | null
           specialities?: string | null
           star_rating?: number | null
           title: string
@@ -1911,6 +1915,8 @@ export type Database = {
           sleeps?: number | null
           sleeps_children?: number | null
           smoking_allowed?: boolean | null
+          special_hours_label?: string | null
+          special_open_hours?: string | null
           specialities?: string | null
           star_rating?: number | null
           title?: string

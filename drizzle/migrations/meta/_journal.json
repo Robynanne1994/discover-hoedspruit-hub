@@ -288,6 +288,13 @@
       "when": 1796642665097,
       "tag": "0040_listing_favourite_count",
       "breakpoints": true
+    },
+    {
+      "idx": 41,
+      "version": "7",
+      "when": 1796649256254,
+      "tag": "0041_listing_special_hours",
+      "breakpoints": true
     }
   ]
 }

@@ -27,6 +27,7 @@ import BottomNav from "@/components/BottomNav";
 import ImageLightbox from "@/components/ImageLightbox";
 import { toast } from "sonner";
 import { getWeekPublicHolidays, getSADate } from "@/lib/southAfricaHolidays";
+import { upcomingSpecialHours, formatSpecialDate, johannesburgDate } from "@/lib/specialHours";
 import { getHoursSchedules, DEFAULT_HOURS_LABEL, formatClock12, schedulePillLabel, type HoursSchedule } from "@/lib/openHours";
 import { sanitizeDashes } from "@/lib/sanitizeListing";
 import { formatSAPhone } from "@/lib/formatPhone";
@@ -457,7 +458,9 @@ const ListingDetail = () => {
   // what makes the card wrong. Nearly every listing has exactly one schedule.
   const hoursSchedules: HoursSchedule[] = getHoursSchedules(l);
   // Any listing with saved hours, including accommodation, gets its Hours tab.
-  const hasHours = hoursSchedules.length > 0;
+  const specialHoursEntries = upcomingSpecialHours(l.special_open_hours);
+  const specialHoursTitle = ((l.special_hours_label as string | null) || "").trim() || "Special Hours";
+  const hasHours = hoursSchedules.length > 0 || specialHoursEntries.length > 0;
   const longDescription = l.long_description as string | null;
   const descriptionText = (longDescription || "").trim();
   const whatsappNum = l.whatsapp as string | null;
@@ -1166,6 +1169,34 @@ const ListingDetail = () => {
   // under it, then the hours card itself.
   const renderHours = () => {
     if (!hasHours) return null;
+    const todayIso = johannesburgDate();
+    const specialCard = specialHoursEntries.length > 0 && (
+      <div>
+        <h2 style={{ ...headStyle, margin: "0 0 10px" }}>{specialHoursTitle}</h2>
+        <div style={{ ...cardStyle, padding: "6px 18px" }}>
+          {specialHoursEntries.map((e, i) => {
+            const closed = /^closed$/i.test(e.hours.trim());
+            const isToday = e.date === todayIso;
+            return (
+              <div key={e.date} style={{
+                display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12,
+                padding: "13px 0", borderTop: i === 0 ? "none" : `1px solid ${C.divider}`,
+              }}>
+                <span style={{ fontSize: 15, color: isToday ? C.heading : C.muted, fontWeight: isToday ? 700 : 400 }}>
+                  {formatSpecialDate(e.date)}{isToday && <span style={{ marginLeft: 6, fontSize: 11, fontWeight: 600, letterSpacing: "0.06em", textTransform: "uppercase", color: C.primary }}>(Today)</span>}
+                </span>
+                <span style={{ fontSize: 15, whiteSpace: "nowrap", color: closed ? C.muted : isToday ? C.heading : C.text, fontWeight: isToday ? 700 : 400 }}>
+                  {closed ? "Closed" : e.hours.replace(/\s*-\s*/g, " – ")}
+                </span>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    );
+    if (scheduleStatuses.length === 0) {
+      return <div style={{ padding: "16px 20px 20px", display: "flex", flexDirection: "column", gap: 14 }}>{specialCard}</div>;
+    }
     // With two schedules the card shows one at a time behind a small switch,
     // opening on whichever is running now.
     const multipleSchedules = scheduleStatuses.length > 1;
@@ -1349,6 +1380,7 @@ const ListingDetail = () => {
           })}
         </div>
         </div>
+        {specialCard}
       </div>
     );
   };

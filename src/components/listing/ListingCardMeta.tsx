@@ -21,6 +21,7 @@ export type ListingHoursSource = {
   opening_hours?: unknown;
   opening_hours_label?: unknown;
   additional_hours?: unknown;
+  special_open_hours?: unknown;
 };
 
 // The next opening skips closed days and uses three-letter weekdays.

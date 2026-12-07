@@ -1,3 +1,5 @@
+import { specialHoursToday, johannesburgDate } from "./specialHours";
+
 const DAY_LABELS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
 
 export const DAY_KEYS = DAY_LABELS.map((d) => d.toLowerCase());
@@ -133,6 +135,7 @@ type HoursSource = {
   opening_hours?: unknown;
   opening_hours_label?: unknown;
   additional_hours?: unknown;
+  special_open_hours?: unknown;
 };
 
 /**
@@ -143,7 +146,7 @@ type HoursSource = {
  * which is the normal case). Returns [] when the listing has no hours at all,
  * so callers can keep asking one question instead of two.
  */
-export const getHoursSchedules = (listing: HoursSource | null | undefined): HoursSchedule[] => {
+export const getHoursSchedules = (listing: HoursSource | null | undefined, now: Date = new Date()): HoursSchedule[] => {
   if (!listing) return [];
   const primary = cleanHoursMap(listing.opening_hours);
   const extras = parseAdditionalHours(listing.additional_hours);
@@ -153,7 +156,15 @@ export const getHoursSchedules = (listing: HoursSource | null | undefined): Hour
     const label = typeof rawLabel === "string" && rawLabel.trim() ? rawLabel.trim() : DEFAULT_HOURS_LABEL;
     out.push({ label, hours: primary });
   }
-  return [...out, ...extras];
+  const all = [...out, ...extras];
+  // A special date (festive season) replaces today's weekday hours in every schedule.
+  const special = specialHoursToday(listing.special_open_hours, now);
+  if (!special) return all;
+  const [y, m, d] = johannesburgDate(now).split("-").map(Number);
+  const dow = new Date(Date.UTC(y, m - 1, d)).getUTCDay();
+  const key = DAY_KEYS[dow === 0 ? 6 : dow - 1];
+  if (all.length === 0) return [{ label: DEFAULT_HOURS_LABEL, hours: { [key]: special } }];
+  return all.map((s) => ({ ...s, hours: { ...s.hours, [key]: special } }));
 };
 
 // True when *any* of the listing's schedules is open — the bar counts even
@@ -182,13 +193,13 @@ export const headlineSchedule = (schedules: HoursSchedule[]): HoursSchedule | nu
 // columns can fall back to the ones that have always been there, and simply
 // shows single-schedule hours until the migration is applied.
 
-export const HOURS_COLUMNS = "opening_hours, opening_hours_label, additional_hours";
+export const HOURS_COLUMNS = "opening_hours, opening_hours_label, additional_hours, special_open_hours";
 export const LEGACY_HOURS_COLUMNS = "opening_hours";
 
 export const isMissingHoursColumn = (error: unknown): boolean => {
   if (!error || typeof error !== "object") return false;
   const e = error as { message?: string; details?: string; hint?: string };
-  return /opening_hours_label|additional_hours/.test(
+  return /opening_hours_label|additional_hours|special_open_hours/.test(
     `${e.message ?? ""} ${e.details ?? ""} ${e.hint ?? ""}`,
   );
 };

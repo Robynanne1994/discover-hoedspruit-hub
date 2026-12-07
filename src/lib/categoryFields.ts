@@ -71,6 +71,9 @@ export const LISTING_FIELD_SPECS = {
   // same listing keeps — a kitchen that shuts at 21:00 and a bar that doesn't.
   opening_hours_label: { type: "str" },
   additional_hours: { type: "json" },
+  // One-off dates (festive season): "24 Dec 2026: 08:00 - 13:00|25 Dec 2026: Closed".
+  special_hours_label: { type: "str" },
+  special_open_hours: { type: "str" },
   good_to_know: { type: "str_array" },
 
   // ---------- Universal: app downloads ----------
@@ -224,6 +227,7 @@ export const UNIVERSAL_FIELDS = [
   // Hours cells carry their own labels ("Restaurant {json}"); see listingHoursCsv.
   // details_display_mode is deliberately absent: it is set in the backend editor only.
   "opening_hours", "additional_hours",
+  "special_hours_label", "special_open_hours",
   "app_name", "app_links",
   "menus", "menu_labels",
   "custom_title_1", "custom_text_1",
