@@ -3,7 +3,8 @@
 // On a listed date these hours replace the normal weekday hours everywhere.
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
-export type SpecialHoursEntry = { date: string; hours: string }; // date = YYYY-MM-DD
+// date = YYYY-MM-DD; endDate (optional) makes the entry cover date..endDate inclusive.
+export type SpecialHoursEntry = { date: string; hours: string; endDate?: string };
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
@@ -25,7 +26,34 @@ export function formatSpecialDate(iso: string): string {
   return `${pad(d)} ${MONTHS[mo - 1]} ${y}`;
 }
 
-/** Read the stored/CSV text. Unreadable parts are reported, not kept. */
+/** "21 - 23 Dec 2026", "28 Nov - 03 Dec 2026" or "28 Dec 2026 - 03 Jan 2027" → [start, end]. */
+export function parseSpecialDateRange(raw: string): { date: string; endDate?: string } | null {
+  const t = raw.trim();
+  const single = parseSpecialDate(t);
+  if (single) return { date: single };
+  const m = t.match(/^(.+?)\s*[-–]\s*(.+)$/);
+  if (!m) return null;
+  const end = parseSpecialDate(m[2]);
+  if (!end) return null;
+  const [ey, em] = end.split("-");
+  const left = m[1].trim();
+  let start = parseSpecialDate(left);
+  if (!start && /^\d{1,2}$/.test(left)) start = parseSpecialDate(`${left} ${MONTHS[+em - 1]} ${ey}`);
+  if (!start && /^\d{1,2}\s+[A-Za-z]{3,}\.?$/.test(left)) start = parseSpecialDate(`${left} ${ey}`);
+  if (!start || start > end) return null;
+  return start === end ? { date: start } : { date: start, endDate: end };
+}
+
+export function formatSpecialDateRange(date: string, endDate?: string): string {
+  if (!endDate || endDate === date) return formatSpecialDate(date);
+  const [sy, sm, sd] = date.split("-").map(Number);
+  const [ey, emo] = endDate.split("-").map(Number);
+  if (sy === ey && sm === emo) return `${pad(sd)} - ${formatSpecialDate(endDate)}`;
+  if (sy === ey) return `${pad(sd)} ${MONTHS[sm - 1]} - ${formatSpecialDate(endDate)}`;
+  return `${formatSpecialDate(date)} - ${formatSpecialDate(endDate)}`;
+}
+
+/** Read the stored/CSV text, keeping ranges and the typed order. Unreadable parts are reported, not kept. */
 export function parseSpecialHours(raw: unknown): { entries: SpecialHoursEntry[]; invalid: string[] } {
   const entries: SpecialHoursEntry[] = [];
   const invalid: string[] = [];
@@ -34,20 +62,36 @@ export function parseSpecialHours(raw: unknown): { entries: SpecialHoursEntry[];
     const p = part.trim();
     if (!p) continue;
     const idx = p.indexOf(":");
-    const date = idx > 0 ? parseSpecialDate(p.slice(0, idx)) : null;
+    const range = idx > 0 ? parseSpecialDateRange(p.slice(0, idx)) : null;
     const hours = idx > 0 ? p.slice(idx + 1).trim() : "";
-    if (!date || !hours) { invalid.push(p); continue; }
-    entries.push({ date, hours });
+    if (!range || !hours) { invalid.push(p); continue; }
+    entries.push({ ...range, hours });
   }
-  entries.sort((a, b) => a.date.localeCompare(b.date));
   return { entries, invalid };
 }
 
+const addDay = (iso: string) => {
+  const d = new Date(`${iso}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + 1);
+  return d.toISOString().slice(0, 10);
+};
+
+/** One entry per calendar day, date-ordered: what the listing page and open status use. */
+export function expandSpecialHours(entries: SpecialHoursEntry[]): SpecialHoursEntry[] {
+  const out: SpecialHoursEntry[] = [];
+  for (const e of entries) {
+    if (!e.date) continue;
+    const end = e.endDate && e.endDate > e.date ? e.endDate : e.date;
+    for (let d = e.date, n = 0; d <= end && n < 400; d = addDay(d), n++) out.push({ date: d, hours: e.hours });
+  }
+  return out.sort((a, b) => a.date.localeCompare(b.date));
+}
+
+/** Kept in the order given, so the editor's drag order is what the sheet shows. */
 export const serializeSpecialHours = (entries: SpecialHoursEntry[]): string =>
   entries
     .filter((e) => e.date && e.hours.trim())
-    .sort((a, b) => a.date.localeCompare(b.date))
-    .map((e) => `${formatSpecialDate(e.date)}: ${e.hours.trim()}`)
+    .map((e) => `${formatSpecialDateRange(e.date, e.endDate)}: ${e.hours.trim()}`)
     .join("|");
 
 /** Today's calendar date in Hoedspruit (Johannesburg), YYYY-MM-DD. */
@@ -57,13 +101,13 @@ export const johannesburgDate = (now: Date = new Date()): string =>
 /** The special hours that apply today, or null on a normal day. */
 export function specialHoursToday(raw: unknown, now: Date = new Date()): string | null {
   const today = johannesburgDate(now);
-  return parseSpecialHours(raw).entries.find((e) => e.date === today)?.hours ?? null;
+  return expandSpecialHours(parseSpecialHours(raw).entries).find((e) => e.date === today)?.hours ?? null;
 }
 
 /** Entries from today onwards, for the listing page's Special Hours card. */
 export function upcomingSpecialHours(raw: unknown, now: Date = new Date()): SpecialHoursEntry[] {
   const today = johannesburgDate(now);
-  return parseSpecialHours(raw).entries.filter((e) => e.date >= today);
+  return expandSpecialHours(parseSpecialHours(raw).entries).filter((e) => e.date >= today);
 }
 
 // ----- Several sets (e.g. Kitchen and Bar) -----
@@ -106,7 +150,7 @@ export function upcomingSpecialHoursSets(
 ): SpecialHoursSet[] {
   const today = johannesburgDate(now);
   return parseSpecialHoursSets(labelRaw, hoursRaw)
-    .map((set) => ({ label: set.label, entries: set.entries.filter((e) => e.date >= today) }))
+    .map((set) => ({ label: set.label, entries: expandSpecialHours(set.entries).filter((e) => e.date >= today) }))
     .filter((set) => set.entries.length > 0);
 }
 

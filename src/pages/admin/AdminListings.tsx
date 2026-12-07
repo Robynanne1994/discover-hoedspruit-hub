@@ -15,7 +15,7 @@ import { isShoppingCategory, isAccommodationCategory, isNGOCategory, isTradesCat
 import { toast } from "sonner";
 import { normalizeGooglePlaceId, placeIdImportUpdate } from "@/lib/googlePlaceId";
 import { isGoogleOwned } from "@/lib/googleFieldOwnership";
-import { Plus, Pencil, Trash2, FileSpreadsheet, Search, X } from "lucide-react";
+import { Plus, Pencil, Trash2, FileSpreadsheet, Search, X, GripVertical } from "lucide-react";
 import type { Tables } from "@/integrations/supabase/types";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { useNavigate, useSearchParams } from "react-router-dom";
@@ -1766,11 +1766,30 @@ const AdminListings = () => {
                           <span className="text-sm font-semibold text-foreground">Title</span>
                           <Input value={set.label} onChange={(e) => updateSet({ ...set, label: e.target.value })} placeholder="e.g. Festive Season Hours" />
                         </div>
-                        {set.entries.map((entry, idx) => (
-                          <div key={idx} className="grid grid-cols-[100px_1fr_1fr_auto] items-center gap-2 lg:w-[75%]">
+                        {set.entries.map((entry, idx) => {
+                          const patch = (p: Partial<typeof entry>) => updateSet({ ...set, entries: set.entries.map((x, i) => i === idx ? { ...x, ...p } : x) });
+                          return (
+                          <div
+                            key={idx}
+                            draggable
+                            onDragStart={(e) => { e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/special-hours", `${si}:${idx}`); }}
+                            onDragOver={(e) => { if (e.dataTransfer.types.includes("text/special-hours")) e.preventDefault(); }}
+                            onDrop={(e) => {
+                              const [fs, fi] = e.dataTransfer.getData("text/special-hours").split(":").map(Number);
+                              if (fs !== si || Number.isNaN(fi) || fi === idx) return;
+                              e.preventDefault();
+                              const next = [...set.entries];
+                              const [moved] = next.splice(fi, 1);
+                              next.splice(idx, 0, moved);
+                              updateSet({ ...set, entries: next });
+                            }}
+                            className="grid grid-cols-[20px_70px_1fr_1fr_1fr_auto] items-center gap-2"
+                          >
+                            <GripVertical className="h-4 w-4 cursor-grab text-muted-foreground" aria-label="Drag to reorder" />
                             <span className="text-sm font-semibold text-foreground">Date {idx + 1}</span>
-                            <Input type="date" value={entry.date} onChange={(e) => updateSet({ ...set, entries: set.entries.map((x, i) => i === idx ? { ...x, date: e.target.value } : x) })} />
-                            <Input value={entry.hours} onChange={(e) => updateSet({ ...set, entries: set.entries.map((x, i) => i === idx ? { ...x, hours: e.target.value } : x) })} placeholder="e.g. 08:00 - 13:00 or Closed" />
+                            <Input type="date" aria-label="Start date" value={entry.date} onChange={(e) => patch({ date: e.target.value, endDate: entry.endDate && entry.endDate < e.target.value ? undefined : entry.endDate })} />
+                            <Input type="date" aria-label="End date (optional)" title="End date (optional)" min={entry.date || undefined} value={entry.endDate ?? ""} onChange={(e) => patch({ endDate: e.target.value || undefined })} />
+                            <Input value={entry.hours} onChange={(e) => patch({ hours: e.target.value })} placeholder="e.g. 08:00 - 13:00 or Closed" />
                             <Button
                               type="button"
                               variant="ghost"
@@ -1782,7 +1801,9 @@ const AdminListings = () => {
                               <X className="h-3.5 w-3.5" strokeWidth={2.5} />
                             </Button>
                           </div>
-                        ))}
+                          );
+                        })}
+                        {set.entries.length > 0 && <p className="pl-[100px] text-xs text-muted-foreground">Start date, optional end date for a run of days, then hours.</p>}
                         <Button type="button" variant="outline" size="sm" onClick={() => updateSet({ ...set, entries: [...set.entries, { date: "", hours: "" }] })}>
                           <Plus className="h-4 w-4" /> Add Date
                         </Button>

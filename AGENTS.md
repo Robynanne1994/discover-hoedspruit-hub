@@ -70,4 +70,4 @@
 - Saved past/expired 3-month window: savedPastWindow.
 - Saved deal card's foot strip: specialSavedBar, in the channel cards' olive ink.
 - Push: grouped pages go in group_link, link stays /my-notifications (old builds lack those routes).
-- Special-date hours: specialHours (applied in getHoursSchedules).
+- Special-date hours: specialHours (ranges kept in typed order; expandSpecialHours per day).
