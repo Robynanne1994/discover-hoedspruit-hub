@@ -576,6 +576,8 @@ const ListingDetail = () => {
         const idx = (DAY_LABELS.indexOf(todayLabel) + i) % 7;
         const v = openingHours[DAY_LABELS[idx].toLowerCase()] || "";
         if (!v || v.toLowerCase() === "closed") continue;
+        // An always-open day opens as soon as it starts.
+        if (/always\s*open|24\s*\/?\s*7|24\s*hours?/i.test(v)) return { opensAt: "00:00", opensDay: i === 1 ? "Tomorrow" : DAY_LABELS[idx] };
         const mm = v.match(/(\d{1,2}[:.]?\d{0,2})\s*[-–]\s*(\d{1,2}[:.]?\d{0,2})/);
         if (!mm) continue;
         return { opensAt: formatTime(mm[1]), opensDay: i === 1 ? "Tomorrow" : DAY_LABELS[idx] };
