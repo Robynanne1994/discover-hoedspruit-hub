@@ -27,7 +27,7 @@ import BottomNav from "@/components/BottomNav";
 import ImageLightbox from "@/components/ImageLightbox";
 import { toast } from "sonner";
 import { getWeekPublicHolidays, getSADate } from "@/lib/southAfricaHolidays";
-import { upcomingSpecialHoursSets, formatSpecialDate, johannesburgDate } from "@/lib/specialHours";
+import { upcomingSpecialHoursSets, specialHoursCover, formatSpecialDate, johannesburgDate } from "@/lib/specialHours";
 import { getHoursSchedules, DEFAULT_HOURS_LABEL, formatClock12, schedulePillLabel, type HoursSchedule } from "@/lib/openHours";
 import { sanitizeDashes } from "@/lib/sanitizeListing";
 import { formatSAPhone } from "@/lib/formatPhone";
@@ -1172,6 +1172,8 @@ const ListingDetail = () => {
   const renderHours = () => {
     if (!hasHours) return null;
     const todayIso = johannesburgDate();
+    // Today inside the special dates puts that card above the everyday one.
+    const leadsHours = specialHoursCover(specialSets, todayIso);
     // The room above the title matches the About tab's "Good to Know": the
     // container's 14px gap plus 14px on the heading itself.
     const renderSpecialCards = (hasAbove: boolean) => specialSets.map(({ title, entries: specialHoursEntries }, si) => (
@@ -1241,6 +1243,7 @@ const ListingDetail = () => {
     })();
     return (
       <div style={{ padding: "16px 20px 20px", display: "flex", flexDirection: "column", gap: 14 }}>
+        {leadsHours ? renderSpecialCards(false) : null}
         <div>
           <h2 style={{ ...headStyle, margin: 0 }}>{heading}</h2>
           {activeStatus ? (
@@ -1384,7 +1387,7 @@ const ListingDetail = () => {
           })}
         </div>
         </div>
-        {renderSpecialCards(true)}
+        {leadsHours ? null : renderSpecialCards(true)}
       </div>
     );
   };

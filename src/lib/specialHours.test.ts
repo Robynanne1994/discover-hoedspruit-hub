@@ -77,4 +77,11 @@ describe("special hours cards on the listing page", () => {
     );
     expect(sets.map((s) => s.label)).toEqual(["Bar"]);
   });
+  it("leads the tab only when today is one of the dates", async () => {
+    const { upcomingSpecialHoursSets, specialHoursCover } = await import("./specialHours");
+    const covered = upcomingSpecialHoursSets("Festive", "07 Dec 2026: 08:00 - 14:00|24 Dec 2026: Closed", today);
+    expect(specialHoursCover(covered, "2026-12-07")).toBe(true);
+    const later = upcomingSpecialHoursSets("Festive", "24 Dec 2026: Closed", today);
+    expect(specialHoursCover(later, "2026-12-07")).toBe(false);
+  });
 });

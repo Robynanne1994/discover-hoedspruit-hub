@@ -109,3 +109,11 @@ export function upcomingSpecialHoursSets(
     .map((set) => ({ label: set.label, entries: set.entries.filter((e) => e.date >= today) }))
     .filter((set) => set.entries.length > 0);
 }
+
+/**
+ * Whether any set covers the given Johannesburg date. When it does, the special
+ * hours card leads the tab instead of sitting under the everyday one.
+ */
+export function specialHoursCover(sets: SpecialHoursSet[], dateIso: string): boolean {
+  return sets.some((set) => set.entries.some((e) => e.date === dateIso));
+}
