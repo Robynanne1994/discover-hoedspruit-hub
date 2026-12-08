@@ -5,6 +5,7 @@ import { splitContactLabels } from "@/lib/eventContacts";
 import { useState, useRef } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { splitClaimed, skippedClaimedMessage } from "@/lib/managedListing";
 import type { Database } from "@/integrations/supabase/types";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
@@ -63,6 +64,7 @@ type ImportResults = {
   card_labels: number;
   place_ids: { added: number; changed: number; removed: number };
   skipped: string[];
+  skipped_claimed: string[];
   missing: string[];
   new_categories: string[];
   errors: string[];
@@ -409,6 +411,8 @@ const AdminImport = () => {
         place_ids: { added: 0, changed: 0, removed: 0 },
         // Rows not imported at all, with the reason.
         skipped: [],
+        // Claimed listings the sheet left untouched.
+        skipped_claimed: [],
         // Listings the sheet covers that aren't in the file.
         missing: [],
         new_categories: [],
@@ -927,8 +931,21 @@ const AdminImport = () => {
         });
       }
 
+      // Claimed listings (any manager) are never updated, overwritten or
+      // deleted by a sheet, in any mode. Their managers own them now.
+      const { data: claimedRows, error: claimedError } = await supabase.rpc("claimed_listing_ids");
+      if (claimedError) throw new Error(`Could not check claimed listings: ${claimedError.message}`);
+      const claimedIds = new Set((claimedRows ?? []).map((r) => r.listing_id));
+      const claimedSplit = splitClaimed(importItems, (item) => (item.isUpdate ? item.listingId : null), claimedIds);
+      importItems.length = 0;
+      importItems.push(...claimedSplit.keep);
+      const skippedClaimedNames = claimedSplit.skipped.map((item) => allExisting.find((l) => l.id === item.listingId)?.title || `Row ${item.rowNumber}`);
+
       // Listings this sheet covers that the file doesn't name.
-      const missingListings = inCategoryList.filter((l) => !matchedIds.has(l.id));
+      const missingAll = inCategoryList.filter((l) => !matchedIds.has(l.id));
+      const missingListings = missingAll.filter((l) => !claimedIds.has(l.id));
+      skippedClaimedNames.push(...missingAll.filter((l) => claimedIds.has(l.id)).map((l) => l.title));
+      results.skipped_claimed = skippedClaimedNames;
       results.missing = missingListings.map((l) => l.title);
       results.updated = importItems.filter((item) => item.isUpdate).length;
       results.created = importItems.filter((item) => !item.isUpdate).length;
@@ -1615,6 +1632,9 @@ const AdminImport = () => {
                       </li>
                     )}
                     <li><strong>{preview.skipped.length}</strong> row(s) skipped</li>
+                    {preview.skipped_claimed.length > 0 && (
+                      <li>{skippedClaimedMessage(preview.skipped_claimed)}</li>
+                    )}
                     {preview.new_categories.length > 0 && (
                       <li>New categories or subcategories: {preview.new_categories.join(", ")}</li>
                     )}
@@ -1747,6 +1767,9 @@ const AdminImport = () => {
                   <p key={i} className="text-xs text-destructive/80">{reason}</p>
                 ))}
               </div>
+            )}
+            {importResult.skipped_claimed.length > 0 && (
+              <p className="text-xs text-foreground">{skippedClaimedMessage(importResult.skipped_claimed)}</p>
             )}
             {importResult.missing.length > 0 && importResult.deleted === 0 && importResult.removed_from_category === 0 && (
               <p className="text-xs text-muted-foreground">

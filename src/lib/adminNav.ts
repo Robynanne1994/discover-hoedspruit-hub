@@ -1,6 +1,7 @@
 import {
   Bell,
   BadgeCheck,
+  PencilLine,
   Calendar,
   FileBarChart,
   Flag,
@@ -79,6 +80,7 @@ export const adminNavEntries: NavEntry[] = [
   { label: "Categories", path: "/admin/categories", icon: FolderOpen },
   { label: "Listings", path: "/admin/listings", icon: List },
   { label: "Claims", path: "/admin/claims", icon: BadgeCheck, webOnly: true },
+  { label: "Listing Edits", path: "/admin/listing-edits", icon: PencilLine, webOnly: true },
   { label: "Events", path: "/admin/events", icon: Calendar, children: eventNavItems },
   { label: "Specials", path: "/admin/specials", icon: Tag, children: specialNavItems },
   { label: "Local Channels", path: "/admin/local-channels", icon: Radio },

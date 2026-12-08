@@ -39,6 +39,7 @@ type ClaimRow = {
   admin_note: string | null;
   email_verified: boolean;
   proof_files: string[];
+  proof_deleted_at: string | null;
   created_at: string;
   listings: { title: string; email: string | null; additional_emails: string[] | null } | null;
 };
@@ -59,7 +60,7 @@ const AdminClaims = () => {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("claim_requests")
-        .select("id, user_id, listing_id, status, claimant_name, claimant_role, note, admin_note, email_verified, proof_files, created_at, listings(title, email, additional_emails)")
+        .select("id, user_id, listing_id, status, claimant_name, claimant_role, note, admin_note, email_verified, proof_files, proof_deleted_at, created_at, listings(title, email, additional_emails)")
         .eq("status", tab)
         .order("created_at", { ascending: false });
       if (error) throw error;
@@ -155,6 +156,22 @@ function ClaimCard({
     window.open(data.signedUrl, "_blank", "noopener");
   };
 
+  const [deleting, setDeleting] = useState(false);
+  const [deleteFailed, setDeleteFailed] = useState(false);
+
+  /** Same step for the automatic path and the Delete Documents button. */
+  const deleteDocuments = async (): Promise<boolean> => {
+    setDeleting(true);
+    const files = claim.proof_files;
+    const { error: storageError } = files.length
+      ? await supabase.storage.from("claim-proof").remove(files)
+      : { error: null };
+    const { error } = storageError ? { error: storageError } : await supabase.rpc("mark_claim_proof_deleted", { _claim_id: claim.id });
+    setDeleting(false);
+    setDeleteFailed(!!error);
+    return !error;
+  };
+
   const openAction = (kind: ClaimAction) => {
     setNote(kind === "edit" ? claim.admin_note ?? "" : "");
     setAction(kind);
@@ -179,6 +196,7 @@ function ClaimCard({
     toast.success(kind === "approve" ? "Claim approved." : kind === "reject" ? "Claim rejected." : "Changes requested.");
     setAction(null);
     setNote("");
+    if (kind !== "changes" && !(await deleteDocuments())) toast.error("Documents not deleted. Use Retry on the claim.");
     onChanged();
   };
 
@@ -240,13 +258,28 @@ function ClaimCard({
 
       <div className="text-sm">
         <span className="font-medium">Files: </span>
-        {claim.proof_files.length === 0
+        {claim.proof_deleted_at
+          ? "Documents deleted"
+          : claim.proof_files.length === 0
           ? "None"
           : claim.proof_files.map((p) => (
               <button key={p} type="button" className="text-primary underline mr-3" onClick={() => openFile(p)}>
                 {p.split("/").pop()?.replace(/^\d+-/, "")}
               </button>
             ))}
+        {!claim.proof_deleted_at && claim.proof_files.length > 0 && (claim.status === "approved" || claim.status === "rejected") && (
+          <div className="mt-2 flex items-center gap-3">
+            {deleteFailed && <span className="text-destructive">Documents not deleted</span>}
+            <Button
+              size="sm"
+              variant="outline"
+              disabled={deleting}
+              onClick={async () => { if (await deleteDocuments()) { toast.success("Documents deleted."); onChanged(); } }}
+            >
+              {deleteFailed ? "Retry" : "Delete Documents"}
+            </Button>
+          </div>
+        )}
       </div>
 
       <div className="text-sm">

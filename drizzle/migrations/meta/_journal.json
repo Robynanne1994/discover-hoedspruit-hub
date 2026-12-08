@@ -330,6 +330,13 @@
       "when": 1796745433866,
       "tag": "0046_claim_submit_requires_email_and_document",
       "breakpoints": true
+    },
+    {
+      "idx": 47,
+      "version": "7",
+      "when": 1796750963646,
+      "tag": "0047_business_portal_listing_edits",
+      "breakpoints": true
     }
   ]
 }

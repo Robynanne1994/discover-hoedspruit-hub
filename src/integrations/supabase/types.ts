@@ -444,6 +444,7 @@ export type Database = {
           listing_id: string
           note: string | null
           proof_contact: string | null
+          proof_deleted_at: string | null
           proof_files: string[]
           resolved_at: string | null
           status: string
@@ -460,6 +461,7 @@ export type Database = {
           listing_id: string
           note?: string | null
           proof_contact?: string | null
+          proof_deleted_at?: string | null
           proof_files?: string[]
           resolved_at?: string | null
           status?: string
@@ -475,6 +477,7 @@ export type Database = {
           listing_id?: string
           note?: string | null
           proof_contact?: string | null
+          proof_deleted_at?: string | null
           proof_files?: string[]
           resolved_at?: string | null
           status?: string
@@ -1412,10 +1415,53 @@ export type Database = {
           },
         ]
       }
+      listing_edit_log: {
+        Row: {
+          created_at: string
+          field: string
+          id: string
+          listing_id: string
+          new_value: Json | null
+          old_value: Json | null
+          source: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          field: string
+          id?: string
+          listing_id: string
+          new_value?: Json | null
+          old_value?: Json | null
+          source: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          field?: string
+          id?: string
+          listing_id?: string
+          new_value?: Json | null
+          old_value?: Json | null
+          source?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "listing_edit_log_listing_id_fkey"
+            columns: ["listing_id"]
+            isOneToOne: false
+            referencedRelation: "listings"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       listing_edits_pending: {
         Row: {
           admin_note: string | null
           created_at: string
+          field_set: string
           id: string
           listing_id: string
           owner_id: string
@@ -1427,6 +1473,7 @@ export type Database = {
         Insert: {
           admin_note?: string | null
           created_at?: string
+          field_set?: string
           id?: string
           listing_id: string
           owner_id: string
@@ -1437,6 +1484,7 @@ export type Database = {
         Update: {
           admin_note?: string | null
           created_at?: string
+          field_set?: string
           id?: string
           listing_id?: string
           owner_id?: string
@@ -2951,6 +2999,10 @@ export type Database = {
         Args: { _admin_note: string; _claim_id: string }
         Returns: undefined
       }
+      approve_listing_edit: {
+        Args: { _admin_note: string; _edit_id: string }
+        Returns: undefined
+      }
       assert_account_active: { Args: { _user_id: string }; Returns: undefined }
       auth_user_for_email: {
         Args: { _email: string }
@@ -2964,6 +3016,7 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: boolean
       }
+      business_can_manage: { Args: { _listing_id: string }; Returns: boolean }
       business_features_enabled: {
         Args: Record<PropertyKey, never>
         Returns: boolean
@@ -2975,6 +3028,12 @@ export type Database = {
       claim_business_owner_role: {
         Args: Record<PropertyKey, never>
         Returns: undefined
+      }
+      claimed_listing_ids: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          listing_id: string
+        }[]
       }
       clear_expired_suspensions: {
         Args: Record<PropertyKey, never>
@@ -3042,6 +3101,191 @@ export type Database = {
         Args: { _listing_id: string }
         Returns: number
       }
+      get_managed_listing: {
+        Args: { _listing_id: string }
+        Returns: {
+          action_email_index: number
+          action_phone_index: number
+          action_website_index: number
+          action_whatsapp_index: number
+          additional_email_labels: string[]
+          additional_emails: string[]
+          additional_hours: Json | null
+          additional_phone_labels: string[]
+          additional_phones: string[]
+          additional_website_labels: string[]
+          additional_websites: string[]
+          additional_whatsapp_labels: string[]
+          additional_whatsapps: string[]
+          after_hours_available: boolean | null
+          air_conditioned: boolean | null
+          airport_shuttle_free: boolean | null
+          amenities: string[] | null
+          app_links: string[]
+          app_name: string | null
+          auto_activate_on_image: boolean
+          avg_price_per_couple_per_night: string | null
+          avg_price_per_person_per_night: string | null
+          breakfast_included: boolean | null
+          business_owner_id: string | null
+          business_started_year: number | null
+          callout_fee: boolean | null
+          card_image_url: string | null
+          card_primary_subcategory: string | null
+          category_id: string | null
+          category_page_location: string | null
+          cause: string | null
+          child_friendly: boolean | null
+          click_and_collect: boolean | null
+          created_at: string
+          cuisine: string[] | null
+          curio_or_gifts: boolean | null
+          custom_text_1: string | null
+          custom_text_2: string | null
+          custom_text_3: string | null
+          custom_title_1: string | null
+          custom_title_2: string | null
+          custom_title_3: string | null
+          delivery_available: boolean | null
+          description: string | null
+          detail_image_url: string | null
+          details_display_mode: NonNullable<Json>
+          drive_through: boolean | null
+          email: string | null
+          email_label: string | null
+          emergency_24hr: boolean | null
+          event_types: string[]
+          exclusive_use: boolean | null
+          facebook: string | null
+          first_live_at: string | null
+          foods: string[]
+          gallery_images: string[] | null
+          good_for_kids: boolean | null
+          good_to_know: string[] | null
+          google_maps_link: string | null
+          google_match_confidence: number | null
+          google_place_id: string | null
+          google_place_name: string | null
+          google_rating: number | null
+          google_reviews_count: number | null
+          google_reviews_url: string | null
+          google_sync_status: string | null
+          google_synced_at: string | null
+          has_aircon: boolean | null
+          has_airport_shuttle: boolean | null
+          has_bar: boolean | null
+          has_beers_ciders: boolean | null
+          has_breakfast: boolean | null
+          has_champagne: boolean | null
+          has_cocktails: boolean | null
+          has_coffee: boolean | null
+          has_craft_beer: boolean | null
+          has_fitness_centre: boolean | null
+          has_free_parking: boolean | null
+          has_free_wifi: boolean | null
+          has_iced_coffee: boolean | null
+          has_laundry: boolean | null
+          has_milkshakes: boolean | null
+          has_mocktails: boolean | null
+          has_restaurant: boolean | null
+          has_room_service: boolean | null
+          has_secure_parking: boolean | null
+          has_smoothies: boolean | null
+          has_spa: boolean | null
+          has_swimming_pool: boolean | null
+          has_toilet: boolean | null
+          has_wifi: boolean | null
+          has_wifi_accom: boolean | null
+          has_wine_list: boolean | null
+          high_chairs: boolean | null
+          homepage_image_url: string | null
+          id: string
+          image_url: string | null
+          impact: string | null
+          instagram: string | null
+          is_active: boolean
+          is_featured: boolean
+          is_franchise: boolean | null
+          kids_menu: boolean | null
+          kids_playground: boolean | null
+          km_from_town: string | null
+          latitude: number | null
+          local_products: boolean | null
+          location: string | null
+          long_description: string | null
+          longitude: number | null
+          meal: string[] | null
+          menu_labels: string[]
+          menus: string[]
+          min_nights: number | null
+          nappy_changing_station: boolean | null
+          opening_hours: Json | null
+          opening_hours_label: string | null
+          order_online: boolean | null
+          other_socials: string[]
+          other_socials_labels: string[]
+          parking_available: boolean | null
+          payment_methods: string[] | null
+          pets_allowed: boolean | null
+          phone: string | null
+          phone_label: string | null
+          plant_types: string[] | null
+          price_level: number | null
+          price_range: string | null
+          primary_product_categories: string[]
+          product_categories: string[] | null
+          property_type: string | null
+          refresh_priority: string
+          rooms_count: number | null
+          saved_image_url: string | null
+          search_image_url: string | null
+          seating: string[] | null
+          self_catering: string | null
+          service_type: string[] | null
+          services_offered: string[] | null
+          "shop_in-store": boolean | null
+          shop_type: string | null
+          show_attributes: boolean
+          sleeps: number | null
+          sleeps_children: number | null
+          smoking_allowed: boolean | null
+          special_hours_label: string | null
+          special_open_hours: string | null
+          specialities: string | null
+          star_rating: number | null
+          title: string
+          title_override: string | null
+          treatment_filters: string[] | null
+          treatments: string[] | null
+          updated_at: string
+          venue_accommodation_sleeps: number | null
+          venue_guest_capacity: number | null
+          venue_indoor_outdoor: string | null
+          venue_onsite_accommodation: boolean | null
+          venue_setting_types: string[]
+          venue_style_tags: string[]
+          vibe: string[] | null
+          visiting: string | null
+          volunteering: string | null
+          ways_to_give: string | null
+          website: string | null
+          website_label: string | null
+          whatsapp: string | null
+          whatsapp_cta_label: string | null
+          whatsapp_label: string | null
+          wheelchair_car_park: boolean | null
+          wheelchair_entrance: boolean | null
+          wheelchair_friendly: boolean | null
+          wheelchair_seating: boolean | null
+          wheelchair_toilet: boolean | null
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "listings"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
       get_public_profiles: {
         Args: { _ids: string[] }
         Returns: {
@@ -3104,6 +3348,10 @@ export type Database = {
         Args: { _exclude_id?: string; _username: string }
         Returns: boolean
       }
+      mark_claim_proof_deleted: {
+        Args: { _claim_id: string }
+        Returns: undefined
+      }
       merge_event_notification_tag: { Args: { tag: string }; Returns: string }
       move_to_dlq: {
         Args: {
@@ -3113,6 +3361,35 @@ export type Database = {
           source_queue: string
         }
         Returns: number
+      }
+      my_listing_edit_requests: {
+        Args: { _listing_id: string }
+        Returns: {
+          admin_note: string | null
+          created_at: string
+          field_set: string
+          id: string
+          listing_id: string
+          owner_id: string
+          payload: NonNullable<Json>
+          resolved_at: string | null
+          status: string
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "listing_edits_pending"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
+      my_managed_listings: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          id: string
+          is_active: boolean
+          location: string
+          title: string
+        }[]
       }
       my_recently_ended_specials: {
         Args: Record<PropertyKey, never>
@@ -3189,6 +3466,8 @@ export type Database = {
           isSetofReturn: true
         }
       }
+      portal_valid_phone: { Args: { _v: string }; Returns: boolean }
+      portal_valid_url: { Args: { _v: string }; Returns: boolean }
       purge_expired_verification_codes: {
         Args: Record<PropertyKey, never>
         Returns: undefined
@@ -3213,8 +3492,16 @@ export type Database = {
         Args: { p_image_urls: string[]; p_listing_id: string; p_mode?: string }
         Returns: number
       }
+      request_listing_edit: {
+        Args: { _field_set: string; _listing_id: string; _payload: Json }
+        Returns: string
+      }
       respond_to_follow_request: {
         Args: { _accept: boolean; _request_id: string }
+        Returns: undefined
+      }
+      save_managed_listing: {
+        Args: { _changes: Json; _listing_id: string }
         Returns: undefined
       }
       search_claimable_listings: {
