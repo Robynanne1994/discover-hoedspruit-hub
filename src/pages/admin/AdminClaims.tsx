@@ -84,7 +84,7 @@ const AdminClaims = () => {
       </div>
 
       {claims.isLoading && <p className="text-sm text-muted-foreground">Loading claims…</p>}
-      {claims.isError && <p className="text-sm text-destructive">Claims could not be loaded.</p>}
+      {claims.isError && <p className="text-sm text-destructive">Something went wrong. Please try again.</p>}
       {claims.data?.rows.length === 0 && <p className="text-sm text-muted-foreground">No claims here.</p>}
 
       <div className="space-y-3">

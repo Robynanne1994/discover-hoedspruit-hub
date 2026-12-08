@@ -17,11 +17,12 @@ const BusinessClaims = () => {
     queryKey: ["my-claims", user?.id],
     enabled: !!user,
     queryFn: async () => {
-      const { data } = await supabase
+      const { data, error } = await supabase
         .from("claim_requests")
         .select("id, status, admin_note, created_at, listings(title)")
         .eq("user_id", user!.id)
         .order("created_at", { ascending: false });
+      if (error) throw error;
       return data ?? [];
     },
   });
@@ -33,6 +34,7 @@ const BusinessClaims = () => {
     <div style={{ minHeight: "100vh", background: "#E6E0CC", paddingBottom: "var(--nav-clearance)" }}>
       <PageHeader title="My Claims" />
       <div style={{ padding: 20, maxWidth: 560, margin: "0 auto", display: "flex", flexDirection: "column", gap: 4 }}>
+        {claims.isError && <p style={{ color: MUTED, fontSize: 14 }}>Something went wrong. Please try again.</p>}
         {claims.data?.length === 0 && <p style={{ color: MUTED, fontSize: 14 }}>You have no claims yet.</p>}
         {claims.data?.map((c) => (
           <div

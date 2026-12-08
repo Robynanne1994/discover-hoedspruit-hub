@@ -79,6 +79,29 @@ function NewClaim({ userId, onCreated }: { userId: string; onCreated: (id: strin
     },
   });
 
+  const findOpenClaim = async (listingId: string) => {
+    const { data, error } = await supabase
+      .from("claim_requests")
+      .select("id")
+      .eq("user_id", userId)
+      .eq("listing_id", listingId)
+      .in("status", ["draft", "pending", "changes_requested"])
+      .limit(1)
+      .maybeSingle();
+    if (error) throw error;
+    return (data?.id as string | undefined) ?? null;
+  };
+
+  const pick = async (l: { id: string; title: string; location: string | null }) => {
+    try {
+      const existing = await findOpenClaim(l.id);
+      if (existing) return onCreated(existing);
+      setPicked(l);
+    } catch {
+      toast.error("Something went wrong. Please try again.");
+    }
+  };
+
   const create = useMutation({
     mutationFn: async () => {
       const { data, error } = await supabase
@@ -93,7 +116,10 @@ function NewClaim({ userId, onCreated }: { userId: string; onCreated: (id: strin
         .select("id")
         .single();
       if (error) {
-        if (error.code === "23505") throw new Error("You already have an open claim for this listing.");
+        if (error.code === "23505") {
+          const existing = await findOpenClaim(picked!.id).catch(() => null);
+          if (existing) return existing;
+        }
         throw new Error("We couldn't start your claim. Please try again.");
       }
       return data.id as string;
@@ -124,7 +150,7 @@ function NewClaim({ userId, onCreated }: { userId: string; onCreated: (id: strin
                 <button
                   key={l.id}
                   type="button"
-                  onClick={() => setPicked(l)}
+                  onClick={() => pick(l)}
                   style={{ display: "block", width: "100%", textAlign: "left", padding: "10px 4px", borderBottom: `1px solid ${LINE}` }}
                 >
                   <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
@@ -203,11 +229,12 @@ function ClaimProof({ claimId, userId }: { claimId: string; userId: string }) {
   const claim = useQuery({
     queryKey: ["my-claim", claimId],
     queryFn: async () => {
-      const { data } = await supabase
+      const { data, error } = await supabase
         .from("claim_requests")
         .select("id, status, email_verified, proof_files, admin_note, listings(title)")
         .eq("id", claimId)
         .maybeSingle();
+      if (error) throw error;
       return data;
     },
   });
@@ -222,6 +249,7 @@ function ClaimProof({ claimId, userId }: { claimId: string; userId: string }) {
   });
 
   if (claim.isLoading) return null;
+  if (claim.isError) return <p style={{ color: MUTED }}>Something went wrong. Please try again.</p>;
   const c = claim.data;
   if (!c) return <p style={{ color: MUTED }}>We couldn't find that claim.</p>;
   const listingTitle = (c.listings as { title?: string } | null)?.title ?? "Listing";
