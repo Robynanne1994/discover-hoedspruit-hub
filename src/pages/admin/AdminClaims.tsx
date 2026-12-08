@@ -234,7 +234,7 @@ function ClaimCard({
       {claim.note && <p className="text-sm text-foreground">{claim.note}</p>}
 
       <div className="text-sm">
-        <span className="font-medium">Email code: </span>
+        <span className="font-medium">Email Code: </span>
         {claim.email_verified ? "Verified" : !listingHasEmail(claim.listings) ? "No email on listing" : "Not verified"}
       </div>
 
@@ -250,7 +250,7 @@ function ClaimCard({
       </div>
 
       <div className="text-sm">
-        <span className="font-medium">Managing this listing: </span>
+        <span className="font-medium">Managing this Listing: </span>
         {managers.length === 0 ? (
           "Nobody yet"
         ) : (
