@@ -14,6 +14,7 @@ Everything stays behind `business_access_allowed()` and `BusinessGate`, web only
 
 **Other bulk writers**
 - `/admin/listings` hand edits: keep working on claimed listings, as you asked.
+- `/admin/listings` CSV tools: its "Import/Export CSV" button only opens `/admin/import`. It has no import code of its own, so the `/admin/import` rule covers it and `AdminListings.tsx` is not changed at all.
 - `refresh-google-ratings`: writes only rating, review count, place id, coordinates and sync status, none of the manager fields. Left untouched.
 - `import-gallery-images`: writes only gallery images, and managers cannot upload photos this step. Needs no rule now; it will if photo uploads come later.
 - No other page or job writes listings.
@@ -38,12 +39,13 @@ Everything stays behind `business_access_allowed()` and `BusinessGate`, web only
 
 - **/business** (new): lists managed listings with "Manage Listing", plus "My Claims" and "Claim Another Listing". Empty state: "You don't manage any listings yet." with the claim link.
 - **/business/listing/:id** (new): Not Found unless `business_can_manage` is true.
-  - "Live Straight Away": description, long description, opening hours with label, additional hours and special hours, phones, WhatsApps and websites with labels, Facebook, Instagram, other socials. Reuses the hours, special hours and labelled contact editors from `AdminListings.tsx`, pulled into shared components so the data shape stays identical; the admin editor keeps rendering exactly as now.
+  - "Live Straight Away": description, long description, opening hours with label, additional hours and special hours, phones, WhatsApps and websites with labels, Facebook, Instagram, other socials. Uses new portal-only editors under `src/components/listing-editor/` for hours, special hours and labelled contacts. They import the existing pure helpers in `src/lib` (special hours, hours CSV, contacts) and write the same data shape as the admin editor. `AdminListings.tsx` is not touched.
+  - The form checks the same rules as the server before saving (see validation below).
   - "Changes that Need Approval": business name, email addresses, location and Google Maps link. While one is open it shows "Waiting for Approval" with what was asked, or the admin's message when changes are requested, with resubmit.
   - "Ask for Another Change": free-text box.
 - **/admin/listing-edits** (new, admin only, web only): "Listing Edits" menu item next to Claims. Tabs "Waiting for Approval" (current vs requested side by side; Approve, Reject, Ask for Changes using the Claims page dialogs) and "Recent Changes".
 - **/admin/import**: listings CSV skips claimed listings in every mode (no update, overwrite or delete) and shows "Skipped N claimed listings" with their names.
-- **/admin/claims**: after Approve or Reject, the claim's files are deleted from storage and the card shows "Documents deleted" instead of the links.
+- **/admin/claims**: after Approve or Reject, the claim's files are deleted from storage and the card shows "Documents deleted" instead of the links. Any approved or rejected claim that still has files (including the one already approved) shows a "Delete Documents" button that does the same.
 
 ## SQL (one migration)
 
@@ -96,7 +98,17 @@ ALTER TABLE public.listing_edit_log ENABLE ROW LEVEL SECURITY;
 CREATE POLICY "Admins read edit log" ON public.listing_edit_log
   FOR SELECT TO authenticated USING (public.has_role(auth.uid(), 'admin'));
 
--- 3. Instant fields: one save function with a fixed whitelist
+-- 3. Validation helpers (empty means "remove", so it passes)
+CREATE OR REPLACE FUNCTION public.portal_valid_url(_v text) RETURNS boolean
+LANGUAGE sql IMMUTABLE SET search_path = public AS $$
+  SELECT _v IS NULL OR _v = '' OR (_v ~* '^https?://[^\s]+$' AND length(_v) <= 500)
+$$;
+CREATE OR REPLACE FUNCTION public.portal_valid_phone(_v text) RETURNS boolean
+LANGUAGE sql IMMUTABLE SET search_path = public AS $$
+  SELECT _v IS NULL OR _v = '' OR (_v ~ '^[0-9 +()\-]+$' AND length(_v) <= 40)
+$$;
+
+-- Instant fields: one save function with a fixed whitelist
 CREATE OR REPLACE FUNCTION public.save_managed_listing(_listing_id uuid, _changes jsonb)
 RETURNS void LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
 DECLARE
@@ -115,6 +127,24 @@ BEGIN
     IF NOT _key = ANY(_allowed) THEN RAISE EXCEPTION 'Field % cannot be edited here', _key; END IF;
   END LOOP;
   SELECT to_jsonb(l) INTO _before FROM public.listings l WHERE id = _listing_id FOR UPDATE;
+
+  -- Validation (mirrored in the form)
+  FOR _key IN SELECT jsonb_object_keys(_changes) LOOP
+    IF _key IN ('website','facebook','instagram') THEN
+      IF NOT public.portal_valid_url(_changes->>_key) THEN RAISE EXCEPTION 'Links must start with https:// or http:// and have no spaces'; END IF;
+    ELSIF _key IN ('additional_websites','other_socials') THEN
+      IF EXISTS (SELECT 1 FROM jsonb_array_elements_text(coalesce(_changes->_key,'[]')) v WHERE NOT public.portal_valid_url(v))
+        THEN RAISE EXCEPTION 'Links must start with https:// or http:// and have no spaces'; END IF;
+    ELSIF _key IN ('phone','whatsapp') THEN
+      IF NOT public.portal_valid_phone(_changes->>_key) THEN RAISE EXCEPTION 'Numbers may only contain digits, spaces, +, ( ) and -'; END IF;
+    ELSIF _key IN ('additional_phones','additional_whatsapps') THEN
+      IF EXISTS (SELECT 1 FROM jsonb_array_elements_text(coalesce(_changes->_key,'[]')) v WHERE NOT public.portal_valid_phone(v))
+        THEN RAISE EXCEPTION 'Numbers may only contain digits, spaces, +, ( ) and -'; END IF;
+    END IF;
+  END LOOP;
+  IF length(coalesce(_changes->>'description', _before->>'description', '')) > 600 THEN RAISE EXCEPTION 'Description is limited to 600 characters'; END IF;
+  IF length(coalesce(_changes->>'long_description', _before->>'long_description', '')) > 4000 THEN RAISE EXCEPTION 'Long description is limited to 4000 characters'; END IF;
+
   -- Apply only whitelisted keys; jsonb_populate_record keeps every other column as it is
   SELECT * INTO _after FROM jsonb_populate_record(
     (SELECT l FROM public.listings l WHERE id = _listing_id), _changes);
@@ -132,6 +162,12 @@ BEGIN
     facebook = _after.facebook, instagram = _after.instagram,
     other_socials = _after.other_socials, other_socials_labels = _after.other_socials_labels
   WHERE id = _listing_id;
+  -- Labels must line up with their values (checked on the saved row)
+  IF coalesce(cardinality(_after.additional_phones),0) <> coalesce(cardinality(_after.additional_phone_labels),0)
+     OR coalesce(cardinality(_after.additional_whatsapps),0) <> coalesce(cardinality(_after.additional_whatsapp_labels),0)
+     OR coalesce(cardinality(_after.additional_websites),0) <> coalesce(cardinality(_after.additional_website_labels),0)
+     OR coalesce(cardinality(_after.other_socials),0) <> coalesce(cardinality(_after.other_socials_labels),0)
+  THEN RAISE EXCEPTION 'Each extra contact needs its own label slot'; END IF;
   FOR _key IN SELECT jsonb_object_keys(_changes) LOOP
     _old := _before -> _key; _new := to_jsonb(_after) -> _key;
     IF _old IS DISTINCT FROM _new THEN
@@ -150,10 +186,9 @@ CREATE UNIQUE INDEX listing_edits_pending_one_open
   ON public.listing_edits_pending (listing_id, field_set)
   WHERE status IN ('pending', 'changes_requested');
 
+-- All manager writes go through request_listing_edit; owner SELECT and admin policies stay
 DROP POLICY "Owners create own listing edits" ON public.listing_edits_pending;
-CREATE POLICY "Owners create own listing edits" ON public.listing_edits_pending
-  FOR INSERT TO authenticated
-  WITH CHECK (auth.uid() = owner_id AND public.business_can_manage(listing_id));
+DROP POLICY "Owners update own pending listing edits" ON public.listing_edits_pending;
 
 -- Create or resubmit the one open request per listing and field set
 CREATE OR REPLACE FUNCTION public.request_listing_edit(_listing_id uuid, _field_set text, _payload jsonb)
@@ -256,10 +291,17 @@ GRANT EXECUTE ON FUNCTION public.mark_claim_proof_deleted(uuid) TO authenticated
 
 Reject and Ask for Changes on listing edits update `status` and `admin_note` through the existing admin policy, as on the Claims page.
 
+## Validation notes
+
+- The admin editor has no length limits on description or long description, so I've used your defaults: 600 and 4000 characters. Tell me if you want different numbers.
+- Links and numbers in the admin editor are also free text today. I've capped links at 500 characters and numbers at 40 in the portal only.
+- A link like `javascript:...` fails because it does not start with http:// or https://.
+- Label arrays line up when the admin editor saves: it writes one label slot per extra value, blank or not. The portal does the same, and the server refuses a mismatch.
+
 ## Technical details
 
-- New files: `src/pages/business/BusinessHome.tsx`, `src/pages/business/BusinessListing.tsx`, `src/pages/admin/AdminListingEdits.tsx`, `src/lib/managedListing.ts` (+ tests for the whitelist split and the claimed-listing skip), shared field editors extracted from `AdminListings.tsx` into `src/components/listing-editor/`.
-- Edited: `App.tsx` (three routes, business ones inside `BusinessGate`), `adminNav.ts` (Listing Edits, `webOnly`), `AdminImport.tsx` (load claimed ids before syncing, drop them from upsert, update and the Full Sync delete set, report skipped names), `AdminClaims.tsx` (delete files from `claim-proof` then `mark_claim_proof_deleted` after Approve or Reject, "Documents deleted" label).
+- New files: `src/pages/business/BusinessHome.tsx`, `src/pages/business/BusinessListing.tsx`, `src/pages/admin/AdminListingEdits.tsx`, `src/lib/managedListing.ts` (validation and save payload, mirrored from the server rules) with tests for validation, the claimed-listing skip, and tests that the portal editors' output matches what the admin editor saves (same hours JSON, special hours text, and equal-length value and label arrays), plus new portal-only editors in `src/components/listing-editor/`. `AdminListings.tsx` is not changed.
+- Edited: `App.tsx` (three routes, business ones inside `BusinessGate`), `adminNav.ts` (Listing Edits, `webOnly`), `AdminImport.tsx` (load claimed ids before syncing, drop them from upsert, update and the Full Sync delete set, report skipped names), `AdminClaims.tsx` (one delete step used by both the automatic path after Approve or Reject and the "Delete Documents" button: delete files from `claim-proof`, then `mark_claim_proof_deleted`; "Documents deleted" label).
 - Proof deletion runs from the admin page because storage files cannot be removed from SQL. If file deletion fails, the claim decision stands and the card shows "Documents not deleted" with a Retry button.
 - After building: tests, then browser checks as admin on a claimed test listing for the home page, an instant save, a pending request, the admin queue and the log; a check that a non-manager gets Not Found; an import dry run confirming a claimed listing is skipped. No claim is submitted or approved without your say-so, and I confirm the switch still reads false. I'll list every changed file.
 
