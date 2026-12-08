@@ -337,6 +337,13 @@
       "when": 1796750963646,
       "tag": "0047_business_portal_listing_edits",
       "breakpoints": true
+    },
+    {
+      "idx": 48,
+      "version": "7",
+      "when": 1796752070906,
+      "tag": "0048_portal_remove_short_description",
+      "breakpoints": true
     }
   ]
 }
