@@ -11,7 +11,7 @@ import SpecialHoursEditor from "@/components/listing-editor/SpecialHoursEditor";
 import LabelledContactList from "@/components/listing-editor/LabelledContactList";
 import { cardStyle, fieldLabel, INK, inputStyle, MUTED, TAN, textareaStyle } from "@/components/listing-editor/portalStyles";
 import {
-  APPROVAL_FIELD_LABELS, DESCRIPTION_MAX, LONG_DESCRIPTION_MAX,
+  APPROVAL_FIELD_LABELS, LONG_DESCRIPTION_MAX,
   changedFields, detailsFromListing, detailsRequest, formFromListing, validateChanges,
   type DetailsForm, type ManagedForm,
 } from "@/lib/managedListing";
@@ -91,11 +91,6 @@ function InstantSection({ listing }: { listing: ListingRow }) {
       <p style={{ fontSize: 13, color: MUTED, margin: "0 0 8px" }}>These changes show on your listing as soon as you save.</p>
       <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
         <div style={cardStyle}>
-          <div>
-            <label style={fieldLabel} htmlFor="bl-description">Short Description</label>
-            <textarea id="bl-description" style={textareaStyle} value={form.description} onChange={(e) => set({ description: e.target.value })} />
-            <span style={{ fontSize: 12, color: form.description.length > DESCRIPTION_MAX ? "#B42318" : MUTED }}>{form.description.length} / {DESCRIPTION_MAX}</span>
-          </div>
           <div>
             <label style={fieldLabel} htmlFor="bl-long">About</label>
             <textarea id="bl-long" style={{ ...textareaStyle, minHeight: 180 }} value={form.long_description} onChange={(e) => set({ long_description: e.target.value })} />

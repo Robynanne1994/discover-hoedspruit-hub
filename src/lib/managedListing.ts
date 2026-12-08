@@ -4,13 +4,11 @@ import { parseSpecialHoursSets, serializeSpecialHoursSets, type SpecialHoursSet 
 import { parseAdditionalHours } from "@/lib/openHours";
 
 export const PORTAL_DAYS = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"] as const;
-export const DESCRIPTION_MAX = 600;
 export const LONG_DESCRIPTION_MAX = 4000;
 
 export type HoursSetForm = { label: string; hours: Record<string, string> };
 
 export type ManagedForm = {
-  description: string;
   long_description: string;
   opening_hours: Record<string, string>;
   opening_hours_label: string;
@@ -46,7 +44,6 @@ export function formFromListing(l: Record<string, unknown>): ManagedForm {
   };
   const ph = pair("additional_phones"), wa = pair("additional_whatsapps"), we = pair("additional_websites"), so = pair("other_socials");
   return {
-    description: s("description"),
     long_description: s("long_description"),
     opening_hours: { ...emptyWeek(), ...hours },
     opening_hours_label: s("opening_hours_label"),
@@ -90,7 +87,6 @@ export function buildManagedPayload(f: ManagedForm): Record<string, unknown> {
   const sets = cleanHoursSets(f.additional_hours);
   const special = serializeSpecialHoursSets(f.special_sets);
   return {
-    description: f.description.trim() || null,
     long_description: f.long_description || null,
     opening_hours: f.opening_hours,
     opening_hours_label: f.opening_hours_label.trim() || null,
@@ -137,7 +133,6 @@ export function validateChanges(changes: Record<string, unknown>): string[] {
     if (["phone", "whatsapp"].includes(k) && !isValidPhone(v)) errors.add(PHONE_ERR);
     if (["additional_phones", "additional_whatsapps"].includes(k) && !list(v).every(isValidPhone)) errors.add(PHONE_ERR);
   }
-  if ("description" in changes && String(changes.description ?? "").length > DESCRIPTION_MAX) errors.add(`Description is limited to ${DESCRIPTION_MAX} characters`);
   if ("long_description" in changes && String(changes.long_description ?? "").length > LONG_DESCRIPTION_MAX) errors.add(`Long description is limited to ${LONG_DESCRIPTION_MAX} characters`);
   for (const [v, l] of Object.entries(LABEL_PAIRS)) {
     if (!(v in changes) && !(l in changes)) continue;

@@ -1,3 +1,136 @@
 # Roadmap
 
-- [x] Business portal step 2 (hidden): migration, portal home, listing edit page, admin Listing Edits, import skips claimed, proof deletion
+## Pending
+(none)
+
+## Done
+- Business portal step 2 (hidden): portal home, listing edit page, admin Listing Edits, import skips claimed listings, proof document deletion. Tests and browser checks passed with no saves or approvals made.
+- Accommodation: Wheelchair-Friendly added to the editor, public Accessibility details and Amenities filters. Seven tests passed; signed-in editor and live details checked, desktop/phone filters both show 69 matches.
+- Wellness & Beauty: treatment_filters is a pipe-separated category sheet column and editor field; the Treatments filter offers Any plus counted treatments. Tests, signed-in save/reopen/export and browser filter checks passed; temporary data removed.
+- Shopping: Any resets Shopping Options only; Shop In-Store, Order Online and Delivery remain available with refinement-aware counts. Added nullable TRUE/FALSE shop_in-store immediately before order_online on category sheets without changing existing data. Twenty-six tests and real shopping CSV download plus desktop/phone filter checks passed.
+- Accommodation: Exclusive Use and Self-Catering moved from subcategories into dedicated fields after min_nights on the category sheet. Existing tags migrated (16 Exclusive Use, 35 Self-Catering), old CSV subcategories cannot recreate them, and the editor supports yes/no plus TRUE/FALSE/BOTH. Amenities now includes Exclusive Use; Food & Drinks has counted All, Self-Catering, Has Bar and Has Restaurant options with refinement-aware counts. Thirty-one tests passed; live individual/combined filters, phone editor layout, real export, CSV import/save/reopen and temporary-data cleanup passed.
+- Admin Upcoming Events table: drafts (not yet active) sit on top newest-added first, then live events soonest date first with undated recurring events last. Six ordering tests and a signed-in check passed with a temporary draft added and removed.
+- Event Hosts: CSV download, template and confirmed upload added with ID-first/name matching and no deletion of omitted hosts. Eighteen tests passed; signed-in create/update/reload/export and desktop/mobile checks passed, temporary host removed and all 25 original hosts unchanged.
+- Listing contacts: primary and added email, phone and WhatsApp rows have bin controls; value and label removals save together, including the final remaining contact. Four component tests and a signed-in create/save/remove/reopen check passed; the temporary listing was deleted.
+- Reported Users and Moderated Users: branded headings, searchable status views, refresh controls, clearer report details and desktop moderation rows. Signed-in real pages are empty; search/filter and desktop/mobile checks passed, with populated layouts and action dialogs checked using preview-only samples. No moderation actions were submitted.
+- (2026-11-17) Admin sidebar: the App Updates group is now a collapsible "Updates & Notifications" (Notifications, App Updates) and Homepage plus Search Suggestions moved under App Content. The group label fits on one line on desktop and phone. Seven navigation checks and signed-in desktop/mobile flows passed; build OK.
+- (2026-11-17) Admin navigation now groups Active Specials and Past Specials under Specials, with the page tabs following those URLs, and groups App Store and FAQs under App Content. Six navigation checks and signed-in desktop/mobile browser flows passed; build OK.
+- (2026-11-17) Universal listings CSV: is_featured moved out of the middle of the sheet to sit immediately before is_active, so the sheet ends google_place_id, is_featured, is_active. Template, export and import all read the new order; category sheets still carry neither column. Verified on real downloads (705 rows, 10 featured) and 782 passing tests.
+- (2026-11-17) Events, Local Channels, Specials and Listings now have Active switches in their editors and admin tables. Existing records stayed active; new image-free records are drafts, first-image activation works, deliberate FALSE stays false, public queries and new/update/reminder notifications are active-gated, and the requested CSV columns and table layouts are live. Verified real downloads, signed-in draft/create/toggle/delete, isolated first-image rules, desktop/phone layouts and 782 passing tests; temporary data and notifications are absent.
+- (2026-11-16) Events, Specials, Local Channels and Listings admin tables now save Featured directly from a per-row switch. One real row per table was toggled, refreshed and restored successfully; build OK.
+- Custom-label controls have no underline; Shopping has half-width Shop Type with click-to-open Add input and a Products Categories banner.
+- Wellness Treatments now reuse the compact Good to Know chip input; custom-label links across business, event and special editors are darker, semibold and underlined. Signed-in add/remove and label-opening checks passed without saving content changes; build OK.
+- (2026-11-15) Restaurant Price Level, Meal, Vibe, Cuisine, Foods, Seating and Service Type headings match Amenities and Drinks. Add Hours sits right; Primary, Secondary and Other hours title chips match event hosts; title boxes align with the first time column and remove controls sit at the far right of each heading row. Signed-in desktop and phone checks passed, including adding and removing sets; build OK.
+- (2026-11-15) Listings editor: the "Detail Page" banner heading is removed, and "Gallery Images"
+  now sits about 32px below the image grid above it (was 12px). Verified live in the signed-in
+  editor: Detail Page banner count 0, gap above the chip measured 32px; build OK.
+- (2026-11-15) Listings editor: "Gallery Images" now heads the gallery with the events editor's
+  Host-chip treatment (dark brown #423324 fill, cream bold text, rounded chip) instead of a plain
+  label. Verified live in the signed-in editor: listings chip and events "Host 1" chip report
+  identical computed styles (background rgb(66,51,36), colour rgb(251,250,249), radius 14px,
+  18px/700, padding 4px 12px, no border); build OK.
+- (2026-11-12) Specials editor: Redemption Note moved up into the Discount Type row as column 2,
+  labels and boxes level; the Percent Off / Amount off value box now sits beside Freebie Text in
+  the row below. Verified live in the signed-in editor (both labels 853.2, both boxes 889.3,
+  40px tall); build OK.
+- Specials editors: Booking Type starts blank instead of "Website Link" when nothing is set (shared editor and add-new form), and the Title box now takes three quarters of its row with a bigger Featured toggle beside it on the same line. Live signed-in checks passed (title 782px of a 1094px dialog, toggle 50x29 same row, booking select blank and still selectable/clearable); build OK.
+- Events CSV: single pipe-separated tag column replaces sub_tag_1/sub_tag_2; existing tags combine on export, unlimited tags read back in editor and shared filters. 13 tests and signed-in four-tag import/readback passed; temporary event removed.
+- Event editors: host link types are capitalised, Listing / Link is labelled and disabled under No Link, booking fields align, and an unset booking type starts blank. Three tests and live signed-in editor checks passed; build OK.
+- Event editor: Start Time and End Time now share column 1 at quarter width, with Performances beside them in column 2; Price and What's Included label-and-box groups are aligned. Live layout assertions and screenshots passed; build OK.
+- Universal listings CSV: details_display_mode column removed from downloads, imports and the reference row; the field stays editable in the backend editor. All 694 listings already hold {}, so no data changed; 760 tests passed.
+- Accommodation: sleeps_children removed from the editor, the listing page and both CSV sheets; the database column is left untouched. Verified on Ujabule Lodge (adults 8, children 4) reading "Sleeps 8 People" and on its editor showing only the adults field; 748 tests passed.
+- Events and Specials: replaced preset pills with Filters, Clear All and same-row removable chips; faceted counts and independent category/validity selections verified with 24 tests and real desktop/phone selection, removal and clearing.
+- Specials: optional Who's it For audiences added to both editors, CSV and individual Details card before social link; signed-in save/reopen/export and empty hiding verified, 12 tests passed.
+- Event-page editor: added shared gallery uploads with cropping, removal and events storage paths; signed-in upload/save/reopen and removal readback verified. Existing editor mobile overflow is unchanged.
+- Backend-only event gallery import: migration applied and import-gallery-images deployed; six regression tests passed, schema and service-only permissions checked, live missing-key rejection checked; original listing SQL wrapper unchanged. Real keyed imports were not run because the read-only tools cannot invoke service-only wrappers.
+- Local Channels: searchable Associated Business selector, exact-title CSV column after meta_2 and linked Business card on Details; signed-in selection/save/navigation, export and invalid-match protection verified; 17 tests passed.
+- Local Channels: CSV sort_order removed; Order dialog saves drag-and-drop order; featured-first preserved across All, home, search and saved channels; desktop save/readback and phone controls verified.
+- (2026-11-06) Specials CSV: New Only, Active and Passed choices before upload; separate downloads and ID matching; no deletion; signed-in cross-scope protections verified and 38 tests passed.
+- (2026-11-06) Events CSV: Past, Upcoming and New Only choices before upload; separate scoped downloads; no deletion; cross-scope guards verified signed-in and 27 tests passed.
+- (2026-11-04) Events page: Filters button moved inline at the head of the pill row with a
+  count badge and Clear all; both clear buttons now write the address once.
+- (2026-11-04) Events page: active date pill's brown count badge checked on a phone screen.
+- (2026-11-04) Events page: listed event cards' date, time and location rows tightened to a
+  5px gap and 12.5px text, all on shared constants; the two carousels were left alone.
+- (2026-11-12) Event editor: title is now a single-line box; Tags / Categories rows sit 6px
+  apart; a brown "Description" banner heads the write-up (small duplicate label removed);
+  Link Type and Listing / Link label-to-box gaps match host Name at 6px. Verified live.
+- (2026-11-12) Event editor: Title box takes three quarters of its row with the bigger
+  Featured toggle beside it in the last quarter; "Use the title exactly as typed" stays on
+  its own row below. Verified live (title 820px of a 1150px dialog, toggle 53x31, same row).
+- (2026-11-13) Listing editor: Title box takes three quarters of its row with the bigger
+  Featured toggle beside it in the last quarter, matching the events and specials editors.
+  Verified live (title 823.5px of a 1152px dialog, toggle 52.8x30.8, same row, toggles on/off).
+- (2026-11-15) Event editor: the "Host 1 / Host 2 / Host 3" title chip fill now matches the
+  contacts Add button fill (var(--filter-ink), #423324) instead of the lighter tan primary.
+  Verified live (host chip rgb(66, 51, 36), Add buttons rgb(66, 51, 36)).
+- (2026-11-15) Listing editor: full-width "Description" and "Good to Know" banners added
+  above their blocks in the same style as "Custom Detail Rows"; the small duplicate labels
+  above those two fields were removed. Verified live (banners rgb(63,63,70) with rgb(24,24,27)
+  border, 20px/700, full width, sitting above the write-up box and the good-to-know input).
+- (2026-11-15) Listing editor: every remove control is now a bare X in a brown filled circle
+  (28px, rounded-full, bg-primary) — extra opening-hours sets, custom detail rows and
+  treatment / product-category rows. No "Remove" word or trash icon left in the editor.
+  Verified live (hours set X rgb(113,84,61), 28x28, radius 9999px, no text; custom row X
+  identical; 10 treatment rows on NatureAllied all show the same control).
+- (2026-11-15) Listing editor Open Hours: every hours-name box is now headed "Open Hours
+  Title" and is half width (first set box 551px of a 1152px dialog; extra set box 515px plus
+  its brown X inside the same half), and the extra set's weekday names are bold like the
+  first set (all 14 spans weight 600, rgb(26,26,26)). Verified live.
+- (2026-11-15) Listing editor Restaurants & Cafés pills (Meal, Vibe, Cuisine, Foods,
+  Seating, Service Type incl. Drive-Through) now match the Drinks controls: unselected
+  rgb(255,255,255) fill, rgb(26,26,26) text, rgb(113,84,61) border; hover rgb(235,233,229);
+  selected rgb(113,84,61) fill with rgb(251,250,249) text. Verified live against the Drinks
+  option (identical resting and hover values). Build OK.
+- (2026-11-15) Listing editor Open Hours (2+ sets): chips now read "Primary Open Hours",
+  "Secondary Open Hours", "Other Open Hours" (word "Title" dropped), and each is followed by
+  a bold "Title" label in front of the name box, lined up exactly with the weekday rows
+  underneath. Verified live: Title label left 367 = Monday 367; box left 475 / right 902 /
+  height 40 identical to the Monday box on all three sets; 14px weight 600 rgb(26,26,26).
+- (2026-11-15) Accommodation editor: Pricing groups Price Range and both average-price fields;
+  Capacity groups Sleeps and Number of Rooms on the same row. Shared tri-state and details
+  display controls now separate options with brown vertical dividers. Checked on a populated listing.
+- (2026-11-16) Listings admin table: bulk edit removed entirely (button, action bar, the
+  /admin/listings/bulk-edit page and its route), and the row/header selection checkboxes are
+  gone. Table now starts at Title with 4 columns. Verified signed in: 0 checkboxes, 0 Bulk
+  Edit buttons, headers Title/Categories/Featured/actions, old bulk-edit URL renders 404.
+- (2026-11-16) Events admin tabs: past events now sit in "Passed", not "Active". The table's
+  own date check (which treated recurrence "None" as a recurrence and ignored end times) is
+  replaced by isEventPassedForAdmin in src/lib/eventLive.ts, the same rule the public cards use
+  for "Event has Passed". Verified signed in: Active (37) / Passed (140), and Morning Start Yoga
+  Flow and Goodbye Game Ranger Talk now appear under Passed. Five new tests in eventLive.test.ts.
+- (2026-11-17) Reports admin page: the report cards are now one table in the same style as the
+  listings/events tables (Report, Description, Status, action column; brown Download CSV button per
+  row). Progress, exported-row counts and errors live in the Status cell. Verified signed in: 9 rows,
+  and two reports downloaded real files (listings-missing-descriptions.csv 0 rows,
+  external-images.csv 3 rows) with the Status cell reading the same counts.
+- (2026-11-17) Categories admin table: the "Type" column (Quick/Featured) is removed from the
+  header and every row; the drag handle stays fixed at 32px and Title, Listings and Actions now
+  split the rest of the width evenly (measured 289px each). The Quick/Featured switch is still in
+  the category editor dialog.
+- (2026-11-17) Reports admin table: new first "Type" column (Listings / Events / Specials /
+  External) taken out of the report names; report names now start with a capital and carry no
+  dash; Description wraps instead of truncating and is narrower (32%), Status narrower (14%).
+- (2026-11-17) Homepage admin editor: every card's title row is now a full-width header strip on
+  the warm primary-tint fill (rounded top corners, hairline below) so it reads apart from the
+  white body, and the section-title pencil is a solid dark-brown circle with a white icon.
+  Verified signed in: all five cards measured band rgb(246,241,234) against a white body,
+  spanning the card edges, with the edit button at rgb(66,51,36).
+- (2026-11-17) App Updates admin page: rebuilt for readability. Bold page and section headings,
+  a "Compose Update" card with a tinted header strip, live 0/120 and 0/500 character counts,
+  hairline-separated send row, a proper empty state, and broadcast history as bordered cards with
+  the sent count. Verified signed in: headings at weight 700 (30px page, 18px sections), send
+  button disabled until a title is typed, counter tracked 18/120 then back to 0/120, and no
+  broadcast was sent during the check.
+- (2026-11-17) FAQs admin page: section headers made prominent. Each section card has a warm sand
+  header strip with a bold 20px heading, a "N questions" count plus hidden count, bolder 15px
+  question text, centred empty state, and the page heading on the shared heading treatment.
+  Verified signed in on desktop and phone: five sections, band rgb(246,241,234) on white cards,
+  headings 20px/700, buttons wrap inside the strip on phone.
+- (2026-11-17) Search Suggestions admin page: rebuilt into two cards (Suggested Listings, Add Listings)
+  on the shared admin treatment with tinted header strips, a dark-brown "N of 15" badge, white row tiles
+  with hairline borders, a search box with a clear button and result count, dashed empty and full states,
+  and an auto-save footer. Ordering is now drag-and-drop (dnd-kit, keyboard operable) instead of tiny
+  up/down arrows. Curated or addable listings that are not active show a "Not live" chip plus a warning
+  that users will not see them. Verified signed in: 10 rows, add then remove round trip 10 to 11 to 10,
+  29 results for "ca", row fill rgb(255,255,255), no phone overflow.

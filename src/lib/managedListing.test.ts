@@ -7,7 +7,7 @@ import {
 } from "./managedListing";
 
 const listing = {
-  description: "Short", long_description: "Long",
+  long_description: "Long",
   opening_hours: { monday: "08:00 - 17:00", tuesday: "Closed" }, opening_hours_label: "Shop",
   additional_hours: [{ label: "Kitchen", hours: { monday: "11:00 - 15:00" } }],
   special_hours_label: "Festive", special_open_hours: "24 Dec 2026: 08:00 - 12:00|25 - 26 Dec 2026: Closed",
@@ -41,7 +41,7 @@ const adminSave = (values: ManagedForm) => ({
 describe("portal save shape", () => {
   it("matches what the admin editor saves for the same listing", () => {
     const form = formFromListing(listing);
-    const { description: _d, ...portal } = buildManagedPayload(form);
+    const portal = buildManagedPayload(form);
     expect(portal).toEqual(adminSave(form));
   });
 
@@ -99,9 +99,7 @@ describe("validateChanges (same rules as the server)", () => {
     expect(validateChanges({ whatsapp: "082 ext 5" })).toHaveLength(1);
     expect(validateChanges({ additional_phones: ["082/111"], additional_phone_labels: [""] })).toHaveLength(1);
   });
-  it("caps description at 600 and long description at 4000", () => {
-    expect(validateChanges({ description: "a".repeat(600) })).toEqual([]);
-    expect(validateChanges({ description: "a".repeat(601) })).toHaveLength(1);
+  it("caps long description at 4000", () => {
     expect(validateChanges({ long_description: "a".repeat(4001) })).toHaveLength(1);
   });
   it("requires both halves of a pair with the same length, only when sent", () => {
