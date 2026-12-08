@@ -93,6 +93,11 @@ const AdminClaims = () => {
             role="tab"
             aria-selected={tab === t}
             variant={tab === t ? "default" : "outline"}
+            className={
+              tab === t
+                ? undefined
+                : "bg-card text-foreground border-border hover:border-primary hover:bg-card"
+            }
             size="sm"
             onClick={() => setParams((p) => { const n = new URLSearchParams(p); n.set("tab", t); return n; })}
           >
