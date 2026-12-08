@@ -25,7 +25,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { claimStatusLabel, listingHasEmail } from "@/lib/businessAccess";
 
-const TABS = ["pending", "changes_requested", "approved", "rejected"] as const;
+const TABS = ["pending", "changes_requested", "approved", "rejected", "testers"] as const;
 type Tab = (typeof TABS)[number];
 
 type ClaimRow = {
@@ -55,6 +55,7 @@ const AdminClaims = () => {
 
   const claims = useQuery({
     queryKey: ["admin-claims", tab],
+    enabled: tab !== "testers",
     queryFn: async () => {
       const { data, error } = await supabase
         .from("claim_requests")
@@ -95,11 +96,12 @@ const AdminClaims = () => {
             size="sm"
             onClick={() => setParams((p) => { const n = new URLSearchParams(p); n.set("tab", t); return n; })}
           >
-            {claimStatusLabel(t)}
+            {t === "testers" ? "Testers" : claimStatusLabel(t)}
           </Button>
         ))}
       </div>
 
+      {tab === "testers" ? <Testers /> : <>
       {claims.isLoading && <p className="text-sm text-muted-foreground">Loading claims…</p>}
       {claims.isError && <p className="text-sm text-destructive">Something went wrong. Please try again.</p>}
       {claims.data?.rows.length === 0 && <p className="text-sm text-muted-foreground">No claims here.</p>}
@@ -109,16 +111,16 @@ const AdminClaims = () => {
           <ClaimCard
             key={c.id}
             claim={c}
-            claimant={claims.data!.byId.get(c.user_id)}
-            managers={claims.data!.managers
+            claimant={claims.data?.byId.get(c.user_id)}
+            managers={(claims.data?.managers ?? [])
               .filter((m) => m.listing_id === c.listing_id)
-              .map((m) => ({ ...m, person: claims.data!.byId.get(m.user_id) }))}
+              .map((m) => ({ ...m, person: claims.data?.byId.get(m.user_id) }))}
             onChanged={refresh}
           />
         ))}
       </div>
 
-      <Testers />
+      </>}
     </div>
   );
 };
