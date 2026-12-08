@@ -2825,6 +2825,10 @@ export type Database = {
         }[]
       }
       block_cooldown_days: { Args: Record<PropertyKey, never>; Returns: number }
+      business_features_enabled: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
       claim_apns_token: {
         Args: { _candidate: string; _key_id: string; _max_age_seconds?: number }
         Returns: string
