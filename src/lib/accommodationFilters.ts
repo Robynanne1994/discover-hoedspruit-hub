@@ -1,5 +1,10 @@
 import { normalizeSelfCatering } from "./accommodationCsv";
 
+/** Amenities are all-of; false and unset values never match a selected amenity. */
+export function matchesAccommodationAmenities(listing: object, selected: string[]): boolean {
+  return selected.every((key) => (listing as Record<string, unknown>)[key] === true);
+}
+
 export type AccommodationFoodDrinkKey = "self_catering" | "catering_provided" | "has_bar" | "has_restaurant";
 
 export const ACCOMMODATION_FOOD_DRINK_OPTIONS: { key: AccommodationFoodDrinkKey; label: string }[] = [

@@ -3,7 +3,23 @@ import {
   ACCOMMODATION_FOOD_DRINK_OPTIONS,
   matchesAccommodationFoodDrink,
   matchesAccommodationFoodDrinks,
+  matchesAccommodationAmenities,
 } from "./accommodationFilters";
+
+describe("accommodation wheelchair amenity", () => {
+  it("matches only accommodation explicitly marked wheelchair-friendly", () => {
+    expect(matchesAccommodationAmenities({ wheelchair_friendly: true }, ["wheelchair_friendly"])).toBe(true);
+    expect(matchesAccommodationAmenities({ wheelchair_friendly: false }, ["wheelchair_friendly"])).toBe(false);
+    expect(matchesAccommodationAmenities({ wheelchair_friendly: null }, ["wheelchair_friendly"])).toBe(false);
+    expect(matchesAccommodationAmenities({}, ["wheelchair_friendly"])).toBe(false);
+  });
+
+  it("keeps other selected amenities required and allows an empty selection", () => {
+    expect(matchesAccommodationAmenities({ wheelchair_friendly: true, has_wifi_accom: false }, ["wheelchair_friendly", "has_wifi_accom"])).toBe(false);
+    expect(matchesAccommodationAmenities({ wheelchair_friendly: true, has_wifi_accom: true }, ["wheelchair_friendly", "has_wifi_accom"])).toBe(true);
+    expect(matchesAccommodationAmenities({ wheelchair_friendly: false }, [])).toBe(true);
+  });
+});
 
 describe("accommodation Food & Drinks filters", () => {
   it("offers Self-Catering, Catering Provided, Has Bar and Has Restaurant in the requested order", () => {

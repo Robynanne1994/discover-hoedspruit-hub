@@ -41,6 +41,7 @@ import {
   ACCOMMODATION_FOOD_DRINK_OPTIONS,
   matchesAccommodationFoodDrink,
   matchesAccommodationFoodDrinks,
+  matchesAccommodationAmenities,
   type AccommodationFoodDrinkKey,
 } from "@/lib/accommodationFilters";
 const PILL_HEIGHT = 29;
@@ -65,6 +66,7 @@ const ACCOM_AMENITY_OPTIONS: { key: string; label: string }[] = [
   { key: "has_secure_parking", label: "Secure Parking" },
   { key: "child_friendly", label: "Child-Friendly" },
   { key: "pets_allowed", label: "Pet-Friendly" },
+  { key: "wheelchair_friendly", label: "Wheelchair-Friendly" },
   { key: "exclusive_use", label: "Exclusive Use" },
 ];
 
@@ -798,7 +800,7 @@ const CategoryPage = () => {
     if (skip !== "shop_services" && !matchesShoppingOptions(l, filterShopServices)) return false;
     if (skip !== "treatment_filters" && !matchesTreatmentFilters(l, filterTreatments)) return false;
     if (skip !== "after_hours" && !matchesTradesAfterHours(l, filterAfterHours)) return false;
-    if (filterAccomAmenities.length > 0 && !filterAccomAmenities.every((k) => l[k] === true)) return false;
+    if (!matchesAccommodationAmenities(l, filterAccomAmenities)) return false;
     if (skip !== "food_drinks" && !matchesAccommodationFoodDrinks(l, filterFoodDrinks)) return false;
     return true;
   };
@@ -999,7 +1001,8 @@ const CategoryPage = () => {
       // unrated listings drop out entirely while that sort is active.
       if (sortBy === "rating" && !hasGoogleRating(l)) return false;
       if (q) {
-        return (l.title || "").toLowerCase().includes(q) && listingMatchesHours(l, hoursFilter) && matchesTradesAfterHours(l, filterAfterHours) && matchesTreatmentFilters(l, filterTreatments);
+        return (l.title || "").toLowerCase().includes(q) && listingMatchesHours(l, hoursFilter) && matchesTradesAfterHours(l, filterAfterHours) && matchesTreatmentFilters(l, filterTreatments)
+          && matchesAccommodationAmenities(l, filterAccomAmenities.filter((key) => key === "wheelchair_friendly"));
       }
       return passesFilters(l);
     });

@@ -771,6 +771,8 @@ const ListingDetail = () => {
       { label: "Aircon", value: l.has_aircon }, { label: "Laundry service", value: l.has_laundry }, { label: "WiFi", value: l.has_wifi_accom },
     ]);
     if (rooms.length) sections.push({ key: "accom-rooms", title: "Rooms", iconComp: BedDouble, fields: rooms });
+    const accessibility = filterDefined([{ label: "Wheelchair-Friendly", value: l.wheelchair_friendly }]);
+    if (accessibility.length) sections.push({ key: "accom-accessibility", title: "Accessibility", iconComp: Accessibility, fields: accessibility });
     if (l.child_friendly === true) sections.push({ key: "accom-children", title: "Children", iconComp: Baby, fields: [{ label: "Child friendly", on: true }] });
     if (l.pets_allowed === true) sections.push({ key: "accom-pets", title: "Pets", iconComp: PawPrint, fields: [{ label: "Pet friendly", on: true }] });
   }

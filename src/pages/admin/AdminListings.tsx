@@ -2111,6 +2111,7 @@ const AdminListings = () => {
                         { label: "Free Parking", key: "has_free_parking" as const },
                         { label: "Secure Parking", key: "has_secure_parking" as const },
                         { label: "Pets Allowed", key: "pets_allowed" as const },
+                        { label: "Wheelchair-Friendly", key: "wheelchair_friendly" as const },
                       ].map(({ label, key }) => (
                         <TriStateToggle key={key} label={label} value={form[key] as boolean | null} onChange={(v) => setForm({ ...form, [key]: v })} />
                       ))}
