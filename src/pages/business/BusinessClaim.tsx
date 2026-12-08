@@ -321,7 +321,7 @@ function ClaimProof({ claimId, userId }: { claimId: string; userId: string }) {
       <div style={card}>
         <div style={{ fontWeight: 700, color: INK }}>{listingTitle}</div>
         <p style={{ fontSize: 14, color: MUTED, marginTop: 4 }}>
-          Add at least one form of proof, then submit your claim.
+          We need to check that you own or manage this business. Confirm by email or upload a document below. One is enough.
         </p>
         {c.status === "changes_requested" && c.admin_note && (
           <p style={{ fontSize: 14, color: INK, marginTop: 12, background: "#F5F0E8", borderRadius: 12, padding: 12 }}>
@@ -338,6 +338,9 @@ function ClaimProof({ claimId, userId }: { claimId: string; userId: string }) {
           <p style={{ fontSize: 14, color: MUTED }}>This listing has no email address. Please upload a document instead.</p>
         ) : (
           <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+            <p style={{ fontSize: 14, color: INK }}>
+              We'll send a 6-digit code to the email address on this listing. Choose this if you can open that inbox.
+            </p>
             {emails.map((m, i) => (
               <label key={m} style={{ display: "flex", gap: 10, alignItems: "center", fontSize: 14, color: INK }}>
                 <input type="radio" name="claim-email" checked={emailIndex === i} onChange={() => setEmailIndex(i)} />
@@ -366,7 +369,15 @@ function ClaimProof({ claimId, userId }: { claimId: string; userId: string }) {
 
       <div style={card}>
         <span style={label}>Upload a Document</span>
-        <p style={{ fontSize: 13, color: MUTED, marginBottom: 10 }}>PDF, JPG or PNG, up to 10 MB.</p>
+        <p style={{ fontSize: 14, color: INK }}>Upload one of these:</p>
+        <ul style={{ fontSize: 14, color: INK, listStyle: "disc", paddingLeft: 20, margin: "6px 0 8px" }}>
+          <li>A screenshot showing you manage this business's Google Business Profile or Facebook Page</li>
+          <li>A business registration document with the business name on it</li>
+          <li>A recent bill or bank letter in the business's name</li>
+        </ul>
+        <p style={{ fontSize: 13, color: MUTED, marginBottom: 10 }}>
+          PDF, JPG or PNG, up to 10 MB. Only Hello Hoedspruit can see what you upload, and it is deleted once your claim is decided.
+        </p>
         {(c.proof_files ?? []).map((p: string) => (
           <div key={p} style={{ fontSize: 14, color: INK, padding: "4px 0" }}>{p.split("/").pop()?.replace(/^\d+-/, "")}</div>
         ))}
