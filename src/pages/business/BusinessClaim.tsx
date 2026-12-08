@@ -74,14 +74,8 @@ function NewClaim({ userId, onCreated }: { userId: string; onCreated: (id: strin
     queryKey: ["claim-listing-search", term.trim()],
     enabled: term.trim().length >= 2 && !picked,
     queryFn: async () => {
-      const { data } = await supabase
-        .from("listings")
-        .select("id, title, location")
-        .eq("is_active", true)
-        .ilike("title", `%${term.trim().replace(/[%_]/g, "")}%`)
-        .order("title")
-        .limit(10);
-      return data ?? [];
+      const { data } = await supabase.rpc("search_claimable_listings", { _term: term.trim() });
+      return (data ?? []) as { id: string; title: string; is_active: boolean; location: string | null }[];
     },
   });
 
@@ -133,7 +127,19 @@ function NewClaim({ userId, onCreated }: { userId: string; onCreated: (id: strin
                   onClick={() => setPicked(l)}
                   style={{ display: "block", width: "100%", textAlign: "left", padding: "10px 4px", borderBottom: `1px solid ${LINE}` }}
                 >
-                  <div style={{ fontWeight: 600, color: INK }}>{l.title}</div>
+                  <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                    <span style={{ fontWeight: 600, color: INK }}>{l.title}</span>
+                    {!l.is_active && (
+                      <span
+                        style={{
+                          fontSize: 10, fontWeight: 700, letterSpacing: "0.08em", textTransform: "uppercase",
+                          color: TAN, background: "#F5F0E8", borderRadius: 9999, padding: "2px 8px",
+                        }}
+                      >
+                        Hidden
+                      </span>
+                    )}
+                  </div>
                   {l.location && <div style={{ fontSize: 13, color: MUTED }}>{l.location}</div>}
                 </button>
               ))}

@@ -3209,6 +3209,15 @@ export type Database = {
         Args: { _accept: boolean; _request_id: string }
         Returns: undefined
       }
+      search_claimable_listings: {
+        Args: { _term: string }
+        Returns: {
+          id: string
+          is_active: boolean
+          location: string
+          title: string
+        }[]
+      }
       search_public_profiles: {
         Args: { _limit?: number; _term: string }
         Returns: {
