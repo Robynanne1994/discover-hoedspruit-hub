@@ -133,17 +133,31 @@ BEGIN
     IF _key IN ('website','facebook','instagram') THEN
       IF NOT public.portal_valid_url(_changes->>_key) THEN RAISE EXCEPTION 'Links must start with https:// or http:// and have no spaces'; END IF;
     ELSIF _key IN ('additional_websites','other_socials') THEN
-      IF EXISTS (SELECT 1 FROM jsonb_array_elements_text(coalesce(_changes->_key,'[]')) v WHERE NOT public.portal_valid_url(v))
+      IF EXISTS (SELECT 1 FROM jsonb_array_elements_text(CASE WHEN jsonb_typeof(_changes->_key) = 'array' THEN _changes->_key ELSE '[]'::jsonb END) v WHERE NOT public.portal_valid_url(v))
         THEN RAISE EXCEPTION 'Links must start with https:// or http:// and have no spaces'; END IF;
     ELSIF _key IN ('phone','whatsapp') THEN
       IF NOT public.portal_valid_phone(_changes->>_key) THEN RAISE EXCEPTION 'Numbers may only contain digits, spaces, +, ( ) and -'; END IF;
     ELSIF _key IN ('additional_phones','additional_whatsapps') THEN
-      IF EXISTS (SELECT 1 FROM jsonb_array_elements_text(coalesce(_changes->_key,'[]')) v WHERE NOT public.portal_valid_phone(v))
+      IF EXISTS (SELECT 1 FROM jsonb_array_elements_text(CASE WHEN jsonb_typeof(_changes->_key) = 'array' THEN _changes->_key ELSE '[]'::jsonb END) v WHERE NOT public.portal_valid_phone(v))
         THEN RAISE EXCEPTION 'Numbers may only contain digits, spaces, +, ( ) and -'; END IF;
     END IF;
   END LOOP;
-  IF length(coalesce(_changes->>'description', _before->>'description', '')) > 600 THEN RAISE EXCEPTION 'Description is limited to 600 characters'; END IF;
-  IF length(coalesce(_changes->>'long_description', _before->>'long_description', '')) > 4000 THEN RAISE EXCEPTION 'Long description is limited to 4000 characters'; END IF;
+  IF _changes ? 'description' AND length(coalesce(_changes->>'description', '')) > 600 THEN RAISE EXCEPTION 'Description is limited to 600 characters'; END IF;
+  IF _changes ? 'long_description' AND length(coalesce(_changes->>'long_description', '')) > 4000 THEN RAISE EXCEPTION 'Long description is limited to 4000 characters'; END IF;
+
+  -- Label pairs: checked only when either side is being changed; both sides must then be sent, same length.
+  -- A JSON null or missing array counts as empty.
+  IF EXISTS (
+    SELECT 1 FROM (VALUES
+        ('additional_phones','additional_phone_labels'),
+        ('additional_whatsapps','additional_whatsapp_labels'),
+        ('additional_websites','additional_website_labels'),
+        ('other_socials','other_socials_labels')) AS pr(v, l)
+    WHERE (_changes ? pr.v OR _changes ? pr.l)
+      AND (NOT (_changes ? pr.v AND _changes ? pr.l)
+           OR (CASE WHEN jsonb_typeof(_changes->pr.v) = 'array' THEN jsonb_array_length(_changes->pr.v) ELSE 0 END)
+           <> (CASE WHEN jsonb_typeof(_changes->pr.l) = 'array' THEN jsonb_array_length(_changes->pr.l) ELSE 0 END))
+  ) THEN RAISE EXCEPTION 'Each extra contact needs its own label slot'; END IF;
 
   -- Apply only whitelisted keys; jsonb_populate_record keeps every other column as it is
   SELECT * INTO _after FROM jsonb_populate_record(
@@ -162,12 +176,6 @@ BEGIN
     facebook = _after.facebook, instagram = _after.instagram,
     other_socials = _after.other_socials, other_socials_labels = _after.other_socials_labels
   WHERE id = _listing_id;
-  -- Labels must line up with their values (checked on the saved row)
-  IF coalesce(cardinality(_after.additional_phones),0) <> coalesce(cardinality(_after.additional_phone_labels),0)
-     OR coalesce(cardinality(_after.additional_whatsapps),0) <> coalesce(cardinality(_after.additional_whatsapp_labels),0)
-     OR coalesce(cardinality(_after.additional_websites),0) <> coalesce(cardinality(_after.additional_website_labels),0)
-     OR coalesce(cardinality(_after.other_socials),0) <> coalesce(cardinality(_after.other_socials_labels),0)
-  THEN RAISE EXCEPTION 'Each extra contact needs its own label slot'; END IF;
   FOR _key IN SELECT jsonb_object_keys(_changes) LOOP
     _old := _before -> _key; _new := to_jsonb(_after) -> _key;
     IF _old IS DISTINCT FROM _new THEN
@@ -296,7 +304,10 @@ Reject and Ask for Changes on listing edits update `status` and `admin_note` thr
 - The admin editor has no length limits on description or long description, so I've used your defaults: 600 and 4000 characters. Tell me if you want different numbers.
 - Links and numbers in the admin editor are also free text today. I've capped links at 500 characters and numbers at 40 in the portal only.
 - A link like `javascript:...` fails because it does not start with http:// or https://.
-- Label arrays line up when the admin editor saves: it writes one label slot per extra value, blank or not. The portal does the same, and the server refuses a mismatch.
+- Every check runs only on the fields being saved. Existing listings with uneven labels (26), a website without http(s):// (2) or an odd extra phone (1) can still save any other field.
+- Label rule: if a values list or its labels list is sent, both must be sent with the same length. Pairs not being saved are not checked.
+- When the portal loads a listing it pads or trims each labels list to match its values, so the first save of that contact group fixes the mismatch.
+- A cleared list (JSON null or missing) counts as empty and never raises an error.
 
 ## Technical details
 
