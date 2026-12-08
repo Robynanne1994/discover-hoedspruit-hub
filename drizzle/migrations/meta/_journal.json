@@ -302,6 +302,13 @@
       "when": 1796741574565,
       "tag": "0042_business_features_lockdown",
       "breakpoints": true
+    },
+    {
+      "idx": 43,
+      "version": "7",
+      "when": 1796742421603,
+      "tag": "0043_business_portal_claims",
+      "breakpoints": true
     }
   ]
 }

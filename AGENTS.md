@@ -71,3 +71,5 @@
 - Saved deal card's foot strip: specialSavedBar, in the channel cards' olive ink.
 - Push: grouped pages go in group_link, link stays /my-notifications (old builds lack those routes).
 - Special-date hours: specialHours (ranges kept in typed order; expandSpecialHours per day).
+- Business portal pages render only through BusinessGate (business_access_allowed() plus isNativeApp() via businessPagesVisible); no link to /business routes anywhere in the app.
+- Listing claim codes live in listing_claim_codes and the listing-claim-code function only; never reuse email_verification_codes or account-email for them.

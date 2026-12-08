@@ -115,3 +115,12 @@ describe("admin sidebar navigation", () => {
     ).toBe("Send App Update");
   });
 });
+
+describe("web-only admin items", () => {
+  it("hides Claims inside the native app and shows it on the web", async () => {
+    const { visibleAdminNavEntries } = await import("./adminNav");
+    const labels = (native: boolean) => visibleAdminNavEntries(native).map((e) => e.label);
+    expect(labels(false)).toContain("Claims");
+    expect(labels(true)).not.toContain("Claims");
+  });
+});

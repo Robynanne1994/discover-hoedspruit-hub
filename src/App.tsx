@@ -51,6 +51,11 @@ import BushTelegraph from "./pages/BushTelegraph.tsx";
 import LocalChannelDetail from "./pages/LocalChannelDetail.tsx";
 
 import NotFound from "./pages/NotFound.tsx";
+import { isNativeApp } from "./lib/nativeBridge";
+import BusinessGate from "./components/business/BusinessGate.tsx";
+import BusinessClaim from "./pages/business/BusinessClaim.tsx";
+import BusinessClaims from "./pages/business/BusinessClaims.tsx";
+import AdminClaims from "./pages/admin/AdminClaims.tsx";
 import Categories from "./pages/Categories.tsx";
 
 
@@ -308,6 +313,8 @@ const App = () => (
               <Route path="/profile/:id/saved" element={<UserSaved />} />
               <Route path="/follow-requests" element={<FollowRequests />} />
               <Route path="/profile/:id/:type" element={<FollowList />} />
+              <Route path="/business/claim" element={<BusinessGate><BusinessClaim /></BusinessGate>} />
+              <Route path="/business/claims" element={<BusinessGate><BusinessClaims /></BusinessGate>} />
               <Route path="/admin" element={<AdminLayout />}>
                 <Route index element={<AdminDashboard />} />
                 <Route path="homepage" element={<AdminHomepage />} />
@@ -317,6 +324,7 @@ const App = () => (
                 <Route path="categories/:id/order" element={<AdminCategoryOrder />} />
 
                 <Route path="listings" element={<AdminListings />} />
+                <Route path="claims" element={isNativeApp() ? <NotFound /> : <AdminClaims />} />
                 <Route path="events" element={<AdminEvents />} />
                 <Route path="events/upcoming" element={<AdminEvents />} />
                 <Route path="events/past" element={<AdminEvents />} />

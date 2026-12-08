@@ -380,6 +380,22 @@ export type Database = {
         }
         Relationships: []
       }
+      business_testers: {
+        Row: {
+          created_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       categories: {
         Row: {
           created_at: string
@@ -420,11 +436,15 @@ export type Database = {
       claim_requests: {
         Row: {
           admin_note: string | null
+          claimant_name: string | null
+          claimant_role: string | null
           created_at: string
+          email_verified: boolean
           id: string
           listing_id: string
           note: string | null
           proof_contact: string | null
+          proof_files: string[]
           resolved_at: string | null
           status: string
           user_id: string
@@ -432,22 +452,30 @@ export type Database = {
         ComputedFields: never
         Insert: {
           admin_note?: string | null
+          claimant_name?: string | null
+          claimant_role?: string | null
           created_at?: string
+          email_verified?: boolean
           id?: string
           listing_id: string
           note?: string | null
           proof_contact?: string | null
+          proof_files?: string[]
           resolved_at?: string | null
           status?: string
           user_id: string
         }
         Update: {
           admin_note?: string | null
+          claimant_name?: string | null
+          claimant_role?: string | null
           created_at?: string
+          email_verified?: boolean
           id?: string
           listing_id?: string
           note?: string | null
           proof_contact?: string | null
+          proof_files?: string[]
           resolved_at?: string | null
           status?: string
           user_id?: string
@@ -1328,6 +1356,54 @@ export type Database = {
           },
         ]
       }
+      listing_claim_codes: {
+        Row: {
+          attempts: number
+          claim_id: string
+          code_hash: string
+          consumed_at: string | null
+          created_at: string
+          email: string
+          expires_at: string
+          id: string
+          last_sent_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          attempts?: number
+          claim_id: string
+          code_hash: string
+          consumed_at?: string | null
+          created_at?: string
+          email: string
+          expires_at: string
+          id?: string
+          last_sent_at?: string
+          user_id: string
+        }
+        Update: {
+          attempts?: number
+          claim_id?: string
+          code_hash?: string
+          consumed_at?: string | null
+          created_at?: string
+          email?: string
+          expires_at?: string
+          id?: string
+          last_sent_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "listing_claim_codes_claim_id_fkey"
+            columns: ["claim_id"]
+            isOneToOne: false
+            referencedRelation: "claim_requests"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       listing_edits_pending: {
         Row: {
           admin_note: string | null
@@ -1361,6 +1437,49 @@ export type Database = {
           status?: string
         }
         Relationships: []
+      }
+      listing_managers: {
+        Row: {
+          approved_by: string | null
+          claim_id: string | null
+          created_at: string
+          id: string
+          listing_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          approved_by?: string | null
+          claim_id?: string | null
+          created_at?: string
+          id?: string
+          listing_id: string
+          user_id: string
+        }
+        Update: {
+          approved_by?: string | null
+          claim_id?: string | null
+          created_at?: string
+          id?: string
+          listing_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "listing_managers_claim_id_fkey"
+            columns: ["claim_id"]
+            isOneToOne: false
+            referencedRelation: "claim_requests"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "listing_managers_listing_id_fkey"
+            columns: ["listing_id"]
+            isOneToOne: false
+            referencedRelation: "listings"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       listing_sub_subcategories: {
         Row: {
@@ -2800,6 +2919,10 @@ export type Database = {
     }
     Functions: {
       account_exists_for_email: { Args: { _email: string }; Returns: boolean }
+      add_claim_proof_file: {
+        Args: { _claim_id: string; _path: string }
+        Returns: undefined
+      }
       apply_moderation_action: {
         Args: {
           _action: string
@@ -2816,6 +2939,10 @@ export type Database = {
         Args: { _metadata: Json; _user_id: string }
         Returns: undefined
       }
+      approve_listing_claim: {
+        Args: { _admin_note: string; _claim_id: string }
+        Returns: undefined
+      }
       assert_account_active: { Args: { _user_id: string }; Returns: undefined }
       auth_user_for_email: {
         Args: { _email: string }
@@ -2825,6 +2952,10 @@ export type Database = {
         }[]
       }
       block_cooldown_days: { Args: Record<PropertyKey, never>; Returns: number }
+      business_access_allowed: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
       business_features_enabled: {
         Args: Record<PropertyKey, never>
         Returns: boolean
@@ -3090,6 +3221,7 @@ export type Database = {
           username: string
         }[]
       }
+      submit_listing_claim: { Args: { _claim_id: string }; Returns: undefined }
       verify_push_webhook_secret: {
         Args: { _secret: string }
         Returns: boolean

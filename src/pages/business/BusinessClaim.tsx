@@ -1,0 +1,360 @@
+import { useState } from "react";
+import { Navigate, useNavigate, useSearchParams } from "react-router-dom";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
+import PageHeader from "@/components/PageHeader";
+import PrimaryButton from "@/components/ui/PrimaryButton";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/hooks/useAuth";
+import {
+  claimCanSubmit,
+  claimEditable,
+  claimProofFileError,
+  claimProofPath,
+  claimStatusLabel,
+} from "@/lib/businessAccess";
+
+const CANVAS = "#E6E0CC";
+const INK = "#1A1A1A";
+const MUTED = "#6B6A5E";
+const TAN = "#715A3D";
+const LINE = "rgba(26,26,26,0.10)";
+const card = {
+  background: "#FFFFFF",
+  borderRadius: 16,
+  border: `1px solid ${LINE}`,
+  boxShadow: "0 1px 4px rgba(0,0,0,0.04)",
+  padding: 16,
+} as const;
+const label = { fontSize: 13, fontWeight: 600, color: INK, marginBottom: 6, display: "block" } as const;
+const outline = {
+  height: 48, borderRadius: 9999, border: `1.5px solid ${TAN}`, color: TAN, background: "transparent",
+  fontSize: 15, fontWeight: 600, padding: "0 20px",
+} as const;
+
+type FnResult = { ok: boolean; error?: { message: string }; [k: string]: unknown };
+async function callClaimCode(body: Record<string, unknown>): Promise<FnResult> {
+  const { data, error } = await supabase.functions.invoke("listing-claim-code", { body });
+  if (error) return { ok: false, error: { message: "Something went wrong. Please try again." } };
+  return data as FnResult;
+}
+
+const BusinessClaim = () => {
+  const { user, loading } = useAuth();
+  const [params, setParams] = useSearchParams();
+  const claimId = params.get("claim");
+
+  if (loading) return null;
+  if (!user) return <Navigate to="/auth" replace />;
+
+  return (
+    <div style={{ minHeight: "100vh", background: CANVAS, paddingBottom: "var(--nav-clearance)" }}>
+      <PageHeader title="Claim a Listing" />
+      <div style={{ padding: "20px", maxWidth: 560, margin: "0 auto", display: "flex", flexDirection: "column", gap: 16 }}>
+        {claimId ? (
+          <ClaimProof claimId={claimId} userId={user.id} />
+        ) : (
+          <NewClaim userId={user.id} onCreated={(id) => setParams({ claim: id })} />
+        )}
+      </div>
+    </div>
+  );
+};
+
+function NewClaim({ userId, onCreated }: { userId: string; onCreated: (id: string) => void }) {
+  const [term, setTerm] = useState("");
+  const [picked, setPicked] = useState<{ id: string; title: string; location: string | null } | null>(null);
+  const [name, setName] = useState("");
+  const [role, setRole] = useState<"owner" | "manager">("owner");
+  const [note, setNote] = useState("");
+
+  const search = useQuery({
+    queryKey: ["claim-listing-search", term.trim()],
+    enabled: term.trim().length >= 2 && !picked,
+    queryFn: async () => {
+      const { data } = await supabase
+        .from("listings")
+        .select("id, title, location")
+        .eq("is_active", true)
+        .ilike("title", `%${term.trim().replace(/[%_]/g, "")}%`)
+        .order("title")
+        .limit(10);
+      return data ?? [];
+    },
+  });
+
+  const create = useMutation({
+    mutationFn: async () => {
+      const { data, error } = await supabase
+        .from("claim_requests")
+        .insert({
+          user_id: userId,
+          listing_id: picked!.id,
+          claimant_name: name.trim(),
+          claimant_role: role,
+          note: note.trim() || null,
+        })
+        .select("id")
+        .single();
+      if (error) {
+        if (error.code === "23505") throw new Error("You already have an open claim for this listing.");
+        throw new Error("We couldn't start your claim. Please try again.");
+      }
+      return data.id as string;
+    },
+    onSuccess: onCreated,
+    onError: (e: Error) => toast.error(e.message),
+  });
+
+  return (
+    <>
+      <div style={card}>
+        <span style={label}>Listing</span>
+        {picked ? (
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12 }}>
+            <div>
+              <div style={{ fontWeight: 700, color: INK }}>{picked.title}</div>
+              {picked.location && <div style={{ fontSize: 13, color: MUTED }}>{picked.location}</div>}
+            </div>
+            <button type="button" onClick={() => setPicked(null)} style={{ color: TAN, fontWeight: 600, fontSize: 14 }}>
+              Change
+            </button>
+          </div>
+        ) : (
+          <>
+            <Input value={term} onChange={(e) => setTerm(e.target.value)} placeholder="Search by business name" aria-label="Search by business name" />
+            <div style={{ marginTop: 8 }}>
+              {(search.data ?? []).map((l) => (
+                <button
+                  key={l.id}
+                  type="button"
+                  onClick={() => setPicked(l)}
+                  style={{ display: "block", width: "100%", textAlign: "left", padding: "10px 4px", borderBottom: `1px solid ${LINE}` }}
+                >
+                  <div style={{ fontWeight: 600, color: INK }}>{l.title}</div>
+                  {l.location && <div style={{ fontSize: 13, color: MUTED }}>{l.location}</div>}
+                </button>
+              ))}
+              {search.data && search.data.length === 0 && (
+                <p style={{ fontSize: 14, color: MUTED, padding: "8px 4px" }}>No listings match that name.</p>
+              )}
+            </div>
+          </>
+        )}
+      </div>
+
+      <div style={{ ...card, display: "flex", flexDirection: "column", gap: 14 }}>
+        <div>
+          <label style={label} htmlFor="claim-name">Your Name</label>
+          <Input id="claim-name" value={name} onChange={(e) => setName(e.target.value)} />
+        </div>
+        <div>
+          <span style={label}>Your Role</span>
+          <div style={{ display: "flex", gap: 8 }}>
+            {(["owner", "manager"] as const).map((r) => (
+              <button
+                key={r}
+                type="button"
+                aria-pressed={role === r}
+                onClick={() => setRole(r)}
+                style={{
+                  height: 40, padding: "0 18px", borderRadius: 9999, fontSize: 14, fontWeight: 600,
+                  background: role === r ? "#423324" : "#F5F0E8", color: role === r ? "#FFFFFF" : INK,
+                }}
+              >
+                {r === "owner" ? "Owner" : "Manager"}
+              </button>
+            ))}
+          </div>
+        </div>
+        <div>
+          <label style={label} htmlFor="claim-note">Note</label>
+          <Textarea id="claim-note" value={note} onChange={(e) => setNote(e.target.value)} placeholder="Anything that helps us confirm your claim" />
+        </div>
+      </div>
+
+      <PrimaryButton
+        fullWidth
+        disabled={!picked || !name.trim() || create.isPending}
+        onClick={() => create.mutate()}
+      >
+        Continue
+      </PrimaryButton>
+    </>
+  );
+}
+
+function ClaimProof({ claimId, userId }: { claimId: string; userId: string }) {
+  const qc = useQueryClient();
+  const navigate = useNavigate();
+  const [emailIndex, setEmailIndex] = useState<number | null>(null);
+  const [sentTo, setSentTo] = useState<string | null>(null);
+  const [code, setCode] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  const claim = useQuery({
+    queryKey: ["my-claim", claimId],
+    queryFn: async () => {
+      const { data } = await supabase
+        .from("claim_requests")
+        .select("id, status, email_verified, proof_files, admin_note, listings(title)")
+        .eq("id", claimId)
+        .maybeSingle();
+      return data;
+    },
+  });
+
+  const options = useQuery({
+    queryKey: ["claim-email-options", claimId],
+    enabled: !!claim.data && claimEditable(claim.data.status),
+    queryFn: async () => {
+      const r = await callClaimCode({ action: "options", claim_id: claimId });
+      return r.ok ? ((r.emails as string[]) ?? []) : [];
+    },
+  });
+
+  if (claim.isLoading) return null;
+  const c = claim.data;
+  if (!c) return <p style={{ color: MUTED }}>We couldn't find that claim.</p>;
+  const listingTitle = (c.listings as { title?: string } | null)?.title ?? "Listing";
+  const refresh = () => qc.invalidateQueries({ queryKey: ["my-claim", claimId] });
+
+  if (!claimEditable(c.status)) {
+    return (
+      <div style={card}>
+        <div style={{ fontWeight: 700, color: INK }}>{listingTitle}</div>
+        <p style={{ fontSize: 14, color: MUTED, marginTop: 4 }}>Status: {claimStatusLabel(c.status)}</p>
+        <button type="button" onClick={() => navigate("/business/claims")} style={{ ...outline, marginTop: 16 }}>
+          View My Claims
+        </button>
+      </div>
+    );
+  }
+
+  const send = async () => {
+    if (emailIndex === null) return;
+    setBusy(true);
+    const r = await callClaimCode({ action: "send", claim_id: claimId, email_index: emailIndex });
+    setBusy(false);
+    if (!r.ok) return toast.error(r.error?.message ?? "We couldn't send a code.");
+    setSentTo(r.email as string);
+    toast.success(`Code sent to ${r.email}.`);
+  };
+
+  const verify = async () => {
+    setBusy(true);
+    const r = await callClaimCode({ action: "verify", claim_id: claimId, code });
+    setBusy(false);
+    if (!r.ok) return toast.error(r.error?.message ?? "That code didn't work.");
+    toast.success("Email confirmed.");
+    setCode("");
+    refresh();
+  };
+
+  const upload = async (file: File) => {
+    const err = claimProofFileError(file);
+    if (err) return toast.error(err);
+    setBusy(true);
+    const path = claimProofPath(userId, claimId, file.name);
+    const { error: upErr } = await supabase.storage.from("claim-proof").upload(path, file, { contentType: file.type });
+    if (upErr) {
+      setBusy(false);
+      return toast.error("We couldn't upload that file. Please try again.");
+    }
+    const { error } = await supabase.rpc("add_claim_proof_file", { _claim_id: claimId, _path: path });
+    setBusy(false);
+    if (error) return toast.error("We couldn't attach that file. Please try again.");
+    toast.success("File added.");
+    refresh();
+  };
+
+  const submit = async () => {
+    setBusy(true);
+    const { error } = await supabase.rpc("submit_listing_claim", { _claim_id: claimId });
+    setBusy(false);
+    if (error) return toast.error(error.message || "We couldn't submit your claim.");
+    toast.success("Claim submitted for review.");
+    qc.invalidateQueries({ queryKey: ["my-claims"] });
+    navigate("/business/claims");
+  };
+
+  const emails = options.data ?? [];
+
+  return (
+    <>
+      <div style={card}>
+        <div style={{ fontWeight: 700, color: INK }}>{listingTitle}</div>
+        <p style={{ fontSize: 14, color: MUTED, marginTop: 4 }}>
+          Add at least one form of proof, then submit your claim.
+        </p>
+        {c.status === "changes_requested" && c.admin_note && (
+          <p style={{ fontSize: 14, color: INK, marginTop: 12, background: "#F5F0E8", borderRadius: 12, padding: 12 }}>
+            {c.admin_note}
+          </p>
+        )}
+      </div>
+
+      <div style={card}>
+        <span style={label}>Confirm by Email</span>
+        {c.email_verified ? (
+          <p style={{ fontSize: 14, color: INK }}>Email confirmed.</p>
+        ) : emails.length === 0 ? (
+          <p style={{ fontSize: 14, color: MUTED }}>This listing has no email address. Please upload a document instead.</p>
+        ) : (
+          <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+            {emails.map((m, i) => (
+              <label key={m} style={{ display: "flex", gap: 10, alignItems: "center", fontSize: 14, color: INK }}>
+                <input type="radio" name="claim-email" checked={emailIndex === i} onChange={() => setEmailIndex(i)} />
+                {m}
+              </label>
+            ))}
+            <button type="button" disabled={emailIndex === null || busy} onClick={send} style={outline}>
+              {sentTo ? "Send a New Code" : "Send Code"}
+            </button>
+            {sentTo && (
+              <div style={{ display: "flex", gap: 8 }}>
+                <Input
+                  inputMode="numeric"
+                  maxLength={6}
+                  value={code}
+                  onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))}
+                  placeholder="6-digit code"
+                  aria-label="6-digit code"
+                />
+                <PrimaryButton disabled={code.length !== 6 || busy} onClick={verify}>Confirm</PrimaryButton>
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+
+      <div style={card}>
+        <span style={label}>Upload a Document</span>
+        <p style={{ fontSize: 13, color: MUTED, marginBottom: 10 }}>PDF, JPG or PNG, up to 10 MB.</p>
+        {(c.proof_files ?? []).map((p: string) => (
+          <div key={p} style={{ fontSize: 14, color: INK, padding: "4px 0" }}>{p.split("/").pop()?.replace(/^\d+-/, "")}</div>
+        ))}
+        <input
+          type="file"
+          accept="application/pdf,image/jpeg,image/png"
+          aria-label="Upload a document"
+          disabled={busy}
+          onChange={(e) => {
+            const f = e.target.files?.[0];
+            e.target.value = "";
+            if (f) upload(f);
+          }}
+          style={{ marginTop: 8, fontSize: 14 }}
+        />
+      </div>
+
+      <PrimaryButton fullWidth disabled={!claimCanSubmit(c) || busy} onClick={submit}>
+        {c.status === "changes_requested" ? "Resubmit Claim" : "Submit Claim"}
+      </PrimaryButton>
+    </>
+  );
+}
+
+export default BusinessClaim;

@@ -5,13 +5,14 @@ import { ArrowLeft, ChevronDown, LogOut, Menu } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import {
-  adminNavEntries,
+  visibleAdminNavEntries,
   adminNavGroups,
   allAdminNavItems,
   isNavGroup,
   navGroupActive,
   type NavItem,
 } from "@/lib/adminNav";
+import { isNativeApp } from "@/lib/nativeBridge";
 
 const NavList = ({ onNavigate }: { onNavigate?: () => void }) => {
   const location = useLocation();
@@ -61,7 +62,7 @@ const NavList = ({ onNavigate }: { onNavigate?: () => void }) => {
 
   return (
     <nav className="flex-1 space-y-1">
-      {adminNavEntries.map((entry, index) => {
+      {visibleAdminNavEntries(isNativeApp()).map((entry, index) => {
         if (!isNavGroup(entry)) return renderLink(entry);
 
         const open = !!openGroups[entry.label];

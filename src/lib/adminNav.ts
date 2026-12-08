@@ -1,5 +1,6 @@
 import {
   Bell,
+  BadgeCheck,
   Calendar,
   FileBarChart,
   Flag,
@@ -24,6 +25,8 @@ export type NavItem = {
   label: string;
   path: string;
   icon: LucideIcon;
+  /** Hidden inside the native app shell. */
+  webOnly?: boolean;
 };
 
 export type NavGroup = {
@@ -75,6 +78,7 @@ export const adminNavEntries: NavEntry[] = [
   { label: "Users", icon: Users, children: userNavItems },
   { label: "Categories", path: "/admin/categories", icon: FolderOpen },
   { label: "Listings", path: "/admin/listings", icon: List },
+  { label: "Claims", path: "/admin/claims", icon: BadgeCheck, webOnly: true },
   { label: "Events", path: "/admin/events", icon: Calendar, children: eventNavItems },
   { label: "Specials", path: "/admin/specials", icon: Tag, children: specialNavItems },
   { label: "Local Channels", path: "/admin/local-channels", icon: Radio },
@@ -104,3 +108,7 @@ export const allAdminNavItems: NavItem[] = adminNavEntries.flatMap(
 export const navGroupActive = (group: NavGroup, pathname: string) =>
   (group.path ? pathname === group.path : false) ||
   group.children.some((child) => pathname === child.path);
+
+/** Sidebar entries for this device: web-only items drop out inside the native app. */
+export const visibleAdminNavEntries = (native: boolean): NavEntry[] =>
+  native ? adminNavEntries.filter((e) => isNavGroup(e) || !e.webOnly) : adminNavEntries;
