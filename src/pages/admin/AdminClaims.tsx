@@ -6,6 +6,23 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { claimStatusLabel, listingHasEmail } from "@/lib/businessAccess";
 
 const TABS = ["pending", "changes_requested", "approved", "rejected"] as const;
@@ -106,6 +123,8 @@ const AdminClaims = () => {
   );
 };
 
+type ClaimAction = "approve" | "reject" | "changes" | "edit";
+
 function ClaimCard({
   claim,
   claimant,
@@ -117,8 +136,11 @@ function ClaimCard({
   managers: { id: string; user_id: string; person?: Person }[];
   onChanged: () => void;
 }) {
+  const [action, setAction] = useState<ClaimAction | null>(null);
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
+  const [managerToRemove, setManagerToRemove] = useState<string | null>(null);
+  const [removing, setRemoving] = useState(false);
 
   const openFile = async (path: string) => {
     const { data, error } = await supabase.storage.from("claim-proof").createSignedUrl(path, 120);
@@ -126,7 +148,12 @@ function ClaimCard({
     window.open(data.signedUrl, "_blank", "noopener");
   };
 
-  const act = async (kind: "approve" | "reject" | "changes") => {
+  const openAction = (kind: ClaimAction) => {
+    setNote(kind === "edit" ? claim.admin_note ?? "" : "");
+    setAction(kind);
+  };
+
+  const act = async (kind: Exclude<ClaimAction, "edit">) => {
     setBusy(true);
     const adminNote = note.trim() || null;
     const { error } =
@@ -143,16 +170,46 @@ function ClaimCard({
     setBusy(false);
     if (error) return toast.error(error.message || "That did not save.");
     toast.success(kind === "approve" ? "Claim approved." : kind === "reject" ? "Claim rejected." : "Changes requested.");
+    setAction(null);
     setNote("");
     onChanged();
   };
 
-  const removeManager = async (id: string) => {
-    const { error } = await supabase.from("listing_managers").delete().eq("id", id);
-    if (error) return toast.error("That person could not be removed.");
-    toast.success("Removed from listing.");
+  const saveNote = async () => {
+    setBusy(true);
+    const { error } = await supabase
+      .from("claim_requests")
+      .update({ admin_note: note.trim() })
+      .eq("id", claim.id);
+    setBusy(false);
+    if (error) return toast.error(error.message || "That note could not be saved.");
+    toast.success("Note saved.");
+    setAction(null);
     onChanged();
   };
+
+  const removeManager = async (id: string) => {
+    setRemoving(true);
+    const { error } = await supabase.from("listing_managers").delete().eq("id", id);
+    setRemoving(false);
+    if (error) return toast.error("That person could not be removed.");
+    toast.success("Removed from listing.");
+    setManagerToRemove(null);
+    onChanged();
+  };
+
+  const actionTitle = action === "approve"
+    ? "Approve this claim?"
+    : action === "reject"
+      ? "Why is this claim rejected?"
+      : "What needs to change?";
+  const actionButton = action === "approve"
+    ? "Approve Claim"
+    : action === "reject"
+      ? "Reject Claim"
+      : action === "edit"
+        ? "Save Note"
+        : "Send Request";
 
   return (
     <div className="rounded-xl border bg-card p-4 space-y-3">
@@ -194,25 +251,87 @@ function ClaimCard({
             {managers.map((m) => (
               <li key={m.id} className="flex items-center gap-3">
                 <span>{personLabel(m.person)}</span>
-                <Button size="sm" variant="outline" onClick={() => removeManager(m.id)}>Remove</Button>
+                <Button size="sm" variant="outline" onClick={() => setManagerToRemove(m.id)}>Remove</Button>
               </li>
             ))}
           </ul>
         )}
       </div>
 
-      {claim.admin_note && <p className="text-sm text-muted-foreground">Admin note: {claim.admin_note}</p>}
+      {claim.status === "changes_requested" ? (
+        <div className="flex flex-wrap items-center gap-2">
+          <p className="text-sm text-muted-foreground">
+            {claim.admin_note ? `Admin note: ${claim.admin_note}` : "No message sent yet"}
+          </p>
+          <Button size="sm" variant="outline" onClick={() => openAction("edit")}>
+            {claim.admin_note ? "Edit Note" : "Add Note"}
+          </Button>
+        </div>
+      ) : claim.admin_note ? (
+        <p className="text-sm text-muted-foreground">Admin note: {claim.admin_note}</p>
+      ) : null}
 
       {claim.status === "pending" && (
-        <div className="space-y-2">
-          <Textarea value={note} onChange={(e) => setNote(e.target.value)} placeholder="Admin note" aria-label="Admin note" />
-          <div className="flex flex-wrap gap-2">
-            <Button disabled={busy} onClick={() => act("approve")}>Approve</Button>
-            <Button disabled={busy} variant="outline" onClick={() => act("changes")}>Ask for Changes</Button>
-            <Button disabled={busy} variant="outline" onClick={() => act("reject")}>Reject</Button>
-          </div>
+        <div className="flex flex-wrap gap-2">
+          <Button disabled={busy} onClick={() => openAction("approve")}>Approve</Button>
+          <Button disabled={busy} variant="outline" onClick={() => openAction("changes")}>Ask for Changes</Button>
+          <Button disabled={busy} variant="outline" onClick={() => openAction("reject")}>Reject</Button>
         </div>
       )}
+
+      {action && (
+        <Dialog open onOpenChange={(open) => { if (!open && !busy) setAction(null); }}>
+          <DialogContent className="max-w-md">
+            <DialogHeader>
+              <DialogTitle>{actionTitle}</DialogTitle>
+              <DialogDescription>
+                {action === "approve"
+                  ? "This gives the person access to manage the listing."
+                  : "The business will see this message."}
+              </DialogDescription>
+            </DialogHeader>
+            <Textarea
+              rows={4}
+              value={note}
+              onChange={(e) => setNote(e.target.value)}
+              placeholder={action === "approve" ? "Note (optional)" : "Message to the business"}
+              aria-label={action === "approve" ? "Approval note (optional)" : "Message to the business"}
+            />
+            <DialogFooter>
+              <Button variant="outline" disabled={busy} onClick={() => setAction(null)}>Cancel</Button>
+              <Button
+                disabled={busy || (action !== "approve" && !note.trim())}
+                onClick={() => action === "edit" ? saveNote() : act(action)}
+              >
+                {actionButton}
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+      )}
+
+      <AlertDialog
+        open={managerToRemove !== null}
+        onOpenChange={(open) => { if (!open && !removing) setManagerToRemove(null); }}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Remove this person from the listing?</AlertDialogTitle>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={removing}>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              disabled={removing}
+              onClick={(e) => {
+                e.preventDefault();
+                if (managerToRemove) removeManager(managerToRemove);
+              }}
+            >
+              Remove
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }
