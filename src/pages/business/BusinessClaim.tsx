@@ -20,6 +20,7 @@ import {
 const CANVAS = "#E6E0CC";
 const INK = "#1A1A1A";
 const MUTED = "#6B6A5E";
+const QUIET = "#2B2420";
 const TAN = "#715A3D";
 const LINE = "rgba(26,26,26,0.10)";
 const card = {
@@ -30,7 +31,7 @@ const card = {
   padding: 16,
 } as const;
 const label = { fontSize: 13, fontWeight: 600, color: INK, marginBottom: 6, display: "block" } as const;
-const StepLabel = ({ n }: { n: 1 | 2 | 3 }) => <p style={{ fontSize: 13, color: MUTED }}>Step {n} of 3</p>;
+const StepLabel = ({ n }: { n: 1 | 2 | 3 }) => <p style={{ fontSize: 14, fontWeight: 600, color: QUIET }}>Step {n} of 3</p>;
 const outline = {
   height: 48, borderRadius: 9999, border: `1.5px solid ${TAN}`, color: TAN, background: "transparent",
   fontSize: 15, fontWeight: 600, padding: "0 20px",
