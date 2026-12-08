@@ -53,13 +53,19 @@ export function claimEditable(status: string): boolean {
   return status === "draft" || status === "changes_requested";
 }
 
-/** Matches submit_listing_claim: editable and at least one form of proof. */
-export function claimCanSubmit(claim: {
-  status: string;
-  email_verified: boolean;
-  proof_files: string[] | null;
-}): boolean {
-  return claimEditable(claim.status) && (claim.email_verified || (claim.proof_files?.length ?? 0) > 0);
+/** True when the listing has at least one valid email (same test as submit_listing_claim). */
+export function listingHasEmail(listing: { email?: string | null; additional_emails?: string[] | null } | null | undefined): boolean {
+  if (!listing) return false;
+  return [listing.email, ...(listing.additional_emails ?? [])]
+    .some((e) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test((e ?? "").trim().toLowerCase()));
+}
+
+/** Matches submit_listing_claim: a file is always needed, plus a verified email unless the listing has none. */
+export function claimCanSubmit(
+  claim: { status: string; email_verified: boolean; proof_files: string[] | null },
+  hasEmail: boolean,
+): boolean {
+  return claimEditable(claim.status) && (claim.proof_files?.length ?? 0) > 0 && (claim.email_verified || !hasEmail);
 }
 
 export const CLAIM_PROOF_TYPES = ["application/pdf", "image/jpeg", "image/png"];

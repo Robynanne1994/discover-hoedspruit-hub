@@ -323,6 +323,13 @@
       "when": 1796744095143,
       "tag": "0045_claim_listing_link_draft_default",
       "breakpoints": true
+    },
+    {
+      "idx": 46,
+      "version": "7",
+      "when": 1796745433866,
+      "tag": "0046_claim_submit_requires_email_and_document",
+      "breakpoints": true
     }
   ]
 }

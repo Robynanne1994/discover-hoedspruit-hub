@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Navigate, useNavigate, useSearchParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -14,6 +14,7 @@ import {
   claimProofFileError,
   claimProofPath,
   claimStatusLabel,
+  listingHasEmail,
 } from "@/lib/businessAccess";
 
 const CANVAS = "#E6E0CC";
@@ -29,6 +30,7 @@ const card = {
   padding: 16,
 } as const;
 const label = { fontSize: 13, fontWeight: 600, color: INK, marginBottom: 6, display: "block" } as const;
+const StepLabel = ({ n }: { n: 1 | 2 | 3 }) => <p style={{ fontSize: 13, color: MUTED }}>Step {n} of 3</p>;
 const outline = {
   height: 48, borderRadius: 9999, border: `1.5px solid ${TAN}`, color: TAN, background: "transparent",
   fontSize: 15, fontWeight: 600, padding: "0 20px",
@@ -130,6 +132,7 @@ function NewClaim({ userId, onCreated }: { userId: string; onCreated: (id: strin
 
   return (
     <>
+      <StepLabel n={1} />
       <div style={card}>
         <span style={label}>Listing</span>
         {picked ? (
@@ -225,13 +228,15 @@ function ClaimProof({ claimId, userId }: { claimId: string; userId: string }) {
   const [sentTo, setSentTo] = useState<string | null>(null);
   const [code, setCode] = useState("");
   const [busy, setBusy] = useState(false);
+  const [step, setStep] = useState<2 | 3 | null>(null);
+  const fileRef = useRef<HTMLInputElement>(null);
 
   const claim = useQuery({
     queryKey: ["my-claim", claimId],
     queryFn: async () => {
       const { data, error } = await supabase
         .from("claim_requests")
-        .select("id, status, email_verified, proof_files, admin_note, listings(title)")
+        .select("id, status, email_verified, proof_files, admin_note, listings(title, email, additional_emails)")
         .eq("id", claimId)
         .maybeSingle();
       if (error) throw error;
@@ -248,7 +253,7 @@ function ClaimProof({ claimId, userId }: { claimId: string; userId: string }) {
     },
   });
 
-  if (claim.isLoading) return null;
+  if (claim.isLoading || (claim.data && claimEditable(claim.data.status) && options.isLoading)) return null;
   if (claim.isError) return <p style={{ color: MUTED }}>Something went wrong. Please try again.</p>;
   const c = claim.data;
   if (!c) return <p style={{ color: MUTED }}>We couldn't find that claim.</p>;
@@ -315,13 +320,17 @@ function ClaimProof({ claimId, userId }: { claimId: string; userId: string }) {
   };
 
   const emails = options.data ?? [];
+  const hasEmail = listingHasEmail(c.listings as { email?: string | null; additional_emails?: string[] | null } | null);
+  const stepTwoDone = c.email_verified || !hasEmail;
+  const current: 2 | 3 = step === 2 ? 2 : step === 3 && stepTwoDone ? 3 : stepTwoDone ? 3 : 2;
+  const files = c.proof_files ?? [];
 
   return (
     <>
       <div style={card}>
         <div style={{ fontWeight: 700, color: INK }}>{listingTitle}</div>
         <p style={{ fontSize: 14, color: MUTED, marginTop: 4 }}>
-          We need to check that you own or manage this business. Confirm by email or upload a document below. One is enough.
+          We need to check that you own or manage this business. Verify the listing's email, then upload a document. Both are needed.
         </p>
         {c.status === "changes_requested" && c.admin_note && (
           <p style={{ fontSize: 14, color: INK, marginTop: 12, background: "#F5F0E8", borderRadius: 12, padding: 12 }}>
@@ -330,16 +339,25 @@ function ClaimProof({ claimId, userId }: { claimId: string; userId: string }) {
         )}
       </div>
 
+      <StepLabel n={current} />
+
+      {current === 2 && (
       <div style={card}>
         <span style={label}>Confirm by Email</span>
         {c.email_verified ? (
-          <p style={{ fontSize: 14, color: INK }}>Email confirmed.</p>
-        ) : emails.length === 0 ? (
-          <p style={{ fontSize: 14, color: MUTED }}>This listing has no email address. Please upload a document instead.</p>
+          <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+            <p style={{ fontSize: 14, color: INK }}>Email confirmed.</p>
+            <PrimaryButton fullWidth onClick={() => setStep(3)}>Continue</PrimaryButton>
+          </div>
+        ) : !hasEmail ? (
+          <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+            <p style={{ fontSize: 14, color: MUTED }}>This listing has no email address, so we'll check your document instead.</p>
+            <PrimaryButton fullWidth onClick={() => setStep(3)}>Continue</PrimaryButton>
+          </div>
         ) : (
           <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
             <p style={{ fontSize: 14, color: INK }}>
-              We'll send a 6-digit code to the email address on this listing. Choose this if you can open that inbox.
+              We'll send a 6-digit code to the email address on this listing.
             </p>
             {emails.map((m, i) => (
               <label key={m} style={{ display: "flex", gap: 10, alignItems: "center", fontSize: 14, color: INK }}>
@@ -366,38 +384,56 @@ function ClaimProof({ claimId, userId }: { claimId: string; userId: string }) {
           </div>
         )}
       </div>
+      )}
 
+      {current === 3 && (
+      <>
       <div style={card}>
         <span style={label}>Upload a Document</span>
         <p style={{ fontSize: 14, color: INK }}>Upload one of these:</p>
         <ul style={{ fontSize: 14, color: INK, listStyle: "disc", paddingLeft: 20, margin: "6px 0 8px" }}>
-          <li>A screenshot showing you manage this business's Google Business Profile or Facebook Page</li>
+          <li>A screenshot or image showing you manage this business's Google Business Profile, Facebook Page, Instagram Account or website.</li>
           <li>A business registration document with the business name on it</li>
           <li>A recent bill or bank letter in the business's name</li>
         </ul>
         <p style={{ fontSize: 13, color: MUTED, marginBottom: 10 }}>
           PDF, JPG or PNG, up to 10 MB. Only Hello Hoedspruit can see what you upload, and it is deleted once your claim is decided.
         </p>
-        {(c.proof_files ?? []).map((p: string) => (
+        {files.map((p: string) => (
           <div key={p} style={{ fontSize: 14, color: INK, padding: "4px 0" }}>{p.split("/").pop()?.replace(/^\d+-/, "")}</div>
         ))}
+        <div style={{ display: "flex", alignItems: "center", gap: 16, marginTop: 8 }}>
+          <PrimaryButton type="button" disabled={busy} onClick={() => fileRef.current?.click()} aria-label="Upload a document">
+            Choose File
+          </PrimaryButton>
+          <span style={{ fontSize: 13, color: MUTED }}>
+            {files.length ? files[files.length - 1].split("/").pop()?.replace(/^\d+-/, "") : "No file chosen"}
+          </span>
+        </div>
         <input
+          ref={fileRef}
           type="file"
           accept="application/pdf,image/jpeg,image/png"
-          aria-label="Upload a document"
+          tabIndex={-1}
+          aria-hidden
           disabled={busy}
           onChange={(e) => {
             const f = e.target.files?.[0];
             e.target.value = "";
             if (f) upload(f);
           }}
-          style={{ marginTop: 8, fontSize: 14 }}
+          style={{ display: "none" }}
         />
       </div>
 
-      <PrimaryButton fullWidth disabled={!claimCanSubmit(c) || busy} onClick={submit}>
+      <PrimaryButton fullWidth disabled={!claimCanSubmit(c, hasEmail) || busy} onClick={submit}>
         {c.status === "changes_requested" ? "Resubmit Claim" : "Submit Claim"}
       </PrimaryButton>
+      <button type="button" onClick={() => setStep(2)} style={{ color: TAN, fontWeight: 600, fontSize: 14, alignSelf: "center" }}>
+        Back
+      </button>
+      </>
+      )}
     </>
   );
 }

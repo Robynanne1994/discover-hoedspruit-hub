@@ -6,7 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { claimStatusLabel } from "@/lib/businessAccess";
+import { claimStatusLabel, listingHasEmail } from "@/lib/businessAccess";
 
 const TABS = ["pending", "changes_requested", "approved", "rejected"] as const;
 type Tab = (typeof TABS)[number];
@@ -23,7 +23,7 @@ type ClaimRow = {
   email_verified: boolean;
   proof_files: string[];
   created_at: string;
-  listings: { title: string } | null;
+  listings: { title: string; email: string | null; additional_emails: string[] | null } | null;
 };
 
 type Person = { id: string; display_name: string | null; email: string | null; username: string | null };
@@ -41,7 +41,7 @@ const AdminClaims = () => {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("claim_requests")
-        .select("id, user_id, listing_id, status, claimant_name, claimant_role, note, admin_note, email_verified, proof_files, created_at, listings(title)")
+        .select("id, user_id, listing_id, status, claimant_name, claimant_role, note, admin_note, email_verified, proof_files, created_at, listings(title, email, additional_emails)")
         .eq("status", tab)
         .order("created_at", { ascending: false });
       if (error) throw error;
@@ -171,7 +171,7 @@ function ClaimCard({
 
       <div className="text-sm">
         <span className="font-medium">Email code: </span>
-        {claim.email_verified ? "Verified" : "Not verified"}
+        {claim.email_verified ? "Verified" : !listingHasEmail(claim.listings) ? "No email on listing" : "Not verified"}
       </div>
 
       <div className="text-sm">
