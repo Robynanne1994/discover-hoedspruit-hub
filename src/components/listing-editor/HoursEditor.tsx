@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { PORTAL_DAYS, type HoursSetForm } from "@/lib/managedListing";
 import { joinDayHours, splitDayHours } from "@/lib/dayHours";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { fieldLabel, INK, linkButton, MUTED, removeButton, smallInputStyle } from "./portalStyles";
 
 const dayName = (d: string) => d[0].toUpperCase() + d.slice(1);
@@ -9,6 +10,29 @@ const emptyWeek = () => Object.fromEntries(PORTAL_DAYS.map((d) => [d, ""])) as R
 const DAY_COLS = "96px 1fr 1fr";
 const colHead = { fontSize: 10, fontWeight: 600, letterSpacing: "0.18em", textTransform: "uppercase", color: MUTED } as const;
 
+const TIME_OPTIONS = Array.from({ length: 24 * 60 }, (_, minute) =>
+  `${String(Math.floor(minute / 60)).padStart(2, "0")}:${String(minute % 60).padStart(2, "0")}`);
+const EMPTY_TIME = "__empty__";
+const ALL_DAY = ["Closed", "Always Open"];
+
+const HoursTimeSelect = ({ value, onChange, label, opening = false, disabled = false }: {
+  value: string; onChange: (value: string) => void; label: string; opening?: boolean; disabled?: boolean;
+}) => (
+  <Select value={value || EMPTY_TIME} onValueChange={(next) => onChange(next === EMPTY_TIME ? "" : next)} disabled={disabled}>
+    <SelectTrigger aria-label={label} style={smallInputStyle} className="min-w-0 bg-card text-foreground border-input px-2">
+      <SelectValue />
+    </SelectTrigger>
+    <SelectContent className="max-h-64" position="popper">
+      <SelectItem value={EMPTY_TIME}>—</SelectItem>
+      {opening && ALL_DAY.map((option) => <SelectItem key={option} value={option}>{option}</SelectItem>)}
+      {value && !TIME_OPTIONS.includes(value) && !(opening && ALL_DAY.includes(value)) && (
+        <SelectItem value={value}>{value}</SelectItem>
+      )}
+      {TIME_OPTIONS.map((time) => <SelectItem key={time} value={time}>{time}</SelectItem>)}
+    </SelectContent>
+  </Select>
+);
+
 /** A day's stored cell plus the two boxes it is shown as. */
 type Row = { raw: string; open: string; close: string };
 const toRow = (raw: string): Row => ({ raw, ...splitDayHours(raw) });
@@ -16,9 +40,8 @@ const toRows = (hours: Record<string, string>) =>
   Object.fromEntries(PORTAL_DAYS.map((d) => [d, toRow(hours[d] ?? "")])) as Record<string, Row>;
 
 /**
- * One week of hours. Each day keeps its own Opens and Closes boxes, so a half
- * typed pair stays exactly where the manager typed it; the pair is joined back
- * into the single stored cell only when it changes.
+ * One week of selectable times. Keep incomplete pairs locally and preserve
+ * existing stored values until the manager selects a replacement.
  */
 const Week = ({ hours, onChange, prefix }: { hours: Record<string, string>; onChange: (h: Record<string, string>) => void; prefix: string }) => {
   const [rows, setRows] = useState<Record<string, Row>>(() => toRows(hours));
@@ -44,10 +67,10 @@ const Week = ({ hours, onChange, prefix }: { hours: Record<string, string>; onCh
       {PORTAL_DAYS.map((d) => (
         <div key={d} style={{ display: "grid", gridTemplateColumns: DAY_COLS, alignItems: "center", gap: 8 }}>
           <span style={{ fontSize: 14, fontWeight: 700, color: INK }}>{dayName(d)}</span>
-          <input style={smallInputStyle} value={rows[d].open} placeholder="08:00"
-            aria-label={`${prefix} ${dayName(d)} Opens`} onChange={(e) => commit(d, { open: e.target.value })} />
-          <input style={smallInputStyle} value={rows[d].close} placeholder="17:00"
-            aria-label={`${prefix} ${dayName(d)} Closes`} onChange={(e) => commit(d, { close: e.target.value })} />
+          <HoursTimeSelect value={rows[d].open} opening label={`${prefix} ${dayName(d)} Opens`}
+            onChange={(open) => commit(d, ALL_DAY.includes(open) ? { open, close: "" } : { open })} />
+          <HoursTimeSelect value={rows[d].close} label={`${prefix} ${dayName(d)} Closes`}
+            disabled={ALL_DAY.includes(rows[d].open)} onChange={(close) => commit(d, { close })} />
         </div>
       ))}
     </div>

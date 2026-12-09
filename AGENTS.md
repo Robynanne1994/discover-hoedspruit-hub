@@ -75,7 +75,7 @@
 - Listing claim codes live in listing_claim_codes and the listing-claim-code function only; never reuse email_verification_codes or account-email for them.
 - Portal listing edits go only through save_managed_listing (instant whitelist) and request_listing_edit (approval); managers get no listings or listing_edits_pending write policy, and business_can_manage is the one access check.
 - Keep portal edit payloads, validation and the claimed-listing skip in managedListing, mirroring the server checks; portal editors live in src/components/listing-editor and never touch AdminListings.
-- Keep a day's hours cell split into Opens and Closes boxes in dayHours so the portal editor and the stored "08:00 - 17:00" shape agree.
+- Keep portal hours as scrollable time selectors, preserving legacy values; dayHours joins the two selections into the existing stored range.
 - Keep occasions CSV column mapping, pipe lists and date parsing in occasionsCsv so import and export round-trip.
 - Keep occasion Upcoming/Past placement and effective Active state in occasionVisibility, with the same inclusive Johannesburg Show Until cutoff enforced by the backend.
 - Occasion status, booking-closed, time slots, booking rows, menu parsing/links and listing title matching: occasionDetail.
