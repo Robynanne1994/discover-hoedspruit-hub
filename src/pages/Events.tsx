@@ -302,7 +302,7 @@ const EventCard = ({ event }: { event: any }) => {
                 height: 24,
                 padding: "0 8px",
                 borderRadius: 999,
-                background: occasion ? "#715A3D" : "#423324",
+                background: "#423324",
                 color: "#FFFFFF",
                 fontFamily: SANS,
                 fontWeight: 700,
@@ -1061,7 +1061,8 @@ const Events = () => {
                   flex: 1, background: "none", border: "none", cursor: "pointer",
                   padding: "14px 10px", whiteSpace: "nowrap",
                   ...tabStyle(active),
-                  color: active ? C.ink : MUTED,
+                  fontSize: 16, fontWeight: active ? 700 : 600,
+                  color: active ? C.ink : "#2B2420",
                   borderBottom: `2px solid ${active ? C.ink : "transparent"}`,
                   marginBottom: -1,
                 }}
