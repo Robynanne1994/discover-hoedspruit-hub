@@ -85,7 +85,7 @@ export function formatOccasionTimeSlot(
 ): string | null {
   const l = (label || "").trim();
   const s = (slot || "").trim();
-  if (l && s) return `${l}, ${s}`;
+  if (l && s) return `${l}: ${s}`;
   return l || s || null;
 }
 

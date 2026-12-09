@@ -33,7 +33,7 @@ describe("occasionDetail", () => {
         time_slot_labels: ["Lunch", "Dinner"],
         time_slots: ["12:00 - 15:00", "17:00 - 20:00"],
       }),
-    ).toEqual(["Lunch, 12:00 - 15:00", "Dinner, 17:00 - 20:00"]);
+    ).toEqual(["Lunch: 12:00 - 15:00", "Dinner: 17:00 - 20:00"]);
   });
 
   it("builds booking rows from parallel arrays", () => {

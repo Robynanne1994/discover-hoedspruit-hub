@@ -418,12 +418,19 @@ const OccasionDetail = () => {
 
   const sectionHeading = (label: string) => <h2 style={{ ...headStyle, margin: "0 0 14px" }}>{label}</h2>;
 
-  const bulletList = (items: string[], color = C.text) => (
+  // "Label: time" with the label a touch bolder than the body text.
+  const slotText = (item: string): React.ReactNode => {
+    const idx = item.indexOf(": ");
+    if (idx <= 0) return item;
+    return <><span style={{ fontWeight: 500 }}>{item.slice(0, idx)}:</span>{item.slice(idx + 1)}</>;
+  };
+
+  const bulletList = (items: string[], color = C.text, render: (item: string) => React.ReactNode = (x) => x) => (
     <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
       {items.map((item, i) => (
         <div key={i} style={{ display: "flex", alignItems: "flex-start", gap: 10 }}>
           <span style={{ flexShrink: 0, width: 6, height: 6, borderRadius: 999, background: C.primary, marginTop: 8 }} />
-          <span style={{ whiteSpace: "pre-line", flex: 1, minWidth: 0, fontFamily: FONT, fontSize: 14, fontWeight: 400, color }}>{item}</span>
+          <span style={{ whiteSpace: "pre-line", flex: 1, minWidth: 0, fontFamily: FONT, fontSize: 14, fontWeight: 400, color }}>{render(item)}</span>
         </div>
       ))}
     </div>
@@ -433,7 +440,7 @@ const OccasionDetail = () => {
   const detailRows: Array<{ Icon: any; label: string; value: React.ReactNode; compact?: boolean }> = [];
   if (dateDisplay) detailRows.push({ Icon: Calendar, label: "Date", value: dateDisplay, compact: true });
   if (timeSlots.length > 0) {
-    detailRows.push({ Icon: Clock, label: "Time Slots", compact: timeSlots.length === 1, value: timeSlots.length === 1 ? timeSlots[0] : bulletList(timeSlots, C.heading) });
+    detailRows.push({ Icon: Clock, label: "Time Slots", compact: timeSlots.length === 1, value: timeSlots.length === 1 ? slotText(timeSlots[0]) : bulletList(timeSlots, C.heading, slotText) });
   } else if (singleTimeDisplay) {
     detailRows.push({ Icon: Clock, label: "Time", value: singleTimeDisplay, compact: true });
   }
@@ -584,9 +591,6 @@ const OccasionDetail = () => {
                 )}
                 <div style={{ minWidth: 1, flex: 1 }}>
                   <div style={{ fontFamily: FONT, fontSize: 14, fontWeight: 700, color: C.heading }}>{hostName}</div>
-                  {hostListing?.category && (
-                    <div style={{ fontFamily: FONT, fontSize: 12, color: C.muted, marginTop: 2 }}>{hostListing.category}</div>
-                  )}
                 </div>
                 {hostListing && <ChevronRight size={18} color={C.primary} style={{ flexShrink: 0 }} />}
               </HostTag>
@@ -616,7 +620,7 @@ const OccasionDetail = () => {
 
   const renderMenu = () => (
     <div style={{ padding: "16px 20px 20px", display: "flex", flexDirection: "column", gap: 14 }}>
-      {sectionHeading("Menu")}
+      <h2 style={{ ...headStyle, margin: 0 }}>Menu</h2>
       {menuLines.length > 0 && (
         <div style={{ ...cardStyle, padding: "18px 20px" }}>
           {menuLines.map((line, i) => {
