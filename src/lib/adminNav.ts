@@ -96,7 +96,7 @@ export const adminNavEntries: NavEntry[] = [
     icon: Megaphone,
     children: notificationNavItems,
   },
-  { label: "Reports", path: "/admin/reports", icon: FileBarChart },
+  { label: "Admin Reports", path: "/admin/reports", icon: FileBarChart },
   { label: "Import CSV", path: "/admin/import", icon: Upload },
 ];
 
