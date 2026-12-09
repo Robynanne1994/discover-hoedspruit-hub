@@ -10,7 +10,7 @@ import { supabase } from "@/integrations/supabase/client";
 import HoursEditor from "@/components/listing-editor/HoursEditor";
 import SpecialHoursEditor from "@/components/listing-editor/SpecialHoursEditor";
 import LabelledContactList from "@/components/listing-editor/LabelledContactList";
-import { cardStyle, fieldLabel, INK, inputStyle, MUTED, TAN, textareaStyle } from "@/components/listing-editor/portalStyles";
+import { cardStyle, fieldLabel, INK, inputStyle, LINE, MUTED, TAN, textareaStyle } from "@/components/listing-editor/portalStyles";
 import {
   APPROVAL_FIELD_LABELS, LONG_DESCRIPTION_MAX,
   changedFields, detailsFromListing, detailsRequest, formFromListing, validateChanges,
@@ -100,7 +100,7 @@ function InstantSection({ listing }: { listing: ListingRow }) {
           </div>
         </div>
         <div style={cardStyle}>
-          <span style={{ ...fieldLabel, fontSize: 15 }}>Opening Hours</span>
+          <div style={{ ...fieldLabel, fontSize: 17, fontWeight: 700, color: INK, letterSpacing: "-0.01em", margin: "-16px -16px 0", padding: "13px 16px", background: "#F5F0E8", borderBottom: `1px solid ${LINE}`, borderRadius: "15px 15px 0 0" }}>Opening Hours</div>
           <HoursEditor label={form.opening_hours_label} hours={form.opening_hours} extraSets={form.additional_hours}
             onChange={(n) => set({ opening_hours_label: n.label, opening_hours: n.hours, additional_hours: n.extraSets })} />
         </div>
