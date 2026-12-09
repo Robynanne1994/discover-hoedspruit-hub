@@ -108,24 +108,41 @@ const AdminClaims = () => {
       </div>
 
       {tab === "testers" ? <Testers /> : <>
-      {claims.isLoading && <p className="text-sm text-muted-foreground">Loading claims…</p>}
-      {claims.isError && <p className="text-sm text-destructive">Something went wrong. Please try again.</p>}
-      {claims.data?.rows.length === 0 && <p className="text-sm text-muted-foreground">No claims here.</p>}
+        {claims.isLoading && <p className="text-sm text-muted-foreground">Loading claims…</p>}
+        {claims.isError && <p className="text-sm text-destructive">Something went wrong. Please try again.</p>}
 
-      <div className="space-y-3">
-        {claims.data?.rows.map((c) => (
-          <ClaimCard
-            key={c.id}
-            claim={c}
-            claimant={claims.data?.byId.get(c.user_id)}
-            managers={(claims.data?.managers ?? [])
-              .filter((m) => m.listing_id === c.listing_id)
-              .map((m) => ({ ...m, person: claims.data?.byId.get(m.user_id) }))}
-            onChanged={refresh}
-          />
-        ))}
-      </div>
-
+        <div className="bg-card border border-border rounded-xl overflow-hidden overflow-x-auto">
+          <table className="w-full table-fixed text-sm min-w-[1100px]">
+            <thead className="bg-muted">
+              <tr>
+                <th className="text-left p-3 text-[15px] font-bold text-foreground w-[14%]">Listing</th>
+                <th className="text-left p-3 text-[15px] font-bold text-foreground w-[16%]">Claimant</th>
+                <th className="text-left p-3 text-[15px] font-bold text-foreground w-[9%]">Email Code</th>
+                <th className="text-left p-3 text-[15px] font-bold text-foreground w-[12%]">Files</th>
+                <th className="text-left p-3 text-[15px] font-bold text-foreground w-[15%]">Managing this Listing</th>
+                <th className="text-left p-3 text-[15px] font-bold text-foreground w-[11%]">Note</th>
+                <th className="text-left p-3 text-[15px] font-bold text-foreground w-[9%]">Date</th>
+                <th className="p-3 w-[14%]"></th>
+              </tr>
+            </thead>
+            <tbody>
+              {claims.data?.rows.map((c) => (
+                <ClaimRow
+                  key={c.id}
+                  claim={c}
+                  claimant={claims.data?.byId.get(c.user_id)}
+                  managers={(claims.data?.managers ?? [])
+                    .filter((m) => m.listing_id === c.listing_id)
+                    .map((m) => ({ ...m, person: claims.data?.byId.get(m.user_id) }))}
+                  onChanged={refresh}
+                />
+              ))}
+              {claims.data?.rows.length === 0 && (
+                <tr><td colSpan={8} className="p-8 text-center text-muted-foreground">No claims here.</td></tr>
+              )}
+            </tbody>
+          </table>
+        </div>
       </>}
     </div>
   );
@@ -133,7 +150,7 @@ const AdminClaims = () => {
 
 type ClaimAction = "approve" | "reject" | "changes" | "edit";
 
-function ClaimCard({
+function ClaimRow({
   claim,
   claimant,
   managers,
@@ -237,87 +254,100 @@ function ClaimCard({
         : "Send Request";
 
   return (
-    <div className="rounded-xl border bg-card p-4 space-y-3">
-      <div className="flex flex-wrap justify-between gap-2">
-        <div>
-          <div className="font-semibold text-foreground">{claim.listings?.title ?? "Listing"}</div>
-          <div className="text-sm text-muted-foreground">
+    <>
+      <tr className="border-t border-border align-top">
+        <td className="p-3 font-medium text-foreground break-words">{claim.listings?.title ?? "Listing"}</td>
+
+        <td className="p-3 break-words">
+          <div className="text-foreground">
             {claim.claimant_name ?? "No name"}
-            {claim.claimant_role ? ` (${claim.claimant_role === "owner" ? "Owner" : "Manager"})` : ""} · {personLabel(claimant)}
+            {claim.claimant_role ? ` (${claim.claimant_role === "owner" ? "Owner" : "Manager"})` : ""}
           </div>
-        </div>
-        <div className="text-xs text-muted-foreground">{new Date(claim.created_at).toLocaleDateString("en-GB")}</div>
-      </div>
+          <div className="text-muted-foreground">{personLabel(claimant)}</div>
+        </td>
 
-      {claim.note && <p className="text-sm text-foreground">{claim.note}</p>}
+        <td className="p-3 break-words">
+          {claim.email_verified ? "Verified" : !listingHasEmail(claim.listings) ? "No email on listing" : "Not verified"}
+        </td>
 
-      <div className="text-sm">
-        <span className="font-medium">Email Code: </span>
-        {claim.email_verified ? "Verified" : !listingHasEmail(claim.listings) ? "No email on listing" : "Not verified"}
-      </div>
+        <td className="p-3">
+          {claim.proof_deleted_at ? (
+            <span className="text-muted-foreground">Documents deleted</span>
+          ) : claim.proof_files.length === 0 ? (
+            <span className="text-muted-foreground">None</span>
+          ) : (
+            <div className="space-y-1">
+              {claim.proof_files.map((p) => (
+                <div key={p}>
+                  <button type="button" className="text-primary underline break-all text-left" onClick={() => openFile(p)}>
+                    {p.split("/").pop()?.replace(/^\d+-/, "")}
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
+          {!claim.proof_deleted_at && claim.proof_files.length > 0 && (claim.status === "approved" || claim.status === "rejected") && (
+            <div className="mt-2 flex flex-wrap items-center gap-2">
+              {deleteFailed && <span className="text-destructive">Documents not deleted</span>}
+              <Button
+                size="sm"
+                variant="outline"
+                disabled={deleting}
+                onClick={async () => { if (await deleteDocuments()) { toast.success("Documents deleted."); onChanged(); } }}
+              >
+                {deleteFailed ? "Retry" : "Delete Documents"}
+              </Button>
+            </div>
+          )}
+        </td>
 
-      <div className="text-sm">
-        <span className="font-medium">Files: </span>
-        {claim.proof_deleted_at
-          ? "Documents deleted"
-          : claim.proof_files.length === 0
-          ? "None"
-          : claim.proof_files.map((p) => (
-              <button key={p} type="button" className="text-primary underline mr-3" onClick={() => openFile(p)}>
-                {p.split("/").pop()?.replace(/^\d+-/, "")}
-              </button>
-            ))}
-        {!claim.proof_deleted_at && claim.proof_files.length > 0 && (claim.status === "approved" || claim.status === "rejected") && (
-          <div className="mt-2 flex items-center gap-3">
-            {deleteFailed && <span className="text-destructive">Documents not deleted</span>}
-            <Button
-              size="sm"
-              variant="outline"
-              disabled={deleting}
-              onClick={async () => { if (await deleteDocuments()) { toast.success("Documents deleted."); onChanged(); } }}
-            >
-              {deleteFailed ? "Retry" : "Delete Documents"}
+        <td className="p-3">
+          {managers.length === 0 ? (
+            <span className="text-muted-foreground">Nobody yet</span>
+          ) : (
+            <div className="space-y-2">
+              {managers.map((m) => (
+                <div key={m.id} className="flex flex-col items-start gap-1">
+                  <span className="break-words">{personLabel(m.person)}</span>
+                  <Button size="sm" variant="outline" onClick={() => setManagerToRemove(m.id)}>Remove</Button>
+                </div>
+              ))}
+            </div>
+          )}
+        </td>
+
+        <td className="p-3">
+          <div className="space-y-1">
+            {claim.note && <p className="break-words text-foreground">{claim.note}</p>}
+            {claim.status === "changes_requested" ? (
+              <p className="break-words text-muted-foreground">
+                {claim.admin_note ? `Admin note: ${claim.admin_note}` : "No message sent yet"}
+              </p>
+            ) : claim.admin_note ? (
+              <p className="break-words text-muted-foreground">Admin note: {claim.admin_note}</p>
+            ) : null}
+            {!claim.note && !claim.admin_note && <span className="text-muted-foreground">—</span>}
+          </div>
+        </td>
+
+        <td className="p-3 whitespace-nowrap text-xs text-muted-foreground">
+          {new Date(claim.created_at).toLocaleDateString("en-GB")}
+        </td>
+
+        <td className="p-3">
+          {claim.status === "pending" ? (
+            <div className="flex flex-col items-stretch gap-1">
+              <Button size="sm" disabled={busy} onClick={() => openAction("approve")}>Approve</Button>
+              <Button size="sm" variant="outline" disabled={busy} onClick={() => openAction("changes")}>Ask for Changes</Button>
+              <Button size="sm" variant="outline" disabled={busy} onClick={() => openAction("reject")}>Reject</Button>
+            </div>
+          ) : claim.status === "changes_requested" ? (
+            <Button size="sm" variant="outline" onClick={() => openAction("edit")}>
+              {claim.admin_note ? "Edit Note" : "Add Note"}
             </Button>
-          </div>
-        )}
-      </div>
-
-      <div className="text-sm">
-        <span className="font-medium">Managing this Listing: </span>
-        {managers.length === 0 ? (
-          "Nobody yet"
-        ) : (
-          <ul className="mt-1 space-y-1">
-            {managers.map((m) => (
-              <li key={m.id} className="flex items-center gap-3">
-                <span>{personLabel(m.person)}</span>
-                <Button size="sm" variant="outline" onClick={() => setManagerToRemove(m.id)}>Remove</Button>
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
-
-      {claim.status === "changes_requested" ? (
-        <div className="flex flex-wrap items-center gap-2">
-          <p className="text-sm text-muted-foreground">
-            {claim.admin_note ? `Admin note: ${claim.admin_note}` : "No message sent yet"}
-          </p>
-          <Button size="sm" variant="outline" onClick={() => openAction("edit")}>
-            {claim.admin_note ? "Edit Note" : "Add Note"}
-          </Button>
-        </div>
-      ) : claim.admin_note ? (
-        <p className="text-sm text-muted-foreground">Admin note: {claim.admin_note}</p>
-      ) : null}
-
-      {claim.status === "pending" && (
-        <div className="flex flex-wrap gap-2">
-          <Button disabled={busy} onClick={() => openAction("approve")}>Approve</Button>
-          <Button disabled={busy} variant="outline" onClick={() => openAction("changes")}>Ask for Changes</Button>
-          <Button disabled={busy} variant="outline" onClick={() => openAction("reject")}>Reject</Button>
-        </div>
-      )}
+          ) : null}
+        </td>
+      </tr>
 
       {action && (
         <Dialog open onOpenChange={(open) => { if (!open && !busy) setAction(null); }}>
@@ -372,7 +402,7 @@ function ClaimCard({
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-    </div>
+    </>
   );
 }
 
@@ -419,24 +449,40 @@ function Testers() {
   };
 
   return (
-    <section className="rounded-xl border bg-card p-4 space-y-3">
+    <section className="space-y-3">
       <div>
         <h2 className="font-heading text-lg font-bold text-foreground">Testers</h2>
         <p className="text-sm text-muted-foreground">Testers can open the business pages while they are switched off.</p>
       </div>
-      <div className="flex gap-2">
+      <div className="flex max-w-md gap-2">
         <Input value={lookup} onChange={(e) => setLookup(e.target.value)} placeholder="Email address or username" aria-label="Tester email address or username" />
         <Button disabled={add.isPending} onClick={() => add.mutate()}>Add</Button>
       </div>
-      {testers.data?.length === 0 && <p className="text-sm text-muted-foreground">No testers yet.</p>}
-      <ul className="space-y-2">
-        {testers.data?.map((t) => (
-          <li key={t.user_id} className="flex items-center justify-between gap-3 text-sm">
-            <span>{personLabel(t.person)}</span>
-            <Button size="sm" variant="outline" onClick={() => remove(t.user_id)}>Remove</Button>
-          </li>
-        ))}
-      </ul>
+      <div className="bg-card border border-border rounded-xl overflow-hidden overflow-x-auto">
+        <table className="w-full table-fixed text-sm min-w-[640px]">
+          <thead className="bg-muted">
+            <tr>
+              <th className="text-left p-3 text-[15px] font-bold text-foreground w-[60%]">Person</th>
+              <th className="text-left p-3 text-[15px] font-bold text-foreground w-[20%]">Added</th>
+              <th className="p-3 w-[20%]"></th>
+            </tr>
+          </thead>
+          <tbody>
+            {testers.data?.map((t) => (
+              <tr key={t.user_id} className="border-t border-border">
+                <td className="p-3 text-foreground break-words">{personLabel(t.person)}</td>
+                <td className="p-3 text-muted-foreground whitespace-nowrap">{new Date(t.created_at).toLocaleDateString("en-GB")}</td>
+                <td className="p-3 flex justify-end">
+                  <Button size="sm" variant="outline" onClick={() => remove(t.user_id)}>Remove</Button>
+                </td>
+              </tr>
+            ))}
+            {testers.data?.length === 0 && (
+              <tr><td colSpan={3} className="p-8 text-center text-muted-foreground">No testers yet.</td></tr>
+            )}
+          </tbody>
+        </table>
+      </div>
     </section>
   );
 }
