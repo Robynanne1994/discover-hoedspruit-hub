@@ -208,6 +208,18 @@ BEGIN
     ORDER BY 8 DESC;
 END $$;
 
+-- 8b. Readable event date text, matching existing events
+CREATE OR REPLACE FUNCTION public.portal_event_date_text(_s date, _e date)
+RETURNS text LANGUAGE sql IMMUTABLE SET search_path = public AS $$
+  SELECT CASE
+    WHEN _s IS NULL THEN ''
+    WHEN _e IS NULL OR _e = _s THEN to_char(_s, 'FMDD FMMonth YYYY')
+    WHEN extract(year FROM _s) = extract(year FROM _e)
+      THEN to_char(_s, 'FMDD FMMonth') || ' - ' || to_char(_e, 'FMDD FMMonth YYYY')
+    ELSE to_char(_s, 'FMDD FMMonth YYYY') || ' - ' || to_char(_e, 'FMDD FMMonth YYYY')
+  END
+$$;
+
 -- 9. Admin approve / reject / ask for changes, with exact column mapping
 CREATE OR REPLACE FUNCTION public.admin_resolve_portal_post(_kind text, _id uuid, _action text, _note text)
 RETURNS uuid LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
@@ -225,9 +237,7 @@ BEGIN
       INSERT INTO events(title, date, description, start_date, end_date, start_time, end_time, price,
         booking_link, contact_phone, contact_email, location, business_id, hosted_by_listing_id, hosted_by_name, is_active)
       VALUES (p->>'title',
-        CASE WHEN nullif(p->>'start_date','') IS NOT NULL AND nullif(p->>'end_date','') IS NOT NULL AND p->>'start_date' <> p->>'end_date'
-               THEN (p->>'start_date') || ' to ' || (p->>'end_date')
-             ELSE coalesce(nullif(p->>'start_date',''), '') END,
+        public.portal_event_date_text(nullif(p->>'start_date','')::date, nullif(p->>'end_date','')::date),
         nullif(p->>'description',''), nullif(p->>'start_date','')::date, nullif(p->>'end_date','')::date,
         nullif(p->>'start_time',''), nullif(p->>'end_time',''), nullif(p->>'price',''),
         nullif(p->>'booking_link',''), nullif(p->>'contact_phone',''), nullif(p->>'contact_email',''), nullif(p->>'location',''),
@@ -281,10 +291,10 @@ CREATE POLICY "Uploaders and admins delete portal posters" ON storage.objects FO
 
 Notes on the SQL
 - Billing is set once at creation and never changed by resubmit. The occasion's included slot is remembered in a hidden `_slot` key, stripped from everything the manager sees.
-- The event `date` text column (required) is filled exactly as the admin event editor does: "2026-12-24 to 2026-12-26" for a run, "2026-12-24" for one day, '' with no start date.
+- The event `date` text column (required) is written in your readable format: "16 December 2026", "3 January - 28 February 2027", "28 December 2026 - 3 January 2027", or '' with no start date. Dates are the calendar dates the manager picks (Johannesburg dates), no leading zero.
 - Uploader delete is included so a replaced poster can be removed; drop it if you prefer admins only.
 
 Files: new `src/lib/portalPosts.ts` (+ tests for validation and billing), `src/components/business/PortalPostsSection.tsx`, `src/pages/admin/AdminSubmissions.tsx`; edits to `BusinessListing.tsx`, `adminNav.ts`, `App.tsx`, AGENTS.md, roadmap.md (added to, nothing removed). Switch confirmed false at the end. Not published.
 
 ## Test after building
-As admin, submit and approve one event, one special and one occasion on the test listing "Robyns Trading Test" to prove each insert works, then delete those three drafts and their submissions. Switch stays off. Not published.
+As admin, submit and approve one event, one special and one occasion on the test listing "Robyns Trading Test" to prove each insert works and each draft is created hidden, then delete those three drafts and their submissions. Switch stays off. Not published.
