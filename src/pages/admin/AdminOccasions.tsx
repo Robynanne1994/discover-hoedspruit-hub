@@ -96,11 +96,11 @@ const AdminOccasions = () => {
         <h1 className="text-2xl font-bold text-foreground">Occasions</h1>
         <div className="flex gap-2">
           <input ref={fileRef} type="file" accept=".csv" className="hidden" onChange={handleFile} />
-          <Button variant="outline" onClick={exportCsv} disabled={!occasions.length}>
-            <Download className="h-4 w-4 mr-2" /> Export CSV
+          <Button className="gap-2" onClick={exportCsv} disabled={!occasions.length}>
+            <Download className="h-4 w-4" /> Export CSV
           </Button>
-          <Button onClick={() => fileRef.current?.click()} disabled={importCsv.isPending}>
-            <Upload className="h-4 w-4 mr-2" /> {importCsv.isPending ? "Importing..." : "Import CSV"}
+          <Button className="gap-2" onClick={() => fileRef.current?.click()} disabled={importCsv.isPending}>
+            <Upload className="h-4 w-4" /> {importCsv.isPending ? "Importing..." : "Import CSV"}
           </Button>
         </div>
       </div>
