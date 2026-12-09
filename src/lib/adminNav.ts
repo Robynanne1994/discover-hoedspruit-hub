@@ -62,7 +62,7 @@ const specialNavItems: NavItem[] = [
 ];
 
 const occasionNavItems: NavItem[] = [
-  { label: "Upcoming Occasions", path: "/admin/occasions/upcoming", icon: Gift },
+  { label: "Active Occasions", path: "/admin/occasions/upcoming", icon: Gift },
   { label: "Past Occasions", path: "/admin/occasions/past", icon: Gift },
 ];
 

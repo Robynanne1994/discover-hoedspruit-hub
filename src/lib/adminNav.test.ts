@@ -37,10 +37,10 @@ describe("admin sidebar navigation", () => {
     ]);
   });
 
-  it("nests Upcoming Occasions and Past Occasions under Occasions", () => {
+  it("nests Active Occasions and Past Occasions under Occasions", () => {
     const occasions = groupByLabel("Occasions");
     expect(occasions?.children.map((child) => child.label)).toEqual([
-      "Upcoming Occasions",
+      "Active Occasions",
       "Past Occasions",
     ]);
     expect(occasions?.children.map((child) => child.path)).toEqual([

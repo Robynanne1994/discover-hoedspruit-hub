@@ -142,7 +142,7 @@ const AdminOccasions = () => {
                 : "bg-card text-foreground border-border hover:border-primary"
             }`}
           >
-            {option === "upcoming" ? `Upcoming Occasions (${upcomingCount})` : `Past Occasions (${pastCount})`}
+            {option === "upcoming" ? `Active Occasions (${upcomingCount})` : `Past Occasions (${pastCount})`}
           </button>
         ))}
       </div>
