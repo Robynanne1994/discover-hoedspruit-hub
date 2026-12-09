@@ -16,17 +16,20 @@ import ImageSlotField from "@/components/admin/ImageSlotField";
 import GalleryUpload from "@/components/admin/GalleryUpload";
 import { ADMIN_IMAGE_GRID } from "@/lib/adminEditorLayout";
 import { eventImageSlot } from "@/lib/eventImageSlots";
+import IncludedChipsInput from "@/components/admin/IncludedChipsInput";
+import { BookingRows } from "./SpecialEditDialog";
 import type { Tables } from "@/integrations/supabase/types";
 
 type Occasion = Tables<"occasions">;
 const LONG = new Set(["description", "menu_text"]);
 const ARR = new Set(["tags", "time_slots", "time_slot_labels", "booking_links", "booking_link_labels", "booking_link_types"]);
-const SINGLE_PAIRS: Record<string, string> = { social_media_link: "social_media_label" };
+const SINGLE_PAIRS: Record<string, string> = {};
 // Contacts hold several values pipe-joined in one text column, labels likewise.
 const PIPE_PAIRS: Record<string, { labels: string; title: string }> = {
   contact_email: { labels: "email_label", title: "Contact Email" },
   contact_phone: { labels: "phone_label", title: "Contact Phone" },
   contact_whatsapp: { labels: "whatsapp_label", title: "Contact WhatsApp" },
+  social_media_link: { labels: "social_media_label", title: "Social Media Link" },
 };
 const splitPipe = (v: any) => (v == null || v === "" ? [] : String(v).split("|").map((x) => x.trim()));
 const IMAGE_SLOT_KEYS = ["card", "poster", "detail", "homepage", "saved", "search"] as const;
@@ -45,13 +48,15 @@ const nice = (s: string) => s.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpp
 const GROUPS: { title: string | null; cols: string[] }[] = [
   { title: null, cols: ["occasion", "business_names", "tags", "linked_listing"] },
   { title: "Description", cols: ["description"] },
+  { title: "Images", cols: [] },
   { title: "Contacts", cols: ["contact_email", "contact_phone", "contact_whatsapp", "social_media_link"] },
-  { title: "Booking", cols: ["booking_required", "booking_deadline", "booking_links", "booking_link_types"] },
+  { title: "Booking", cols: ["booking_required", "booking_deadline", "booking_links"] },
   { title: "Date & Time", cols: ["date", "start_date", "end_date", "start_time", "end_time", "time_slots"] },
   { title: "Pricing", cols: ["price", "price_child", "price_notes", "included"] },
   { title: "Location", cols: ["location", "google_maps_link"] },
   { title: "Menu", cols: ["dietary_options", "menu_link", "menu_text"] },
-  { title: "Notes and Visibility", cols: ["notes", "show_from", "show_until"] },
+  { title: "Visibility", cols: ["show_from", "show_until"] },
+  { title: "Occasion Notes", cols: ["notes"] },
 ];
 
 export default function OccasionEditDialog({ occasion, open, onOpenChange }: {
@@ -254,6 +259,32 @@ export default function OccasionEditDialog({ occasion, open, onOpenChange }: {
         </div>
       );
     }
+    if (db === "booking_links") {
+      const links: string[] = form.booking_links ?? [];
+      const entries = links.map((l, i) => ({ link: l ?? "", type: (form.booking_link_types ?? [])[i] ?? "", label: (form.booking_link_labels ?? [])[i] ?? "" }));
+      return (
+        <div key={db} className="lg:col-span-2">
+          <BookingRows
+            entries={entries}
+            onChange={(es) => setForm((f) => ({
+              ...f,
+              booking_links: es.map((e) => e.link),
+              booking_link_types: es.map((e) => e.type),
+              booking_link_labels: es.map((e) => e.label),
+            }))}
+          />
+        </div>
+      );
+    }
+    if (db === "included" || db === "notes") {
+      const arr = String(form[db] ?? "").split("\n").map((x) => x.trim()).filter(Boolean);
+      return (
+        <div key={db} className={`space-y-2 ${db === "notes" ? "lg:col-span-2" : ""}`}>
+          <Label className="block">{db === "included" ? "What's Included" : "Notes"}</Label>
+          <IncludedChipsInput value={arr} onChange={(v) => set(db, v.join("\n"))} {...(db === "notes" ? { placeholder: "e.g. Bring your own chair, then press Enter" } : {})} />
+        </div>
+      );
+    }
     if (LIST_PAIRS[db]) {
       const pr = LIST_PAIRS[db];
       const cols = [db, pr.labels, ...(pr.also ?? [])];
@@ -333,12 +364,7 @@ export default function OccasionEditDialog({ occasion, open, onOpenChange }: {
           {GROUPS.map((g, gi) => (
             <Fragment key={gi}>
               {g.title && <p className={heading}>{g.title}</p>}
-              <div className="grid gap-3 lg:grid-cols-2 items-start">
-                {g.cols.map(field)}
-              </div>
-            </Fragment>
-          ))}
-          <p className={heading}>Images</p>
+              {g.title === "Images" && (<>
           <div className={ADMIN_IMAGE_GRID}>
             {IMAGE_SLOT_KEYS.map((key) => {
               const slot = eventImageSlot(key);
@@ -350,6 +376,13 @@ export default function OccasionEditDialog({ occasion, open, onOpenChange }: {
             value={(form.gallery_images ?? []).join("\n")}
             onChange={(value) => set("gallery_images", value.split("\n").map((u) => u.trim()).filter(Boolean))}
           />
+              </>)}
+              <div className="grid gap-3 lg:grid-cols-2 items-start">
+                {g.cols.map(field)}
+              </div>
+            </Fragment>
+          ))}
+
         </div>
         <DialogFooter className="gap-2 sm:justify-between">
           {occasion ? (
