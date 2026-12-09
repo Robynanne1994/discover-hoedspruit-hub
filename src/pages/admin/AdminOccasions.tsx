@@ -122,7 +122,7 @@ const AdminOccasions = () => {
           </Button>
         </div>
       </div>
-      <p className="text-sm text-muted-foreground">Import adds new occasions and updates existing ones matched by title. Occasions missing from the file are left alone.</p>
+      <p className="text-sm text-muted-foreground">{"\n"}</p>
 
       {result && result.errors.length > 0 && (
         <div className="rounded-xl border border-border bg-card p-4 text-sm">
