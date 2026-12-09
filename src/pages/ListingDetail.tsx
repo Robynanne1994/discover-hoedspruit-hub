@@ -1,10 +1,13 @@
 import InstagramIcon from "@/components/ui/InstagramIcon";
+import { occasionToday } from "@/lib/occasionVisibility";
+import { getOccasionStatus } from "@/lib/occasionDetail";
+import { occasionDeadlineLine, occasionListDate, occasionTimeLine, visibleOccasions } from "@/lib/occasionListing";
 import { socialIconFor } from "@/components/ui/SocialIcons";
 import { useState, useEffect, useLayoutEffect, useRef } from "react";
 import { useParams, Link, useNavigate, useLocation } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { listingImage, channelImage } from "@/lib/imageFallback";
+import { listingImage, channelImage, eventImage } from "@/lib/imageFallback";
 import { compareChannels } from "@/lib/channelOrder";
 import { getDisplayTitle } from "@/lib/displayTitle";
 import {
@@ -120,7 +123,7 @@ const toTitleCase = (s: string) =>
   s.split(" ").map(w => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase()).join(" ");
 
 
-type TabKey = "about" | "hours" | "contact" | "details" | "specials" | "events" | "resources" | "gallery" | "menus" | "location";
+type TabKey = "about" | "hours" | "contact" | "details" | "specials" | "events" | "occasions" | "resources" | "gallery" | "menus" | "location";
 
 const ListingDetail = () => {
   const { isAdmin, user } = useAuth();
@@ -241,6 +244,20 @@ const ListingDetail = () => {
     enabled: !!id,
   });
 
+  const { data: relatedOccasions } = useQuery({
+    queryKey: ["listing-detail-occasions", id],
+    queryFn: async () => {
+      const { data } = await supabase
+        .from("occasions")
+        .select("*")
+        .eq("is_active", true)
+        .eq("linked_listing_id", id!);
+      const today = occasionToday();
+      return visibleOccasions((data ?? []) as any[], today).filter((o: any) => getOccasionStatus(o, today) !== "past");
+    },
+    enabled: !!id,
+  });
+
   const { data: relatedChannels } = useQuery({
     queryKey: ["listing-detail-channels", id],
     queryFn: async () => {
@@ -296,15 +313,16 @@ const ListingDetail = () => {
     const hasS = (relatedSpecials?.length ?? 0) > 0;
     const hasE = (relatedEvents?.length ?? 0) > 0;
     const hasR = (relatedChannels?.length ?? 0) > 0;
+    const hasO = (relatedOccasions?.length ?? 0) > 0;
     const hasG = ((listing as any)?.gallery_images?.length ?? 0) > 0;
     // "hours" is listed unconditionally: hasHours is only computed further down
     // (after the loading early return), so it cannot be read here. A listing
     // with no hours never offers the tab, and the render-level fallback below
     // already drops a stale "hours" selection to the first tab with content.
-    const keys: TabKey[] = ["about", "hours", "contact", "details", ...(hasS ? ["specials" as TabKey] : []), ...(hasE ? ["events" as TabKey] : []), ...(hasR ? ["resources" as TabKey] : []), ...(hasG ? ["gallery" as TabKey] : []), ...(((listing as any)?.menus?.length ?? 0) > 0 ? ["menus" as TabKey] : []), "location"];
+    const keys: TabKey[] = ["about", "hours", "contact", "details", ...(hasS ? ["specials" as TabKey] : []), ...(hasE ? ["events" as TabKey] : []), ...(hasO ? ["occasions" as TabKey] : []), ...(hasR ? ["resources" as TabKey] : []), ...(hasG ? ["gallery" as TabKey] : []), ...(((listing as any)?.menus?.length ?? 0) > 0 ? ["menus" as TabKey] : []), "location"];
     if (!keys.includes(tab)) setTab("about");
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [relatedSpecials, relatedEvents, relatedChannels, listing, tab]);
+  }, [relatedSpecials, relatedEvents, relatedOccasions, relatedChannels, listing, tab]);
 
   // Does the description need a "Read more"? Measured rather than guessed at a
   // character count, so short-but-tall copy (headings, lists) clamps correctly.
@@ -484,6 +502,7 @@ const ListingDetail = () => {
   const hasGallery = galleryImages.length > 0;
   const hasSpecials = (relatedSpecials?.length ?? 0) > 0;
   const hasEvents = (relatedEvents?.length ?? 0) > 0;
+  const hasOccasions = (relatedOccasions?.length ?? 0) > 0;
   const hasResources = (relatedChannels?.length ?? 0) > 0;
 
   // Pick the chosen contact for the top action buttons.
@@ -968,6 +987,7 @@ const ListingDetail = () => {
     ...(hasDetails ? [{ key: "details" as TabKey, label: "Details" }] : []),
     ...(hasSpecials ? [{ key: "specials" as TabKey, label: "Specials" }] : []),
     ...(hasEvents ? [{ key: "events" as TabKey, label: "Events" }] : []),
+    ...(hasOccasions ? [{ key: "occasions" as TabKey, label: "Occasions" }] : []),
     ...(hasResources ? [{ key: "resources" as TabKey, label: "Resources" }] : []),
     ...(hasMenus ? [{ key: "menus" as TabKey, label: "Menus" }] : []),
     ...(hasGallery ? [{ key: "gallery" as TabKey, label: "Gallery" }] : []),
@@ -1712,6 +1732,33 @@ const ListingDetail = () => {
     </div>
   );
 
+  const renderOccasions = () => (
+    <div style={{ padding: "20px" }}>
+      <h2 style={headStyle}>Upcoming Occasions</h2>
+      <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+        {(relatedOccasions ?? [])
+          .slice()
+          .sort((a: any, b: any) => (occasionListDate(a)?.getTime() ?? Infinity) - (occasionListDate(b)?.getTime() ?? Infinity))
+          .map((o: any) => {
+            const dateText = formatEventDateRange(o) || o.date || "";
+            const timeText = occasionTimeLine(o, (t) => formatEventTime(t) || t);
+            const deadline = occasionDeadlineLine(o);
+            return renderRelatedCard(
+              {
+                id: o.id, title: o.title, image_url: eventImage(o, "card"),
+                rows: [
+                  ...(dateText ? [{ icon: "calendar" as const, text: dateText }] : []),
+                  ...(timeText ? [{ icon: "clock" as const, text: timeText }] : []),
+                  ...(deadline ? [{ text: deadline }] : []),
+                ],
+              },
+              `/occasions/${o.id}`
+            );
+          })}
+      </div>
+    </div>
+  );
+
   const renderResources = () => (
     <div className="px-5 pt-4 pb-5">
       <h2 style={{ ...headStyle, marginBottom: 14 }}>Local Channels</h2>
@@ -2082,6 +2129,7 @@ const ListingDetail = () => {
         {activeTab === "details" && renderDetails()}
         {activeTab === "specials" && renderSpecials()}
         {activeTab === "events" && renderEvents()}
+        {activeTab === "occasions" && renderOccasions()}
         {activeTab === "resources" && renderResources()}
         {activeTab === "menus" && (
           <div style={{ padding: "16px 20px 20px", display: "flex", flexDirection: "column", gap: 14 }}>
