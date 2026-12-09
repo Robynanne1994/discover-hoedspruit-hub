@@ -68,6 +68,7 @@ import FollowList from "./pages/FollowList.tsx";
 import FollowRequests from "./pages/FollowRequests.tsx";
 import UserSaved from "./pages/UserSaved.tsx";
 import EventDetail from "./pages/EventDetail.tsx";
+import OccasionDetail from "./pages/OccasionDetail.tsx";
 import AccountInfo from "./pages/AccountInfo.tsx";
 import AccountPrivacy from "./pages/AccountPrivacy.tsx";
 import AccountBlocked from "./pages/AccountBlocked.tsx";
@@ -282,6 +283,7 @@ const App = () => (
               <Route path="/contact" element={<ContactUs />} />
               <Route path="/events" element={<Events />} />
               <Route path="/events/:id" element={<EventDetail />} />
+              <Route path="/occasions/:id" element={<OccasionDetail />} />
               
               
               

@@ -5,10 +5,12 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { toast } from "sonner";
-import { Download, Trash2, Upload } from "lucide-react";
+import { Download, Image as ImageIcon, Trash2, Upload } from "lucide-react";
 import AdminSearchBar, { matchesSearch } from "@/components/admin/AdminSearchBar";
+import OccasionImagesDialog from "@/components/admin/OccasionImagesDialog";
 import { occasionFromCsvRow, occasionsToCsv, parseCsvText } from "@/lib/occasionsCsv";
 import { isOccasionActive, isPastOccasion } from "@/lib/occasionVisibility";
+import { matchListingIdByTitle } from "@/lib/occasionDetail";
 import type { Tables } from "@/integrations/supabase/types";
 
 type Occasion = Tables<"occasions">;
@@ -21,6 +23,7 @@ const AdminOccasions = () => {
   const navigate = useNavigate();
   const [search, setSearch] = useState("");
   const [result, setResult] = useState<{ created: number; updated: number; errors: string[] } | null>(null);
+  const [imagesOccasion, setImagesOccasion] = useState<Occasion | null>(null);
   const tab: OccasionTab = location.pathname.endsWith("/past") ? "past" : "upcoming";
   const setTab = (next: OccasionTab) =>
     navigate(next === "past" ? "/admin/occasions/past" : "/admin/occasions/upcoming");
@@ -56,6 +59,19 @@ const AdminOccasions = () => {
     mutationFn: async (text: string) => {
       const rows = parseCsvText(text);
       const byTitle = new Map(occasions.map((o) => [o.title.trim().toLowerCase(), o.id]));
+      const listingByTitle = new Map<string, string>();
+      for (let from = 0; ; from += 1000) {
+        const { data: batch, error: listErr } = await supabase
+          .from("listings")
+          .select("id, title")
+          .order("id")
+          .range(from, from + 999);
+        if (listErr) throw listErr;
+        (batch ?? []).forEach((l) => {
+          if (l.title) listingByTitle.set(l.title.trim().toLowerCase(), l.id);
+        });
+        if (!batch || batch.length < 1000) break;
+      }
       let created = 0, updated = 0;
       const errors: string[] = [];
       for (const [i, row] of rows.entries()) {
@@ -65,6 +81,10 @@ const AdminOccasions = () => {
         if (!title) { errors.push(`Row ${line}: missing title`); continue; }
         rowErrors.forEach((e) => errors.push(`Row ${line} (${title}): ${e}`));
         if (isPastOccasion(payload)) payload.is_active = false;
+        payload.linked_listing_id = matchListingIdByTitle(
+          typeof payload.linked_listing === "string" ? payload.linked_listing : null,
+          listingByTitle,
+        );
         const id = byTitle.get(title.toLowerCase());
         const { error } = id
           ? await supabase.from("occasions").update(payload as any).eq("id", id)
@@ -157,14 +177,14 @@ const AdminOccasions = () => {
         <table className="w-full table-fixed text-sm min-w-[1000px]">
           <thead className="bg-muted">
             <tr>
-              <th className="text-left p-3 text-[15px] font-bold text-foreground w-[26%]">Title</th>
+              <th className="text-left p-3 text-[15px] font-bold text-foreground w-[23%]">Title</th>
               <th className="text-left p-3 text-[15px] font-bold text-foreground w-[13%]">Occasion</th>
               <th className="text-left p-3 text-[15px] font-bold text-foreground w-[14%]">Date</th>
               <th className="text-left p-3 text-[15px] font-bold text-foreground w-[15%]">Location</th>
               <th className="text-left p-3 text-[15px] font-bold text-foreground w-[9%]">Price</th>
               <th className="text-left p-3 text-[15px] font-bold text-foreground w-[8%]">Featured</th>
               <th className="text-left p-3 text-[15px] font-bold text-foreground w-[8%]">Active</th>
-              <th className="text-left p-3 text-[15px] font-bold text-foreground w-[7%]"></th>
+              <th className="text-left p-3 text-[15px] font-bold text-foreground w-[10%]"></th>
             </tr>
           </thead>
           <tbody>
@@ -188,9 +208,14 @@ const AdminOccasions = () => {
                   <td className="p-3"><Switch aria-label={`Featured ${o.title}`} checked={o.is_featured} onCheckedChange={(v) => update.mutate({ id: o.id, patch: { is_featured: v } })} /></td>
                   <td className="p-3"><Switch aria-label={`Active ${o.title}`} checked={isOccasionActive(o)} disabled={past} title={past ? "Past occasions cannot be active" : undefined} onCheckedChange={(v) => update.mutate({ id: o.id, patch: { is_active: v } })} /></td>
                   <td className="p-3">
-                    <Button variant="ghost" size="icon" aria-label={`Delete ${o.title}`} onClick={() => { if (confirm(`Delete "${o.title}"?`)) remove.mutate(o.id); }}>
-                      <Trash2 className="h-4 w-4" />
-                    </Button>
+                    <div className="flex items-center gap-1">
+                      <Button variant="ghost" size="icon" aria-label={`Images ${o.title}`} title="Images" onClick={() => setImagesOccasion(o)}>
+                        <ImageIcon className="h-4 w-4" />
+                      </Button>
+                      <Button variant="ghost" size="icon" aria-label={`Delete ${o.title}`} onClick={() => { if (confirm(`Delete "${o.title}"?`)) remove.mutate(o.id); }}>
+                        <Trash2 className="h-4 w-4" />
+                      </Button>
+                    </div>
                   </td>
                 </tr>
               );
@@ -198,6 +223,11 @@ const AdminOccasions = () => {
           </tbody>
         </table>
       </div>
+      <OccasionImagesDialog
+        occasion={imagesOccasion}
+        open={!!imagesOccasion}
+        onOpenChange={(open) => { if (!open) setImagesOccasion(null); }}
+      />
     </div>
   );
 };

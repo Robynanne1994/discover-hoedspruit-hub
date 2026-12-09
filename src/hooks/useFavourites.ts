@@ -2,7 +2,7 @@ import { useQuery, useQueryClient, useMutation } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 
-type ItemType = "listing" | "event" | "special" | "resource";
+type ItemType = "listing" | "event" | "special" | "resource" | "occasion";
 
 const KEY = (userId: string | undefined) => ["favourites-set", userId];
 

@@ -2367,6 +2367,7 @@ export type Database = {
       }
       occasions: {
         Row: {
+          auto_activate_on_image: boolean
           booking_deadline: string | null
           booking_link_labels: string[]
           booking_link_types: string[]
@@ -2379,25 +2380,33 @@ export type Database = {
           created_at: string
           date: string | null
           description: string | null
+          detail_image_url: string | null
           dietary_options: string[]
           email_label: string | null
           end_date: string | null
           end_time: string | null
+          gallery_images: string[]
           google_maps_link: string | null
+          homepage_image_url: string | null
           id: string
+          image_url: string | null
           included: string[]
           is_active: boolean
           is_featured: boolean
           linked_listing: string | null
+          linked_listing_id: string | null
           location: string | null
           menu_link: string | null
           menu_text: string | null
           notes: string[]
           occasion: string | null
           phone_label: string | null
+          poster_image_url: string | null
           price: string | null
           price_child: string | null
           price_notes: string[]
+          saved_image_url: string | null
+          search_image_url: string | null
           show_from: string | null
           show_until: string | null
           social_media_label: string | null
@@ -2413,6 +2422,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          auto_activate_on_image?: boolean
           booking_deadline?: string | null
           booking_link_labels?: string[]
           booking_link_types?: string[]
@@ -2425,25 +2435,33 @@ export type Database = {
           created_at?: string
           date?: string | null
           description?: string | null
+          detail_image_url?: string | null
           dietary_options?: string[]
           email_label?: string | null
           end_date?: string | null
           end_time?: string | null
+          gallery_images?: string[]
           google_maps_link?: string | null
+          homepage_image_url?: string | null
           id?: string
+          image_url?: string | null
           included?: string[]
           is_active?: boolean
           is_featured?: boolean
           linked_listing?: string | null
+          linked_listing_id?: string | null
           location?: string | null
           menu_link?: string | null
           menu_text?: string | null
           notes?: string[]
           occasion?: string | null
           phone_label?: string | null
+          poster_image_url?: string | null
           price?: string | null
           price_child?: string | null
           price_notes?: string[]
+          saved_image_url?: string | null
+          search_image_url?: string | null
           show_from?: string | null
           show_until?: string | null
           social_media_label?: string | null
@@ -2458,6 +2476,7 @@ export type Database = {
           whatsapp_label?: string | null
         }
         Update: {
+          auto_activate_on_image?: boolean
           booking_deadline?: string | null
           booking_link_labels?: string[]
           booking_link_types?: string[]
@@ -2470,25 +2489,33 @@ export type Database = {
           created_at?: string
           date?: string | null
           description?: string | null
+          detail_image_url?: string | null
           dietary_options?: string[]
           email_label?: string | null
           end_date?: string | null
           end_time?: string | null
+          gallery_images?: string[]
           google_maps_link?: string | null
+          homepage_image_url?: string | null
           id?: string
+          image_url?: string | null
           included?: string[]
           is_active?: boolean
           is_featured?: boolean
           linked_listing?: string | null
+          linked_listing_id?: string | null
           location?: string | null
           menu_link?: string | null
           menu_text?: string | null
           notes?: string[]
           occasion?: string | null
           phone_label?: string | null
+          poster_image_url?: string | null
           price?: string | null
           price_child?: string | null
           price_notes?: string[]
+          saved_image_url?: string | null
+          search_image_url?: string | null
           show_from?: string | null
           show_until?: string | null
           social_media_label?: string | null
@@ -2502,7 +2529,15 @@ export type Database = {
           updated_at?: string
           whatsapp_label?: string | null
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "occasions_linked_listing_id_fkey"
+            columns: ["linked_listing_id"]
+            isOneToOne: false
+            referencedRelation: "listings"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       profiles: {
         Row: {
