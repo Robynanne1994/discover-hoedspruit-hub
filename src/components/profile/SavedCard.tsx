@@ -244,10 +244,10 @@ const buildContent = (it: any, type: CardType) => {
     const ink = bar.state === "ended" ? MUTED : urgent ? CLAY : OLIVE;
     status = {
       items: [{
+        // The offer alone. The dates and schedule already sit in the rows
+        // above, and beside a price they always wrapped to a second line.
         text: bar.head,
         tone: ink,
-        detail: bar.detail ?? undefined,
-        detailTone: ink,
         lift: true,
       }],
     };

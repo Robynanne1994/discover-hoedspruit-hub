@@ -115,15 +115,13 @@ describe("specialSavedBar", () => {
   it("gives an ongoing deal with no dates a bar of its own", () => {
     expect(specialSavedBar({ card_deal_text: "2 for 1" })).toEqual({
       head: "2 for 1",
-      detail: "Ongoing",
       state: "calm",
     });
   });
 
-  it("leads with the price and trails the schedule", () => {
+  it("leads with the price and nothing beside it", () => {
     expect(specialSavedBar({ price: "R150", day_of_week: "Wednesday" })).toEqual({
       head: "R150",
-      detail: "Every Wednesday",
       state: "calm",
     });
   });
@@ -138,7 +136,6 @@ describe("specialSavedBar", () => {
   it("says Ended once the last day has passed", () => {
     expect(specialSavedBar({ price: "R150", valid_until: "2020-01-02" })).toEqual({
       head: "Ended",
-      detail: null,
       state: "ended",
     });
   });
@@ -146,7 +143,6 @@ describe("specialSavedBar", () => {
   it("carries the dates alone when the deal has no offer text", () => {
     expect(specialSavedBar({ valid_until: "2030-08-12" })).toEqual({
       head: "Until 12 Aug",
-      detail: null,
       state: "calm",
     });
   });

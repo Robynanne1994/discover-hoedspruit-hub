@@ -112,31 +112,31 @@ export type SavedBarState = "ended" | "urgent" | "calm";
 export interface SpecialSavedBar {
   /** Bold lead: the price, the written offer, or the validity when there is neither. */
   head: string;
-  /** Trailing detail: the schedule or validity. Null when the head already says it all. */
-  detail: string | null;
   state: SavedBarState;
 }
 
 // The saved grid puts a strip at the foot of every card — listings show their
 // open state, events their countdown, channels their member count. A deal used
 // to get one only when it had an end date, so an ongoing deal sat shorter than
-// its neighbours. This always answers with something: the offer, then the
-// schedule or validity beside it, so every saved card lines up.
+// its neighbours. This always answers with something: the offer on its own, or
+// the dates when the deal has nothing to sell. The schedule and validity
+// already sit in the card's rows above, so the narrow strip never has to
+// squeeze a second idea in beside the price.
 export const specialSavedBar = (s: SpecialCardLike): SpecialSavedBar => {
   const ends = s.valid_until ? new Date(s.valid_until).getTime() : null;
   if (ends != null && !Number.isNaN(ends) && ends < Date.now()) {
-    return { head: "Ended", detail: null, state: "ended" };
+    return { head: "Ended", state: "ended" };
   }
 
   const value = specialValue(s, { card: true });
-  // The bar is narrow, so the schedule shares the line with a price only in its
-  // short form — the same ranking the specials list cards use.
+  // Only the dates-only case needs the short form — the same ranking the
+  // specials list cards use.
   const meta = specialMeta(s, { compact: true });
   const validity = meta.text || (s.valid_until ? countdownLabel(s) : "Ongoing");
   const state: SavedBarState = hasStarted(s) && isEndingSoon(s) ? "urgent" : "calm";
 
-  if (value.kind === "price") return { head: value.price, detail: validity, state };
-  if (value.kind === "deal") return { head: value.text, detail: validity, state };
+  if (value.kind === "price") return { head: value.price, state };
+  if (value.kind === "deal") return { head: value.text, state };
   // Nothing to sell — the dates carry the line on their own.
-  return { head: validity, detail: null, state };
+  return { head: validity, state };
 };
