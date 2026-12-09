@@ -5,9 +5,10 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { toast } from "sonner";
-import { Download, Image as ImageIcon, Trash2, Upload } from "lucide-react";
+import { Download, Image as ImageIcon, Pencil, Plus, Trash2, Upload } from "lucide-react";
 import AdminSearchBar, { matchesSearch } from "@/components/admin/AdminSearchBar";
 import OccasionImagesDialog from "@/components/admin/OccasionImagesDialog";
+import OccasionEditDialog from "@/components/admin/OccasionEditDialog";
 import { occasionFromCsvRow, occasionsToCsv, parseCsvText } from "@/lib/occasionsCsv";
 import { isOccasionActive, isPastOccasion } from "@/lib/occasionVisibility";
 import { matchListingIdByTitle } from "@/lib/occasionDetail";
@@ -24,6 +25,7 @@ const AdminOccasions = () => {
   const [search, setSearch] = useState("");
   const [result, setResult] = useState<{ created: number; updated: number; errors: string[] } | null>(null);
   const [imagesOccasion, setImagesOccasion] = useState<Occasion | null>(null);
+  const [editing, setEditing] = useState<Occasion | "new" | null>(null);
   const tab: OccasionTab = location.pathname.endsWith("/past") ? "past" : "upcoming";
   const setTab = (next: OccasionTab) =>
     navigate(next === "past" ? "/admin/occasions/past" : "/admin/occasions/upcoming");
@@ -134,6 +136,9 @@ const AdminOccasions = () => {
         <h1 className="text-2xl font-bold text-foreground">Occasions</h1>
         <div className="flex gap-2">
           <input ref={fileRef} type="file" accept=".csv" className="hidden" onChange={handleFile} />
+          <Button className="gap-2" onClick={() => setEditing("new")}>
+            <Plus className="h-4 w-4" /> Add Occasion
+          </Button>
           <Button className="gap-2" onClick={exportCsv} disabled={!occasions.length}>
             <Download className="h-4 w-4" /> Export CSV
           </Button>
@@ -209,6 +214,9 @@ const AdminOccasions = () => {
                   <td className="p-3"><Switch aria-label={`Active ${o.title}`} checked={isOccasionActive(o)} disabled={past} title={past ? "Past occasions cannot be active" : undefined} onCheckedChange={(v) => update.mutate({ id: o.id, patch: { is_active: v } })} /></td>
                   <td className="p-3">
                     <div className="flex items-center gap-1">
+                      <Button variant="ghost" size="icon" aria-label={`Edit ${o.title}`} title="Edit" onClick={() => setEditing(o)}>
+                        <Pencil className="h-4 w-4" />
+                      </Button>
                       <Button variant="ghost" size="icon" aria-label={`Images ${o.title}`} title="Images" onClick={() => setImagesOccasion(o)}>
                         <ImageIcon className="h-4 w-4" />
                       </Button>
@@ -223,6 +231,11 @@ const AdminOccasions = () => {
           </tbody>
         </table>
       </div>
+      <OccasionEditDialog
+        occasion={editing === "new" ? null : editing}
+        open={!!editing}
+        onOpenChange={(open) => { if (!open) setEditing(null); }}
+      />
       <OccasionImagesDialog
         occasion={imagesOccasion}
         open={!!imagesOccasion}
