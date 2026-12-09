@@ -4,6 +4,7 @@
 (none)
 
 ## Done
+- Business editor: the About card title now sits on the same cream bar as Opening Hours, Contacts and Website & Socials, and tapping it moves the cursor into the About box.
 - Business editor: Opening Hours, Contacts and Website & Socials card titles; hours days in bold with separate Opens and Closes boxes. Four tests and a signed-in screen check passed.
 - Business portal step 3: managers submit events, specials and occasions for approval with a monthly included-or-extra count; admin Submissions page creates hidden drafts (switch still off).
 - Occasion editor: Business and Tags & Occasion headings added; multiple menu links and custom titles use pipe-separated menu_link and menu_link_label CSV cells. Thirteen tests and signed-in save/reopen, CSV download and menu display checks passed; temporary data removed.

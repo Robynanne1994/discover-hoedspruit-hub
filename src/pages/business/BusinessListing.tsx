@@ -24,9 +24,10 @@ const H2 = ({ children }: { children: string }) => (
   <h2 style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 20, fontWeight: 700, color: INK, margin: "24px 0 8px" }}>{children}</h2>
 );
 /** A card's title: a cream band across the top of the card. */
-const CardBar = ({ children }: { children: string }) => (
-  <div style={{ ...fieldLabel, fontSize: 17, fontWeight: 700, color: INK, letterSpacing: "-0.01em", margin: "-16px -16px 0", padding: "13px 16px", background: "#F5F0E8", borderBottom: `1px solid ${LINE}`, borderRadius: "15px 15px 0 0" }}>{children}</div>
-);
+const CardBar = ({ children, htmlFor }: { children: string; htmlFor?: string }) => {
+  const style = { ...fieldLabel, fontSize: 17, fontWeight: 700, color: INK, letterSpacing: "-0.01em", margin: "-16px -16px 0", padding: "13px 16px", background: "#F5F0E8", borderBottom: `1px solid ${LINE}`, borderRadius: "15px 15px 0 0" };
+  return htmlFor ? <label htmlFor={htmlFor} style={style}>{children}</label> : <div style={style}>{children}</div>;
+};
 const showValue = (v: unknown) =>
   Array.isArray(v) ? (v.length ? v.join(", ") : "None") : v == null || v === "" ? "None" : String(v);
 
@@ -97,8 +98,8 @@ function InstantSection({ listing }: { listing: ListingRow }) {
       <p style={{ fontSize: 13, color: MUTED, margin: "0 0 8px" }}>These changes show on your listing as soon as you save.</p>
       <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
         <div style={cardStyle}>
+          <CardBar htmlFor="bl-long">About</CardBar>
           <div>
-            <label style={fieldLabel} htmlFor="bl-long">About</label>
             <textarea id="bl-long" style={{ ...textareaStyle, minHeight: 180 }} value={form.long_description} onChange={(e) => set({ long_description: e.target.value })} />
             <span style={{ fontSize: 12, color: form.long_description.length > LONG_DESCRIPTION_MAX ? "#B42318" : MUTED }}>{form.long_description.length} / {LONG_DESCRIPTION_MAX}</span>
           </div>
