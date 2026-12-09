@@ -285,6 +285,15 @@ export default function OccasionEditDialog({ occasion, open, onOpenChange }: {
         </div>
       );
     }
+    if (db === "end_date") return null;
+    if (db === "start_date") {
+      return (
+        <div key={db} className="grid grid-cols-2 gap-3">
+          <div className="space-y-2"><Label className="block">Start Date</Label><Input type="date" value={form.start_date ?? ""} onChange={(e) => set("start_date", e.target.value)} /></div>
+          <div className="space-y-2"><Label className="block">End Date</Label><Input type="date" value={form.end_date ?? ""} onChange={(e) => set("end_date", e.target.value)} /></div>
+        </div>
+      );
+    }
     if (db === "end_time") return null;
     if (db === "start_time") {
       const late = isLateEndTime(form.end_time);
@@ -308,6 +317,31 @@ export default function OccasionEditDialog({ occasion, open, onOpenChange }: {
         <div key={db} className={`space-y-2 ${db === "notes" ? "lg:col-span-2" : ""}`}>
           <Label className="block">{({ included: "What's Included", notes: "Notes", price_notes: "Price Notes", dietary_options: "Dietary Options" } as Record<string, string>)[db]}</Label>
           <IncludedChipsInput value={arr} onChange={(v) => set(db, v.join("\n"))} {...(db === "notes" ? { placeholder: "e.g. Bring your own chair, then press Enter" } : db === "price_notes" ? { placeholder: "e.g. Per person, then press Enter" } : db === "dietary_options" ? { placeholder: "e.g. Vegetarian, then press Enter" } : {})} />
+        </div>
+      );
+    }
+    if (db === "time_slots") {
+      const rows: string[] = form.time_slots?.length ? form.time_slots : [""];
+      const removeRow = (idx: number) => setForm((f) => ({
+        ...f,
+        time_slots: (f.time_slots ?? []).filter((_: any, i: number) => i !== idx),
+        time_slot_labels: (f.time_slot_labels ?? []).filter((_: any, i: number) => i !== idx),
+      }));
+      return (
+        <div key={db} className="space-y-1.5">
+          <Label className="block">Time Slots</Label>
+          {rows.map((v, idx) => (
+            <div key={idx} className={`grid gap-2 items-center ${rows.length > 1 ? "grid-cols-[1fr_1fr_auto]" : "grid-cols-2"}`}>
+              <Input aria-label={`Time slot title ${idx + 1}`} placeholder="Title" value={(form.time_slot_labels ?? [])[idx] ?? ""} onChange={(e) => setAt("time_slot_labels", idx, e.target.value)} />
+              <Input aria-label={`Time slot time ${idx + 1}`} placeholder="e.g. 18:00" value={v} onChange={(e) => setAt("time_slots", idx, e.target.value)} />
+              {rows.length > 1 && (
+                <Button type="button" variant="ghost" size="icon" aria-label="Remove" className={removeBtn} onClick={() => removeRow(idx)}>
+                  <X className="h-3.5 w-3.5" strokeWidth={2.5} />
+                </Button>
+              )}
+            </div>
+          ))}
+          <Button type="button" size="sm" className="h-7 px-2.5 text-xs" onClick={() => set("time_slots", [...rows, ""])}><Plus className="h-3 w-3" /> Add</Button>
         </div>
       );
     }
@@ -350,7 +384,7 @@ export default function OccasionEditDialog({ occasion, open, onOpenChange }: {
       );
     }
     const id = `occ-${db}`;
-    const label = c.csv === "tag" ? "Tags" : nice(c.csv);
+    const label = c.csv === "tag" ? "Tags" : db === "date" ? "Date Text" : nice(c.csv);
     if (c.kind === "bool") return (
       <div key={db} className="flex items-center gap-2 pt-6">
         <Switch id={id} checked={!!form[db]} onCheckedChange={(v) => set(db, v)} />
