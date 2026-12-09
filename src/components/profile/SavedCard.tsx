@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { isOccasionOver } from "@/lib/savedOccasions";
+import { isOccasionOver, savedOccasionBar } from "@/lib/savedOccasions";
 import { Link } from "react-router-dom";
 import { BedDouble, Calendar, Clock, Coffee, Compass, Facebook, Flower, Globe, Heart, MapPin, MessageCircle, Mountain, ShoppingBag, Store, Tag, Utensils, Wrench } from "lucide-react";
 import InstagramIcon from "@/components/ui/InstagramIcon";
@@ -216,6 +216,9 @@ const buildContent = (it: any, type: CardType) => {
     lines.push(first ? { icon: Calendar, text: first } : null);
     lines.push(it.location ? { icon: MapPin, text: it.location } : null);
     if (isOccasionOver(it)) badge = { text: "Ended", tone: "ended" };
+    // The foot strip counts down like a saved event's, in the same sage ink.
+    const bar = savedOccasionBar(it);
+    if (bar) status = { items: [{ text: bar.head, tone: SAGE, detail: bar.detail ?? undefined, detailTone: SAGE }] };
   }
 
   if (type === "special") {

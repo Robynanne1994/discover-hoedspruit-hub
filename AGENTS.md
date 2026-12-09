@@ -81,3 +81,4 @@
 - Keep Events page occasion items, tab rules and card lines in occasionListing; occasions travel as event-shaped items so shared filters apply.
 - Listing page Occasions tab: linked active occasions via occasionVisibility/occasionListing, cards open /occasions/:id.
 - Saved occasions: savedOccasions fetches active, in-window rows; on other people's profiles they join the Events tab.
+- Keep the saved occasion card's foot-strip countdown words in savedOccasions' savedOccasionBar so the strip and the tests agree.
