@@ -2397,6 +2397,7 @@ export type Database = {
           linked_listing_id: string | null
           location: string | null
           menu_link: string | null
+          menu_link_label: string | null
           menu_text: string | null
           notes: string[]
           occasion: string | null
@@ -2452,6 +2453,7 @@ export type Database = {
           linked_listing_id?: string | null
           location?: string | null
           menu_link?: string | null
+          menu_link_label?: string | null
           menu_text?: string | null
           notes?: string[]
           occasion?: string | null
@@ -2506,6 +2508,7 @@ export type Database = {
           linked_listing_id?: string | null
           location?: string | null
           menu_link?: string | null
+          menu_link_label?: string | null
           menu_text?: string | null
           notes?: string[]
           occasion?: string | null

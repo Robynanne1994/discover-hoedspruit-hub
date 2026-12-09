@@ -4,6 +4,7 @@
 (none)
 
 ## Done
+- Occasion editor: Business and Tags & Occasion headings added; multiple menu links and custom titles use pipe-separated menu_link and menu_link_label CSV cells. Thirteen tests and signed-in save/reopen, CSV download and menu display checks passed; temporary data removed.
 - Occasions detail page (/occasions/:id, hidden): added occasion image/gallery columns, auto_activate_on_image trigger, linked_listing_id backfill and CSV matching, occasion favourites support, admin Images editor dialog, and the /occasions/:id page matching EventDetail with Menu tab and booking-closed states.
 - Occasions: Upcoming and Past admin tabs and sidebar links use an inclusive Johannesburg Show Until cutoff. Past occasions are inactive and cannot be reactivated; backend policies hide them immediately and a daily midnight check switches them off. Sixteen tests plus signed-in import, tab and reactivation checks passed; temporary rows were removed.
 - Business portal step 2 (hidden): portal home, listing edit page, admin Listing Edits, import skips claimed listings, proof document deletion. Tests and browser checks passed with no saves or approvals made.

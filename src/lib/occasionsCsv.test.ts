@@ -1,7 +1,25 @@
 import { describe, it, expect } from "vitest";
-import { occasionFromCsvRow, occasionsToCsv, parseCsvText, parseOccasionDate } from "./occasionsCsv";
+import { OCCASION_COLUMNS, occasionFromCsvRow, occasionsToCsv, parseCsvText, parseOccasionDate } from "./occasionsCsv";
 
 describe("occasionsCsv", () => {
+  it("places menu_link_label immediately after menu_link", () => {
+    const index = OCCASION_COLUMNS.findIndex((c) => c.csv === "menu_link");
+    expect(OCCASION_COLUMNS[index + 1].csv).toBe("menu_link_label");
+  });
+  it("round-trips multiple menu links and custom titles as pipe-separated cells", () => {
+    const row = { menu_link: "https://example.com/lunch|https://example.com/dinner", menu_link_label: "Lunch Menu|Dinner Menu" };
+    const { payload } = occasionFromCsvRow(row);
+    expect(payload).toEqual(row);
+    const back = parseCsvText(occasionsToCsv([payload]))[0];
+    expect(back.menu_link).toBe(row.menu_link);
+    expect(back.menu_link_label).toBe("Lunch Menu|Dinner Menu");
+  });
+  it("keeps blank menu titles in their corresponding positions and preserves labels on older sheets", () => {
+    const row = { menu_link: "https://example.com/lunch|https://example.com/dinner", menu_link_label: "|Dinner Menu" };
+    const { payload } = occasionFromCsvRow(row);
+    expect(parseCsvText(occasionsToCsv([payload]))[0].menu_link_label).toBe("|Dinner Menu");
+    expect(occasionFromCsvRow({ menu_link: "https://example.com/lunch" }).payload).not.toHaveProperty("menu_link_label");
+  });
   it("reads the sheet's date forms", () => {
     expect(parseOccasionDate("2026-12-24")).toBe("2026-12-24");
     expect(parseOccasionDate("25/12/2026")).toBe("2026-12-25");

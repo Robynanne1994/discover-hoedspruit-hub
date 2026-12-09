@@ -34,6 +34,17 @@ export type MenuLine =
   | { kind: "heading"; text: string }
   | { kind: "line"; segments: Array<{ text: string; bold: boolean }> };
 
+/** Pipe positions keep each custom menu title paired with its own link. */
+export function getOccasionMenuLinks(occasion: { menu_link?: string | null; menu_link_label?: string | null }): Array<{ href: string; label: string }> {
+  const labels = (occasion.menu_link_label ?? "").split("|");
+  return (occasion.menu_link ?? "").split("|").flatMap((raw, i) => {
+    const link = raw.trim();
+    if (!link || link === "-") return [];
+    const href = /^https?:\/\//i.test(link) ? link : `https://${link.replace(/^\/+/, "")}`;
+    return [{ href, label: labels[i]?.trim() && labels[i].trim() !== "-" ? labels[i].trim() : "View Full Menu" }];
+  });
+}
+
 const MONTHS_LONG = [
   "January", "February", "March", "April", "May", "June",
   "July", "August", "September", "October", "November", "December",

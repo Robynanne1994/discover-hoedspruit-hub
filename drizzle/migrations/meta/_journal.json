@@ -365,6 +365,13 @@
       "when": 1796815935452,
       "tag": "0051_occasion_images_and_favourites",
       "breakpoints": true
+    },
+    {
+      "idx": 52,
+      "version": "7",
+      "when": 1796827074976,
+      "tag": "0052_occasion_menu_link_labels",
+      "breakpoints": true
     }
   ]
 }

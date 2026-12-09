@@ -1,0 +1,2 @@
+ALTER TABLE public.occasions ADD COLUMN IF NOT EXISTS menu_link_label text;
+COMMENT ON COLUMN public.occasions.menu_link_label IS 'Optional menu titles, pipe-separated in the same order as menu_link.';

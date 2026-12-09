@@ -26,6 +26,7 @@ export const OCCASION_COLUMNS: { csv: string; db: string; kind: Kind }[] = [
   { csv: "price_notes", db: "price_notes", kind: "list" },
   { csv: "dietary_options", db: "dietary_options", kind: "list" },
   { csv: "menu_link", db: "menu_link", kind: "text" },
+  { csv: "menu_link_label", db: "menu_link_label", kind: "text" },
   { csv: "menu_text", db: "menu_text", kind: "text" },
   { csv: "booking_required", db: "booking_required", kind: "bool" },
   { csv: "booking_deadline", db: "booking_deadline", kind: "date" },

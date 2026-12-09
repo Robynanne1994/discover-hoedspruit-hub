@@ -52,6 +52,7 @@ import { isNativeApp, nativePlatform } from "@/lib/nativeBridge";
 import {
   formatIsoDateLong,
   getOccasionBookingRows,
+  getOccasionMenuLinks,
   getOccasionStatus,
   getOccasionTimeSlots,
   isOccasionBookingClosed,
@@ -219,9 +220,6 @@ const formatTime = (time: string | null) => {
   return `${displayHour}:${String(m || "00").padStart(2, "0")} ${ampm}`;
 };
 
-const formatExternalUrl = (raw: string) =>
-  /^https?:\/\//i.test(raw) ? raw : `https://${raw.replace(/^\/+/, "")}`;
-
 const OccasionDetail = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
@@ -373,7 +371,7 @@ const OccasionDetail = () => {
   const priceNotes = (occasion.price_notes ?? []).map((s) => s.trim()).filter(Boolean);
   const includedItems = (occasion.included ?? []).map((s) => s.trim()).filter(Boolean);
   const menuLines = parseMenuLines(occasion.menu_text);
-  const menuLink = (occasion.menu_link || "").trim() ? formatExternalUrl(occasion.menu_link!.trim()) : null;
+  const menuLinks = getOccasionMenuLinks(occasion);
 
   const iconFor = (t: string) => t === "email" ? Mail : t === "phone" ? Phone : t === "whatsapp" ? WhatsAppIcon : ExternalLink;
 
@@ -520,7 +518,7 @@ const OccasionDetail = () => {
   const hasHost = !!(hostListing || occasion.linked_listing?.trim());
   const hasAbout = !!(occasion.description?.trim() || hasHost);
   const hasDetails = detailRows.length > 0 || pricingSections.length > 0;
-  const hasMenu = menuLines.length > 0 || !!menuLink;
+  const hasMenu = menuLines.length > 0 || menuLinks.length > 0;
   const hasContact = contactRows.length > 0;
   const hasBooking = bookingEntries.length > 0 || !!bookingDeadlineDisplay || !occasion.booking_required;
   const hasGallery = galleryImages.length > 0;
@@ -658,9 +656,10 @@ const OccasionDetail = () => {
           })}
         </div>
       )}
-      {menuLink && (
+      {menuLinks.map((menuLink, index) => (
         <a
-          href={menuLink}
+          key={index}
+          href={menuLink.href}
           target="_blank"
           rel="noopener noreferrer"
           style={{
@@ -671,10 +670,10 @@ const OccasionDetail = () => {
           }}
           {...pressScale()}
         >
-          <span>View Full Menu</span>
+          <span>{menuLink.label}</span>
           <ExternalLink size={16} strokeWidth={1.75} color="#FFFFFF" />
         </a>
-      )}
+      ))}
     </div>
   );
 

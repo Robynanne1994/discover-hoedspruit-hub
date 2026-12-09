@@ -31,6 +31,7 @@ const PIPE_PAIRS: Record<string, { labels: string; title: string }> = {
   contact_phone: { labels: "phone_label", title: "Contact Phone" },
   contact_whatsapp: { labels: "whatsapp_label", title: "Contact WhatsApp" },
   social_media_link: { labels: "social_media_label", title: "Social Media Link" },
+  menu_link: { labels: "menu_link_label", title: "Menu Link" },
 };
 const splitPipe = (v: any) => (v == null || v === "" ? [] : String(v).split("|").map((x) => x.trim()));
 const IMAGE_SLOT_KEYS = ["card", "poster", "detail", "homepage", "saved", "search"] as const;
@@ -47,7 +48,8 @@ const addLabelBtn = "h-auto p-0 text-xs font-semibold text-foreground hover:text
 const nice = (s: string) => s.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
 
 const GROUPS: { title: string | null; cols: string[] }[] = [
-  { title: null, cols: ["business_names", "linked_listing", "tags", "occasion"] },
+  { title: "Business", cols: ["business_names", "linked_listing"] },
+  { title: "Tags & Occasion", cols: ["tags", "occasion"] },
   { title: "Description", cols: ["description"] },
   { title: "Images", cols: [] },
   { title: "Contacts", cols: ["contact_email", "contact_phone", "contact_whatsapp", "social_media_link"] },

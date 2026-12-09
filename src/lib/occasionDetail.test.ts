@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   formatIsoDateLong,
   getOccasionBookingRows,
+  getOccasionMenuLinks,
   getOccasionStatus,
   getOccasionTimeSlots,
   isOccasionBookingClosed,
@@ -11,6 +12,19 @@ import {
 } from "./occasionDetail";
 
 describe("occasionDetail", () => {
+  it("pairs multiple menu links with their custom titles", () => {
+    expect(getOccasionMenuLinks({ menu_link: "https://example.com/lunch|example.com/dinner", menu_link_label: "Lunch Menu|Dinner Menu" })).toEqual([
+      { href: "https://example.com/lunch", label: "Lunch Menu" },
+      { href: "https://example.com/dinner", label: "Dinner Menu" },
+    ]);
+  });
+  it("keeps menu labels aligned around blank links and defaults unlabelled menus", () => {
+    expect(getOccasionMenuLinks({ menu_link: "https://example.com/lunch||https://example.com/dinner", menu_link_label: "|Unused|Dinner Menu" })).toEqual([
+      { href: "https://example.com/lunch", label: "View Full Menu" },
+      { href: "https://example.com/dinner", label: "Dinner Menu" },
+    ]);
+    expect(getOccasionMenuLinks({ menu_link: "https://example.com/menu" })).toEqual([{ href: "https://example.com/menu", label: "View Full Menu" }]);
+  });
   it("classifies upcoming, happening today, and past by Johannesburg date", () => {
     expect(getOccasionStatus({ start_date: "2026-12-25", end_date: "2026-12-25" }, "2026-12-24")).toBe("upcoming");
     expect(getOccasionStatus({ start_date: "2026-12-25", end_date: "2026-12-25" }, "2026-12-25")).toBe("today");
