@@ -492,19 +492,22 @@ const OccasionDetail = () => {
 
   // Contact rows
   const contactRows: Array<{ Icon: any; label: string; custom?: boolean; value: string; href: string; external?: boolean }> = [];
-  if (occasion.contact_phone?.trim()) {
-    const p = occasion.contact_phone.trim();
-    contactRows.push({ Icon: Phone, label: occasion.phone_label?.trim() || "Phone", custom: !!occasion.phone_label?.trim(), value: formatSAPhone(p), href: `tel:${p.replace(/\s/g, "")}` });
-  }
-  if (occasion.contact_whatsapp?.trim()) {
-    const clean = occasion.contact_whatsapp.replace(/[^0-9]/g, "");
+  const pipes = (v?: string | null) => (v ?? "").split("|").map((x) => x.trim());
+  const pairs = (vals?: string | null, labels?: string | null) => {
+    const ls = pipes(labels);
+    return pipes(vals).map((v, i) => ({ v, l: ls[i] ?? "" })).filter((x) => x.v);
+  };
+  pairs(occasion.contact_phone, occasion.phone_label).forEach(({ v: p, l }) => {
+    contactRows.push({ Icon: Phone, label: l || "Phone", custom: !!l, value: formatSAPhone(p), href: `tel:${p.replace(/\s/g, "")}` });
+  });
+  pairs(occasion.contact_whatsapp, occasion.whatsapp_label).forEach(({ v, l }) => {
+    const clean = v.replace(/[^0-9]/g, "");
     const intl = clean.startsWith("0") ? `27${clean.slice(1)}` : clean;
-    contactRows.push({ Icon: WhatsAppIcon, label: occasion.whatsapp_label?.trim() || "WhatsApp", custom: !!occasion.whatsapp_label?.trim(), value: "Chat on WhatsApp", href: `https://wa.me/${intl}`, external: true });
-  }
-  if (occasion.contact_email?.trim()) {
-    const em = occasion.contact_email.trim();
-    contactRows.push({ Icon: Mail, label: occasion.email_label?.trim() || "Email", custom: !!occasion.email_label?.trim(), value: em, href: `mailto:${em}`, external: true });
-  }
+    contactRows.push({ Icon: WhatsAppIcon, label: l || "WhatsApp", custom: !!l, value: "Chat on WhatsApp", href: `https://wa.me/${intl}`, external: true });
+  });
+  pairs(occasion.contact_email, occasion.email_label).forEach(({ v: em, l }) => {
+    contactRows.push({ Icon: Mail, label: l || "Email", custom: !!l, value: em, href: `mailto:${em}`, external: true });
+  });
   socialPairs.forEach(({ link, label }) => {
     const isFb = /facebook\.com|fb\.com/i.test(link);
     const isIg = /instagram\.com/i.test(link);

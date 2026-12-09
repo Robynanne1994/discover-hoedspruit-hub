@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { Fragment, useEffect, useState } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
@@ -11,28 +11,46 @@ import { Switch } from "@/components/ui/switch";
 import { toast } from "sonner";
 import { Plus, Tag, X } from "lucide-react";
 import { OCCASION_COLUMNS } from "@/lib/occasionsCsv";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import ImageSlotField from "@/components/admin/ImageSlotField";
+import GalleryUpload from "@/components/admin/GalleryUpload";
+import { ADMIN_IMAGE_GRID } from "@/lib/adminEditorLayout";
+import { eventImageSlot } from "@/lib/eventImageSlots";
 import type { Tables } from "@/integrations/supabase/types";
 
 type Occasion = Tables<"occasions">;
 const LONG = new Set(["description", "menu_text"]);
 const ARR = new Set(["tags", "time_slots", "time_slot_labels", "booking_links", "booking_link_labels", "booking_link_types"]);
-const SINGLE_PAIRS: Record<string, string> = { contact_email: "email_label", contact_phone: "phone_label", contact_whatsapp: "whatsapp_label", social_media_link: "social_media_label" };
+const SINGLE_PAIRS: Record<string, string> = { social_media_link: "social_media_label" };
+// Contacts hold several values pipe-joined in one text column, labels likewise.
+const PIPE_PAIRS: Record<string, { labels: string; title: string }> = {
+  contact_email: { labels: "email_label", title: "Contact Email" },
+  contact_phone: { labels: "phone_label", title: "Contact Phone" },
+  contact_whatsapp: { labels: "whatsapp_label", title: "Contact WhatsApp" },
+};
+const splitPipe = (v: any) => (v == null || v === "" ? [] : String(v).split("|").map((x) => x.trim()));
+const IMAGE_SLOT_KEYS = ["card", "poster", "detail", "homepage", "saved", "search"] as const;
+const IMAGE_FIELDS = ["image_url", "poster_image_url", "detail_image_url", "homepage_image_url", "saved_image_url", "search_image_url"];
+const heading = "mt-6 mb-3 text-xl font-bold border-2 border-primary-hover text-center bg-primary text-primary-foreground";
 const LIST_PAIRS: Record<string, { labels: string; also?: string[] }> = {
   time_slots: { labels: "time_slot_labels" },
   booking_links: { labels: "booking_link_labels", also: ["booking_link_types"] },
 };
-const HIDDEN = new Set([...Object.values(SINGLE_PAIRS), "time_slot_labels", "booking_link_labels"]);
+const HIDDEN = new Set([...Object.values(SINGLE_PAIRS), ...Object.values(PIPE_PAIRS).map((p) => p.labels), "time_slot_labels", "booking_link_labels"]);
+const HIDDEN_PIPE = new Set(Object.values(PIPE_PAIRS).map((p) => p.labels));
 const removeBtn = "h-7 w-7 shrink-0 self-center rounded-full bg-primary text-primary-foreground hover:bg-primary-hover hover:text-primary-foreground";
 const addLabelBtn = "h-auto p-0 text-xs font-semibold text-foreground hover:text-primary no-underline hover:no-underline inline-flex items-center gap-1";
 const nice = (s: string) => s.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
 
-const GROUPS: { title: string; cols: string[] }[] = [
-  { title: "Basics", cols: ["occasion", "tags", "description", "linked_listing", "business_names"] },
-  { title: "Dates and Times", cols: ["date", "start_date", "end_date", "start_time", "end_time", "time_slot_labels", "time_slots"] },
+const GROUPS: { title: string | null; cols: string[] }[] = [
+  { title: null, cols: ["occasion", "business_names", "tags", "linked_listing"] },
+  { title: "Description", cols: ["description"] },
+  { title: "Contacts", cols: ["contact_email", "contact_phone", "contact_whatsapp", "social_media_link"] },
+  { title: "Booking", cols: ["booking_required", "booking_deadline", "booking_links", "booking_link_types"] },
+  { title: "Date & Time", cols: ["date", "start_date", "end_date", "start_time", "end_time", "time_slots"] },
+  { title: "Pricing", cols: ["price", "price_child", "price_notes", "included"] },
   { title: "Location", cols: ["location", "google_maps_link"] },
-  { title: "Pricing and Menu", cols: ["price", "price_child", "included", "price_notes", "dietary_options", "menu_link", "menu_text"] },
-  { title: "Booking", cols: ["booking_required", "booking_deadline", "booking_links", "booking_link_types", "booking_link_labels"] },
-  { title: "Contact and Social", cols: ["contact_email", "email_label", "contact_phone", "phone_label", "contact_whatsapp", "whatsapp_label", "social_media_link", "social_media_label"] },
+  { title: "Menu", cols: ["dietary_options", "menu_link", "menu_text"] },
   { title: "Notes and Visibility", cols: ["notes", "show_from", "show_until"] },
 ];
 
@@ -47,17 +65,35 @@ export default function OccasionEditDialog({ occasion, open, onOpenChange }: {
     const f: Record<string, any> = {};
     for (const c of OCCASION_COLUMNS) {
       const v = (occasion as any)?.[c.db];
-      f[c.db] = ARR.has(c.db) ? (Array.isArray(v) ? [...v] : []) : c.kind === "list" ? (Array.isArray(v) ? v.join("\n") : "") : c.kind === "bool" ? !!v : v ?? "";
+      f[c.db] = PIPE_PAIRS[c.db] || HIDDEN_PIPE.has(c.db) ? splitPipe(v) : ARR.has(c.db) ? (Array.isArray(v) ? [...v] : []) : c.kind === "list" ? (Array.isArray(v) ? v.join("\n") : "") : c.kind === "bool" ? !!v : v ?? "";
     }
+    for (const k of IMAGE_FIELDS) f[k] = (occasion as any)?.[k] ?? "";
+    f.gallery_images = occasion?.gallery_images ?? [];
+    f.linked_listing_id = occasion?.linked_listing_id ?? "";
     setForm(f);
   }, [open, occasion]);
+
+  const { data: listings } = useQuery({
+    queryKey: ["occasion-editor-listings"],
+    enabled: open,
+    queryFn: async () => {
+      const out: { id: string; title: string }[] = [];
+      for (let from = 0; ; from += 1000) {
+        const { data, error } = await supabase.from("listings").select("id,title").order("title").range(from, from + 999);
+        if (error) throw error;
+        out.push(...(data ?? []));
+        if (!data || data.length < 1000) break;
+      }
+      return out;
+    },
+  });
 
   const save = useMutation({
     mutationFn: async () => {
       const payload: Record<string, any> = {};
       for (const c of OCCASION_COLUMNS) {
         const v = form[c.db];
-        if (ARR.has(c.db)) continue;
+        if (ARR.has(c.db) || PIPE_PAIRS[c.db] || HIDDEN_PIPE.has(c.db)) continue;
         if (c.kind === "list") payload[c.db] = String(v ?? "").split("\n").map((s) => s.trim()).filter(Boolean);
         else if (c.kind === "bool") payload[c.db] = !!v;
         else payload[c.db] = String(v ?? "").trim() || null;
@@ -73,24 +109,29 @@ export default function OccasionEditDialog({ occasion, open, onOpenChange }: {
           payload[col] = arr;
         }
       }
-      if (!payload.title) throw new Error("Title is required");
-      let linked: string | null = null;
-      if (payload.linked_listing) {
-        const { data } = await supabase.from("listings").select("id").ilike("title", payload.linked_listing).limit(1);
-        linked = data?.[0]?.id ?? null;
+      for (const [key, pr] of Object.entries(PIPE_PAIRS)) {
+        const vals: string[] = form[key] ?? [];
+        const keep = vals.map((_, i) => i).filter((i) => String(vals[i] ?? "").trim());
+        payload[key] = keep.map((i) => String(vals[i]).trim().replace(/\|/g, "")).join("|") || null;
+        const ls = keep.map((i) => String((form[pr.labels] ?? [])[i] ?? "").trim());
+        while (ls.length && !ls[ls.length - 1]) ls.pop();
+        payload[pr.labels] = ls.join("|") || null;
       }
+      for (const k of IMAGE_FIELDS) payload[k] = String(form[k] ?? "").trim() || null;
+      payload.gallery_images = form.gallery_images ?? [];
+      if (!payload.title) throw new Error("Title is required");
+      const linked: string | null = form.linked_listing_id || null;
       payload.linked_listing_id = linked;
+      payload.linked_listing = linked ? listings?.find((l) => l.id === linked)?.title ?? payload.linked_listing : null;
       const { error } = occasion
         ? await supabase.from("occasions").update(payload as any).eq("id", occasion.id)
         : await supabase.from("occasions").insert(payload as any);
       if (error) throw error;
-      return linked || !payload.linked_listing;
     },
-    onSuccess: (matched) => {
+    onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["admin-occasions"] });
       qc.invalidateQueries({ queryKey: ["occasion-detail"] });
       toast.success(occasion ? "Occasion saved" : "Occasion added");
-      if (!matched) toast.warning("Linked listing title did not match any listing");
       onOpenChange(false);
     },
     onError: (e: Error) => toast.error(e.message),
@@ -150,6 +191,56 @@ export default function OccasionEditDialog({ occasion, open, onOpenChange }: {
             </div>
           ))}
           <Button type="button" size="sm" className="h-7 px-2.5 text-xs" onClick={() => set("tags", [...rows, ""])}><Plus className="h-3 w-3" /> Add</Button>
+        </div>
+      );
+    }
+    if (db === "linked_listing") {
+      const id = form.linked_listing_id || "";
+      return (
+        <div key={db} className="space-y-2">
+          <Label className="block">Linked Business Listing</Label>
+          {id || form._linkOpen ? (
+            <div className="flex items-center gap-2">
+              <Select value={id || "__none__"} onValueChange={(v) => set("linked_listing_id", v === "__none__" ? "" : v)}>
+                <SelectTrigger className="flex-1"><SelectValue placeholder="Select a listing" /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="__none__">Select a listing</SelectItem>
+                  {(listings ?? []).map((l) => <SelectItem key={l.id} value={l.id}>{l.title}</SelectItem>)}
+                </SelectContent>
+              </Select>
+              <Button type="button" variant="ghost" size="icon" aria-label="Remove linked listing" className={removeBtn} onClick={() => setForm((f) => ({ ...f, linked_listing_id: "", _linkOpen: false }))}>
+                <X className="h-3.5 w-3.5" strokeWidth={2.5} />
+              </Button>
+            </div>
+          ) : (
+            <div><Button type="button" variant="outline" size="sm" onClick={() => set("_linkOpen", true)}>+ Add Linked Listing</Button></div>
+          )}
+        </div>
+      );
+    }
+    if (PIPE_PAIRS[db]) {
+      const pr = PIPE_PAIRS[db];
+      const rows: string[] = form[db]?.length ? form[db] : [""];
+      const removeRow = (idx: number) => setForm((f) => ({
+        ...f, [db]: (f[db] ?? []).filter((_: any, i: number) => i !== idx), [pr.labels]: (f[pr.labels] ?? []).filter((_: any, i: number) => i !== idx),
+      }));
+      return (
+        <div key={db} className="space-y-1.5">
+          <Label className="block">{pr.title}</Label>
+          {rows.map((v, idx) => (
+            <div key={idx} className="space-y-1.5">
+              <div className="flex gap-2 items-center">
+                <Input aria-label={`${pr.title} ${idx + 1}`} value={v} onChange={(e) => setAt(db, idx, e.target.value.replace(/\|/g, ""))} />
+                {rows.length > 1 && (
+                  <Button type="button" variant="ghost" size="icon" aria-label="Remove" className={removeBtn} onClick={() => removeRow(idx)}>
+                    <X className="h-3.5 w-3.5" strokeWidth={2.5} />
+                  </Button>
+                )}
+              </div>
+              {labelEditor(`${db}-${idx}`, (form[pr.labels] ?? [])[idx] ?? "", (val) => setAt(pr.labels, idx, val))}
+            </div>
+          ))}
+          <Button type="button" size="sm" className="h-7 px-2.5 text-xs" onClick={() => set(db, [...rows, ""])}><Plus className="h-3 w-3" /> Add</Button>
         </div>
       );
     }
@@ -239,11 +330,26 @@ export default function OccasionEditDialog({ occasion, open, onOpenChange }: {
               ))}
             </div>
           </div>
-          {GROUPS.map((g) => (
-            <div key={g.title} className="grid gap-3 lg:grid-cols-2 items-start">
-              {g.cols.map(field)}
-            </div>
+          {GROUPS.map((g, gi) => (
+            <Fragment key={gi}>
+              {g.title && <p className={heading}>{g.title}</p>}
+              <div className="grid gap-3 lg:grid-cols-2 items-start">
+                {g.cols.map(field)}
+              </div>
+            </Fragment>
           ))}
+          <p className={heading}>Images</p>
+          <div className={ADMIN_IMAGE_GRID}>
+            {IMAGE_SLOT_KEYS.map((key) => {
+              const slot = eventImageSlot(key);
+              return <ImageSlotField key={key} slot={slot} value={form[slot.field] ?? ""} onChange={(url) => set(slot.field, url)} />;
+            })}
+          </div>
+          <GalleryUpload
+            folder="occasions"
+            value={(form.gallery_images ?? []).join("\n")}
+            onChange={(value) => set("gallery_images", value.split("\n").map((u) => u.trim()).filter(Boolean))}
+          />
         </div>
         <DialogFooter className="gap-2 sm:justify-between">
           {occasion ? (
