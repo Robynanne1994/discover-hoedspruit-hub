@@ -115,14 +115,14 @@ const AdminClaims = () => {
           <table className="w-full table-fixed text-sm min-w-[1100px]">
             <thead className="bg-muted">
               <tr>
-                <th className="text-left p-3 text-[15px] font-bold text-foreground w-[14%]">Listing</th>
-                <th className="text-left p-3 text-[15px] font-bold text-foreground w-[16%]">Claimant</th>
-                <th className="text-left p-3 text-[15px] font-bold text-foreground w-[9%]">Email Code</th>
-                <th className="text-left p-3 text-[15px] font-bold text-foreground w-[12%]">Files</th>
-                <th className="text-left p-3 text-[15px] font-bold text-foreground w-[15%]">Managing this Listing</th>
-                <th className="text-left p-3 text-[15px] font-bold text-foreground w-[11%]">Note</th>
-                <th className="text-left p-3 text-[15px] font-bold text-foreground w-[9%]">Date</th>
-                <th className="p-3 w-[14%]"></th>
+                <th className="text-left p-3 align-middle text-[15px] font-bold text-foreground w-[14%]">Listing</th>
+                <th className="text-left p-3 align-middle text-[15px] font-bold text-foreground w-[16%]">Claimant</th>
+                <th className="text-left p-3 align-middle text-[15px] font-bold text-foreground w-[9%]">Email Code</th>
+                <th className="text-left p-3 align-middle text-[15px] font-bold text-foreground w-[12%]">Files</th>
+                <th className="text-left p-3 align-middle text-[15px] font-bold text-foreground w-[15%]">Managing this Listing</th>
+                <th className="text-left p-3 align-middle text-[15px] font-bold text-foreground w-[11%]">Note</th>
+                <th className="text-left p-3 align-middle text-[15px] font-bold text-foreground w-[9%]">Date</th>
+                <th className="p-3 align-middle w-[14%]"></th>
               </tr>
             </thead>
             <tbody>
@@ -255,7 +255,7 @@ function ClaimRow({
 
   return (
     <>
-      <tr className="border-t border-border align-top">
+      <tr className="border-t border-border align-middle">
         <td className="p-3 font-medium text-foreground break-words">{claim.listings?.title ?? "Listing"}</td>
 
         <td className="p-3 break-words">
@@ -462,14 +462,14 @@ function Testers() {
         <table className="w-full table-fixed text-sm min-w-[640px]">
           <thead className="bg-muted">
             <tr>
-              <th className="text-left p-3 text-[15px] font-bold text-foreground w-[60%]">Person</th>
-              <th className="text-left p-3 text-[15px] font-bold text-foreground w-[20%]">Added</th>
-              <th className="p-3 w-[20%]"></th>
+              <th className="text-left p-3 align-middle text-[15px] font-bold text-foreground w-[60%]">Person</th>
+              <th className="text-left p-3 align-middle text-[15px] font-bold text-foreground w-[20%]">Added</th>
+              <th className="p-3 align-middle w-[20%]"></th>
             </tr>
           </thead>
           <tbody>
             {testers.data?.map((t) => (
-              <tr key={t.user_id} className="border-t border-border">
+              <tr key={t.user_id} className="border-t border-border align-middle">
                 <td className="p-3 text-foreground break-words">{personLabel(t.person)}</td>
                 <td className="p-3 text-muted-foreground whitespace-nowrap">{new Date(t.created_at).toLocaleDateString("en-GB")}</td>
                 <td className="p-3 flex justify-end">
