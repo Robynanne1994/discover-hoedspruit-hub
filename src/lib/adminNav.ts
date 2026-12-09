@@ -19,7 +19,7 @@ import {
   Star,
   Tag,
   Upload,
-  Users,
+  Users, Inbox,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
@@ -87,6 +87,7 @@ export const adminNavEntries: NavEntry[] = [
   { label: "Listings", path: "/admin/listings", icon: List },
   { label: "Claims", path: "/admin/claims", icon: BadgeCheck, webOnly: true },
   { label: "Listing Edits", path: "/admin/listing-edits", icon: PencilLine, webOnly: true },
+  { label: "Submissions", path: "/admin/submissions", icon: Inbox, webOnly: true },
   { label: "Events", path: "/admin/events", icon: Calendar, children: eventNavItems },
   { label: "Specials", path: "/admin/specials", icon: Tag, children: specialNavItems },
   { label: "Occasions", path: "/admin/occasions", icon: Gift, children: occasionNavItems },

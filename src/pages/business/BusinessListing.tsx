@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import PageHeader from "@/components/PageHeader";
 import PrimaryButton from "@/components/ui/PrimaryButton";
 import NotFound from "@/pages/NotFound";
+import PortalPostsSection from "@/components/business/PortalPostsSection";
 import { supabase } from "@/integrations/supabase/client";
 import HoursEditor from "@/components/listing-editor/HoursEditor";
 import SpecialHoursEditor from "@/components/listing-editor/SpecialHoursEditor";
@@ -58,6 +59,7 @@ const BusinessListing = () => {
         <InstantSection key={`i-${listing.data.updated_at}`} listing={listing.data} />
         <DetailsSection key={`d-${listing.data.updated_at}`} listing={listing.data} open={requests.data?.find((r) => r.field_set === "details")} />
         <RequestSection listingId={listing.data.id} open={requests.data?.find((r) => r.field_set === "request")} />
+        <PortalPostsSection listing={listing.data} />
       </div>
     </div>
   );

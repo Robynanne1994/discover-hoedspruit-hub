@@ -59,6 +59,7 @@ import BusinessClaims from "./pages/business/BusinessClaims.tsx";
 import BusinessHome from "./pages/business/BusinessHome.tsx";
 import BusinessListing from "./pages/business/BusinessListing.tsx";
 import AdminListingEdits from "./pages/admin/AdminListingEdits.tsx";
+import AdminSubmissions from "./pages/admin/AdminSubmissions.tsx";
 import AdminClaims from "./pages/admin/AdminClaims.tsx";
 import Categories from "./pages/Categories.tsx";
 
@@ -334,6 +335,7 @@ const App = () => (
                 <Route path="listings" element={<AdminListings />} />
                 <Route path="claims" element={isNativeApp() ? <NotFound /> : <AdminClaims />} />
                 <Route path="listing-edits" element={isNativeApp() ? <NotFound /> : <AdminListingEdits />} />
+                <Route path="submissions" element={isNativeApp() ? <NotFound /> : <AdminSubmissions />} />
                 <Route path="events" element={<AdminEvents />} />
                 <Route path="events/upcoming" element={<AdminEvents />} />
                 <Route path="events/past" element={<AdminEvents />} />

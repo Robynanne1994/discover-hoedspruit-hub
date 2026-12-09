@@ -987,38 +987,50 @@ export type Database = {
       events_pending: {
         Row: {
           admin_note: string | null
+          billing: string | null
+          billing_month: string | null
           created_at: string
+          created_item_id: string | null
           event_id: string | null
           feature_requested: boolean
           id: string
           listing_id: string | null
           owner_id: string
           payload: NonNullable<Json>
+          poster_path: string | null
           resolved_at: string | null
           status: string
         }
         ComputedFields: never
         Insert: {
           admin_note?: string | null
+          billing?: string | null
+          billing_month?: string | null
           created_at?: string
+          created_item_id?: string | null
           event_id?: string | null
           feature_requested?: boolean
           id?: string
           listing_id?: string | null
           owner_id: string
           payload?: NonNullable<Json>
+          poster_path?: string | null
           resolved_at?: string | null
           status?: string
         }
         Update: {
           admin_note?: string | null
+          billing?: string | null
+          billing_month?: string | null
           created_at?: string
+          created_item_id?: string | null
           event_id?: string | null
           feature_requested?: boolean
           id?: string
           listing_id?: string | null
           owner_id?: string
           payload?: NonNullable<Json>
+          poster_path?: string | null
           resolved_at?: string | null
           status?: string
         }
@@ -2542,6 +2554,73 @@ export type Database = {
           },
         ]
       }
+      occasions_pending: {
+        Row: {
+          admin_note: string | null
+          billing: string | null
+          billing_month: string | null
+          created_at: string
+          created_item_id: string | null
+          feature_requested: boolean
+          id: string
+          listing_id: string
+          occasion_id: string | null
+          owner_id: string
+          payload: NonNullable<Json>
+          poster_path: string | null
+          resolved_at: string | null
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          admin_note?: string | null
+          billing?: string | null
+          billing_month?: string | null
+          created_at?: string
+          created_item_id?: string | null
+          feature_requested?: boolean
+          id?: string
+          listing_id: string
+          occasion_id?: string | null
+          owner_id: string
+          payload?: NonNullable<Json>
+          poster_path?: string | null
+          resolved_at?: string | null
+          status?: string
+        }
+        Update: {
+          admin_note?: string | null
+          billing?: string | null
+          billing_month?: string | null
+          created_at?: string
+          created_item_id?: string | null
+          feature_requested?: boolean
+          id?: string
+          listing_id?: string
+          occasion_id?: string | null
+          owner_id?: string
+          payload?: NonNullable<Json>
+          poster_path?: string | null
+          resolved_at?: string | null
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "occasions_pending_listing_id_fkey"
+            columns: ["listing_id"]
+            isOneToOne: false
+            referencedRelation: "listings"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "occasions_pending_occasion_id_fkey"
+            columns: ["occasion_id"]
+            isOneToOne: false
+            referencedRelation: "occasions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           activity_private: boolean
@@ -2902,12 +2981,16 @@ export type Database = {
       specials_pending: {
         Row: {
           admin_note: string | null
+          billing: string | null
+          billing_month: string | null
           created_at: string
+          created_item_id: string | null
           feature_requested: boolean
           id: string
           listing_id: string | null
           owner_id: string
           payload: NonNullable<Json>
+          poster_path: string | null
           resolved_at: string | null
           special_id: string | null
           status: string
@@ -2915,24 +2998,32 @@ export type Database = {
         ComputedFields: never
         Insert: {
           admin_note?: string | null
+          billing?: string | null
+          billing_month?: string | null
           created_at?: string
+          created_item_id?: string | null
           feature_requested?: boolean
           id?: string
           listing_id?: string | null
           owner_id: string
           payload?: NonNullable<Json>
+          poster_path?: string | null
           resolved_at?: string | null
           special_id?: string | null
           status?: string
         }
         Update: {
           admin_note?: string | null
+          billing?: string | null
+          billing_month?: string | null
           created_at?: string
+          created_item_id?: string | null
           feature_requested?: boolean
           id?: string
           listing_id?: string | null
           owner_id?: string
           payload?: NonNullable<Json>
+          poster_path?: string | null
           resolved_at?: string | null
           special_id?: string | null
           status?: string
@@ -3155,6 +3246,10 @@ export type Database = {
       add_claim_proof_file: {
         Args: { _claim_id: string; _path: string }
         Returns: undefined
+      }
+      admin_resolve_portal_post: {
+        Args: { _action: string; _id: string; _kind: string; _note: string }
+        Returns: string
       }
       apply_moderation_action: {
         Args: {
@@ -3572,6 +3667,19 @@ export type Database = {
           title: string
         }[]
       }
+      my_portal_posts: {
+        Args: { _listing_id: string }
+        Returns: {
+          admin_note: string
+          billing: string
+          created_at: string
+          id: string
+          kind: string
+          payload: Json
+          poster_path: string
+          status: string
+        }[]
+      }
       my_recently_ended_specials: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -3647,6 +3755,32 @@ export type Database = {
           isSetofReturn: true
         }
       }
+      portal_event_date_text: {
+        Args: { _e: string; _s: string }
+        Returns: string
+      }
+      portal_month_usage: {
+        Args: { _listing_id: string; _month: string }
+        Returns: {
+          event_used: number
+          special_used: number
+        }[]
+      }
+      portal_post_validate: {
+        Args: { _kind: string; _p: Json }
+        Returns: undefined
+      }
+      portal_poster_ok: { Args: { _path: string }; Returns: boolean }
+      portal_submission_quota: {
+        Args: { _listing_id: string }
+        Returns: {
+          event_billing: string
+          event_used: number
+          occasion_billing: string
+          special_billing: string
+          special_used: number
+        }[]
+      }
       portal_valid_phone: { Args: { _v: string }; Returns: boolean }
       portal_valid_url: { Args: { _v: string }; Returns: boolean }
       purge_expired_verification_codes: {
@@ -3681,6 +3815,15 @@ export type Database = {
         Args: { _accept: boolean; _request_id: string }
         Returns: undefined
       }
+      resubmit_portal_post: {
+        Args: {
+          _id: string
+          _kind: string
+          _payload: Json
+          _poster_path: string
+        }
+        Returns: string
+      }
       save_managed_listing: {
         Args: { _changes: Json; _listing_id: string }
         Returns: undefined
@@ -3707,9 +3850,22 @@ export type Database = {
         }[]
       }
       submit_listing_claim: { Args: { _claim_id: string }; Returns: undefined }
+      submit_portal_post: {
+        Args: {
+          _kind: string
+          _listing_id: string
+          _payload: Json
+          _poster_path: string
+        }
+        Returns: string
+      }
       verify_push_webhook_secret: {
         Args: { _secret: string }
         Returns: boolean
+      }
+      withdraw_portal_post: {
+        Args: { _id: string; _kind: string }
+        Returns: undefined
       }
     }
     Enums: {
