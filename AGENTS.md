@@ -76,11 +76,10 @@
 - Portal listing edits go only through save_managed_listing (instant whitelist) and request_listing_edit (approval); managers get no listings or listing_edits_pending write policy, and business_can_manage is the one access check.
 - Keep portal edit payloads, validation and the claimed-listing skip in managedListing, mirroring the server checks; portal editors live in src/components/listing-editor and never touch AdminListings.
 - Keep occasions CSV column mapping, pipe lists and date parsing in occasionsCsv so import and export round-trip.
-- Keep pipe-paired occasion menu links in occasionDetail so custom titles and unlabelled-link fallbacks stay aligned.
 - Keep occasion Upcoming/Past placement and effective Active state in occasionVisibility, with the same inclusive Johannesburg Show Until cutoff enforced by the backend.
-- Keep occasion status, booking-closed logic, time slots, booking rows, menu parsing and linked listing title matching in occasionDetail so OccasionDetail and CSV import share one tested source of truth.
-- Keep Events page occasion items, tab rules and card lines in occasionListing; occasions travel as event-shaped items so shared filters apply.
-- Listing page Occasions tab: linked active occasions via occasionVisibility/occasionListing, cards open /occasions/:id.
+- Occasion status, booking-closed, time slots, booking rows, menu parsing/links and listing title matching: occasionDetail.
+- Events page occasion items, tabs and card lines: occasionListing (event-shaped items).
+- Listing Occasions tab: occasionVisibility/occasionListing.
 - Saved occasions: savedOccasions (active, in-window); join Events tab on others' profiles.
 - Keep the saved occasion card's foot-strip countdown words in savedOccasions' savedOccasionBar so the strip and the tests agree.
 - Portal posts: only via the *_portal_post functions; form rules mirror the server in portalPosts.
