@@ -37,6 +37,18 @@ describe("admin sidebar navigation", () => {
     ]);
   });
 
+  it("nests Upcoming Occasions and Past Occasions under Occasions", () => {
+    const occasions = groupByLabel("Occasions");
+    expect(occasions?.children.map((child) => child.label)).toEqual([
+      "Upcoming Occasions",
+      "Past Occasions",
+    ]);
+    expect(occasions?.children.map((child) => child.path)).toEqual([
+      "/admin/occasions/upcoming",
+      "/admin/occasions/past",
+    ]);
+  });
+
   it("nests Homepage, Search Suggestions, App Store and FAQs under App Content", () => {
     const appContent = groupByLabel("App Content");
     expect(appContent?.children.map((child) => child.label)).toEqual([
@@ -83,6 +95,7 @@ describe("admin sidebar navigation", () => {
     expect(topLevel).not.toContain("Event Hosts");
     expect(topLevel).not.toContain("Events");
     expect(topLevel).not.toContain("Specials");
+    expect(topLevel).not.toContain("Occasions");
     expect(topLevel).not.toContain("App Store");
     expect(topLevel).not.toContain("FAQs");
     expect(topLevel).not.toContain("Homepage");
@@ -104,6 +117,12 @@ describe("admin sidebar navigation", () => {
     expect(
       allAdminNavItems.find((item) => item.path === "/admin/specials/past")?.label,
     ).toBe("Past Specials");
+    expect(
+      allAdminNavItems.find((item) => item.path === "/admin/occasions")?.label,
+    ).toBe("Occasions");
+    expect(
+      allAdminNavItems.find((item) => item.path === "/admin/occasions/past")?.label,
+    ).toBe("Past Occasions");
     expect(
       allAdminNavItems.find((item) => item.path === "/admin/faqs")?.label,
     ).toBe("FAQs");

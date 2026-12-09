@@ -76,3 +76,4 @@
 - Portal listing edits go only through save_managed_listing (instant whitelist) and request_listing_edit (approval); managers get no listings or listing_edits_pending write policy, and business_can_manage is the one access check.
 - Keep portal edit payloads, validation and the claimed-listing skip in managedListing, mirroring the server checks; portal editors live in src/components/listing-editor and never touch AdminListings.
 - Keep occasions CSV column mapping, pipe lists and date parsing in occasionsCsv so import and export round-trip.
+- Keep occasion Upcoming/Past placement and effective Active state in occasionVisibility, with the same inclusive Johannesburg Show Until cutoff enforced by the backend.

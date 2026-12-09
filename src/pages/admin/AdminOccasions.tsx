@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useLocation, useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
@@ -7,15 +8,22 @@ import { toast } from "sonner";
 import { Download, Trash2, Upload } from "lucide-react";
 import AdminSearchBar, { matchesSearch } from "@/components/admin/AdminSearchBar";
 import { occasionFromCsvRow, occasionsToCsv, parseCsvText } from "@/lib/occasionsCsv";
+import { isOccasionActive, isPastOccasion } from "@/lib/occasionVisibility";
 import type { Tables } from "@/integrations/supabase/types";
 
 type Occasion = Tables<"occasions">;
+type OccasionTab = "upcoming" | "past";
 
 const AdminOccasions = () => {
   const qc = useQueryClient();
   const fileRef = useRef<HTMLInputElement>(null);
+  const location = useLocation();
+  const navigate = useNavigate();
   const [search, setSearch] = useState("");
   const [result, setResult] = useState<{ created: number; updated: number; errors: string[] } | null>(null);
+  const tab: OccasionTab = location.pathname.endsWith("/past") ? "past" : "upcoming";
+  const setTab = (next: OccasionTab) =>
+    navigate(next === "past" ? "/admin/occasions/past" : "/admin/occasions/upcoming");
 
   const { data: occasions = [], isLoading, error } = useQuery({
     queryKey: ["admin-occasions"],
@@ -56,6 +64,7 @@ const AdminOccasions = () => {
         const title = String(payload.title ?? "").trim();
         if (!title) { errors.push(`Row ${line}: missing title`); continue; }
         rowErrors.forEach((e) => errors.push(`Row ${line} (${title}): ${e}`));
+        if (isPastOccasion(payload)) payload.is_active = false;
         const id = byTitle.get(title.toLowerCase());
         const { error } = id
           ? await supabase.from("occasions").update(payload as any).eq("id", id)
@@ -81,14 +90,23 @@ const AdminOccasions = () => {
   };
 
   const exportCsv = () => {
-    const blob = new Blob([occasionsToCsv(occasions)], { type: "text/csv" });
+    const records = occasions.map((occasion) => ({
+      ...occasion,
+      is_active: isOccasionActive(occasion),
+    }));
+    const blob = new Blob([occasionsToCsv(records)], { type: "text/csv" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url; a.download = `occasions_${new Date().toISOString().slice(0, 10)}.csv`; a.click();
     URL.revokeObjectURL(url);
   };
 
-  const visible = occasions.filter((o) => matchesSearch(search, o.title, o.occasion, o.location, o.linked_listing));
+  const upcomingCount = occasions.filter((occasion) => !isPastOccasion(occasion)).length;
+  const pastCount = occasions.length - upcomingCount;
+  const inTab = occasions.filter((occasion) =>
+    tab === "past" ? isPastOccasion(occasion) : !isPastOccasion(occasion),
+  );
+  const visible = inTab.filter((o) => matchesSearch(search, o.title, o.occasion, o.location, o.linked_listing));
 
   return (
     <div className="space-y-6">
@@ -113,7 +131,27 @@ const AdminOccasions = () => {
         </div>
       )}
 
-      <AdminSearchBar value={search} onChange={setSearch} placeholder="Search occasions..." />
+      <div className="flex flex-wrap gap-2">
+        {(["upcoming", "past"] as const).map((option) => (
+          <button
+            key={option}
+            onClick={() => setTab(option)}
+            className={`px-4 h-9 rounded-full text-sm font-medium border transition-colors ${
+              tab === option
+                ? "bg-primary text-primary-foreground border-primary"
+                : "bg-card text-foreground border-border hover:border-primary"
+            }`}
+          >
+            {option === "upcoming" ? `Upcoming Occasions (${upcomingCount})` : `Past Occasions (${pastCount})`}
+          </button>
+        ))}
+      </div>
+
+      <AdminSearchBar
+        value={search}
+        onChange={setSearch}
+        placeholder={tab === "upcoming" ? "Search upcoming occasions..." : "Search past occasions..."}
+      />
 
       <div className="bg-card border border-border rounded-xl overflow-hidden overflow-x-auto">
         <table className="w-full table-fixed text-sm min-w-[1000px]">
@@ -135,23 +173,28 @@ const AdminOccasions = () => {
             ) : error ? (
               <tr className="border-t border-border"><td colSpan={8} className="p-6 text-center text-destructive">Could not load occasions.</td></tr>
             ) : visible.length === 0 ? (
-              <tr className="border-t border-border"><td colSpan={8} className="p-6 text-center text-muted-foreground">No occasions yet. Import a CSV to add some.</td></tr>
-            ) : visible.map((o) => (
-              <tr key={o.id} className="border-t border-border align-middle">
-                <td className="p-3 font-medium text-foreground break-words">{o.title}</td>
-                <td className="p-3 text-muted-foreground">{o.occasion || "-"}</td>
-                <td className="p-3 text-muted-foreground">{o.date || o.start_date || "-"}</td>
-                <td className="p-3 text-muted-foreground break-words">{o.location || "-"}</td>
-                <td className="p-3 text-muted-foreground">{o.price || "-"}</td>
-                <td className="p-3"><Switch aria-label={`Featured ${o.title}`} checked={o.is_featured} onCheckedChange={(v) => update.mutate({ id: o.id, patch: { is_featured: v } })} /></td>
-                <td className="p-3"><Switch aria-label={`Active ${o.title}`} checked={o.is_active} onCheckedChange={(v) => update.mutate({ id: o.id, patch: { is_active: v } })} /></td>
-                <td className="p-3">
-                  <Button variant="ghost" size="icon" aria-label={`Delete ${o.title}`} onClick={() => { if (confirm(`Delete "${o.title}"?`)) remove.mutate(o.id); }}>
-                    <Trash2 className="h-4 w-4" />
-                  </Button>
-                </td>
-              </tr>
-            ))}
+              <tr className="border-t border-border"><td colSpan={8} className="p-6 text-center text-muted-foreground">
+                {tab === "upcoming" ? "No upcoming occasions." : "No past occasions."}
+              </td></tr>
+            ) : visible.map((o) => {
+              const past = isPastOccasion(o);
+              return (
+                <tr key={o.id} className="border-t border-border align-middle">
+                  <td className="p-3 font-medium text-foreground break-words">{o.title}</td>
+                  <td className="p-3 text-muted-foreground">{o.occasion || "-"}</td>
+                  <td className="p-3 text-muted-foreground">{o.date || o.start_date || "-"}</td>
+                  <td className="p-3 text-muted-foreground break-words">{o.location || "-"}</td>
+                  <td className="p-3 text-muted-foreground">{o.price || "-"}</td>
+                  <td className="p-3"><Switch aria-label={`Featured ${o.title}`} checked={o.is_featured} onCheckedChange={(v) => update.mutate({ id: o.id, patch: { is_featured: v } })} /></td>
+                  <td className="p-3"><Switch aria-label={`Active ${o.title}`} checked={isOccasionActive(o)} disabled={past} title={past ? "Past occasions cannot be active" : undefined} onCheckedChange={(v) => update.mutate({ id: o.id, patch: { is_active: v } })} /></td>
+                  <td className="p-3">
+                    <Button variant="ghost" size="icon" aria-label={`Delete ${o.title}`} onClick={() => { if (confirm(`Delete "${o.title}"?`)) remove.mutate(o.id); }}>
+                      <Trash2 className="h-4 w-4" />
+                    </Button>
+                  </td>
+                </tr>
+              );
+            })}
           </tbody>
         </table>
       </div>

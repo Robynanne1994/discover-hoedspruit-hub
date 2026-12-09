@@ -4,6 +4,7 @@
 (none)
 
 ## Done
+- Occasions: Upcoming and Past admin tabs and sidebar links use an inclusive Johannesburg Show Until cutoff. Past occasions are inactive and cannot be reactivated; backend policies hide them immediately and a daily midnight check switches them off. Sixteen tests plus signed-in import, tab and reactivation checks passed; temporary rows were removed.
 - Business portal step 2 (hidden): portal home, listing edit page, admin Listing Edits, import skips claimed listings, proof document deletion. Tests and browser checks passed with no saves or approvals made.
 - Accommodation: Wheelchair-Friendly added to the editor, public Accessibility details and Amenities filters. Seven tests passed; signed-in editor and live details checked, desktop/phone filters both show 69 matches.
 - Wellness & Beauty: treatment_filters is a pipe-separated category sheet column and editor field; the Treatments filter offers Any plus counted treatments. Tests, signed-in save/reopen/export and browser filter checks passed; temporary data removed.

@@ -339,6 +339,8 @@ const App = () => (
                 <Route path="events/featured-order" element={<AdminFeaturedEventsOrder />} />
                 <Route path="event-hosts" element={<AdminEventHosts />} />
                 <Route path="occasions" element={<AdminOccasions />} />
+                <Route path="occasions/upcoming" element={<AdminOccasions />} />
+                <Route path="occasions/past" element={<AdminOccasions />} />
                 <Route path="specials" element={<AdminSpecials />} />
                 <Route path="specials/active" element={<AdminSpecials />} />
                 <Route path="specials/past" element={<AdminSpecials />} />

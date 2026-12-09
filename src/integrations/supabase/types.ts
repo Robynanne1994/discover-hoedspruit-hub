@@ -3178,6 +3178,10 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: number
       }
+      deactivate_expired_occasions: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       delete_email: {
         Args: { message_id: number; queue_name: string }
         Returns: boolean

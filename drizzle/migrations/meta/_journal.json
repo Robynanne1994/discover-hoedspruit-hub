@@ -351,6 +351,13 @@
       "when": 1796812619522,
       "tag": "0049_create_occasions",
       "breakpoints": true
+    },
+    {
+      "idx": 50,
+      "version": "7",
+      "when": 1796813585956,
+      "tag": "0050_occasion_expiry",
+      "breakpoints": true
     }
   ]
 }

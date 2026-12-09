@@ -61,6 +61,11 @@ const specialNavItems: NavItem[] = [
   { label: "Past Specials", path: "/admin/specials/past", icon: Tag },
 ];
 
+const occasionNavItems: NavItem[] = [
+  { label: "Upcoming Occasions", path: "/admin/occasions/upcoming", icon: Gift },
+  { label: "Past Occasions", path: "/admin/occasions/past", icon: Gift },
+];
+
 const appContentNavItems: NavItem[] = [
   { label: "Homepage", path: "/admin/homepage", icon: Home },
   { label: "Search Suggestions", path: "/admin/search-suggested", icon: SearchIcon },
@@ -84,7 +89,7 @@ export const adminNavEntries: NavEntry[] = [
   { label: "Listing Edits", path: "/admin/listing-edits", icon: PencilLine, webOnly: true },
   { label: "Events", path: "/admin/events", icon: Calendar, children: eventNavItems },
   { label: "Specials", path: "/admin/specials", icon: Tag, children: specialNavItems },
-  { label: "Occasions", path: "/admin/occasions", icon: Gift },
+  { label: "Occasions", path: "/admin/occasions", icon: Gift, children: occasionNavItems },
   { label: "Local Channels", path: "/admin/local-channels", icon: Radio },
   {
     label: "Updates & Notifications",
