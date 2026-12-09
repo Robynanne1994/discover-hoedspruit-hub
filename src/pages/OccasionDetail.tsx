@@ -352,7 +352,7 @@ const OccasionDetail = () => {
   const startTimeRaw = (occasion.start_time || "").trim();
   const endTimeRaw = (occasion.end_time || "").trim();
   const startTimeFmt = startTimeRaw ? formatTime(startTimeRaw) : null;
-  const endTimeFmt = endTimeRaw && endTimeRaw !== startTimeRaw ? formatTime(endTimeRaw) : null;
+  const endTimeFmt = /^late$/i.test(endTimeRaw) ? "Late" : endTimeRaw && endTimeRaw !== startTimeRaw ? formatTime(endTimeRaw) : null;
   const singleTimeDisplay = startTimeFmt ? `${startTimeFmt}${endTimeFmt ? ` – ${endTimeFmt}` : ""}` : (endTimeFmt || null);
   const titleSheetTime = timeSlots.length > 0 ? "Multiple times" : singleTimeDisplay;
 

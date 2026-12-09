@@ -18,6 +18,7 @@ import { ADMIN_IMAGE_GRID } from "@/lib/adminEditorLayout";
 import { eventImageSlot } from "@/lib/eventImageSlots";
 import IncludedChipsInput from "@/components/admin/IncludedChipsInput";
 import { BookingRows } from "./SpecialEditDialog";
+import { isLateEndTime, LATE_END_TIME } from "@/lib/eventEndTime";
 import type { Tables } from "@/integrations/supabase/types";
 
 type Occasion = Tables<"occasions">;
@@ -46,7 +47,7 @@ const addLabelBtn = "h-auto p-0 text-xs font-semibold text-foreground hover:text
 const nice = (s: string) => s.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
 
 const GROUPS: { title: string | null; cols: string[] }[] = [
-  { title: null, cols: ["occasion", "business_names", "tags", "linked_listing"] },
+  { title: null, cols: ["business_names", "linked_listing", "tags", "occasion"] },
   { title: "Description", cols: ["description"] },
   { title: "Images", cols: [] },
   { title: "Contacts", cols: ["contact_email", "contact_phone", "contact_whatsapp", "social_media_link"] },
@@ -200,25 +201,33 @@ export default function OccasionEditDialog({ occasion, open, onOpenChange }: {
       );
     }
     if (db === "linked_listing") {
-      const id = form.linked_listing_id || "";
+      const sel = (listings ?? []).find((l) => l.id === form.linked_listing_id);
+      const q = String(form._linkQuery ?? "").trim().toLowerCase();
+      const matches = q ? (listings ?? []).filter((l) => l.title.toLowerCase().includes(q)).slice(0, 20) : [];
       return (
         <div key={db} className="space-y-2">
           <Label className="block">Linked Business Listing</Label>
-          {id || form._linkOpen ? (
+          {sel ? (
             <div className="flex items-center gap-2">
-              <Select value={id || "__none__"} onValueChange={(v) => set("linked_listing_id", v === "__none__" ? "" : v)}>
-                <SelectTrigger className="flex-1"><SelectValue placeholder="Select a listing" /></SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="__none__">Select a listing</SelectItem>
-                  {(listings ?? []).map((l) => <SelectItem key={l.id} value={l.id}>{l.title}</SelectItem>)}
-                </SelectContent>
-              </Select>
-              <Button type="button" variant="ghost" size="icon" aria-label="Remove linked listing" className={removeBtn} onClick={() => setForm((f) => ({ ...f, linked_listing_id: "", _linkOpen: false }))}>
+              <Input readOnly value={sel.title} />
+              <Button type="button" variant="ghost" size="icon" aria-label="Remove linked listing" className={removeBtn} onClick={() => set("linked_listing_id", "")}>
                 <X className="h-3.5 w-3.5" strokeWidth={2.5} />
               </Button>
             </div>
           ) : (
-            <div><Button type="button" variant="outline" size="sm" onClick={() => set("_linkOpen", true)}>+ Add Linked Listing</Button></div>
+            <>
+              <Input placeholder="Search listings to link..." value={form._linkQuery ?? ""} onChange={(e) => set("_linkQuery", e.target.value)} />
+              {matches.length > 0 && (
+                <div className="mt-1 border rounded-md max-h-48 overflow-y-auto">
+                  {matches.map((l) => (
+                    <button key={l.id} type="button" className="block w-full text-left px-3 py-2 text-sm hover:bg-muted"
+                      onClick={() => setForm((f) => ({ ...f, linked_listing_id: l.id, _linkQuery: "", business_names: String(f.business_names ?? "").trim() ? f.business_names : l.title }))}>
+                      {l.title}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </>
           )}
         </div>
       );
@@ -276,12 +285,29 @@ export default function OccasionEditDialog({ occasion, open, onOpenChange }: {
         </div>
       );
     }
-    if (db === "included" || db === "notes") {
+    if (db === "end_time") return null;
+    if (db === "start_time") {
+      const late = isLateEndTime(form.end_time);
+      return (
+        <div key={db} className="grid grid-cols-2 gap-3">
+          <div className="space-y-2"><Label className="block">Start Time</Label><Input type="time" value={form.start_time ?? ""} onChange={(e) => set("start_time", e.target.value)} /></div>
+          <div className="space-y-2">
+            <Label className="block">End Time</Label>
+            <Input type="time" disabled={late} value={late ? "" : (form.end_time ?? "")} onChange={(e) => set("end_time", e.target.value)} />
+            <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={late} onChange={(e) => set("end_time", e.target.checked ? LATE_END_TIME : "")} /> Late</label>
+          </div>
+        </div>
+      );
+    }
+    if (db === "business_names") return (
+      <div key={db} className="space-y-2"><Label className="block">Business Name</Label><Input value={String(form.business_names ?? "").split("\n")[0] ?? ""} onChange={(e) => set("business_names", e.target.value)} /></div>
+    );
+    if (db === "included" || db === "notes" || db === "price_notes" || db === "dietary_options") {
       const arr = String(form[db] ?? "").split("\n").map((x) => x.trim()).filter(Boolean);
       return (
         <div key={db} className={`space-y-2 ${db === "notes" ? "lg:col-span-2" : ""}`}>
-          <Label className="block">{db === "included" ? "What's Included" : "Notes"}</Label>
-          <IncludedChipsInput value={arr} onChange={(v) => set(db, v.join("\n"))} {...(db === "notes" ? { placeholder: "e.g. Bring your own chair, then press Enter" } : {})} />
+          <Label className="block">{({ included: "What's Included", notes: "Notes", price_notes: "Price Notes", dietary_options: "Dietary Options" } as Record<string, string>)[db]}</Label>
+          <IncludedChipsInput value={arr} onChange={(v) => set(db, v.join("\n"))} {...(db === "notes" ? { placeholder: "e.g. Bring your own chair, then press Enter" } : db === "price_notes" ? { placeholder: "e.g. Per person, then press Enter" } : db === "dietary_options" ? { placeholder: "e.g. Vegetarian, then press Enter" } : {})} />
         </div>
       );
     }
@@ -334,7 +360,7 @@ export default function OccasionEditDialog({ occasion, open, onOpenChange }: {
     const wide = c.kind === "list" || LONG.has(db);
     return (
       <div key={db} className={`space-y-2 ${LONG.has(db) ? "lg:col-span-2" : ""}`}>
-        <Label htmlFor={id} className="block">{label}</Label>
+        {db !== "description" && <Label htmlFor={id} className="block">{label}</Label>}
         {wide
           ? <Textarea id={id} rows={LONG.has(db) ? 5 : 3} value={form[db] ?? ""} onChange={(e) => set(db, e.target.value)} placeholder={c.kind === "list" ? "One per line" : undefined} />
           : <Input id={id} type={c.kind === "date" ? "date" : "text"} value={form[db] ?? ""} onChange={(e) => set(db, e.target.value)} />}
