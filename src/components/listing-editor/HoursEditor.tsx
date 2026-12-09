@@ -38,8 +38,8 @@ const Week = ({ hours, onChange, prefix }: { hours: Record<string, string>; onCh
     <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
       <div style={{ display: "grid", gridTemplateColumns: DAY_COLS, gap: 8 }}>
         <span />
-        <span style={colHead}>Opens</span>
-        <span style={colHead}>Closes</span>
+        <span style={colHead}>OPEN</span>
+        <span style={colHead}>CLOSE</span>
       </div>
       {PORTAL_DAYS.map((d) => (
         <div key={d} style={{ display: "grid", gridTemplateColumns: DAY_COLS, alignItems: "center", gap: 8 }}>
