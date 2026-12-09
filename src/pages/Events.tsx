@@ -47,7 +47,7 @@ import { POSTER_CARD_CHROME } from "@/lib/cardChrome";
 import { allPillActive, pillToggle } from "@/lib/filterPill";
 import { useFilterBarReset } from "@/hooks/useFilterBarReset";
 import { activeEventFilterCount, hasActiveEventFilters } from "@/lib/eventFilterState";
-import { OCCASION_INTRO, effectiveListingTab, isOccasionItem, occasionDeadlineLine, occasionTimeLine, parseListingTab, tabIncludes, toOccasionItem, visibleOccasions, type ListingTab } from "@/lib/occasionListing";
+import { effectiveListingTab, isOccasionItem, occasionDeadlineLine, occasionTimeLine, parseListingTab, tabIncludes, toOccasionItem, visibleOccasions, type ListingTab } from "@/lib/occasionListing";
 const SANS = "'Helvetica Neue', Helvetica, Arial, sans-serif";
 const HEAD = "'Nohemi', 'Helvetica Neue', Helvetica, Arial, sans-serif";
 
@@ -1072,9 +1072,6 @@ const Events = () => {
             );
           })}
         </nav>
-      )}
-      {onOccasions && (
-        <p style={{ ...type.body, color: C.muted, margin: "14px 20px 0" }}>{OCCASION_INTRO}</p>
       )}
 
       <AppliedFilterBar
