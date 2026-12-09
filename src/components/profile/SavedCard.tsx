@@ -196,6 +196,18 @@ const buildContent = (it: any, type: CardType) => {
       const ref = it.end_date || it.start_date || it.date;
       const over = ref ? new Date(ref).getTime() < Date.now() : false;
       if (over) badge = { text: "Ended", tone: "ended" };
+      // A finished event still wears the strip, counting back from the day it
+      // ended. It wears the same red a deal inside its last week wears, so the
+      // green "ahead of you" line and the red "already gone" line read as the
+      // two halves of one countdown.
+      if (over) {
+        const ago = daysAway(ref);
+        const d = ago == null ? null : -ago;
+        if (d != null && d >= 0) {
+          const words = d <= 0 ? "Today" : d === 1 ? "1 Day Ago" : `${d} Days Ago`;
+          status = { items: [{ text: words, tone: CLAY }] };
+        }
+      }
     } else {
       const d = daysAway(nextIso);
       if (d != null) {
