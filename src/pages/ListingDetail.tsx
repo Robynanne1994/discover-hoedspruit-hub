@@ -319,7 +319,7 @@ const ListingDetail = () => {
     // (after the loading early return), so it cannot be read here. A listing
     // with no hours never offers the tab, and the render-level fallback below
     // already drops a stale "hours" selection to the first tab with content.
-    const keys: TabKey[] = ["about", "hours", "contact", "details", ...(hasS ? ["specials" as TabKey] : []), ...(hasE ? ["events" as TabKey] : []), ...(hasO ? ["occasions" as TabKey] : []), ...(hasR ? ["resources" as TabKey] : []), ...(hasG ? ["gallery" as TabKey] : []), ...(((listing as any)?.menus?.length ?? 0) > 0 ? ["menus" as TabKey] : []), "location"];
+    const keys: TabKey[] = ["about", "hours", "contact", "details", ...(((listing as any)?.menus?.length ?? 0) > 0 ? ["menus" as TabKey] : []), "location", ...(hasS ? ["specials" as TabKey] : []), ...(hasE ? ["events" as TabKey] : []), ...(hasO ? ["occasions" as TabKey] : []), ...(hasR ? ["resources" as TabKey] : []), ...(hasG ? ["gallery" as TabKey] : [])];
     if (!keys.includes(tab)) setTab("about");
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [relatedSpecials, relatedEvents, relatedOccasions, relatedChannels, listing, tab]);
@@ -985,13 +985,13 @@ const ListingDetail = () => {
     ...(hasHours ? [{ key: "hours" as TabKey, label: "Hours" }] : []),
     ...(hasContact ? [{ key: "contact" as TabKey, label: "Contact" }] : []),
     ...(hasDetails ? [{ key: "details" as TabKey, label: "Details" }] : []),
+    ...(hasMenus ? [{ key: "menus" as TabKey, label: "Menus" }] : []),
+    ...(hasLocation ? [{ key: "location" as TabKey, label: "Location" }] : []),
     ...(hasSpecials ? [{ key: "specials" as TabKey, label: "Specials" }] : []),
     ...(hasEvents ? [{ key: "events" as TabKey, label: "Events" }] : []),
     ...(hasOccasions ? [{ key: "occasions" as TabKey, label: "Occasions" }] : []),
     ...(hasResources ? [{ key: "resources" as TabKey, label: "Resources" }] : []),
-    ...(hasMenus ? [{ key: "menus" as TabKey, label: "Menus" }] : []),
     ...(hasGallery ? [{ key: "gallery" as TabKey, label: "Gallery" }] : []),
-    ...(hasLocation ? [{ key: "location" as TabKey, label: "Location" }] : []),
   ];
   // Falls back to the first available tab when the selected one has no content
   // (e.g. a listing with no description, no "good to know" chips and no details).
