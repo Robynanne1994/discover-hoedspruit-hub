@@ -4,6 +4,7 @@
 (none)
 
 ## Done
+- Business editor: Opening Hours, Contacts and Website & Socials card titles; hours days in bold with separate Opens and Closes boxes. Four tests and a signed-in screen check passed.
 - Business portal step 3: managers submit events, specials and occasions for approval with a monthly included-or-extra count; admin Submissions page creates hidden drafts (switch still off).
 - Occasion editor: Business and Tags & Occasion headings added; multiple menu links and custom titles use pipe-separated menu_link and menu_link_label CSV cells. Thirteen tests and signed-in save/reopen, CSV download and menu display checks passed; temporary data removed.
 - Occasions detail page (/occasions/:id, hidden): added occasion image/gallery columns, auto_activate_on_image trigger, linked_listing_id backfill and CSV matching, occasion favourites support, admin Images editor dialog, and the /occasions/:id page matching EventDetail with Menu tab and booking-closed states.

@@ -23,6 +23,10 @@ type EditRow = { id: string; field_set: string; status: string; payload: Record<
 const H2 = ({ children }: { children: string }) => (
   <h2 style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 20, fontWeight: 700, color: INK, margin: "24px 0 8px" }}>{children}</h2>
 );
+/** A card's title: a cream band across the top of the card. */
+const CardBar = ({ children }: { children: string }) => (
+  <div style={{ ...fieldLabel, fontSize: 17, fontWeight: 700, color: INK, letterSpacing: "-0.01em", margin: "-16px -16px 0", padding: "13px 16px", background: "#F5F0E8", borderBottom: `1px solid ${LINE}`, borderRadius: "15px 15px 0 0" }}>{children}</div>
+);
 const showValue = (v: unknown) =>
   Array.isArray(v) ? (v.length ? v.join(", ") : "None") : v == null || v === "" ? "None" : String(v);
 
@@ -100,7 +104,7 @@ function InstantSection({ listing }: { listing: ListingRow }) {
           </div>
         </div>
         <div style={cardStyle}>
-          <div style={{ ...fieldLabel, fontSize: 17, fontWeight: 700, color: INK, letterSpacing: "-0.01em", margin: "-16px -16px 0", padding: "13px 16px", background: "#F5F0E8", borderBottom: `1px solid ${LINE}`, borderRadius: "15px 15px 0 0" }}>Opening Hours</div>
+          <CardBar>Opening Hours</CardBar>
           <HoursEditor label={form.opening_hours_label} hours={form.opening_hours} extraSets={form.additional_hours}
             onChange={(n) => set({ opening_hours_label: n.label, opening_hours: n.hours, additional_hours: n.extraSets })} />
         </div>
@@ -109,6 +113,7 @@ function InstantSection({ listing }: { listing: ListingRow }) {
           <SpecialHoursEditor sets={form.special_sets} onChange={(s) => set({ special_sets: s })} />
         </div>
         <div style={cardStyle}>
+          <CardBar>Contacts</CardBar>
           <LabelledContactList title="Phone" placeholder="+27 15 000 0000" inputMode="tel" addLabel="Add Phone"
             primary={form.phone} primaryLabel={form.phone_label} onPrimary={(v, l) => set({ phone: v, phone_label: l })}
             extras={form.additional_phones} extraLabels={form.additional_phone_labels}
@@ -117,12 +122,13 @@ function InstantSection({ listing }: { listing: ListingRow }) {
             primary={form.whatsapp} primaryLabel={form.whatsapp_label} onPrimary={(v, l) => set({ whatsapp: v, whatsapp_label: l })}
             extras={form.additional_whatsapps} extraLabels={form.additional_whatsapp_labels}
             onExtras={(v, l) => set({ additional_whatsapps: v, additional_whatsapp_labels: l })} />
+        </div>
+        <div style={cardStyle}>
+          <CardBar>Website & Socials</CardBar>
           <LabelledContactList title="Website" placeholder="https://" inputMode="url" addLabel="Add Website"
             primary={form.website} primaryLabel={form.website_label} onPrimary={(v, l) => set({ website: v, website_label: l })}
             extras={form.additional_websites} extraLabels={form.additional_website_labels}
             onExtras={(v, l) => set({ additional_websites: v, additional_website_labels: l })} />
-        </div>
-        <div style={cardStyle}>
           <div>
             <label style={fieldLabel} htmlFor="bl-facebook">Facebook</label>
             <input id="bl-facebook" style={inputStyle} inputMode="url" placeholder="https://facebook.com/..." value={form.facebook} onChange={(e) => set({ facebook: e.target.value })} />
