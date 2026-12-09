@@ -25,5 +25,7 @@ Build a hidden detail page at /occasions/:id, styled exactly like the event page
 - Route added in App.tsx; AGENTS.md rule for occasionDetail.
 - roadmap.md: add the line to Done, never removing entries.
 
-## Open point
-Occasions have no image editor yet. Once the activation rule is on, the 4 current occasions (no images) would be switched off the next time they are edited or re-imported, and could not be switched back on.
+## 4. Admin image editor
+- Each row in the admin Occasions table gets an Images button opening a small editor, built like the events image tools: upload or replace each display image and manage the gallery (add, remove, reorder).
+- Uses the same image storage and cropping tools events use; adding the first image switches an image-free draft on, as with events.
+- The 4 current occasions have no images; they stay as they are until you add images or edit them.
