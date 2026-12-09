@@ -64,6 +64,7 @@ export default function OccasionEditDialog({ occasion, open, onOpenChange }: {
     },
     onSuccess: (matched) => {
       qc.invalidateQueries({ queryKey: ["admin-occasions"] });
+      qc.invalidateQueries({ queryKey: ["occasion-detail"] });
       toast.success(occasion ? "Occasion saved" : "Occasion added");
       if (!matched) toast.warning("Linked listing title did not match any listing");
       onOpenChange(false);

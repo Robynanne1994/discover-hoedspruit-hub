@@ -23,12 +23,15 @@ import {
   ReceiptText,
   Send,
   Share2,
+  Pencil,
   Sparkles,
   TicketX,
   Utensils,
 } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/hooks/useAuth";
+import OccasionEditDialog from "@/components/admin/OccasionEditDialog";
 import BottomNav from "@/components/BottomNav";
 import ImageLightbox from "@/components/ImageLightbox";
 import LocationMap from "@/components/LocationMap";
@@ -226,6 +229,8 @@ const OccasionDetail = () => {
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [lightboxIndex, setLightboxIndex] = useState(0);
   const [mapPlace, setMapPlace] = useState<ResolvedLocation | null>(null);
+  const { isAdmin } = useAuth();
+  const [editOpen, setEditOpen] = useState(false);
 
   const { data: occasion, isLoading } = useQuery({
     queryKey: ["occasion-detail", id],
@@ -901,6 +906,11 @@ const OccasionDetail = () => {
           <button onClick={handleToggleFavourite} aria-label={isFavourited ? "Unsave" : "Save"} style={floatBtn}>
             <Heart size={20} strokeWidth={2} color={isFavourited ? "#715a3d" : C.primary} fill={isFavourited ? "#715a3d" : "none"} />
           </button>
+          {isAdmin && (
+            <button onClick={() => setEditOpen(true)} aria-label="Edit" style={floatBtn}>
+              <Pencil size={18} strokeWidth={1.6} color={C.heading} />
+            </button>
+          )}
         </div>
       </div>
 
@@ -1011,6 +1021,8 @@ const OccasionDetail = () => {
         onOpenChange={setLightboxOpen}
         alt={occasion.title}
       />
+
+      {isAdmin && <OccasionEditDialog occasion={occasion} open={editOpen} onOpenChange={setEditOpen} />}
 
       <BottomNav />
     </div>
