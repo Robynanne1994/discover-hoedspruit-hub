@@ -446,6 +446,10 @@ const MyProfile = () => {
     [items, tab],
   );
 
+  // How many saved items on this tab have already finished. The past sub-pill
+  // only earns its place when this is above zero.
+  const pastCount = useMemo(() => tabItems.filter((it) => it.isPast).length, [tabItems]);
+
   const tabs = useMemo(() => {
     // Deals and events count only what's still live on the top pill — expired
     // deals and past events stay saved under their own sub-pill, but a bracket
@@ -493,25 +497,31 @@ const MyProfile = () => {
     const liveCount = tabItems.filter((it) => !it.isPast).length;
     const overCount = tabItems.length - liveCount;
     if (tab === "events" || tab === "occasions")
-      return {
-        value: eventsSub,
-        defaultValue: "upcoming",
-        onChange: (v: string) => setEventsSub(v as "upcoming" | "past"),
-        options: [
-          { id: "upcoming", label: "Upcoming", count: liveCount },
-          { id: "past", label: "Past 3 Months", count: overCount },
-        ],
-      };
+      // Nothing has finished yet, so the row would leave a single chip that
+      // filters nothing. It goes away until something does.
+      return overCount === 0
+        ? null
+        : {
+            value: eventsSub,
+            defaultValue: "upcoming",
+            onChange: (v: string) => setEventsSub(v as "upcoming" | "past"),
+            options: [
+              { id: "upcoming", label: "Upcoming", count: liveCount },
+              { id: "past", label: "Past 3 Months", count: overCount },
+            ],
+          };
     if (tab === "deals")
-      return {
-        value: dealsSub,
-        defaultValue: "active",
-        onChange: (v: string) => setDealsSub(v as "active" | "expired"),
-        options: [
-          { id: "active", label: "Active", count: liveCount },
-          { id: "expired", label: "Expired 3 Months", count: overCount },
-        ],
-      };
+      return overCount === 0
+        ? null
+        : {
+            value: dealsSub,
+            defaultValue: "active",
+            onChange: (v: string) => setDealsSub(v as "active" | "expired"),
+            options: [
+              { id: "active", label: "Active", count: liveCount },
+              { id: "expired", label: "Expired 3 Months", count: overCount },
+            ],
+          };
     // Resources always surface their platform chips so you can see at a glance
     // which platforms you've saved from; listings skip a lone chip since it
     // would filter nothing. An "All" chip only earns its place on listings past
@@ -544,8 +554,11 @@ const MyProfile = () => {
     const q = search.trim().toLowerCase();
     let list = tabItems.filter((it) => !q || it.search.includes(q));
 
-    if (tab === "events" || tab === "occasions") list = list.filter((it) => (eventsSub === "past" ? it.isPast : !it.isPast));
-    else if (tab === "deals") list = list.filter((it) => (dealsSub === "expired" ? it.isPast : !it.isPast));
+    // The past half only exists while something is in it, so a stale choice
+    // left over from an item you've since unsaved can't strand the grid.
+    const pastShown = pastCount > 0;
+    if (tab === "events" || tab === "occasions") list = list.filter((it) => (eventsSub === "past" && pastShown ? it.isPast : !it.isPast));
+    else if (tab === "deals") list = list.filter((it) => (dealsSub === "expired" && pastShown ? it.isPast : !it.isPast));
     // A typed search is deliberately cross-platform: the lit chip narrows the
     // browse view, not a query you've typed yourself.
     else if (activeCategory && !(tab === "resources" && q))
@@ -554,7 +567,7 @@ const MyProfile = () => {
     // On a single-type tab the pill row already says which half you asked for,
     // so nothing is held back below the grid.
     if (tab !== "all") {
-      const over = ((tab === "events" || tab === "occasions") && eventsSub === "past") || (tab === "deals" && dealsSub === "expired");
+      const over = ((tab === "events" || tab === "occasions") && eventsSub === "past" && pastShown) || (tab === "deals" && dealsSub === "expired" && pastShown);
       const sorted = [...list];
       if (tab === "events" || tab === "occasions" || tab === "deals") sorted.sort(byDate(over));
       else sorted.sort((a, b) => b.savedAt - a.savedAt);
@@ -573,7 +586,7 @@ const MyProfile = () => {
         return b.savedAt - a.savedAt;
       });
     return { current: upcoming, past: list.filter((it) => it.isPast).sort(byDate(true)) };
-  }, [tabItems, search, activeCategory, tab, eventsSub, dealsSub]);
+  }, [tabItems, search, activeCategory, tab, eventsSub, dealsSub, pastCount]);
 
   // Searching is deliberate, so a match that happens to be over still shows.
   const pastOpen = showPast || !!search.trim();
