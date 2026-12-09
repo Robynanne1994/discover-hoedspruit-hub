@@ -47,6 +47,7 @@ import { POSTER_CARD_CHROME } from "@/lib/cardChrome";
 import { allPillActive, pillToggle } from "@/lib/filterPill";
 import { useFilterBarReset } from "@/hooks/useFilterBarReset";
 import { activeEventFilterCount, hasActiveEventFilters } from "@/lib/eventFilterState";
+import { OCCASION_INTRO, effectiveListingTab, isOccasionItem, occasionDeadlineLine, occasionTimeLine, parseListingTab, tabIncludes, toOccasionItem, visibleOccasions, type ListingTab } from "@/lib/occasionListing";
 const SANS = "'Helvetica Neue', Helvetica, Arial, sans-serif";
 const HEAD = "'Nohemi', 'Helvetica Neue', Helvetica, Arial, sans-serif";
 
@@ -236,18 +237,23 @@ const EventCard = ({ event }: { event: any }) => {
   const navigate = useNavigate();
   const loc = event.location ? event.location.replace(/<[^>]*>/g, "").trim() : "";
   const price = formatPrice(event.price);
-  const { date: datePart, time: timePart } = eventDateParts(event);
+  const occasion = isOccasionItem(event);
+  const parts = eventDateParts(event);
+  const datePart = parts.date;
+  const timePart = occasion ? occasionTimeLine(event, fmtTime) : parts.time;
+  const deadline = occasion ? occasionDeadlineLine(event) : null;
+  const href = occasion ? `/occasions/${event.id}` : `/events/${event.id}`;
   const image = eventImage(event, "card");
 
   return (
     <div
       role="link"
       tabIndex={0}
-      onClick={() => navigate(`/events/${event.id}`)}
+      onClick={() => navigate(href)}
       onKeyDown={(e) => {
         if (e.key === "Enter" || e.key === " ") {
           e.preventDefault();
-          navigate(`/events/${event.id}`);
+          navigate(href);
         }
       }}
       onPointerDown={(e) => (e.currentTarget.style.transform = "scale(0.98)")}
@@ -296,7 +302,7 @@ const EventCard = ({ event }: { event: any }) => {
                 height: 24,
                 padding: "0 8px",
                 borderRadius: 999,
-                background: "#423324",
+                background: occasion ? "#715A3D" : "#423324",
                 color: "#FFFFFF",
                 fontFamily: SANS,
                 fontWeight: 700,
@@ -416,6 +422,11 @@ const EventCard = ({ event }: { event: any }) => {
             </span>
           </p>
         )}
+        {deadline && (
+          <p style={{ fontFamily: SANS, fontWeight: 700, fontSize: ROW_FONT_SIZE, lineHeight: ROW_LINE_HEIGHT, color: "#715A3D", margin: 0, marginTop: 8 }}>
+            {deadline}
+          </p>
+        )}
       </div>
       {price && (
         <span
@@ -445,6 +456,7 @@ const EventCard = ({ event }: { event: any }) => {
 const PosterCard = ({ event }: { event: any }) => {
   const navigate = useNavigate();
   const d: Date | null = event._parsed ?? null;
+  const href = isOccasionItem(event) ? `/occasions/${event.id}` : `/events/${event.id}`;
 
   const month = d ? format(d, "MMM") : "";
   const day = d ? format(d, "d") : "";
@@ -457,11 +469,11 @@ const PosterCard = ({ event }: { event: any }) => {
     <div
       role="link"
       tabIndex={0}
-      onClick={() => navigate(`/events/${event.id}`)}
+      onClick={() => navigate(href)}
       onKeyDown={(e) => {
         if (e.key === "Enter" || e.key === " ") {
           e.preventDefault();
-          navigate(`/events/${event.id}`);
+          navigate(href);
         }
       }}
       onPointerDown={(e) => (e.currentTarget.style.transform = "scale(0.98)")}
@@ -489,6 +501,29 @@ const PosterCard = ({ event }: { event: any }) => {
             loading="lazy"
             style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
           />
+        )}
+        {isOccasionItem(event) && (
+          <span
+            style={{
+              position: "absolute",
+              top: 10,
+              left: 10,
+              display: "inline-flex",
+              alignItems: "center",
+              height: 24,
+              padding: "0 8px",
+              borderRadius: 999,
+              background: "#423324",
+              color: "#FFFFFF",
+              fontFamily: SANS,
+              fontWeight: 700,
+              fontSize: 8.5,
+              letterSpacing: "0.1em",
+              textTransform: "uppercase",
+            }}
+          >
+            Occasion
+          </span>
         )}
         {d && (
           <div
@@ -616,6 +651,7 @@ const Events = () => {
   const activeFilter: FilterType = urlFilter && validFilters.includes(urlFilter) ? urlFilter : "all";
   const search = searchParams.get("q") ?? "";
   const tagFilter = searchParams.get("t");
+  const chosenTab: ListingTab = parseListingTab(searchParams.get("tab"));
   const validSorts = ["date-asc", "date-desc", "title-asc", "title-desc", "duration-asc", "duration-desc"] as const;
   type SortType = typeof validSorts[number];
   const urlSort = searchParams.get("s") as SortType | null;
@@ -668,6 +704,27 @@ const Events = () => {
 
 
 
+  const { data: occasionRows } = useQuery({
+    queryKey: ["events-page-occasions"],
+    queryFn: async () => {
+      const { data, error } = await supabase.from("occasions").select("*").eq("is_active", true);
+      if (error) throw error;
+      return data;
+    },
+  });
+  const occasionItems = useMemo(() => visibleOccasions(occasionRows ?? []).map((o) => toOccasionItem(o)), [occasionRows]);
+  const listingTab = effectiveListingTab(chosenTab, occasionItems.length > 0);
+  const onOccasions = listingTab === "occasions";
+  // Duration, recurrence and time of day belong to events, so the Occasions tab drops them.
+  const setListingTab = (t: ListingTab) => {
+    updateParams({ tab: t === "all" ? null : t, t: null });
+    if (t === "occasions") {
+      setDurationFilter("all");
+      setRecurrenceFilter("any");
+      setTimeFilter("any");
+    }
+  };
+
   const { data: events, isLoading, isError, refetch, isFetching } = useQuery({
     queryKey: ["events-page"],
     queryFn: async () => {
@@ -688,13 +745,15 @@ const Events = () => {
         // fall back to the legacy start date so "Past" filter still works for old events.
         return { ...e, _parsed: next ? next.date : getEventSortDate(e) };
       })
+      .concat(occasionItems as any[])
+      .filter((e) => tabIncludes(listingTab, e))
       .sort((a, b) => {
         if (a._parsed && b._parsed) return a._parsed.getTime() - b._parsed.getTime();
         if (a._parsed) return -1;
         if (b._parsed) return 1;
         return 0;
       });
-  }, [events]);
+  }, [events, occasionItems, listingTab]);
 
   // Category counts respect search and time frame, without applying category or price.
   const categoryEvents = useMemo(() => {
@@ -726,13 +785,17 @@ const Events = () => {
   // Faceted counts: each drawer section is counted against every other active
   // filter (but not its own), so only options that would still populate results show.
   type Facet = "tag" | "price" | "duration" | "booking" | "recurrence" | "time";
+  // Duration, recurrence and time of day are event-only: an occasion passes
+  // them only while they sit at their default (or on the Occasions tab).
+  const eventOnly = (e: any, isDefault: boolean, test: () => boolean) =>
+    isOccasionItem(e) ? onOccasions || isDefault : test();
   const matchesRefinements = (e: any, skip?: Facet) =>
     (skip === "tag" || !tagFilter || eventMatchesTag(e, tagFilter)) &&
     (skip === "price" || eventMatchesPrice(e, priceFilter)) &&
-    (skip === "duration" || durationFilter === "all" || eventMatchesDuration(e, durationFilter)) &&
+    (skip === "duration" || eventOnly(e, durationFilter === "all", () => durationFilter === "all" || eventMatchesDuration(e, durationFilter))) &&
     (skip === "booking" || bookingFilter === "any" || eventRequiresBooking(e) === (bookingFilter === "required")) &&
-    (skip === "recurrence" || eventMatchesRecurrence(e, recurrenceFilter)) &&
-    (skip === "time" || eventMatchesTime(e, timeFilter));
+    (skip === "recurrence" || eventOnly(e, recurrenceFilter === "any", () => eventMatchesRecurrence(e, recurrenceFilter))) &&
+    (skip === "time" || eventOnly(e, timeFilter === "any", () => eventMatchesTime(e, timeFilter)));
   const facetDeps = [categoryEvents, tagFilter, priceFilter, durationFilter, bookingFilter, recurrenceFilter, timeFilter];
   const facet = (skip: Facet) => categoryEvents.filter((e) => matchesRefinements(e, skip));
   const tagBase = useMemo(() => facet("tag"), facetDeps);
@@ -741,33 +804,20 @@ const Events = () => {
     return tagFilter && !tags.includes(tagFilter) ? [...tags, tagFilter] : tags;
   }, [tagBase, tagFilter]);
   const tagCounts = useMemo(() => countEventTags(tagBase, availableTags), [tagBase, availableTags]);
-  const durationCounts = useMemo(() => countEventDurations(facet("duration")), facetDeps);
+  const durationCounts = useMemo(() => countEventDurations(facet("duration").filter((e) => !isOccasionItem(e))), facetDeps);
   const bookingCounts = useMemo(() => countEventBooking(facet("booking")), facetDeps);
-  const timeCounts = useMemo(() => countEventTimes(facet("time")), facetDeps);
-  const recurrenceCounts = useMemo(() => countEventRecurrence(facet("recurrence")), facetDeps);
+  const timeCounts = useMemo(() => countEventTimes(facet("time").filter((e) => !isOccasionItem(e))), facetDeps);
+  const recurrenceCounts = useMemo(() => countEventRecurrence(facet("recurrence").filter((e) => !isOccasionItem(e))), facetDeps);
   const priceCounts = useMemo(() => countEventPrices(facet("price")), facetDeps);
   // Date pills count events that pass search and every drawer filter.
   const pillEvents = useMemo(() => {
     const q = search.trim().toLowerCase();
     return sortedEvents.filter((e) => (!q || eventMatchesSearch(e, q)) && matchesRefinements(e));
-  }, [sortedEvents, search, tagFilter, priceFilter, durationFilter, bookingFilter, recurrenceFilter, timeFilter]);
+  }, [sortedEvents, search, tagFilter, priceFilter, durationFilter, bookingFilter, recurrenceFilter, timeFilter, onOccasions]);
 
   const filtered = useMemo(() => {
-    let list = categoryEvents;
-    if (tagFilter) {
-      list = list.filter((e) => eventMatchesTag(e, tagFilter));
-    }
-
-
-    // Unpriced events match Any only.
-    list = list.filter((e) => eventMatchesPrice(e, priceFilter));
-
-    if (durationFilter !== "all") list = list.filter((e) => eventMatchesDuration(e, durationFilter));
-    if (bookingFilter !== "any") {
-      list = list.filter((e) => eventRequiresBooking(e) === (bookingFilter === "required"));
-    }
-
-    list = list.filter((e) => eventMatchesRecurrence(e, recurrenceFilter) && eventMatchesTime(e, timeFilter));
+    // Same rule as the drawer counts; unpriced items match Any only.
+    const list = categoryEvents.filter((e) => matchesRefinements(e));
 
     const sorted = [...list];
     if (effectiveSort === "date-desc") {
@@ -796,7 +846,7 @@ const Events = () => {
     // Strict chosen order; featured events get their own carousel instead.
     return sorted;
 
-  }, [categoryEvents, tagFilter, effectiveSort, priceFilter, durationFilter, bookingFilter, recurrenceFilter, timeFilter]);
+  }, [categoryEvents, tagFilter, effectiveSort, priceFilter, durationFilter, bookingFilter, recurrenceFilter, timeFilter, onOccasions]);
 
   // What the page is narrowed by right now, in one place, so the pill row's
   // count, its Clear All button and the list heading can never disagree.
@@ -837,7 +887,12 @@ const Events = () => {
     const today = startOfToday();
     return sortedEvents
       .filter((e) => e.is_featured && (!e._parsed || !isBefore(e._parsed, today)))
-      .sort(compareFeaturedEvents);
+      // Featured events keep the admin's order; featured occasions follow by date.
+      .sort((a, b) => {
+        const ao = isOccasionItem(a), bo = isOccasionItem(b);
+        if (ao !== bo) return ao ? 1 : -1;
+        return ao ? 0 : compareFeaturedEvents(a, b);
+      });
   }, [sortedEvents]);
 
 
@@ -882,11 +937,12 @@ const Events = () => {
   // than the generic "Events".
   const soleFilterHeading =
     filtersOn && !onlyDateFilter && activeFilterCount === 1 && !search.trim() && appliedChips.length === 1
-      ? /events$/i.test(appliedChips[0].label) ? appliedChips[0].label : `${appliedChips[0].label} Events`
+      ? /(events|occasions)$/i.test(appliedChips[0].label) ? appliedChips[0].label : `${appliedChips[0].label} ${onOccasions ? "Occasions" : "Events"}`
       : null;
   const listGroups = soleFilterHeading
     ? groupedEvents.map((g) => (g.key === "filtered" ? { ...g, label: soleFilterHeading } : g))
     : groupedEvents;
+  const kindWord = onOccasions ? "Occasions" : "Events";
 
   // Every filter back to its default in one press. The drawer's Clear All and
   // the pill row's Clear all both run this same list.
@@ -988,6 +1044,38 @@ const Events = () => {
         </div>
       )}
 
+      {occasionItems.length > 0 && (
+        <nav
+          aria-label="Show"
+          className="scrollbar-hide"
+          style={{ display: "flex", padding: "4px 12px 0", overflowX: "auto", borderBottom: "1px solid rgba(112,90,61,0.14)" }}
+        >
+          {([["all", "All"], ["events", "Events"], ["occasions", "Occasions"]] as [ListingTab, string][]).map(([k, label]) => {
+            const active = listingTab === k;
+            return (
+              <button
+                key={k}
+                aria-pressed={active}
+                onClick={() => setListingTab(k)}
+                style={{
+                  flex: 1, background: "none", border: "none", cursor: "pointer",
+                  padding: "14px 10px", whiteSpace: "nowrap",
+                  ...tabStyle(active),
+                  color: active ? C.ink : MUTED,
+                  borderBottom: `2px solid ${active ? C.ink : "transparent"}`,
+                  marginBottom: -1,
+                }}
+              >
+                {label}
+              </button>
+            );
+          })}
+        </nav>
+      )}
+      {onOccasions && (
+        <p style={{ ...type.body, color: C.muted, margin: "14px 20px 0" }}>{OCCASION_INTRO}</p>
+      )}
+
       <AppliedFilterBar
         ref={filterBarRef}
         chips={appliedChips}
@@ -1021,7 +1109,7 @@ const Events = () => {
               color: C.ink,
             }}
           >
-            Featured Events
+            Featured {kindWord}
           </h2>
           <div
             className="no-scrollbar"
@@ -1113,7 +1201,7 @@ const Events = () => {
             }}
           >
             <p style={{ ...type.body, margin: 0 }}>
-              No events match your filters.
+              No {onOccasions ? "occasions" : "events"} match your filters.
             </p>
             {(filtersOn || search) && (
               <button
@@ -1187,7 +1275,7 @@ const Events = () => {
         onClose={() => setRefineOpen(false)}
         onClear={clearAllFilters}
         resultsCount={filtered.length}
-        resultsLabel="events"
+        resultsLabel={onOccasions ? "occasions" : "events"}
       >
         <RefineSection
           isFirst
@@ -1285,7 +1373,7 @@ const Events = () => {
           </div>
         </RefineSection>
 
-        <RefineSection
+        {!onOccasions && <RefineSection
           label="Event Duration"
           onClear={durationFilter !== "all" ? () => setDurationFilter("all") : undefined}
           summary={durationFilter === "all" ? undefined : DURATION_OPTIONS.find((o) => o.value === durationFilter)?.label}
@@ -1306,7 +1394,7 @@ const Events = () => {
               );
             })}
           </div>
-        </RefineSection>
+        </RefineSection>}
 
         <RefineSection
           label="Booking"
@@ -1338,7 +1426,7 @@ const Events = () => {
           </div>
         </RefineSection>
 
-        <RefineSection
+        {!onOccasions && <RefineSection
           label="Recurrence"
           onClear={recurrenceFilter !== "any" ? () => setRecurrenceFilter("any") : undefined}
           summary={recurrenceFilter === "any" ? undefined : RECURRENCE_OPTIONS.find((o) => o.value === recurrenceFilter)?.label}
@@ -1350,9 +1438,9 @@ const Events = () => {
               <RefineRectOption key={o.value} label={`${o.label} (${recurrenceCounts[o.value]})`} active={recurrenceFilter === o.value} onClick={() => setRecurrenceFilter(pillToggle(recurrenceFilter, o.value, "any"))} />
             ))}
           </div>
-        </RefineSection>
+        </RefineSection>}
 
-        <RefineSection
+        {!onOccasions && <RefineSection
           label="Time of Day"
           onClear={timeFilter !== "any" ? () => setTimeFilter("any") : undefined}
           summary={timeFilter === "any" ? undefined : TIME_OPTIONS.find((o) => o.value === timeFilter)?.label}
@@ -1364,7 +1452,7 @@ const Events = () => {
               <RefineRectOption key={o.value} label={`${o.label} (${timeCounts[o.value]})`} active={timeFilter === o.value} onClick={() => setTimeFilter(pillToggle(timeFilter, o.value, "any"))} />
             ))}
           </div>
-        </RefineSection>
+        </RefineSection>}
 
       </RefineDrawer>
 

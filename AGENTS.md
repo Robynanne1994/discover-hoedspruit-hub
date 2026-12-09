@@ -78,3 +78,4 @@
 - Keep occasions CSV column mapping, pipe lists and date parsing in occasionsCsv so import and export round-trip.
 - Keep occasion Upcoming/Past placement and effective Active state in occasionVisibility, with the same inclusive Johannesburg Show Until cutoff enforced by the backend.
 - Keep occasion status, booking-closed logic, time slots, booking rows, menu parsing and linked listing title matching in occasionDetail so OccasionDetail and CSV import share one tested source of truth.
+- Keep Events page occasion items, tab rules and card lines in occasionListing; occasions travel as event-shaped items so shared filters apply.
