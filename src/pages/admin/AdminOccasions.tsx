@@ -1,0 +1,162 @@
+import { useRef, useState } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+import { Button } from "@/components/ui/button";
+import { Switch } from "@/components/ui/switch";
+import { toast } from "sonner";
+import { Download, Trash2, Upload } from "lucide-react";
+import AdminSearchBar, { matchesSearch } from "@/components/admin/AdminSearchBar";
+import { occasionFromCsvRow, occasionsToCsv, parseCsvText } from "@/lib/occasionsCsv";
+import type { Tables } from "@/integrations/supabase/types";
+
+type Occasion = Tables<"occasions">;
+
+const AdminOccasions = () => {
+  const qc = useQueryClient();
+  const fileRef = useRef<HTMLInputElement>(null);
+  const [search, setSearch] = useState("");
+  const [result, setResult] = useState<{ created: number; updated: number; errors: string[] } | null>(null);
+
+  const { data: occasions = [], isLoading, error } = useQuery({
+    queryKey: ["admin-occasions"],
+    queryFn: async () => {
+      const { data, error } = await supabase.from("occasions").select("*").order("start_date", { ascending: true, nullsFirst: false }).order("title");
+      if (error) throw error;
+      return data as Occasion[];
+    },
+  });
+
+  const update = useMutation({
+    mutationFn: async ({ id, patch }: { id: string; patch: Partial<Occasion> }) => {
+      const { error } = await supabase.from("occasions").update(patch).eq("id", id);
+      if (error) throw error;
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["admin-occasions"] }),
+    onError: (e: Error) => toast.error(e.message),
+  });
+
+  const remove = useMutation({
+    mutationFn: async (id: string) => {
+      const { error } = await supabase.from("occasions").delete().eq("id", id);
+      if (error) throw error;
+    },
+    onSuccess: () => { qc.invalidateQueries({ queryKey: ["admin-occasions"] }); toast.success("Occasion deleted"); },
+    onError: (e: Error) => toast.error(e.message),
+  });
+
+  const importCsv = useMutation({
+    mutationFn: async (text: string) => {
+      const rows = parseCsvText(text);
+      const byTitle = new Map(occasions.map((o) => [o.title.trim().toLowerCase(), o.id]));
+      let created = 0, updated = 0;
+      const errors: string[] = [];
+      for (const [i, row] of rows.entries()) {
+        const line = i + 2;
+        const { payload, errors: rowErrors } = occasionFromCsvRow(row);
+        const title = String(payload.title ?? "").trim();
+        if (!title) { errors.push(`Row ${line}: missing title`); continue; }
+        rowErrors.forEach((e) => errors.push(`Row ${line} (${title}): ${e}`));
+        const id = byTitle.get(title.toLowerCase());
+        const { error } = id
+          ? await supabase.from("occasions").update(payload as any).eq("id", id)
+          : await supabase.from("occasions").insert(payload as any);
+        if (error) { errors.push(`Row ${line} (${title}): ${error.message}`); continue; }
+        if (id) updated++; else created++;
+      }
+      return { created, updated, errors };
+    },
+    onSuccess: (r) => {
+      setResult(r);
+      qc.invalidateQueries({ queryKey: ["admin-occasions"] });
+      toast.success(`Import done: ${r.created} added, ${r.updated} updated`);
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
+
+  const handleFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    importCsv.mutate(await file.text());
+    e.target.value = "";
+  };
+
+  const exportCsv = () => {
+    const blob = new Blob([occasionsToCsv(occasions)], { type: "text/csv" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url; a.download = `occasions_${new Date().toISOString().slice(0, 10)}.csv`; a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const visible = occasions.filter((o) => matchesSearch(search, o.title, o.occasion, o.location, o.linked_listing));
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-2xl font-bold text-foreground">Occasions</h1>
+        <div className="flex gap-2">
+          <input ref={fileRef} type="file" accept=".csv" className="hidden" onChange={handleFile} />
+          <Button variant="outline" onClick={exportCsv} disabled={!occasions.length}>
+            <Download className="h-4 w-4 mr-2" /> Export CSV
+          </Button>
+          <Button onClick={() => fileRef.current?.click()} disabled={importCsv.isPending}>
+            <Upload className="h-4 w-4 mr-2" /> {importCsv.isPending ? "Importing..." : "Import CSV"}
+          </Button>
+        </div>
+      </div>
+      <p className="text-sm text-muted-foreground">Import adds new occasions and updates existing ones matched by title. Occasions missing from the file are left alone.</p>
+
+      {result && result.errors.length > 0 && (
+        <div className="rounded-xl border border-border bg-card p-4 text-sm">
+          <p className="font-semibold mb-2">{result.errors.length} issue(s) in the last import</p>
+          <ul className="list-disc pl-5 space-y-1">{result.errors.map((e) => <li key={e}>{e}</li>)}</ul>
+        </div>
+      )}
+
+      <AdminSearchBar value={search} onChange={setSearch} placeholder="Search occasions..." />
+
+      <div className="bg-card border border-border rounded-xl overflow-hidden overflow-x-auto">
+        <table className="w-full table-fixed text-sm min-w-[1000px]">
+          <thead className="bg-muted">
+            <tr>
+              <th className="text-left p-3 text-[15px] font-bold text-foreground w-[26%]">Title</th>
+              <th className="text-left p-3 text-[15px] font-bold text-foreground w-[13%]">Occasion</th>
+              <th className="text-left p-3 text-[15px] font-bold text-foreground w-[14%]">Date</th>
+              <th className="text-left p-3 text-[15px] font-bold text-foreground w-[15%]">Location</th>
+              <th className="text-left p-3 text-[15px] font-bold text-foreground w-[9%]">Price</th>
+              <th className="text-left p-3 text-[15px] font-bold text-foreground w-[8%]">Featured</th>
+              <th className="text-left p-3 text-[15px] font-bold text-foreground w-[8%]">Active</th>
+              <th className="text-left p-3 text-[15px] font-bold text-foreground w-[7%]"></th>
+            </tr>
+          </thead>
+          <tbody>
+            {isLoading ? (
+              <tr className="border-t border-border"><td colSpan={8} className="p-6 text-center text-muted-foreground">Loading...</td></tr>
+            ) : error ? (
+              <tr className="border-t border-border"><td colSpan={8} className="p-6 text-center text-destructive">Could not load occasions.</td></tr>
+            ) : visible.length === 0 ? (
+              <tr className="border-t border-border"><td colSpan={8} className="p-6 text-center text-muted-foreground">No occasions yet. Import a CSV to add some.</td></tr>
+            ) : visible.map((o) => (
+              <tr key={o.id} className="border-t border-border align-middle">
+                <td className="p-3 font-medium text-foreground break-words">{o.title}</td>
+                <td className="p-3 text-muted-foreground">{o.occasion || "-"}</td>
+                <td className="p-3 text-muted-foreground">{o.date || o.start_date || "-"}</td>
+                <td className="p-3 text-muted-foreground break-words">{o.location || "-"}</td>
+                <td className="p-3 text-muted-foreground">{o.price || "-"}</td>
+                <td className="p-3"><Switch aria-label={`Featured ${o.title}`} checked={o.is_featured} onCheckedChange={(v) => update.mutate({ id: o.id, patch: { is_featured: v } })} /></td>
+                <td className="p-3"><Switch aria-label={`Active ${o.title}`} checked={o.is_active} onCheckedChange={(v) => update.mutate({ id: o.id, patch: { is_active: v } })} /></td>
+                <td className="p-3">
+                  <Button variant="ghost" size="icon" aria-label={`Delete ${o.title}`} onClick={() => { if (confirm(`Delete "${o.title}"?`)) remove.mutate(o.id); }}>
+                    <Trash2 className="h-4 w-4" />
+                  </Button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+};
+
+export default AdminOccasions;

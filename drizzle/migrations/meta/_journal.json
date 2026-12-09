@@ -344,6 +344,13 @@
       "when": 1796752070906,
       "tag": "0048_portal_remove_short_description",
       "breakpoints": true
+    },
+    {
+      "idx": 49,
+      "version": "7",
+      "when": 1796812619522,
+      "tag": "0049_create_occasions",
+      "breakpoints": true
     }
   ]
 }

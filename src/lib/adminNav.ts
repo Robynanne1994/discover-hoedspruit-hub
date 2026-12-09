@@ -5,6 +5,7 @@ import {
   Calendar,
   FileBarChart,
   Flag,
+  Gift,
   FolderOpen,
   HelpCircle,
   History,
@@ -83,6 +84,7 @@ export const adminNavEntries: NavEntry[] = [
   { label: "Listing Edits", path: "/admin/listing-edits", icon: PencilLine, webOnly: true },
   { label: "Events", path: "/admin/events", icon: Calendar, children: eventNavItems },
   { label: "Specials", path: "/admin/specials", icon: Tag, children: specialNavItems },
+  { label: "Occasions", path: "/admin/occasions", icon: Gift },
   { label: "Local Channels", path: "/admin/local-channels", icon: Radio },
   {
     label: "Updates & Notifications",

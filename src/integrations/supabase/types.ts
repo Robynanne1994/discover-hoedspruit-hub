@@ -2365,6 +2365,145 @@ export type Database = {
         }
         Relationships: []
       }
+      occasions: {
+        Row: {
+          booking_deadline: string | null
+          booking_link_labels: string[]
+          booking_link_types: string[]
+          booking_links: string[]
+          booking_required: boolean
+          business_names: string[]
+          contact_email: string | null
+          contact_phone: string | null
+          contact_whatsapp: string | null
+          created_at: string
+          date: string | null
+          description: string | null
+          dietary_options: string[]
+          email_label: string | null
+          end_date: string | null
+          end_time: string | null
+          google_maps_link: string | null
+          id: string
+          included: string[]
+          is_active: boolean
+          is_featured: boolean
+          linked_listing: string | null
+          location: string | null
+          menu_link: string | null
+          menu_text: string | null
+          notes: string[]
+          occasion: string | null
+          phone_label: string | null
+          price: string | null
+          price_child: string | null
+          price_notes: string[]
+          show_from: string | null
+          show_until: string | null
+          social_media_label: string | null
+          social_media_link: string | null
+          start_date: string | null
+          start_time: string | null
+          tags: string[]
+          time_slot_labels: string[]
+          time_slots: string[]
+          title: string
+          updated_at: string
+          whatsapp_label: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          booking_deadline?: string | null
+          booking_link_labels?: string[]
+          booking_link_types?: string[]
+          booking_links?: string[]
+          booking_required?: boolean
+          business_names?: string[]
+          contact_email?: string | null
+          contact_phone?: string | null
+          contact_whatsapp?: string | null
+          created_at?: string
+          date?: string | null
+          description?: string | null
+          dietary_options?: string[]
+          email_label?: string | null
+          end_date?: string | null
+          end_time?: string | null
+          google_maps_link?: string | null
+          id?: string
+          included?: string[]
+          is_active?: boolean
+          is_featured?: boolean
+          linked_listing?: string | null
+          location?: string | null
+          menu_link?: string | null
+          menu_text?: string | null
+          notes?: string[]
+          occasion?: string | null
+          phone_label?: string | null
+          price?: string | null
+          price_child?: string | null
+          price_notes?: string[]
+          show_from?: string | null
+          show_until?: string | null
+          social_media_label?: string | null
+          social_media_link?: string | null
+          start_date?: string | null
+          start_time?: string | null
+          tags?: string[]
+          time_slot_labels?: string[]
+          time_slots?: string[]
+          title: string
+          updated_at?: string
+          whatsapp_label?: string | null
+        }
+        Update: {
+          booking_deadline?: string | null
+          booking_link_labels?: string[]
+          booking_link_types?: string[]
+          booking_links?: string[]
+          booking_required?: boolean
+          business_names?: string[]
+          contact_email?: string | null
+          contact_phone?: string | null
+          contact_whatsapp?: string | null
+          created_at?: string
+          date?: string | null
+          description?: string | null
+          dietary_options?: string[]
+          email_label?: string | null
+          end_date?: string | null
+          end_time?: string | null
+          google_maps_link?: string | null
+          id?: string
+          included?: string[]
+          is_active?: boolean
+          is_featured?: boolean
+          linked_listing?: string | null
+          location?: string | null
+          menu_link?: string | null
+          menu_text?: string | null
+          notes?: string[]
+          occasion?: string | null
+          phone_label?: string | null
+          price?: string | null
+          price_child?: string | null
+          price_notes?: string[]
+          show_from?: string | null
+          show_until?: string | null
+          social_media_label?: string | null
+          social_media_link?: string | null
+          start_date?: string | null
+          start_time?: string | null
+          tags?: string[]
+          time_slot_labels?: string[]
+          time_slots?: string[]
+          title?: string
+          updated_at?: string
+          whatsapp_label?: string | null
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           activity_private: boolean

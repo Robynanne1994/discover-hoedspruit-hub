@@ -29,6 +29,7 @@ import AdminListings from "./pages/admin/AdminListings.tsx";
 import AdminEvents from "./pages/admin/AdminEvents.tsx";
 import AdminImport from "./pages/admin/AdminImport.tsx";
 import AdminEventsImport from "./pages/admin/AdminEventsImport.tsx";
+import AdminOccasions from "./pages/admin/AdminOccasions.tsx";
 import AdminFeaturedEventsOrder from "./pages/admin/AdminFeaturedEventsOrder.tsx";
 import AdminEventHosts from "./pages/admin/AdminEventHosts.tsx";
 import AdminHomepage from "./pages/admin/AdminHomepage.tsx";
@@ -337,6 +338,7 @@ const App = () => (
                 <Route path="events/import" element={<AdminEventsImport />} />
                 <Route path="events/featured-order" element={<AdminFeaturedEventsOrder />} />
                 <Route path="event-hosts" element={<AdminEventHosts />} />
+                <Route path="occasions" element={<AdminOccasions />} />
                 <Route path="specials" element={<AdminSpecials />} />
                 <Route path="specials/active" element={<AdminSpecials />} />
                 <Route path="specials/past" element={<AdminSpecials />} />
