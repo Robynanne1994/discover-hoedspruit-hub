@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { fetchSavedOccasions } from "@/lib/savedOccasions";
 import { Link, useNavigate } from "react-router-dom";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -183,14 +184,16 @@ const MyAccount = () => {
 
       const listingIds = data.filter((f: any) => f.item_type === "listing").map((f: any) => f.item_id);
       const eventIds = data.filter((f: any) => f.item_type === "event").map((f: any) => f.item_id);
+      const occasionIds = data.filter((f: any) => f.item_type === "occasion").map((f: any) => f.item_id);
 
-      const [listingsRes, eventsRes] = await Promise.all([
+      const [listingsRes, eventsRes, occasionsMap] = await Promise.all([
         listingIds.length > 0
           ? supabase.from("listings").select("id, title, image_url").eq("is_active", true).in("id", listingIds)
           : { data: [] },
         eventIds.length > 0
           ? supabase.from("events").select("id, title, image_url").eq("is_active", true).in("id", eventIds)
           : { data: [] },
+        fetchSavedOccasions(occasionIds),
       ]);
 
       const listingsMap = Object.fromEntries((listingsRes.data || []).map((l: any) => [l.id, l]));
@@ -198,13 +201,13 @@ const MyAccount = () => {
 
       return data.map((f: any) => ({
         ...f,
-        details: f.item_type === "listing" ? listingsMap[f.item_id] : eventsMap[f.item_id],
+        details: f.item_type === "listing" ? listingsMap[f.item_id] : f.item_type === "occasion" ? occasionsMap[f.item_id] : eventsMap[f.item_id],
       })).filter((f: any) => f.details);
     },
     enabled: !!user,
   });
 
-  const savedEvents = favourites?.filter((f: any) => f.item_type === "event") || [];
+  const savedEvents = favourites?.filter((f: any) => f.item_type === "event" || f.item_type === "occasion") || [];
 
   const createCollection = useMutation({
     mutationFn: async (name: string) => {
@@ -367,7 +370,7 @@ const MyAccount = () => {
                         <img src={fav.details.image_url} alt="" className="w-14 h-14 rounded-2xl object-cover" />
                       )}
                       <div className="flex-1 min-w-0">
-                        <Link to="/events" className="font-medium text-[14px] hover:text-primary truncate block">
+                        <Link to={fav.item_type === "occasion" ? `/occasions/${fav.item_id}` : "/events"} className="font-medium text-[14px] hover:text-primary truncate block">
                           {fav.details?.title || "Unknown"}
                         </Link>
                       </div>

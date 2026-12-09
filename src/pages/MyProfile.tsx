@@ -1,4 +1,5 @@
 import { inPastWindow, specialEndedAt } from "@/lib/savedPastWindow";
+import { fetchSavedOccasions, isOccasionOver, occasionEndIso } from "@/lib/savedOccasions";
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -49,7 +50,7 @@ const chipLabel = (s: string) => (/[A-Z]/.test(s) ? s.trim() : titleCase(s));
 
 const fmtCount = (n: number) => n.toLocaleString("en-US");
 
-type Tab = "all" | "listings" | "deals" | "events" | "resources";
+type Tab = "all" | "listings" | "deals" | "events" | "occasions" | "resources";
 
 // Anything dated within this window counts as "happening soon" and is pulled to
 // the top of the All grid ahead of the plain recently-saved run.
@@ -59,7 +60,7 @@ const SOON_WINDOW = 7 * 24 * 60 * 60 * 1000;
 // search box and the ordering all read from.
 type SavedItem = {
   id: string;
-  type: "listing" | "event" | "special" | "resource";
+  type: "listing" | "event" | "special" | "resource" | "occasion";
   raw: any;
   href: string;
   subtitle: React.ReactNode;
@@ -92,6 +93,7 @@ const byDate = (past: boolean) => (a: SavedItem, b: SavedItem) => {
 const SAVED_LIST_KEY: Record<string, string> = {
   listing: "my-saved-listings",
   event: "my-saved-events",
+  occasion: "my-saved-occasions",
   special: "my-saved-specials",
   resource: "my-saved-resources",
 };
@@ -100,6 +102,7 @@ const TAB_FOR_TYPE: Record<SavedItem["type"], Tab> = {
   listing: "listings",
   special: "deals",
   event: "events",
+  occasion: "occasions",
   resource: "resources",
 };
 
@@ -254,6 +257,22 @@ const MyProfile = () => {
     enabled: !!id,
   });
 
+  const { data: savedOccasions } = useQuery({
+    queryKey: ["my-saved-occasions", id],
+    queryFn: async () => {
+      const { data: favs } = await supabase
+        .from("favourites")
+        .select("item_id, created_at")
+        .eq("user_id", id!)
+        .eq("item_type", "occasion")
+        .order("created_at", { ascending: false });
+      if (!favs?.length) return [];
+      const map = await fetchSavedOccasions(favs.map((f) => f.item_id));
+      return favs.map((f) => ({ ...map[f.item_id], created_at: f.created_at })).filter((o: any) => o.id);
+    },
+    enabled: !!id,
+  });
+
   const { data: savedSpecials } = useQuery({
     queryKey: ["my-saved-specials", id],
     queryFn: async () => {
@@ -383,6 +402,24 @@ const MyProfile = () => {
       }];
     });
 
+    const occasions: SavedItem[] = (savedOccasions ?? []).map((it: any) => {
+      const start = it.start_date || it.date;
+      const endIso = occasionEndIso(it);
+      return {
+        id: it.id,
+        type: "occasion" as const,
+        raw: it,
+        href: `/occasions/${it.id}`,
+        subtitle: null,
+        title: titleCase(it.title),
+        savedAt: at(it.created_at),
+        dueAt: start ? at(start) : endIso ? at(endIso) : null,
+        isPast: isOccasionOver(it),
+        search: `${it.title ?? ""} ${it.location ?? ""}`.toLowerCase(),
+        tags: [],
+      };
+    });
+
     const resources: SavedItem[] = (savedResources ?? []).map((it: any) => {
       const displayTitle = (it.title_override?.trim() as string) || it.title;
       const metaParts = [it.meta, it.meta_2].filter((m: string | null) => m && m.trim());
@@ -401,8 +438,8 @@ const MyProfile = () => {
       };
     });
 
-    return [...listings, ...specials, ...events, ...resources];
-  }, [saved, savedSpecials, savedEvents, savedResources]);
+    return [...listings, ...specials, ...events, ...occasions, ...resources];
+  }, [saved, savedSpecials, savedEvents, savedOccasions, savedResources]);
 
   const tabItems = useMemo(
     () => (tab === "all" ? items : items.filter((it) => TAB_FOR_TYPE[it.type] === tab)),
@@ -416,7 +453,7 @@ const MyProfile = () => {
     const count = (t: Tab) => {
       if (t === "all") return items.length;
       const list = items.filter((it) => TAB_FOR_TYPE[it.type] === t);
-      if (t === "deals" || t === "events") return list.filter((it) => !it.isPast).length;
+      if (t === "deals" || t === "events" || t === "occasions") return list.filter((it) => !it.isPast).length;
       return list.length;
     };
     return ([
@@ -424,6 +461,7 @@ const MyProfile = () => {
       { id: "listings" as Tab, label: "Listings" },
       { id: "deals" as Tab, label: "Deals" },
       { id: "events" as Tab, label: "Events" },
+      { id: "occasions" as Tab, label: "Occasions" },
       { id: "resources" as Tab, label: "Resources" },
       // The active tab always stays visible, even once its last item is unsaved.
     ]).map((t) => ({ ...t, count: count(t.id) })).filter((t) => t.id === "all" || t.count > 0 || t.id === tab);
@@ -454,7 +492,7 @@ const MyProfile = () => {
   const subFilter = useMemo(() => {
     const liveCount = tabItems.filter((it) => !it.isPast).length;
     const overCount = tabItems.length - liveCount;
-    if (tab === "events")
+    if (tab === "events" || tab === "occasions")
       return {
         value: eventsSub,
         defaultValue: "upcoming",
@@ -506,7 +544,7 @@ const MyProfile = () => {
     const q = search.trim().toLowerCase();
     let list = tabItems.filter((it) => !q || it.search.includes(q));
 
-    if (tab === "events") list = list.filter((it) => (eventsSub === "past" ? it.isPast : !it.isPast));
+    if (tab === "events" || tab === "occasions") list = list.filter((it) => (eventsSub === "past" ? it.isPast : !it.isPast));
     else if (tab === "deals") list = list.filter((it) => (dealsSub === "expired" ? it.isPast : !it.isPast));
     // A typed search is deliberately cross-platform: the lit chip narrows the
     // browse view, not a query you've typed yourself.
@@ -516,9 +554,9 @@ const MyProfile = () => {
     // On a single-type tab the pill row already says which half you asked for,
     // so nothing is held back below the grid.
     if (tab !== "all") {
-      const over = (tab === "events" && eventsSub === "past") || (tab === "deals" && dealsSub === "expired");
+      const over = ((tab === "events" || tab === "occasions") && eventsSub === "past") || (tab === "deals" && dealsSub === "expired");
       const sorted = [...list];
-      if (tab === "events" || tab === "deals") sorted.sort(byDate(over));
+      if (tab === "events" || tab === "occasions" || tab === "deals") sorted.sort(byDate(over));
       else sorted.sort((a, b) => b.savedAt - a.savedAt);
       return { current: sorted, past: [] as SavedItem[] };
     }

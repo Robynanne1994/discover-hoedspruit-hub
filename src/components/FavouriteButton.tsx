@@ -5,7 +5,7 @@ import { useIsFavourited, useToggleFavourite } from "@/hooks/useFavourites";
 
 interface FavouriteButtonProps {
   itemId: string;
-  itemType: "listing" | "event" | "special" | "resource";
+  itemType: "listing" | "event" | "special" | "resource" | "occasion";
 }
 
 const FavouriteButton = ({ itemId, itemType }: FavouriteButtonProps) => {

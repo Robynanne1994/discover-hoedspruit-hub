@@ -109,7 +109,7 @@ export const useToggleFavourite = () => {
       // cache and the new special or event never appeared. The web hid this
       // behind page reloads; the native app keeps its cache for as long as it
       // runs. Only lists already cached are refetched, so this stays cheap.
-      const keys = ["my-saved-listings","my-saved-events","my-saved-specials","my-saved-resources","my-saved-count","user-saved-listings","user-saved-events","user-saved-specials","user-saved-resources","user-saved-listings-full","user-saved-events-full","user-saved-specials-full","user-saved-resources-full","favourites","saved-resource-ids"];
+      const keys = ["my-saved-listings","my-saved-events","my-saved-specials","my-saved-resources","my-saved-count","user-saved-listings","my-saved-occasions","user-saved-occasions","user-saved-occasions-full","user-saved-events","user-saved-specials","user-saved-resources","user-saved-listings-full","user-saved-events-full","user-saved-specials-full","user-saved-resources-full","favourites","saved-resource-ids"];
       keys.forEach((k) => qc.invalidateQueries({ queryKey: [k], refetchType: "all" }));
     },
     // No global invalidate-everything — the optimistic cache update is

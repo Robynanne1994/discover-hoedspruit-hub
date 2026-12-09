@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { fetchSavedOccasions, isOccasionOver } from "@/lib/savedOccasions";
 import { compareChannels } from "@/lib/channelOrder";
 import { useParams, useNavigate, Link } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -307,6 +308,20 @@ const UserProfile = () => {
   });
 
   // Saved specials
+  const { data: savedOccasions } = useQuery({
+    queryKey: ["user-saved-occasions", id],
+    queryFn: async () => {
+      const { data: favs } = await supabase.rpc("get_user_favourites", {
+        _user_id: id!,
+        _item_type: "occasion",
+      });
+      if (!favs?.length) return [];
+      const map = await fetchSavedOccasions(favs.map((f: any) => f.item_id));
+      return favs.map((f: any) => ({ ...map[f.item_id], created_at: f.created_at })).filter((o: any) => o.id);
+    },
+    enabled: canSeeActivity,
+  });
+
   const { data: savedSpecials } = useQuery({
     queryKey: ["user-saved-specials", id],
     queryFn: async () => {
@@ -355,6 +370,7 @@ const UserProfile = () => {
   const savedCount =
     (saved?.length ?? 0) +
     (savedEvents?.length ?? 0) +
+    (savedOccasions?.length ?? 0) +
     (savedSpecials?.length ?? 0) +
     (savedResources?.length ?? 0);
 
@@ -390,7 +406,7 @@ const UserProfile = () => {
 
   const renderCard = (
     it: any,
-    type: "listing" | "event" | "special" | "resource",
+    type: "listing" | "event" | "special" | "resource" | "occasion",
     href: string,
     subtitle: React.ReactNode,
   ) => (
@@ -947,6 +963,9 @@ const UserProfile = () => {
               const past = new Date(ref).getTime() < now;
               return eventsSub === "upcoming" ? !past : past;
             });
+            const occasionsShown = (savedOccasions ?? []).filter((it: any) =>
+              eventsSub === "upcoming" ? !isOccasionOver(it) : isOccasionOver(it),
+            );
             return (
               <>
                 <SubTabs<"upcoming" | "past">
@@ -957,7 +976,7 @@ const UserProfile = () => {
                     { id: "past", label: "Past" },
                   ]}
                 />
-                {filtered.length ? (
+                {filtered.length || occasionsShown.length ? (
                   <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
                     {filtered.map((it: any) =>
                       renderCard(
@@ -978,7 +997,8 @@ const UserProfile = () => {
                         </>,
                       ),
                     )}
-                  </div>
+                    {occasionsShown.map((it: any) => renderCard(it, "occasion", `/occasions/${it.id}`, null))}
+                      </div>
                 ) : (
                   <EmptyTab text={eventsSub === "upcoming" ? "No upcoming saved events." : "No past saved events."} />
                 )}

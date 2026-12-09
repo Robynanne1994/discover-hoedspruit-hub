@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { isOccasionOver } from "@/lib/savedOccasions";
 import { Link } from "react-router-dom";
 import { BedDouble, Calendar, Clock, Coffee, Compass, Facebook, Flower, Globe, Heart, MapPin, MessageCircle, Mountain, ShoppingBag, Store, Tag, Utensils, Wrench } from "lucide-react";
 import InstagramIcon from "@/components/ui/InstagramIcon";
@@ -46,6 +47,7 @@ const titleCase = (s?: string | null) => {
 const TYPE_LABEL: Record<string, string> = {
   listing: "Listing",
   event: "Event",
+  occasion: "Occasion",
   special: "Special",
   resource: "Local Channel",
 };
@@ -130,7 +132,7 @@ const isoOf = (d: Date) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 
 
-type CardType = "listing" | "event" | "special" | "resource";
+type CardType = "listing" | "event" | "special" | "resource" | "occasion";
 
 type Meta = {
   icon?: typeof MapPin;
@@ -205,6 +207,16 @@ const buildContent = (it: any, type: CardType) => {
     }
   }
 
+
+  if (type === "occasion") {
+    const startIso = it.start_date || it.date || null;
+    const dateLabel = weekdayDate(startIso) || null;
+    const time = to12h(it.start_time);
+    const first = [dateLabel, time].filter(Boolean).join(" · ");
+    lines.push(first ? { icon: Calendar, text: first } : null);
+    lines.push(it.location ? { icon: MapPin, text: it.location } : null);
+    if (isOccasionOver(it)) badge = { text: "Ended", tone: "ended" };
+  }
 
   if (type === "special") {
     lines.push(it.business_name ? { icon: Store, text: titleCase(it.business_name) } : null);
@@ -300,7 +312,7 @@ const SavedCard = ({
   // The saved tile has its own crop, but a row with only one picture must not
   // leave this grid full of blank panels — see imageFallback.ts.
   const src =
-    type === "event"
+    type === "event" || type === "occasion"
       ? eventImage(it, "saved")
       : type === "special"
         ? specialSurfaceImage(it, "saved")
