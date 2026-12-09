@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -112,17 +112,14 @@ const AdminClaims = () => {
         {claims.isError && <p className="text-sm text-destructive">Something went wrong. Please try again.</p>}
 
         <div className="bg-card border border-border rounded-xl overflow-hidden overflow-x-auto">
-          <table className="w-full table-fixed text-sm min-w-[1100px]">
+          <table className="w-full table-fixed text-sm min-w-[760px]">
             <thead className="bg-muted">
               <tr>
-                <th className="text-left p-3 align-middle text-[15px] font-bold text-foreground w-[14%]">Listing</th>
-                <th className="text-left p-3 align-middle text-[15px] font-bold text-foreground w-[16%]">Claimant</th>
-                <th className="text-left p-3 align-middle text-[15px] font-bold text-foreground w-[9%]">Email Code</th>
-                <th className="text-left p-3 align-middle text-[15px] font-bold text-foreground w-[12%]">Files</th>
-                <th className="text-left p-3 align-middle text-[15px] font-bold text-foreground w-[15%]">Managing this Listing</th>
-                <th className="text-left p-3 align-middle text-[15px] font-bold text-foreground w-[11%]">Note</th>
-                <th className="text-left p-3 align-middle text-[15px] font-bold text-foreground w-[9%]">Date</th>
-                <th className="p-3 align-middle w-[14%]"></th>
+                <th className="text-left p-3 align-middle text-[15px] font-bold text-foreground w-[30%]">Listing</th>
+                <th className="text-left p-3 align-middle text-[15px] font-bold text-foreground w-[30%]">Claimant</th>
+                <th className="text-left p-3 align-middle text-[15px] font-bold text-foreground w-[16%]">Email Code</th>
+                <th className="text-left p-3 align-middle text-[15px] font-bold text-foreground w-[12%]">Date</th>
+                <th className="p-3 align-middle w-[12%]"></th>
               </tr>
             </thead>
             <tbody>
@@ -138,7 +135,7 @@ const AdminClaims = () => {
                 />
               ))}
               {claims.data?.rows.length === 0 && (
-                <tr><td colSpan={8} className="p-8 text-center text-muted-foreground">No claims here.</td></tr>
+                <tr><td colSpan={5} className="p-8 text-center text-muted-foreground">No claims here.</td></tr>
               )}
             </tbody>
           </table>
@@ -161,6 +158,7 @@ function ClaimRow({
   managers: { id: string; user_id: string; person?: Person }[];
   onChanged: () => void;
 }) {
+  const [open, setOpen] = useState(false);
   const [action, setAction] = useState<ClaimAction | null>(null);
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
@@ -255,22 +253,44 @@ function ClaimRow({
 
   return (
     <>
-      <tr className="border-t border-border align-middle">
+      <tr
+        className="border-t border-border align-middle cursor-pointer hover:bg-muted/50"
+        onClick={() => setOpen(true)}
+      >
         <td className="p-3 font-medium text-foreground break-words">{claim.listings?.title ?? "Listing"}</td>
-
         <td className="p-3 break-words">
+          {claim.claimant_name ?? "No name"}
+          {claim.claimant_role ? ` (${claim.claimant_role === "owner" ? "Owner" : "Manager"})` : ""}
+        </td>
+        <td className="p-3 break-words">
+          {claim.email_verified ? "Verified" : !listingHasEmail(claim.listings) ? "No email on listing" : "Not verified"}
+        </td>
+        <td className="p-3 whitespace-nowrap text-muted-foreground">{new Date(claim.created_at).toLocaleDateString("en-GB")}</td>
+        <td className="p-3 text-right">
+          <Button size="sm" variant="outline" onClick={(e) => { e.stopPropagation(); setOpen(true); }}>View</Button>
+        </td>
+      </tr>
+
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent className="max-w-lg max-h-[85vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>{claim.listings?.title ?? "Listing"}</DialogTitle>
+            <DialogDescription>{claimStatusLabel(claim.status)}</DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4 text-sm">
+        <DetailSection label="Claimant">
           <div className="text-foreground">
             {claim.claimant_name ?? "No name"}
             {claim.claimant_role ? ` (${claim.claimant_role === "owner" ? "Owner" : "Manager"})` : ""}
           </div>
           <div className="text-muted-foreground">{personLabel(claimant)}</div>
-        </td>
+        </DetailSection>
 
-        <td className="p-3 break-words">
+        <DetailSection label="Email Code">
           {claim.email_verified ? "Verified" : !listingHasEmail(claim.listings) ? "No email on listing" : "Not verified"}
-        </td>
+        </DetailSection>
 
-        <td className="p-3">
+        <DetailSection label="Files">
           {claim.proof_deleted_at ? (
             <span className="text-muted-foreground">Documents deleted</span>
           ) : claim.proof_files.length === 0 ? (
@@ -299,9 +319,9 @@ function ClaimRow({
               </Button>
             </div>
           )}
-        </td>
+        </DetailSection>
 
-        <td className="p-3">
+        <DetailSection label="Managing this Listing">
           {managers.length === 0 ? (
             <span className="text-muted-foreground">Nobody yet</span>
           ) : (
@@ -314,9 +334,9 @@ function ClaimRow({
               ))}
             </div>
           )}
-        </td>
+        </DetailSection>
 
-        <td className="p-3">
+        <DetailSection label="Note">
           <div className="space-y-1">
             {claim.note && <p className="break-words text-foreground">{claim.note}</p>}
             {claim.status === "changes_requested" ? (
@@ -328,15 +348,15 @@ function ClaimRow({
             ) : null}
             {!claim.note && !claim.admin_note && <span className="text-muted-foreground">—</span>}
           </div>
-        </td>
+        </DetailSection>
 
-        <td className="p-3 whitespace-nowrap text-xs text-muted-foreground">
+        <DetailSection label="Date">
           {new Date(claim.created_at).toLocaleDateString("en-GB")}
-        </td>
+        </DetailSection>
 
-        <td className="p-3">
+        <div className="pt-2">
           {claim.status === "pending" ? (
-            <div className="flex flex-col items-stretch gap-1">
+            <div className="flex flex-wrap gap-2">
               <Button size="sm" disabled={busy} onClick={() => openAction("approve")}>Approve</Button>
               <Button size="sm" variant="outline" disabled={busy} onClick={() => openAction("changes")}>Ask for Changes</Button>
               <Button size="sm" variant="outline" disabled={busy} onClick={() => openAction("reject")}>Reject</Button>
@@ -346,8 +366,10 @@ function ClaimRow({
               {claim.admin_note ? "Edit Note" : "Add Note"}
             </Button>
           ) : null}
-        </td>
-      </tr>
+        </div>
+          </div>
+        </DialogContent>
+      </Dialog>
 
       {action && (
         <Dialog open onOpenChange={(open) => { if (!open && !busy) setAction(null); }}>
@@ -488,3 +510,12 @@ function Testers() {
 }
 
 export default AdminClaims;
+
+function DetailSection({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div className="space-y-1">
+      <div className="text-[13px] font-bold text-foreground">{label}</div>
+      <div>{children}</div>
+    </div>
+  );
+}
