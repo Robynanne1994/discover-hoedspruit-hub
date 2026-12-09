@@ -82,7 +82,6 @@ const HoursEditor = ({ label, hours, extraSets, onChange }: Props) => (
           onChange={(h) => onChange({ label, hours, extraSets: extraSets.map((s, j) => (j === i ? { ...s, hours: h } : s)) })} />
       </div>
     ))}
-    <p style={{ fontSize: 12, color: MUTED, margin: 0 }}>Leave a day blank if it does not apply. Type Closed or Always Open in the Opens box.</p>
     <button type="button" style={linkButton} onClick={() => onChange({ label, hours, extraSets: [...extraSets, { label: "", hours: emptyWeek() }] })}>Add Extra Hours</button>
   </div>
 );
