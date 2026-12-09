@@ -222,9 +222,13 @@ BEGIN
   p := r.payload; SELECT id, title INTO l FROM listings WHERE id=r.listing_id;
   IF _action='approve' THEN
     IF _kind='event' THEN
-      INSERT INTO events(title, description, start_date, end_date, start_time, end_time, price,
+      INSERT INTO events(title, date, description, start_date, end_date, start_time, end_time, price,
         booking_link, contact_phone, contact_email, location, business_id, hosted_by_listing_id, hosted_by_name, is_active)
-      VALUES (p->>'title', nullif(p->>'description',''), nullif(p->>'start_date','')::date, nullif(p->>'end_date','')::date,
+      VALUES (p->>'title',
+        CASE WHEN nullif(p->>'start_date','') IS NOT NULL AND nullif(p->>'end_date','') IS NOT NULL AND p->>'start_date' <> p->>'end_date'
+               THEN (p->>'start_date') || ' to ' || (p->>'end_date')
+             ELSE coalesce(nullif(p->>'start_date',''), '') END,
+        nullif(p->>'description',''), nullif(p->>'start_date','')::date, nullif(p->>'end_date','')::date,
         nullif(p->>'start_time',''), nullif(p->>'end_time',''), nullif(p->>'price',''),
         nullif(p->>'booking_link',''), nullif(p->>'contact_phone',''), nullif(p->>'contact_email',''), nullif(p->>'location',''),
         l.id, l.id, l.title, false) RETURNING id INTO item;
@@ -277,7 +281,10 @@ CREATE POLICY "Uploaders and admins delete portal posters" ON storage.objects FO
 
 Notes on the SQL
 - Billing is set once at creation and never changed by resubmit. The occasion's included slot is remembered in a hidden `_slot` key, stripped from everything the manager sees.
-- The event `date` text column is left empty; the event page already reads start_date and end_date.
+- The event `date` text column (required) is filled exactly as the admin event editor does: "2026-12-24 to 2026-12-26" for a run, "2026-12-24" for one day, '' with no start date.
 - Uploader delete is included so a replaced poster can be removed; drop it if you prefer admins only.
 
 Files: new `src/lib/portalPosts.ts` (+ tests for validation and billing), `src/components/business/PortalPostsSection.tsx`, `src/pages/admin/AdminSubmissions.tsx`; edits to `BusinessListing.tsx`, `adminNav.ts`, `App.tsx`, AGENTS.md, roadmap.md (added to, nothing removed). Switch confirmed false at the end. Not published.
+
+## Test after building
+As admin, submit and approve one event, one special and one occasion on the test listing "Robyns Trading Test" to prove each insert works, then delete those three drafts and their submissions. Switch stays off. Not published.
