@@ -929,7 +929,7 @@ const OccasionDetail = () => {
           </div>
         )}
 
-        <h1 style={{ ...type.pageTitle, margin: 0 }}>{occasion.title}</h1>
+        <h1 data-no-title-case="true" style={{ ...type.pageTitle, margin: 0 }}>{occasion.title}</h1>
 
         {dateDisplay && (
           <div style={{ marginTop: 10, display: "flex", alignItems: "center", flexWrap: "wrap", gap: 8 }}>

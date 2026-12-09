@@ -2,6 +2,12 @@ import { describe, it, expect } from "vitest";
 import { OCCASION_COLUMNS, occasionFromCsvRow, occasionsToCsv, parseCsvText, parseOccasionDate } from "./occasionsCsv";
 
 describe("occasionsCsv", () => {
+  it("preserves occasion title capitalisation through import and export", () => {
+    const title = "Christmas Eve Dinner at Kalimambo";
+    const { payload } = occasionFromCsvRow({ title });
+    expect(payload.title).toBe(title);
+    expect(parseCsvText(occasionsToCsv([payload]))[0].title).toBe(title);
+  });
   it("places menu_link_label immediately after menu_link", () => {
     const index = OCCASION_COLUMNS.findIndex((c) => c.csv === "menu_link");
     expect(OCCASION_COLUMNS[index + 1].csv).toBe("menu_link_label");

@@ -336,7 +336,7 @@ const SavedCard = ({
           : listingImage(it, "saved");
   const { lines, status, badge, ratingChip, reviewCount } = buildContent(it, type);
   const override = (it.title_override ?? "").toString().trim();
-  const title = override || titleCase(it.title);
+  const title = type === "occasion" ? it.title || "" : override || titleCase(it.title);
 
   // Measure how many lines the title and the location actually render on. The
   // title only gives up its reserved second line when the location needs two.
@@ -541,7 +541,7 @@ const SavedCard = ({
         }}
       >
         <h3
-          {...(override ? { "data-no-title-case": "true" } : {})}
+          {...(override || type === "occasion" ? { "data-no-title-case": "true" } : {})}
           style={{
             fontFamily: SANS,
             ...t.cardTitleM,
