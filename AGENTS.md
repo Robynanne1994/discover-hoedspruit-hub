@@ -83,3 +83,4 @@
 - Listing page Occasions tab: linked active occasions via occasionVisibility/occasionListing, cards open /occasions/:id.
 - Saved occasions: savedOccasions fetches active, in-window rows; on other people's profiles they join the Events tab.
 - Keep the saved occasion card's foot-strip countdown words in savedOccasions' savedOccasionBar so the strip and the tests agree.
+- Portal event, special and occasion submissions go only through submit_portal_post, resubmit_portal_post, withdraw_portal_post and admin_resolve_portal_post; form rules mirror the server in portalPosts, and approval creates is_active=false drafts with no image columns.
