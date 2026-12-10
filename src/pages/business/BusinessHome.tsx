@@ -39,7 +39,7 @@ const BusinessHome = () => {
               <div style={{ fontWeight: 700, color: INK, fontSize: 16 }}>{l.title}</div>
               {l.location && <div style={{ color: MUTED, fontSize: 13, marginTop: 2 }}>{l.location}</div>}
             </div>
-            <PrimaryButton type="button" onClick={() => navigate(`/business/listing/${l.id}`)} fullWidth>Manage Listing</PrimaryButton>
+            <PrimaryButton type="button" onClick={() => navigate(`/business/listing/${l.id}`)} fullWidth>Manage Business</PrimaryButton>
             <button type="button" onClick={() => navigate(`/business/listing/${l.id}/posts`)} className="w-full transition-transform active:scale-[0.97]" style={{ height: 48, borderRadius: 999, border: "1.5px solid #715A3D", background: "transparent", color: "#715A3D", fontSize: 15, fontWeight: 600 }}>Events, Specials & Occasions</button>
           </div>
         ))}
