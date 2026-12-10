@@ -135,7 +135,7 @@ const BusinessHome = () => {
 
             <h2 style={label}>Manage</h2>
             <div style={card}>
-              <Row to={`/business/listing/${id}`} icon={<Store size={20} color={TAN} />} title="Listing Details">
+              <Row to={`/business/listing/${id}`} icon={<Store size={20} color={TAN} />} title="Business Details">
                 <span style={{ display: "block", fontSize: 13, color: MUTED, marginTop: 2 }}>Hours, contact, description, links</span>
               </Row>
               <Divider />
