@@ -94,10 +94,37 @@ describe("a phone number as a dialling code, a number and a label", () => {
 });
 
 describe("adding another number", () => {
-  it("offers Add only once the first number is filled in", () => {
-    render(<PhoneContactList title="Phone" codePlaceholder="+27" numberPlaceholder="15" addLabel="Add Phone"
-      primary="" primaryLabel="" onPrimary={() => undefined} extras={[]} extraLabels={[]} onExtras={() => undefined} />);
-    expect(screen.getByRole("button", { name: "Add Phone" })).toBeDisabled();
+  const empty = (
+    <PhoneContactList title="Phone" codePlaceholder="+27" numberPlaceholder="15" addLabel="Add Phone"
+      primary="" primaryLabel="" onPrimary={() => undefined} extras={[]} extraLabels={[]} onExtras={() => undefined} />
+  );
+
+  it("shows the Add button with no message until it is tapped", () => {
+    render(empty);
+    expect(screen.getByRole("button", { name: "Add Phone" })).toBeEnabled();
+    expect(screen.queryByText("Fill in the one above first, then you can add another.")).toBeNull();
+  });
+
+  it("explains itself only after the button is tapped with nothing filled in", () => {
+    render(empty);
+    fireEvent.click(screen.getByRole("button", { name: "Add Phone" }));
     expect(screen.getByText("Fill in the one above first, then you can add another.")).toBeTruthy();
+    expect(screen.queryByRole("textbox", { name: "Phone 2 number" })).toBeNull();
+  });
+
+  it("drops the message once the number above is filled in", () => {
+    function Host() {
+      const [value, setValue] = useState("");
+      return (
+        <PhoneContactList title="Phone" codePlaceholder="+27" numberPlaceholder="15" addLabel="Add Phone"
+          primary={value} primaryLabel="" onPrimary={(v) => setValue(v)} extras={[]} extraLabels={[]} onExtras={() => undefined} />
+      );
+    }
+    render(<Host />);
+    fireEvent.click(screen.getByRole("button", { name: "Add Phone" }));
+    fireEvent.change(screen.getByRole("textbox", { name: "Phone number" }), { target: { value: "82 000 0000" } });
+    expect(screen.queryByText("Fill in the one above first, then you can add another.")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Add Phone" }));
+    expect(screen.getByRole("textbox", { name: "Phone 2 number" })).toBeTruthy();
   });
 });

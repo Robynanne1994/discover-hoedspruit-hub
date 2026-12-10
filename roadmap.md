@@ -4,6 +4,7 @@
 (none)
 
 ## Done
+- Business editor: the Add Another buttons show by default and only explain themselves after one is tapped while the box above is still empty.
 - Business editor: the Email row shows the address on its own line with the label box underneath, saying "Email Address Label ie: Bookings".
 - Business editor: the "Opening Hours" card title is removed; the hours week now starts the card.
 - Business editor: Other Socials now shows the link on its own row with the label box underneath, saying "Name of Social Platform ie: TikTok".

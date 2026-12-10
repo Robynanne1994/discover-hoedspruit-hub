@@ -37,6 +37,7 @@ const edit = (row: Row, patch: Partial<Row>): Row => {
 
 /** A main number with its label, plus any number of extra labelled numbers. */
 const PhoneContactList = ({ title, codePlaceholder, numberPlaceholder, labelPlaceholder = "Label", primary, primaryLabel, onPrimary, extras, extraLabels, onExtras, addLabel }: Props) => {
+  const [nudge, setNudge] = useState(false);
   const [head, setHead] = useState<Row>(() => rowOf(primary, primaryLabel));
   const [rows, setRows] = useState<Row[]>(() => extras.map((v, i) => rowOf(v, extraLabels[i] ?? "")));
 
@@ -82,9 +83,9 @@ const PhoneContactList = ({ title, codePlaceholder, numberPlaceholder, labelPlac
           const ready = [head, ...rows][rows.length].number.trim() !== "";
           return (
             <div>
-              <button type="button" disabled={!ready} style={{ ...linkButton, opacity: ready ? 1 : 0.45, cursor: ready ? "pointer" : "not-allowed" }}
-                onClick={() => ready && commitRows([...rows, rowOf("", "")])}>{addLabel}</button>
-              {!ready && <p style={{ fontSize: 12, color: "#6B6A5E", margin: "4px 0 0" }}>Fill in the one above first, then you can add another.</p>}
+              <button type="button" style={{ ...linkButton, opacity: ready ? 1 : 0.45 }}
+                onClick={() => { if (ready) { commitRows([...rows, rowOf("", "")]); setNudge(false); } else setNudge(true); }}>{addLabel}</button>
+              {nudge && !ready && <p style={{ fontSize: 12, color: "#6B6A5E", margin: "4px 0 0" }}>Fill in the one above first, then you can add another.</p>}
             </div>
           );
         })()}
