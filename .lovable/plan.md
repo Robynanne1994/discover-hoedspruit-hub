@@ -1,0 +1,69 @@
+# Business Portal Step 4: Featuring
+
+Hidden behind the business features switch, web only, blocked in the phone app (same BusinessGate as steps 1 to 3). With the switch off, nothing new shows for normal users: paid featuring only affects the app once an admin has approved a booking, and no booking can be made while the switch is off.
+
+## What a business can feature
+
+| Item | Where it can be featured |
+|---|---|
+| Claimed listing | Home page, or one of the listing's own categories |
+| Live event | Events page |
+| Live occasion | Events page |
+| Live special | Specials page |
+
+One booking = one item, one place, one or more whole weeks (Monday to Sunday, Johannesburg dates). R250 per week, total shown before sending.
+
+## Places per week
+
+- 10 places per place per week (each category, home, events, specials).
+- Some of those 10 are kept for Robyn's own picks (number to confirm). Businesses can book only the rest.
+- Robyn's manual Featured switch keeps working exactly as now and never uses up a paid place.
+- When a chosen week is full, the form says so and offers the next free week.
+- Pending, awaiting-payment and approved bookings all hold a place; rejected and withdrawn ones free it.
+
+## Request flow
+
+```text
+Business sends request -> Pending (awaiting payment, price shown)
+Admin approves -> Approved (shows automatically on booked weeks)
+Admin rejects (with note) -> Rejected
+Business can withdraw while pending
+```
+
+No checkout. Every request shows "Awaiting payment" with its R250 x weeks total. Admin marks it approved or rejected.
+
+## Showing featured items
+
+- During an approved week, the item goes to the top of that place, after Robyn's manual featured items, with a small "Featured" label.
+- It starts on the Monday and stops after the Sunday on its own; nothing needs switching off.
+- Search results are never changed by paid featuring (search keeps using only the manual switch, as today).
+- The "Featured" label uses existing brand tokens (cream chip, dark brown text).
+
+## Portal
+
+- Business home: a "Feature" row in the Manage card, opening a Featuring page for that listing.
+- Each live post card (approved and live event, special or occasion): a "Feature" action opening the same form preset to that item.
+- Featuring page: form (item, place, weeks picker showing full weeks greyed with next free week suggested, total price), then "My Featuring" cards with weeks, place, status and price. Pending ones can be withdrawn with a confirm.
+
+## Admin
+
+New "Featuring" page in the admin nav:
+- Requests tab: pending first, each row opens a dialog with business, item, place, weeks, price, Approve / Reject with note.
+- Calendar tab: pick a week, see each place with "x of y booked" and the booked items.
+
+## Technical details
+
+- Reuse `feature_requests` (0 rows today). Add columns: `listing_id` (the claimed listing), `placement` text (`home`, `category`, `events`, `specials`), `category_id` uuid null, `weeks` int, `price_cents` int default 25000 per week, `updated_at`. Keep `feature_start` (a Monday) and `feature_end` (a Sunday), `status` (`pending`, `approved`, `rejected`, `withdrawn`), `payment_status` default `awaiting_payment`, `admin_note`. Unused `pending_id` and `payment_intent_id` left alone. Indexes on `(placement, category_id, feature_start, feature_end)` and `listing_id`.
+- Drop the existing owner INSERT policy so writes go only through functions (matches the portal posts rule); owners keep SELECT of their own rows; admins keep ALL.
+- New table `feature_settings` (single row) for reserved places per placement, admin-editable. Capacity 10 constant in a function.
+- Functions (SECURITY DEFINER, checks `business_access_allowed()` and `business_can_manage(listing_id)`):
+  - `feature_availability(placement, category_id, from_week, weeks_ahead)` returns per week booked and free counts.
+  - `submit_feature_request(listing_id, item_type, item_id, placement, category_id, start_monday, weeks)`: validates item belongs to the listing and is live, placement matches item type, category is one of the listing's categories, start is a future-or-current Monday, every week has a free paid place (row lock per placement to stop double booking), then inserts.
+  - `withdraw_feature_request(id)` while pending.
+  - `admin_resolve_feature_request(id, approve, note)`; rejects approval if a week became over capacity.
+  - `my_feature_requests(listing_id)`.
+  - `active_paid_features(placement, category_id)` readable by anon: returns item ids approved for the current Johannesburg date, empty when the business switch is off.
+- Frontend: `src/lib/featuring.ts` (week maths, price, next free week, status labels) with tests; `useActivePaidFeatures` hook; extend `featuredFirst` to accept a paid id set ranked after manual featured; apply on Home rows, CategoryPage default sort, Events and Specials pages only, never Search. Shared `FeaturedLabel` chip.
+- Portal: `BusinessFeaturing.tsx` route `/business/listing/:id/featuring` inside BusinessGate; Feature action in `PortalPostsSection` for live posts; row on `BusinessHome`.
+- Admin: `AdminFeaturing.tsx` with Requests and Calendar tabs, nav item and route.
+- Full SQL of every function shown for approval before running. AGENTS.md rules, roadmap and memory updated. Not published.
