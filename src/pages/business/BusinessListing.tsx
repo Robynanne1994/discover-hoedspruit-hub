@@ -126,10 +126,10 @@ function InstantSection({ listing }: { listing: ListingRow }) {
         </div>
         <div style={cardStyle}>
           <CardBar>Website & Socials</CardBar>
-          <LabelledContactList title="Website" placeholder="https://" inputMode="url" addLabel="Add Website"
-            primary={form.website} primaryLabel={form.website_label} onPrimary={(v, l) => set({ website: v, website_label: l })}
-            extras={form.additional_websites} extraLabels={form.additional_website_labels}
-            onExtras={(v, l) => set({ additional_websites: v, additional_website_labels: l })} />
+          <div>
+            <label style={fieldLabel} htmlFor="bl-website">Website</label>
+            <input id="bl-website" style={inputStyle} inputMode="url" placeholder="Website Link" value={form.website} onChange={(e) => set({ website: e.target.value })} />
+          </div>
           <div>
             <label style={fieldLabel} htmlFor="bl-facebook">Facebook</label>
             <input id="bl-facebook" style={inputStyle} inputMode="url" placeholder="https://facebook.com/..." value={form.facebook} onChange={(e) => set({ facebook: e.target.value })} />
