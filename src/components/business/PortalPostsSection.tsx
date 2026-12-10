@@ -50,7 +50,7 @@ export default function PortalPostsSection({ listing }: { listing: Record<string
         {quota.data && <p style={{ margin: 0, fontSize: 14, color: MUTED }}>{usageLine(quota.data)}</p>}
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
           {(["event", "special", "occasion"] as PostKind[]).map((k) => (
-            <PrimaryButton key={k} type="button" onClick={() => setEditing({ kind: k })}>
+            <PrimaryButton key={k} type="button" style={{ height: 36, padding: "6px 20px" }} onClick={() => setEditing({ kind: k })}>
               Add {POST_KIND_LABEL[k]}
             </PrimaryButton>
           ))}
