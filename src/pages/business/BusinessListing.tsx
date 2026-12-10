@@ -132,13 +132,13 @@ function InstantSection({ listing }: { listing: ListingRow }) {
           </div>
           <div>
             <label style={fieldLabel} htmlFor="bl-facebook">Facebook</label>
-            <input id="bl-facebook" style={inputStyle} inputMode="url" placeholder="https://facebook.com/..." value={form.facebook} onChange={(e) => set({ facebook: e.target.value })} />
+            <input id="bl-facebook" style={inputStyle} inputMode="url" placeholder="Facebook Link" value={form.facebook} onChange={(e) => set({ facebook: e.target.value })} />
           </div>
           <div>
             <label style={fieldLabel} htmlFor="bl-instagram">Instagram</label>
-            <input id="bl-instagram" style={inputStyle} inputMode="url" placeholder="https://instagram.com/..." value={form.instagram} onChange={(e) => set({ instagram: e.target.value })} />
+            <input id="bl-instagram" style={inputStyle} inputMode="url" placeholder="Instagram Link" value={form.instagram} onChange={(e) => set({ instagram: e.target.value })} />
           </div>
-          <LabelledContactList title="Other Socials" placeholder="https://" inputMode="url" addLabel="Add Another Social Link"
+          <LabelledContactList title="Other Socials" placeholder="Social Media Link" inputMode="url" addLabel="Add Another Social Link"
             stacked labelPlaceholder="Name of Social Platform ie: TikTok"
             primary={form.other_socials[0] ?? ""} primaryLabel={form.other_socials_labels[0] ?? ""}
             onPrimary={(v, l) => set({ other_socials: [v, ...form.other_socials.slice(1)], other_socials_labels: [l, ...form.other_socials_labels.slice(1)] })}
