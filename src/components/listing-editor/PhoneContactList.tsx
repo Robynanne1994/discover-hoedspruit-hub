@@ -21,6 +21,8 @@ type Props = {
 /** One number: its dialling code and number boxes, plus the label under them. */
 type Row = { raw: string; code: string; number: string; label: string };
 
+const numberHead = { fontSize: 13, fontWeight: 600, color: "#2B2420", marginTop: 4 } as const;
+
 const rowOf = (raw: string, label: string): Row => {
   const parts = splitPhone(raw);
   return { raw, code: parts.code, number: parts.number, label };
@@ -66,15 +68,19 @@ const PhoneContactList = ({ title, codePlaceholder, numberPlaceholder, labelPlac
     <div>
       <span style={fieldLabel}>{title}</span>
       <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+        {rows.length > 0 && <span style={numberHead}>{title} 1</span>}
         {fields(head, title, commitHead)}
         {rows.map((row, i) => (
           <div key={i} style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+            <span style={numberHead}>{title} {i + 2}</span>
             {fields(row, `${title} ${i + 2}`, (patch) => commitRows(rows.map((r, j) => (j === i ? edit(r, patch) : r))))}
             <button type="button" style={{ ...removeButton, alignSelf: "flex-end" }}
               onClick={() => commitRows(rows.filter((_, j) => j !== i))}>Remove</button>
           </div>
         ))}
-        <button type="button" style={linkButton} onClick={() => commitRows([...rows, rowOf("", "")])}>{addLabel}</button>
+        {[head, ...rows][rows.length].number.trim() !== "" && (
+          <button type="button" style={linkButton} onClick={() => commitRows([...rows, rowOf("", "")])}>{addLabel}</button>
+        )}
       </div>
     </div>
   );

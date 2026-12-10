@@ -1,5 +1,7 @@
 import { fieldLabel, linkButton, removeButton, smallInputStyle } from "./portalStyles";
 
+const numberHead = { fontSize: 13, fontWeight: 600, color: "#2B2420", marginTop: 4 } as const;
+
 type Props = {
   title: string;
   placeholder: string;
@@ -47,9 +49,11 @@ const LabelledContactList = ({
     <div>
       <span style={fieldLabel}>{title}</span>
       <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+        {extras.length > 0 && <span style={numberHead}>{title} 1</span>}
         {row(primary, primaryLabel, (v) => onPrimary(v, primaryLabel), (l) => onPrimary(primary, l), title)}
         {extras.map((v, i) => (
           <div key={i} style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+            <span style={numberHead}>{title} {i + 2}</span>
             {row(
               v, labels[i],
               (nv) => onExtras(extras.map((x, j) => (j === i ? nv : x)), labels),
@@ -60,7 +64,9 @@ const LabelledContactList = ({
               onClick={() => onExtras(extras.filter((_, j) => j !== i), labels.filter((_, j) => j !== i))}>Remove</button>
           </div>
         ))}
-        <button type="button" style={linkButton} onClick={() => onExtras([...extras, ""], [...labels, ""])}>{addLabel}</button>
+        {[primary, ...extras][extras.length].trim() !== "" && (
+          <button type="button" style={linkButton} onClick={() => onExtras([...extras, ""], [...labels, ""])}>{addLabel}</button>
+        )}
       </div>
     </div>
   );

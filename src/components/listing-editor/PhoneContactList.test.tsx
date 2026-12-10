@@ -72,7 +72,7 @@ describe("a phone number as a dialling code, a number and a label", () => {
           codePlaceholder="+27"
           numberPlaceholder="82 000 0000"
           addLabel="Add WhatsApp"
-          primary=""
+          primary="+27 82 000 0001"
           primaryLabel=""
           onPrimary={() => undefined}
           extras={state.values}
@@ -90,5 +90,13 @@ describe("a phone number as a dialling code, a number and a label", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Remove" }));
     expect(saved).toEqual({ values: [], labels: [] });
+  });
+});
+
+describe("adding another number", () => {
+  it("offers Add only once the first number is filled in", () => {
+    render(<PhoneContactList title="Phone" codePlaceholder="+27" numberPlaceholder="15" addLabel="Add Phone"
+      primary="" primaryLabel="" onPrimary={() => undefined} extras={[]} extraLabels={[]} onExtras={() => undefined} />);
+    expect(screen.queryByRole("button", { name: "Add Phone" })).toBeNull();
   });
 });
