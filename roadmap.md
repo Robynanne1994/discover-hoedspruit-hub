@@ -1,7 +1,7 @@
 # Roadmap
 
 ## Pending
-(none)
+- Business portal step 4: featuring (waiting on Robyn's approval of the SQL, then build portal, admin and display).
 
 ## Done
 - Business portal: one shared included post a month across events, specials and occasions; new Add Posts card and month-aware billing tags.
