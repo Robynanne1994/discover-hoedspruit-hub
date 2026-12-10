@@ -14,6 +14,7 @@ export type ManagedForm = {
   opening_hours_label: string;
   additional_hours: HoursSetForm[];
   special_sets: SpecialHoursSet[];
+  contact_emails: string[]; contact_email_labels: string[];
   phone: string; phone_label: string; additional_phones: string[]; additional_phone_labels: string[];
   whatsapp: string; whatsapp_label: string; additional_whatsapps: string[]; additional_whatsapp_labels: string[];
   website: string; website_label: string; additional_websites: string[]; additional_website_labels: string[];
@@ -22,6 +23,7 @@ export type ManagedForm = {
 
 /** Value list -> its labels list. Saved together, always the same length. */
 export const LABEL_PAIRS: Record<string, string> = {
+  contact_emails: "contact_email_labels",
   additional_phones: "additional_phone_labels",
   additional_whatsapps: "additional_whatsapp_labels",
   additional_websites: "additional_website_labels",
@@ -42,13 +44,14 @@ export function formFromListing(l: Record<string, unknown>): ManagedForm {
     const values = arr(l[v]);
     return { values, labels: alignLabels(values, arr(l[LABEL_PAIRS[v]])) };
   };
-  const ph = pair("additional_phones"), wa = pair("additional_whatsapps"), we = pair("additional_websites"), so = pair("other_socials");
+  const ph = pair("additional_phones"), wa = pair("additional_whatsapps"), we = pair("additional_websites"), so = pair("other_socials"), em = pair("contact_emails");
   return {
     long_description: s("long_description"),
     opening_hours: { ...emptyWeek(), ...hours },
     opening_hours_label: s("opening_hours_label"),
     additional_hours: parseAdditionalHours(l.additional_hours).map((set) => ({ label: set.label, hours: { ...emptyWeek(), ...set.hours } })),
     special_sets: parseSpecialHoursSets(l.special_hours_label, l.special_open_hours),
+    contact_emails: em.values, contact_email_labels: em.labels,
     phone: s("phone"), phone_label: s("phone_label"), additional_phones: ph.values, additional_phone_labels: ph.labels,
     whatsapp: s("whatsapp"), whatsapp_label: s("whatsapp_label"), additional_whatsapps: wa.values, additional_whatsapp_labels: wa.labels,
     website: s("website"), website_label: s("website_label"), additional_websites: we.values, additional_website_labels: we.labels,
@@ -80,6 +83,7 @@ const cleanPair = (values: string[], labels: string[]) => {
 
 /** Every instant field, in the shape the admin editor saves. */
 export function buildManagedPayload(f: ManagedForm): Record<string, unknown> {
+  const [ce, cel] = cleanPair(f.contact_emails, f.contact_email_labels);
   const [ap, apl] = cleanPair(f.additional_phones, f.additional_phone_labels);
   const [aw, awl] = cleanPair(f.additional_whatsapps, f.additional_whatsapp_labels);
   const [aws, awsl] = cleanPair(f.additional_websites, f.additional_website_labels);
@@ -93,6 +97,7 @@ export function buildManagedPayload(f: ManagedForm): Record<string, unknown> {
     additional_hours: sets.length ? sets : null,
     special_hours_label: special.labels || null,
     special_open_hours: special.hours || null,
+    contact_emails: ce, contact_email_labels: cel,
     phone: f.phone.trim() || null, phone_label: f.phone_label.trim() || null,
     additional_phones: ap, additional_phone_labels: apl,
     whatsapp: f.whatsapp.trim() || null, whatsapp_label: f.whatsapp_label.trim() || null,
@@ -132,6 +137,7 @@ export function validateChanges(changes: Record<string, unknown>): string[] {
     if (["additional_websites", "other_socials"].includes(k) && !list(v).every(isValidLink)) errors.add(LINK_ERR);
     if (["phone", "whatsapp"].includes(k) && !isValidPhone(v)) errors.add(PHONE_ERR);
     if (["additional_phones", "additional_whatsapps"].includes(k) && !list(v).every(isValidPhone)) errors.add(PHONE_ERR);
+    if (k === "contact_emails" && (!Array.isArray(v) || !v.every((email) => typeof email === "string" && email.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)))) errors.add("Enter a valid email address");
   }
   if ("long_description" in changes && String(changes.long_description ?? "").length > LONG_DESCRIPTION_MAX) errors.add(`Long description is limited to ${LONG_DESCRIPTION_MAX} characters`);
   for (const [v, l] of Object.entries(LABEL_PAIRS)) {

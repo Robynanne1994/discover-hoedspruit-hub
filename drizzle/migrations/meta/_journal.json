@@ -379,6 +379,13 @@
       "when": 1796830042776,
       "tag": "0053_business_portal_step3_posts",
       "breakpoints": true
+    },
+    {
+      "idx": 54,
+      "version": "7",
+      "when": 1796897633192,
+      "tag": "0054_business_contact_emails",
+      "breakpoints": true
     }
   ]
 }

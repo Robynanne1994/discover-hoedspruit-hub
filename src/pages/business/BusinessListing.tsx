@@ -115,6 +115,12 @@ function InstantSection({ listing }: { listing: ListingRow }) {
         </div>
         <div style={cardStyle}>
           <CardBar>Contacts</CardBar>
+          <LabelledContactList title="Email Address" placeholder="Email Address" inputMode="email" addLabel="Add Another Email"
+            stacked labelPlaceholder="Email Address Label ie: Bookings"
+            primary={form.contact_emails[0] ?? ""} primaryLabel={form.contact_email_labels[0] ?? ""}
+            onPrimary={(v, l) => set({ contact_emails: [v, ...form.contact_emails.slice(1)], contact_email_labels: [l, ...form.contact_email_labels.slice(1)] })}
+            extras={form.contact_emails.slice(1)} extraLabels={form.contact_email_labels.slice(1)}
+            onExtras={(v, l) => set({ contact_emails: [form.contact_emails[0] ?? "", ...v], contact_email_labels: [form.contact_email_labels[0] ?? "", ...l] })} />
           <PhoneContactList title="Phone Number" codePlaceholder="+27" numberPlaceholder="15 000 0000" labelPlaceholder="Phone Number Label" addLabel="Add Another Phone Number"
             primary={form.phone} primaryLabel={form.phone_label} onPrimary={(v, l) => set({ phone: v, phone_label: l })}
             extras={form.additional_phones} extraLabels={form.additional_phone_labels}
@@ -203,7 +209,7 @@ function DetailsSection({ listing, open }: { listing: ListingRow; open?: EditRow
             <label style={fieldLabel} htmlFor="bl-title">Business Name</label>
             <input id="bl-title" style={inputStyle} value={form.title} onChange={(e) => set({ title: e.target.value })} />
           </div>
-          <LabelledContactList title="Email" placeholder="name@business.co.za" inputMode="email" addLabel="Add Another Email"
+          <LabelledContactList title="Business Admin Email" placeholder="name@business.co.za" inputMode="email" addLabel="Add Another Email"
             stacked labelPlaceholder="Email Address Label ie: Bookings"
             primary={form.email} primaryLabel={form.email_label} onPrimary={(v, l) => set({ email: v, email_label: l })}
             extras={form.additional_emails} extraLabels={form.additional_email_labels}

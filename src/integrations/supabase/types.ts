@@ -1637,6 +1637,8 @@ export type Database = {
           cause: string | null
           child_friendly: boolean | null
           click_and_collect: boolean | null
+          contact_email_labels: string[]
+          contact_emails: string[]
           created_at: string
           cuisine: string[] | null
           curio_or_gifts: boolean | null
@@ -1814,6 +1816,8 @@ export type Database = {
           cause?: string | null
           child_friendly?: boolean | null
           click_and_collect?: boolean | null
+          contact_email_labels?: string[]
+          contact_emails?: string[]
           created_at?: string
           cuisine?: string[] | null
           curio_or_gifts?: boolean | null
@@ -1990,6 +1994,8 @@ export type Database = {
           cause?: string | null
           child_friendly?: boolean | null
           click_and_collect?: boolean | null
+          contact_email_labels?: string[]
+          contact_emails?: string[]
           created_at?: string
           cuisine?: string[] | null
           curio_or_gifts?: boolean | null
@@ -3413,6 +3419,8 @@ export type Database = {
           cause: string | null
           child_friendly: boolean | null
           click_and_collect: boolean | null
+          contact_email_labels: string[]
+          contact_emails: string[]
           created_at: string
           cuisine: string[] | null
           curio_or_gifts: boolean | null

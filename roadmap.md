@@ -4,6 +4,7 @@
 (none)
 
 ## Done
+- Business editor: Contacts includes labelled company emails with instant saving; business admin emails stay approval-only and remain the claim-verification emails. Save/reload, multiple contacts, server rejection and listing Contact display verified on a hidden test listing, then removed.
 - Business editor: tapping Add Another with an empty entry briefly replaces the button with a red error, then restores the button; phone, WhatsApp, socials and email share the behaviour.
 - Business editor: Open Hours has an Always Open tickbox at the top right, setting all weekdays to Always Open and locking hours until unticked.
 - Business editor: the Facebook, Instagram and other social link fields now say "Facebook Link", "Instagram Link" and "Social Media Link"; a signed-in screen check confirmed all three.

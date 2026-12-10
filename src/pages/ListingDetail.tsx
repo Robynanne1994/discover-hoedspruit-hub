@@ -515,7 +515,7 @@ const ListingDetail = () => {
     return v || (primary || "").trim() || (arr.find((x) => (x || "").trim()) || "");
   };
   const actionPhone = pickAction(listing.phone, l.additional_phones, l.action_phone_index ?? 0);
-  const actionEmail = pickAction(listing.email, l.additional_emails, l.action_email_index ?? 0);
+  const actionEmail = pickAction(listing.email, l.additional_emails, l.action_email_index ?? 0) || collectContacts(null, l.contact_emails)[0] || "";
   const actionWhatsappRaw = pickAction(whatsappNum, l.additional_whatsapps, l.action_whatsapp_index ?? 0);
   const actionWhatsappClean = actionWhatsappRaw ? actionWhatsappRaw.replace(/[^0-9]/g, "") : "";
 
@@ -559,7 +559,7 @@ const ListingDetail = () => {
     return ordered.map((c) => c.title);
   })();
 
-  const hasContact = !!(listing.email || listing.phone || waClean || websiteEntries.length || facebookLink || instagramLink || ((listing as any).additional_emails?.length) || ((listing as any).additional_phones?.length) || ((listing as any).additional_whatsapps?.length) || ((listing as any).other_socials?.length));
+  const hasContact = !!(listing.email || listing.phone || waClean || websiteEntries.length || facebookLink || instagramLink || ((listing as any).additional_emails?.length) || l.contact_emails?.length || ((listing as any).additional_phones?.length) || ((listing as any).additional_whatsapps?.length) || ((listing as any).other_socials?.length));
   const hasAbout = !!descriptionText;
   const hasLocation = !!(listing.location || mapPlace);
   // "Hoedspruit & Surrounds" is an area, not an address: no map, no copyable
@@ -1503,6 +1503,12 @@ const ListingDetail = () => {
       contactRows.push({ label: waLabels[i] || (i === 0 ? "WhatsApp" : `WhatsApp ${i + 1}`), custom: !!waLabels[i], value: whatsappCta, href: `https://wa.me/${clean}`, Icon: WhatsAppIcon });
     });
     emails.forEach((e, i) => contactRows.push({ label: emailLabels[i] || (i === 0 ? "Email" : `Email ${i + 1}`), custom: !!emailLabels[i], value: e, href: `mailto:${e}`, Icon: Mail }));
+    ((l.contact_emails ?? []) as string[]).forEach((email, i) => {
+      const value = email.trim();
+      if (!value || emails.some((existing) => existing.toLowerCase() === value.toLowerCase())) return;
+      const label = (l.contact_email_labels?.[i] ?? "").trim();
+      contactRows.push({ label: label || "Email", custom: !!label, value, href: `mailto:${value}`, Icon: Mail });
+    });
     // Plain websites only: a Facebook or Instagram page belongs under Socials.
     listingWebsiteRows(listing as any).forEach((w) =>
       contactRows.push({ label: "", custom: false, value: w.label, href: w.href, Icon: Globe }),

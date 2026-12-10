@@ -24,6 +24,7 @@ const adminSave = (values: ManagedForm) => ({
   opening_hours_label: (values.opening_hours_label || "").trim() || null,
   additional_hours: (() => { const s = cleanHoursSets(values.additional_hours); return s.length ? s : null; })(),
   ...(() => { const o = serializeSpecialHoursSets(values.special_sets); return { special_hours_label: o.labels || null, special_open_hours: o.hours || null }; })(),
+  contact_emails: values.contact_emails, contact_email_labels: values.contact_email_labels,
   phone: values.phone || null, phone_label: values.phone_label.trim() || null,
   additional_phones: sanitizeContactArray(values.additional_phones),
   additional_phone_labels: values.additional_phone_labels.map((s) => (s || "").trim()),
@@ -118,6 +119,20 @@ describe("validateChanges (same rules as the server)", () => {
 });
 
 describe("approval requests", () => {
+  it("keeps company contact emails separate from the admin email", () => {
+    const original = { ...listing, email: "admin@example.com", additional_emails: ["owner@example.com"], contact_emails: ["bookings@example.com"], contact_email_labels: ["Bookings"] };
+    const f = formFromListing(original);
+    expect(changedFields(f, { ...f, contact_emails: ["sales@example.com"] })).toEqual({ contact_emails: ["sales@example.com"], contact_email_labels: ["Bookings"] });
+    expect(detailsFromListing(original).email).toBe("admin@example.com");
+    expect(detailsFromListing(original).additional_emails).toEqual(["owner@example.com"]);
+    expect(buildManagedPayload(f)).not.toHaveProperty("email");
+    expect(buildManagedPayload(f)).not.toHaveProperty("additional_emails");
+  });
+  it("requires a valid contact email and a paired label slot", () => {
+    expect(validateChanges({ contact_emails: ["bookings@example.com"], contact_email_labels: ["Bookings"] })).toEqual([]);
+    expect(validateChanges({ contact_emails: ["not-an-email"], contact_email_labels: [""] })).toHaveLength(1);
+    expect(validateChanges({ contact_emails: ["bookings@example.com"] })).toHaveLength(1);
+  });
   it("only includes changed approval fields, emails with their labels", () => {
     const d = detailsFromListing({ title: "A", email: "a@a.co", additional_emails: ["b@a.co"], additional_email_labels: ["Bookings"], location: "Town" });
     expect(detailsRequest(d, d)).toEqual({});
