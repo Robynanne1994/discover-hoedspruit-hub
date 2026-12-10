@@ -4,6 +4,7 @@
 (none)
 
 ## Done
+- Business editor: Phone and WhatsApp now have a dialling code box and a number box side by side, with the label under each. Nine tests and a signed-in save, reload and restore check passed.
 - Business editor: OPEN and CLOSE use scrollable time selectors, with Closed and Always Open choices and existing hours preserved.
 - Business editor: the About card title now sits on the same cream bar as Opening Hours, Contacts and Website & Socials, and tapping it moves the cursor into the About box.
 - Business editor: Opening Hours, Contacts and Website & Socials card titles; hours days in bold with separate Opens and Closes boxes. Four tests and a signed-in screen check passed.

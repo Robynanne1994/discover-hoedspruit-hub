@@ -10,6 +10,7 @@ import { supabase } from "@/integrations/supabase/client";
 import HoursEditor from "@/components/listing-editor/HoursEditor";
 import SpecialHoursEditor from "@/components/listing-editor/SpecialHoursEditor";
 import LabelledContactList from "@/components/listing-editor/LabelledContactList";
+import PhoneContactList from "@/components/listing-editor/PhoneContactList";
 import { cardStyle, fieldLabel, INK, inputStyle, LINE, MUTED, textareaStyle } from "@/components/listing-editor/portalStyles";
 import {
   APPROVAL_FIELD_LABELS, LONG_DESCRIPTION_MAX,
@@ -114,11 +115,11 @@ function InstantSection({ listing }: { listing: ListingRow }) {
         </div>
         <div style={cardStyle}>
           <CardBar>Contacts</CardBar>
-          <LabelledContactList title="Phone" placeholder="+27 15 000 0000" inputMode="tel" addLabel="Add Phone"
+          <PhoneContactList title="Phone" codePlaceholder="+27" numberPlaceholder="15 000 0000" addLabel="Add Phone"
             primary={form.phone} primaryLabel={form.phone_label} onPrimary={(v, l) => set({ phone: v, phone_label: l })}
             extras={form.additional_phones} extraLabels={form.additional_phone_labels}
             onExtras={(v, l) => set({ additional_phones: v, additional_phone_labels: l })} />
-          <LabelledContactList title="WhatsApp" placeholder="+27 82 000 0000" inputMode="tel" addLabel="Add WhatsApp"
+          <PhoneContactList title="WhatsApp" codePlaceholder="+27" numberPlaceholder="82 000 0000" addLabel="Add WhatsApp"
             primary={form.whatsapp} primaryLabel={form.whatsapp_label} onPrimary={(v, l) => set({ whatsapp: v, whatsapp_label: l })}
             extras={form.additional_whatsapps} extraLabels={form.additional_whatsapp_labels}
             onExtras={(v, l) => set({ additional_whatsapps: v, additional_whatsapp_labels: l })} />
