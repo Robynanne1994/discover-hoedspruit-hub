@@ -4,6 +4,7 @@
 (none)
 
 ## Done
+- Business portal posts: Add Happening heading, clearer active-tab underline and quieter inactive labels, more space around the tabs, and submission titles without type prefixes.
 - Business portal posts: Events, Specials and Occasions tabs use the Events page treatment, with matching listing-style My Events, My Specials and My Occasions headings and one card per submission.
 - Business portal posts: removed the repeated heading, matched the three Add buttons to the shared dark-brown primary buttons, and moved each submission into its own card below.
 - Business portal: the listing name and "Edit Listing Details" line are gone from the Events, Specials & Occasions page, and the "Events, Specials & Occasions" link is gone from the Manage Listing page.

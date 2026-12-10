@@ -5,7 +5,7 @@ import PrimaryButton from "@/components/ui/PrimaryButton";
 import { Button } from "@/components/ui/button";
 import { tab as tabStyle, type } from "@/lib/type";
 import { supabase } from "@/integrations/supabase/client";
-import { cardStyle, fieldLabel, INK, inputStyle, MUTED, TAN, textareaStyle } from "@/components/listing-editor/portalStyles";
+import { cardStyle, fieldLabel, INK, inputStyle, LINE, MUTED, TAN, textareaStyle } from "@/components/listing-editor/portalStyles";
 import {
   EMPTY_POST, POST_KIND_LABEL, POST_STATUS_LABEL, billingFor, billingLabel, postFields, postPayload, usageLine, validatePost,
   type PostForm, type PostKind, type Quota,
@@ -48,7 +48,9 @@ export default function PortalPostsSection({ listing }: { listing: Record<string
   };
 
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-6">
+      <section className="flex flex-col gap-3.5">
+        <h2 style={{ ...type.sectionTitle, textTransform: "none", margin: 0 }}>Add Happening</h2>
       <div style={cardStyle}>
         {quota.data && <p style={{ margin: 0, fontSize: 14, color: MUTED }}>{usageLine(quota.data)}</p>}
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
@@ -64,14 +66,15 @@ export default function PortalPostsSection({ listing }: { listing: Record<string
             onDone={() => { setEditing(null); refresh(); }} onCancel={() => setEditing(null)} />
         )}
       </div>
-      <nav aria-label="Post Types" className="scrollbar-hide flex overflow-x-auto border-b border-border pt-1">
+      </section>
+      <nav aria-label="Post Types" className="scrollbar-hide flex overflow-x-auto" style={{ borderBottom: `1px solid ${LINE}` }}>
         {(["event", "special", "occasion"] as PostKind[]).map((kind) => {
           const active = activeKind === kind;
           return (
             <Button key={kind} variant="ghost" type="button" aria-pressed={active} onClick={() => setActiveKind(kind)}
               className="h-auto flex-1 rounded-none hover:bg-transparent"
-              style={{ ...tabStyle(active), background: "none", padding: "14px 10px", fontSize: 16, fontWeight: active ? 700 : 600,
-                color: INK, borderBottom: `2px solid ${active ? INK : "transparent"}`, marginBottom: -1 }}>
+              style={{ ...tabStyle(active), background: "none", padding: "14px 10px", fontSize: 16, fontWeight: active ? 700 : 500,
+                color: active ? INK : MUTED, borderBottom: `2px solid ${active ? INK : "transparent"}`, marginBottom: 0 }}>
               {POST_KIND_LABEL[kind]}s
             </Button>
           );
@@ -82,7 +85,7 @@ export default function PortalPostsSection({ listing }: { listing: Record<string
         <div className="flex flex-col gap-3">
             {(posts.data ?? []).filter((p) => p.kind === activeKind).map((p) => (
               <div key={p.id} style={cardStyle} className="text-sm">
-                <div style={{ fontWeight: 700, color: INK }}>{POST_KIND_LABEL[p.kind]}: {p.payload.title}</div>
+                <div style={{ fontWeight: 700, color: INK }}>{p.payload.title}</div>
                 <div style={{ color: MUTED }}>
                   {[p.payload.start_date, p.payload.end_date].filter(Boolean).join(" to ") || "No dates"} · {POST_STATUS_LABEL[p.status] ?? p.status} · {p.billing === "included" ? "Included" : "Extra"}
                 </div>
