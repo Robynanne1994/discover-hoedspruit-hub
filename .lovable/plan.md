@@ -11,7 +11,7 @@ Hidden behind the business features switch, web only, blocked in the phone app (
 | Live occasion | Events page |
 | Live special | Specials page |
 
-One booking = one item, one place, one or more whole weeks (Monday to Sunday, Johannesburg dates). R250 per week, total shown before sending.
+One booking = one item, one place, one or more whole weeks (Monday to Sunday, Johannesburg dates). R250 per week, total shown before sending. The earliest bookable week is next Monday.
 
 ## Places per week
 
@@ -28,7 +28,7 @@ Business sends request -> Pending (awaiting payment, price shown)
 Admin approves -> Approved (shows automatically on booked weeks)
 Admin rejects (with note) -> Rejected
 Business can withdraw while pending
-Not approved by the Monday of its first week -> Expired (places freed)
+Not approved by the end of its first Monday (Johannesburg) -> Expired (places freed)
 ```
 
 No checkout. Every request shows "Awaiting payment" with its R250 x weeks total. Admin marks it approved or rejected.
@@ -59,9 +59,9 @@ New "Featuring" page in the admin nav:
 - Capacity of 10 paid places per placement per week held as one constant in a function; manual `is_featured` rows are not counted.
 - Functions (SECURITY DEFINER, checks `business_access_allowed()` and `business_can_manage(listing_id)`):
   - `feature_availability(placement, category_id, from_week, weeks_ahead)` returns per week booked and free counts.
-  - `submit_feature_request(listing_id, item_type, item_id, placement, category_id, start_monday, weeks)`: validates item belongs to the listing and is live, placement matches item type, category is one of the listing's categories, start is a future-or-current Monday, every week has a free paid place (row lock per placement to stop double booking), then inserts.
+  - `submit_feature_request(listing_id, item_type, item_id, placement, category_id, start_monday, weeks)`: validates item belongs to the listing and is live, placement matches item type, category is one of the listing's categories, start is next Monday or later (never the current week), every week has a free paid place (row lock per placement to stop double booking), then inserts.
   - `withdraw_feature_request(id)` while pending.
-  - Expiry: `expire_feature_requests()` marks pending rows whose `feature_start` is today or earlier (Johannesburg) as expired; run by a daily cron just after midnight, and also checked inside availability and approval so a stale pending row never holds a place.
+  - Expiry: `expire_feature_requests()` marks pending rows whose `feature_start` is before today (Johannesburg) as expired, so the request can still be approved during its first Monday; run by a daily cron just after Johannesburg midnight, and also checked inside availability and approval so a stale pending row never holds a place.
   - Live-window check: submit rejects any week whose Monday is after the item's end date (events `end_date` or `start_date`, specials `valid_until`, occasions `end_date`/`show_until`); `feature_availability` returns a per-week `after_end` flag for the picker.
   - `admin_resolve_feature_request(id, approve, note)`; rejects approval if a week became over capacity.
   - `my_feature_requests(listing_id)`.
