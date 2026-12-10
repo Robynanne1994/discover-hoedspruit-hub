@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { fieldLabel, linkButton, removeButton, smallInputStyle } from "./portalStyles";
+import { fieldLabel, removeButton, smallInputStyle } from "./portalStyles";
+import AddAnotherButton from "./AddAnotherButton";
 
 const numberHead = { fontSize: 13, fontWeight: 600, color: "#2B2420", marginTop: 4 } as const;
 
@@ -26,7 +26,6 @@ const LabelledContactList = ({
   title, placeholder, inputMode = "text", primary, primaryLabel, onPrimary, extras, extraLabels, onExtras, addLabel,
   stacked = false, labelPlaceholder = "Label",
 }: Props) => {
-  const [nudge, setNudge] = useState(false);
   const labels = extras.map((_, i) => extraLabels[i] ?? "");
   const valueBox = (value: string, onValue: (v: string) => void, name: string) => (
     <input style={smallInputStyle} value={value} placeholder={placeholder} inputMode={inputMode} aria-label={name} onChange={(e) => onValue(e.target.value)} />
@@ -66,16 +65,8 @@ const LabelledContactList = ({
               onClick={() => onExtras(extras.filter((_, j) => j !== i), labels.filter((_, j) => j !== i))}>Remove</button>
           </div>
         ))}
-        {(() => {
-          const ready = [primary, ...extras][extras.length].trim() !== "";
-          return (
-            <div>
-              <button type="button" style={{ ...linkButton, opacity: ready ? 1 : 0.45 }}
-                onClick={() => { if (ready) { onExtras([...extras, ""], [...labels, ""]); setNudge(false); } else setNudge(true); }}>{addLabel}</button>
-              {nudge && !ready && <p style={{ fontSize: 12, color: "#6B6A5E", margin: "4px 0 0" }}>Fill in the one above first, then you can add another.</p>}
-            </div>
-          );
-        })()}
+        <AddAnotherButton ready={[primary, ...extras][extras.length].trim() !== ""}
+          onAdd={() => onExtras([...extras, ""], [...labels, ""])}>{addLabel}</AddAnotherButton>
       </div>
     </div>
   );
