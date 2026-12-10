@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { useParams } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -25,9 +25,9 @@ const H2 = ({ children }: { children: string }) => (
   <h2 style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 20, fontWeight: 700, color: INK, margin: "24px 0 8px" }}>{children}</h2>
 );
 /** A card's title: a cream band across the top of the card. */
-const CardBar = ({ children, htmlFor }: { children: string; htmlFor?: string }) => {
+const CardBar = ({ children, htmlFor, action }: { children: string; htmlFor?: string; action?: ReactNode }) => {
   const style = { ...fieldLabel, fontSize: 17, fontWeight: 700, color: INK, letterSpacing: "-0.01em", margin: "-16px -16px 0", padding: "13px 16px", background: "#F5F0E8", borderBottom: `1px solid ${LINE}`, borderRadius: "15px 15px 0 0" };
-  return htmlFor ? <label htmlFor={htmlFor} style={style}>{children}</label> : <div style={style}>{children}</div>;
+  return htmlFor ? <label htmlFor={htmlFor} style={style}>{children}</label> : <div style={{ ...style, display: "flex", alignItems: "center", justifyContent: "space-between" }} className="gap-3"><span>{children}</span>{action}</div>;
 };
 const showValue = (v: unknown) =>
   Array.isArray(v) ? (v.length ? v.join(", ") : "None") : v == null || v === "" ? "None" : String(v);
@@ -105,8 +105,8 @@ function InstantSection({ listing }: { listing: ListingRow }) {
           </div>
         </div>
         <div style={cardStyle}>
-          <CardBar>Open Hours</CardBar>
           <HoursEditor label={form.opening_hours_label} hours={form.opening_hours} extraSets={form.additional_hours}
+            renderHeader={(control) => <CardBar action={control}>Open Hours</CardBar>}
             onChange={(n) => set({ opening_hours_label: n.label, opening_hours: n.hours, additional_hours: n.extraSets })} />
         </div>
         <div style={cardStyle}>

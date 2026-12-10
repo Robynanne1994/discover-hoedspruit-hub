@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
+import { Checkbox } from "@/components/ui/checkbox";
 import { PORTAL_DAYS, type HoursSetForm } from "@/lib/managedListing";
 import { joinDayHours, splitDayHours } from "@/lib/dayHours";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -66,7 +67,7 @@ const toRows = (hours: Record<string, string>) =>
  * One week of selectable times. Keep incomplete pairs locally and preserve
  * existing stored values until the manager selects a replacement.
  */
-const Week = ({ hours, onChange, prefix }: { hours: Record<string, string>; onChange: (h: Record<string, string>) => void; prefix: string }) => {
+const Week = ({ hours, onChange, prefix, disabled = false }: { hours: Record<string, string>; onChange: (h: Record<string, string>) => void; prefix: string; disabled?: boolean }) => {
   const [rows, setRows] = useState<Record<string, Row>>(() => toRows(hours));
   const stale = PORTAL_DAYS.filter((d) => (hours[d] ?? "") !== rows[d].raw);
   if (stale.length) {
@@ -88,13 +89,13 @@ const Week = ({ hours, onChange, prefix }: { hours: Record<string, string>; onCh
           <div style={{ display: "grid", gridTemplateColumns: DAY_COLS, gap: 8 }}>
             <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
               <span style={colHead}>OPEN</span>
-              <HoursTimeSelect value={rows[d].open} opening label={`${prefix} ${dayName(d)} Opens`}
+              <HoursTimeSelect value={rows[d].open} opening disabled={disabled} label={`${prefix} ${dayName(d)} Opens`}
                 onChange={(open) => commit(d, ALL_DAY.includes(open) ? { open, close: "" } : { open })} />
             </div>
             <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
               <span style={colHead}>CLOSE</span>
               <HoursTimeSelect value={rows[d].close} label={`${prefix} ${dayName(d)} Closes`}
-                disabled={ALL_DAY.includes(rows[d].open)} onChange={(close) => commit(d, { close })} />
+                disabled={disabled || ALL_DAY.includes(rows[d].open)} onChange={(close) => commit(d, { close })} />
             </div>
           </div>
         </div>
@@ -107,13 +108,34 @@ type Props = {
   label: string;
   hours: Record<string, string>;
   extraSets: HoursSetForm[];
+  renderHeader?: (control: ReactNode) => ReactNode;
   onChange: (next: { label: string; hours: Record<string, string>; extraSets: HoursSetForm[] }) => void;
 };
 
 /** Main opening hours plus extra named schedules (for example Kitchen, Bar). */
-const HoursEditor = ({ label, hours, extraSets, onChange }: Props) => (
+const HoursEditor = ({ label, hours, extraSets, onChange, renderHeader }: Props) => {
+  const alwaysOpen = PORTAL_DAYS.every((day) => hours[day] === "Always Open");
+  const [previous, setPrevious] = useState<{ hours: Record<string, string>; extraSets: HoursSetForm[] } | null>(null);
+  const alwaysWeek = () => Object.fromEntries(PORTAL_DAYS.map((day) => [day, "Always Open"]));
+  const toggleAlwaysOpen = (checked: boolean) => {
+    if (checked) {
+      setPrevious({ hours, extraSets });
+      onChange({ label, hours: alwaysWeek(), extraSets: extraSets.map((set) => ({ ...set, hours: alwaysWeek() })) });
+    } else {
+      onChange({ label, hours: previous?.hours ?? emptyWeek(), extraSets: previous?.extraSets ?? extraSets.map((set) => ({ ...set, hours: emptyWeek() })) });
+    }
+  };
+  const control = (
+    <label className="flex shrink-0 items-center gap-2 text-sm font-semibold text-foreground">
+      <Checkbox checked={alwaysOpen} onCheckedChange={(checked) => toggleAlwaysOpen(checked === true)} />
+      Always Open
+    </label>
+  );
+  return <>
+  {renderHeader ? renderHeader(control) : <div className="flex justify-end">{control}</div>}
+  <fieldset disabled={alwaysOpen} className="m-0 min-w-0 border-0 p-0 disabled:opacity-50">
   <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-    <Week hours={hours} prefix="Hours" onChange={(h) => onChange({ label, hours: h, extraSets })} />
+    <Week hours={hours} disabled={alwaysOpen} prefix="Hours" onChange={(h) => onChange({ label, hours: h, extraSets })} />
     {extraSets.map((set, i) => (
       <div key={i} style={{ display: "flex", flexDirection: "column", gap: 8, borderTop: "1px solid rgba(26,26,26,0.10)", paddingTop: 12 }}>
         <div style={{ display: "flex", justifyContent: "space-between" }}>
@@ -122,12 +144,14 @@ const HoursEditor = ({ label, hours, extraSets, onChange }: Props) => (
         </div>
         <input style={smallInputStyle} value={set.label} placeholder="For example Kitchen" aria-label={`Extra hours ${i + 1} title`}
           onChange={(e) => onChange({ label, hours, extraSets: extraSets.map((s, j) => (j === i ? { ...s, label: e.target.value } : s)) })} />
-        <Week hours={set.hours} prefix={`Extra hours ${i + 1}`}
+        <Week hours={alwaysOpen ? alwaysWeek() : set.hours} disabled={alwaysOpen} prefix={`Extra hours ${i + 1}`}
           onChange={(h) => onChange({ label, hours, extraSets: extraSets.map((s, j) => (j === i ? { ...s, hours: h } : s)) })} />
       </div>
     ))}
     <button type="button" style={linkButton} onClick={() => onChange({ label, hours, extraSets: [...extraSets, { label: "", hours: emptyWeek() }] })}>Add Another Set of Hours</button>
   </div>
-);
+  </fieldset>
+  </>;
+};
 
 export default HoursEditor;
