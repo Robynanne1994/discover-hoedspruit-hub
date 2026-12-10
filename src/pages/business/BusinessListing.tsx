@@ -115,7 +115,7 @@ function InstantSection({ listing }: { listing: ListingRow }) {
         </div>
         <div style={cardStyle}>
           <CardBar>Contacts</CardBar>
-          <PhoneContactList title="Phone Number" codePlaceholder="+27" numberPlaceholder="15 000 0000" labelPlaceholder="Phone Number Label" addLabel="Add Phone"
+          <PhoneContactList title="Phone Number" codePlaceholder="+27" numberPlaceholder="15 000 0000" labelPlaceholder="Phone Number Label" addLabel="Add Another Phone Number"
             primary={form.phone} primaryLabel={form.phone_label} onPrimary={(v, l) => set({ phone: v, phone_label: l })}
             extras={form.additional_phones} extraLabels={form.additional_phone_labels}
             onExtras={(v, l) => set({ additional_phones: v, additional_phone_labels: l })} />
