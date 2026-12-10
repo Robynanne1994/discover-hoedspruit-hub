@@ -49,7 +49,7 @@ const LabelledContactList = ({
   );
   return (
     <div>
-      <span style={fieldLabel}>{title}</span>
+      <span style={fieldLabel}>{title === "Other Socials" ? "Other Social Media Links" : title}</span>
       <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
         {extras.length > 0 && <span style={numberHead}>{title} 1</span>}
         {row(primary, primaryLabel, (v) => onPrimary(v, primaryLabel), (l) => onPrimary(primary, l), title)}
