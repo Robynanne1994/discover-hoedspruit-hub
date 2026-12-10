@@ -139,6 +139,7 @@ function InstantSection({ listing }: { listing: ListingRow }) {
             <input id="bl-instagram" style={inputStyle} inputMode="url" placeholder="https://instagram.com/..." value={form.instagram} onChange={(e) => set({ instagram: e.target.value })} />
           </div>
           <LabelledContactList title="Other Socials" placeholder="https://" inputMode="url" addLabel="Add Social Link"
+            stacked labelPlaceholder="Name of Social Platform ie: TikTok"
             primary={form.other_socials[0] ?? ""} primaryLabel={form.other_socials_labels[0] ?? ""}
             onPrimary={(v, l) => set({ other_socials: [v, ...form.other_socials.slice(1)], other_socials_labels: [l, ...form.other_socials_labels.slice(1)] })}
             extras={form.other_socials.slice(1)} extraLabels={form.other_socials_labels.slice(1)}
