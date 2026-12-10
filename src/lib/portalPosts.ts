@@ -41,4 +41,4 @@ export type Quota = { event_used: number; special_used: number; event_billing: s
 export const billingFor = (kind: PostKind, q: Quota) =>
   kind === "event" ? q.event_billing : kind === "special" ? q.special_billing : q.occasion_billing;
 export const billingLabel = (b: string | null | undefined) => (b === "included" ? "Included in your plan" : "Extra post: R50");
-export const usageLine = (q: Quota) => `Used this month: ${q.event_used} of 1 events, ${q.special_used} of 1 specials`;
+export const usageLine = (q: Quota) => `Used this Month: ${q.event_used} of 1 Events, ${q.special_used} of 1 Specials`;
