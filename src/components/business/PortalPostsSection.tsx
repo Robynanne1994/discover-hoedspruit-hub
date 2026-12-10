@@ -45,16 +45,14 @@ export default function PortalPostsSection({ listing }: { listing: Record<string
   };
 
   return (
-    <>
-      <h2 style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 20, fontWeight: 700, color: INK, margin: "24px 0 8px" }}>Events, Specials &amp; Occasions</h2>
+    <div className="flex flex-col gap-3">
       <div style={cardStyle}>
         {quota.data && <p style={{ margin: 0, fontSize: 14, color: MUTED }}>{usageLine(quota.data)}</p>}
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
           {(["event", "special", "occasion"] as PostKind[]).map((k) => (
-            <button key={k} type="button" onClick={() => setEditing({ kind: k })}
-              style={{ height: 40, padding: "0 16px", borderRadius: 999, border: `1.5px solid ${TAN}`, background: "transparent", color: TAN, fontWeight: 600, fontSize: 14 }}>
+            <PrimaryButton key={k} type="button" onClick={() => setEditing({ kind: k })}>
               Add {POST_KIND_LABEL[k]}
-            </button>
+            </PrimaryButton>
           ))}
         </div>
         {editing && quota.data && (
@@ -62,10 +60,9 @@ export default function PortalPostsSection({ listing }: { listing: Record<string
             billing={editing.post?.billing ?? billingFor(editing.kind, quota.data)}
             onDone={() => { setEditing(null); refresh(); }} onCancel={() => setEditing(null)} />
         )}
-        {(posts.data ?? []).length > 0 && (
-          <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-            {posts.data!.map((p) => (
-              <div key={p.id} style={{ borderTop: "1px solid rgba(26,26,26,0.10)", paddingTop: 8, fontSize: 14 }}>
+      </div>
+            {(posts.data ?? []).map((p) => (
+              <div key={p.id} style={cardStyle} className="text-sm">
                 <div style={{ fontWeight: 700, color: INK }}>{POST_KIND_LABEL[p.kind]}: {p.payload.title}</div>
                 <div style={{ color: MUTED }}>
                   {[p.payload.start_date, p.payload.end_date].filter(Boolean).join(" to ") || "No dates"} · {POST_STATUS_LABEL[p.status] ?? p.status} · {p.billing === "included" ? "Included" : "Extra"}
@@ -80,10 +77,7 @@ export default function PortalPostsSection({ listing }: { listing: Record<string
                 {p.status === "changes_requested" && <button type="button" onClick={() => setEditing({ kind: p.kind, post: p })} style={{ color: TAN, fontWeight: 600, background: "none", border: 0, padding: 0, marginTop: 6 }}>Edit and Resubmit</button>}
               </div>
             ))}
-          </div>
-        )}
-      </div>
-    </>
+    </div>
   );
 }
 

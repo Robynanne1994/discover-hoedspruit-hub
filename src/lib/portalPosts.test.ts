@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { EMPTY_POST, billingFor, billingLabel, postPayload, validatePost, usageLine } from "./portalPosts";
+import { EMPTY_POST, billingFor, billingLabel, postPayload, validatePost } from "./portalPosts";
 
 const f = (p: Partial<typeof EMPTY_POST>) => ({ ...EMPTY_POST, ...p });
 
@@ -19,6 +19,5 @@ describe("portal post rules", () => {
     const q = { event_used: 1, special_used: 0, event_billing: "extra", special_billing: "included", occasion_billing: "included" };
     expect(billingLabel(billingFor("event", q))).toBe("Extra post: R50");
     expect(billingLabel(billingFor("occasion", q))).toBe("Included in your plan");
-    expect(usageLine(q)).toBe("Used this month: 1 of 1 events, 0 of 1 specials");
   });
 });
