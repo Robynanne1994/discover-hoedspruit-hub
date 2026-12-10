@@ -119,7 +119,7 @@ function InstantSection({ listing }: { listing: ListingRow }) {
             primary={form.phone} primaryLabel={form.phone_label} onPrimary={(v, l) => set({ phone: v, phone_label: l })}
             extras={form.additional_phones} extraLabels={form.additional_phone_labels}
             onExtras={(v, l) => set({ additional_phones: v, additional_phone_labels: l })} />
-          <PhoneContactList title="WhatsApp Number" codePlaceholder="+27" numberPlaceholder="82 000 0000" labelPlaceholder="WhatsApp Number Label" addLabel="Add WhatsApp"
+          <PhoneContactList title="WhatsApp Number" codePlaceholder="+27" numberPlaceholder="82 000 0000" labelPlaceholder="WhatsApp Number Label" addLabel="Add Another WhatsApp Number"
             primary={form.whatsapp} primaryLabel={form.whatsapp_label} onPrimary={(v, l) => set({ whatsapp: v, whatsapp_label: l })}
             extras={form.additional_whatsapps} extraLabels={form.additional_whatsapp_labels}
             onExtras={(v, l) => set({ additional_whatsapps: v, additional_whatsapp_labels: l })} />
