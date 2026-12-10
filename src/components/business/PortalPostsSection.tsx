@@ -50,7 +50,7 @@ export default function PortalPostsSection({ listing }: { listing: Record<string
   return (
     <div className="flex flex-col gap-6">
       <section className="flex flex-col gap-3.5">
-        <h2 style={{ ...type.sectionTitle, textTransform: "none", margin: 0 }}>Add Happening</h2>
+        <h2 style={{ ...type.sectionTitle, textTransform: "none", margin: 0 }}>Add Posts</h2>
       <div style={cardStyle}>
         {quota.data && <p style={{ margin: 0, fontSize: 14, color: MUTED }}>{usageLine(quota.data)}</p>}
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
