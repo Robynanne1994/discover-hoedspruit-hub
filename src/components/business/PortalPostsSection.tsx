@@ -2,6 +2,8 @@ import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import PrimaryButton from "@/components/ui/PrimaryButton";
+import { Button } from "@/components/ui/button";
+import { tab as tabStyle, type } from "@/lib/type";
 import { supabase } from "@/integrations/supabase/client";
 import { cardStyle, fieldLabel, INK, inputStyle, MUTED, TAN, textareaStyle } from "@/components/listing-editor/portalStyles";
 import {
@@ -19,6 +21,7 @@ const MAX_POSTER = 10 * 1024 * 1024;
 export default function PortalPostsSection({ listing }: { listing: Record<string, unknown> & { id: string } }) {
   const qc = useQueryClient();
   const [editing, setEditing] = useState<{ kind: PostKind; post?: Post } | null>(null);
+  const [activeKind, setActiveKind] = useState<PostKind>("event");
   const quota = useQuery({
     queryKey: ["portal-quota", listing.id],
     queryFn: async () => {
@@ -61,7 +64,23 @@ export default function PortalPostsSection({ listing }: { listing: Record<string
             onDone={() => { setEditing(null); refresh(); }} onCancel={() => setEditing(null)} />
         )}
       </div>
-            {(posts.data ?? []).map((p) => (
+      <nav aria-label="Post Types" className="scrollbar-hide flex overflow-x-auto border-b border-border pt-1">
+        {(["event", "special", "occasion"] as PostKind[]).map((kind) => {
+          const active = activeKind === kind;
+          return (
+            <Button key={kind} variant="ghost" type="button" aria-pressed={active} onClick={() => setActiveKind(kind)}
+              className="h-auto flex-1 rounded-none hover:bg-transparent"
+              style={{ ...tabStyle(active), background: "none", padding: "14px 10px", fontSize: 16, fontWeight: active ? 700 : 600,
+                color: INK, borderBottom: `2px solid ${active ? INK : "transparent"}`, marginBottom: -1 }}>
+              {POST_KIND_LABEL[kind]}s
+            </Button>
+          );
+        })}
+      </nav>
+      <section className="flex flex-col gap-3.5">
+        <h2 style={{ ...type.sectionTitle, textTransform: "none", margin: 0 }}>My {POST_KIND_LABEL[activeKind]}s</h2>
+        <div className="flex flex-col gap-3">
+            {(posts.data ?? []).filter((p) => p.kind === activeKind).map((p) => (
               <div key={p.id} style={cardStyle} className="text-sm">
                 <div style={{ fontWeight: 700, color: INK }}>{POST_KIND_LABEL[p.kind]}: {p.payload.title}</div>
                 <div style={{ color: MUTED }}>
@@ -77,6 +96,8 @@ export default function PortalPostsSection({ listing }: { listing: Record<string
                 {p.status === "changes_requested" && <button type="button" onClick={() => setEditing({ kind: p.kind, post: p })} style={{ color: TAN, fontWeight: 600, background: "none", border: 0, padding: 0, marginTop: 6 }}>Edit and Resubmit</button>}
               </div>
             ))}
+        </div>
+      </section>
     </div>
   );
 }

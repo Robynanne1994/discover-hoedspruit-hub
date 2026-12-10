@@ -4,6 +4,7 @@
 (none)
 
 ## Done
+- Business portal posts: Events, Specials and Occasions tabs use the Events page treatment, with matching listing-style My Events, My Specials and My Occasions headings and one card per submission.
 - Business portal posts: removed the repeated heading, matched the three Add buttons to the shared dark-brown primary buttons, and moved each submission into its own card below.
 - Business portal: the listing name and "Edit Listing Details" line are gone from the Events, Specials & Occasions page, and the "Events, Specials & Occasions" link is gone from the Manage Listing page.
 - Business editor: Contacts includes labelled company emails with instant saving; business admin emails stay approval-only and remain the claim-verification emails. Save/reload, multiple contacts, server rejection and listing Contact display verified on a hidden test listing, then removed.
