@@ -1,3 +1,4 @@
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { useState } from "react";
 import { Calendar, CalendarDays, Check, Clock, Pencil, Plus, Tag, Undo2, Wine, X } from "lucide-react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -8,7 +9,7 @@ import { tab as tabStyle, type } from "@/lib/type";
 import { supabase } from "@/integrations/supabase/client";
 import { cardStyle, fieldLabel, INK, inputStyle, LINE, MUTED, TAN, textareaStyle } from "@/components/listing-editor/portalStyles";
 import {
-  EMPTY_POST, POST_KIND_LABEL, POST_STATUS_LABEL, STATUS_STYLE, postBillingTag, postDateLabel, billingFor, formBillingLine, postFields, postPayload, quotaDetail, quotaHeadline, isQuota, validatePost,
+  EMPTY_POST, POST_KIND_LABEL, POST_STATUS_LABEL, STATUS_STYLE, postBillingTag, postBillingMonth, postDateLabel, billingFor, formBillingLine, postFields, postPayload, quotaDetail, quotaHeadline, isQuota, validatePost,
   type PostForm, type PostKind, type Quota,
 } from "@/lib/portalPosts";
 
@@ -187,7 +188,8 @@ const HAIR = "1px solid rgba(26,26,26,0.08)";
 function PostCard({ p, onWithdraw, onEdit }: { p: Post; onWithdraw: () => void; onEdit: () => void }) {
   const st = STATUS_STYLE[p.status] ?? STATUS_STYLE.pending;
   const Icon = STATUS_ICON[st.icon];
-  const tag = postBillingTag(p.status, p.billing, p.billing_month);
+  const tag = postBillingTag(p.status, p.billing, p.billing_month, p.created_at);
+  const [confirm, setConfirm] = useState(false);
   const note = p.admin_note && (p.status === "changes_requested" ? { bg: "#FAECE7", fg: "#712B13" } : p.status === "rejected" ? { bg: "#FCEBEB", fg: "#791F1F" } : null);
   const pill = { fontSize: 13, padding: "6px 14px", borderRadius: 999, fontWeight: 600, whiteSpace: "nowrap" as const };
   return (
@@ -208,11 +210,24 @@ function PostCard({ p, onWithdraw, onEdit }: { p: Post; onWithdraw: () => void; 
         </div>
       </div>
       {note && <div style={{ background: note.bg, color: note.fg, borderRadius: 12, padding: "10px 12px", fontSize: 13 }}>{p.admin_note}</div>}
+      {p.status === "changes_requested" && <p style={{ margin: 0, fontSize: 12, color: MUTED }}>Resubmitting won't change the price.</p>}
       <div style={{ borderTop: HAIR, paddingTop: 10, display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
-        <span style={{ fontSize: 12, padding: "3px 10px", borderRadius: 999, background: tag.bg, color: tag.fg, whiteSpace: "nowrap" }}>{tag.text}</span>
-        {p.status === "pending" && <button type="button" onClick={onWithdraw} style={{ ...pill, background: "#FFFFFF", border: "1px solid rgba(26,26,26,0.18)", color: INK }}>Withdraw</button>}
+        <span style={{ fontSize: 12, padding: "3px 10px", borderRadius: 999, background: tag.bg, color: tag.fg, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", minWidth: 0 }}>{tag.text}</span>
+        {p.status === "pending" && <button type="button" onClick={() => setConfirm(true)} style={{ ...pill, background: "#FFFFFF", border: "1px solid rgba(26,26,26,0.18)", color: INK }}>Withdraw</button>}
         {p.status === "changes_requested" && <button type="button" onClick={onEdit} style={{ ...pill, background: INK, border: 0, color: "#FFFFFF" }}>Edit and resubmit</button>}
       </div>
+      <AlertDialog open={confirm} onOpenChange={setConfirm}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Withdraw this post?</AlertDialogTitle>
+            <AlertDialogDescription>{p.billing === "included" ? `Your ${postBillingMonth(p.billing_month, p.created_at)} included post will be free to use again.` : "You won't be charged the R50."}</AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Keep it</AlertDialogCancel>
+            <AlertDialogAction onClick={onWithdraw}>Withdraw</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

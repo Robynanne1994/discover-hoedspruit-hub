@@ -46,7 +46,8 @@ describe("post card helpers", () => {
   it("does not charge rejected or withdrawn posts", () => {
     expect(postBillingTag("rejected", "extra").text).toBe("Not charged");
     expect(postBillingTag("withdrawn", "included", "2026-12-01").text).toBe("Not charged");
-    expect(postBillingTag("pending", "included", "2026-12-01").text).toBe("Included · Dec");
-    expect(postBillingTag("approved", "extra", "2026-12-01").text).toBe("Extra · R50 · Dec");
+    expect(postBillingTag("pending", "included", "2026-12-01").text).toBe("December's included post");
+    expect(postBillingTag("pending", "included", null, "2026-11-15T10:00:00Z").text).toBe("November's included post");
+    expect(postBillingTag("approved", "extra", "2026-12-01").text).toBe("Extra post · R50");
   });
 });

@@ -96,9 +96,16 @@ export function postDateLabel(start?: string, end?: string, today: Date = new Da
 }
 
 /** Billing tag; rejected and withdrawn posts do not count towards the month. */
-export function postBillingTag(status: string, billing: string | null, billingMonth?: string | null): { text: string; bg: string; fg: string } {
+/** Full month name of the post's billing month, falling back to the month it was sent. */
+export function postBillingMonth(billingMonth?: string | null, createdAt?: string | null): string {
+  const d = ymd(billingMonth);
+  if (d) return MONTHS_LONG[d.m];
+  const c = createdAt ? new Date(createdAt) : null;
+  if (c && !isNaN(c.getTime())) return MONTHS_LONG[Number(new Intl.DateTimeFormat("en-ZA", { timeZone: "Africa/Johannesburg", month: "numeric" }).format(c)) - 1];
+  return MONTHS_LONG[Number(new Intl.DateTimeFormat("en-ZA", { timeZone: "Africa/Johannesburg", month: "numeric" }).format(new Date())) - 1];
+}
+export function postBillingTag(status: string, billing: string | null, billingMonth?: string | null, createdAt?: string | null): { text: string; bg: string; fg: string } {
   if (status === "rejected" || status === "withdrawn") return { text: "Not charged", bg: "#F1EFE8", fg: "#5F5E5A" };
-  const d = ymd(billingMonth); const mon = d ? ` · ${MO_SHORT[d.m]}` : "";
-  if (billing === "included") return { text: `Included${mon}`, bg: "#EAF3DE", fg: "#27500A" };
-  return { text: `Extra · R50${mon}`, bg: "#F5F0E8", fg: "#715A3D" };
+  if (billing === "included") return { text: `${postBillingMonth(billingMonth, createdAt)}'s included post`, bg: "#EAF3DE", fg: "#27500A" };
+  return { text: "Extra post · R50", bg: "#F5F0E8", fg: "#715A3D" };
 }
