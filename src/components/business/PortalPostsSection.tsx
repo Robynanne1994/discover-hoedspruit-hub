@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Calendar, Check, Clock, Pencil, Undo2, X } from "lucide-react";
+import { Calendar, CalendarDays, Check, Clock, Pencil, Plus, Tag, Undo2, Wine, X } from "lucide-react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import PrimaryButton from "@/components/ui/PrimaryButton";
@@ -8,15 +8,21 @@ import { tab as tabStyle, type } from "@/lib/type";
 import { supabase } from "@/integrations/supabase/client";
 import { cardStyle, fieldLabel, INK, inputStyle, LINE, MUTED, TAN, textareaStyle } from "@/components/listing-editor/portalStyles";
 import {
-  EMPTY_POST, POST_KIND_LABEL, POST_STATUS_LABEL, STATUS_STYLE, postBillingTag, postDateLabel, billingFor, billingLabel, postFields, postPayload, usageLine, validatePost,
+  EMPTY_POST, POST_KIND_LABEL, POST_STATUS_LABEL, STATUS_STYLE, postBillingTag, postDateLabel, billingFor, formBillingLine, postFields, postPayload, quotaDetail, quotaHeadline, validatePost,
   type PostForm, type PostKind, type Quota,
 } from "@/lib/portalPosts";
 
-type Post = { kind: PostKind; id: string; status: string; billing: string | null; payload: Record<string, string>; admin_note: string | null; poster_path: string | null; created_at: string };
+type Post = { kind: PostKind; id: string; status: string; billing: string | null; billing_month: string | null; payload: Record<string, string>; admin_note: string | null; poster_path: string | null; created_at: string };
 const LABELS: Record<keyof PostForm, string> = {
   title: "Title", description: "Description", start_date: "Start Date", end_date: "End Date", start_time: "Start Time", end_time: "End Time",
   price: "Price", booking_link: "Booking Link", contact_phone: "Contact Phone", contact_email: "Contact Email", location: "Location",
 };
+const KIND_ROW: Record<PostKind, { icon: typeof Tag; hint: string }> = {
+  event: { icon: CalendarDays, hint: "Markets, live music, quizzes" },
+  special: { icon: Tag, hint: "Deals and discounts" },
+  occasion: { icon: Wine, hint: "Set lunches, menus, bookings" },
+};
+const currentMonth = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Johannesburg", year: "numeric", month: "2-digit" }).format(new Date()) + "-01";
 const MAX_POSTER = 10 * 1024 * 1024;
 
 export default function PortalPostsSection({ listing }: { listing: Record<string, unknown> & { id: string } }) {
@@ -53,17 +59,37 @@ export default function PortalPostsSection({ listing }: { listing: Record<string
       <section className="flex flex-col gap-3.5">
         <h2 style={{ ...type.sectionTitle, textTransform: "none", margin: 0 }}>Add Posts</h2>
       <div style={cardStyle}>
-        {quota.data && <p style={{ margin: 0, fontSize: 14, color: MUTED }}>{usageLine(quota.data)}</p>}
-        <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-          {(["event", "special", "occasion"] as PostKind[]).map((k) => (
-            <PrimaryButton key={k} type="button" style={{ height: 36, padding: "6px 20px" }} onClick={() => setEditing({ kind: k })}>
-              Add {POST_KIND_LABEL[k]}
-            </PrimaryButton>
-          ))}
+        {quota.data && (
+          <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+            <p style={{ margin: 0, fontSize: 15, fontWeight: 700, color: INK }}>{quotaHeadline(quota.data)}</p>
+            <p style={{ margin: 0, fontSize: 14, color: INK }}>{quotaDetail(quota.data)}</p>
+            <p style={{ margin: 0, fontSize: 12, color: MUTED }}>Posts count in the month you send them, not the month they happen.</p>
+          </div>
+        )}
+        <div>
+          {(["event", "special", "occasion"] as PostKind[]).map((k) => {
+            const KindIcon = KIND_ROW[k].icon;
+            return (
+              <div key={k} style={{ display: "flex", alignItems: "center", gap: 12, borderTop: `1px solid ${LINE}`, padding: "12px 0" }}>
+                <span style={{ width: 36, height: 36, borderRadius: 10, background: "#F5F0E8", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+                  <KindIcon size={18} color={TAN} strokeWidth={1.75} />
+                </span>
+                <div style={{ minWidth: 0, flex: 1 }}>
+                  <div style={{ fontSize: 15, fontWeight: 700, color: INK }}>{POST_KIND_LABEL[k]}s</div>
+                  <div style={{ fontSize: 13, color: MUTED }}>{KIND_ROW[k].hint}</div>
+                </div>
+                <button type="button" aria-label={`Add ${POST_KIND_LABEL[k]}`} onClick={() => setEditing({ kind: k })}
+                  style={{ flexShrink: 0, fontSize: 13, fontWeight: 600, padding: "8px 14px", borderRadius: 999, background: "#423324", color: "#FFFFFF", border: 0, display: "inline-flex", alignItems: "center", gap: 4 }}>
+                  <Plus size={14} strokeWidth={2} />Add
+                </button>
+              </div>
+            );
+          })}
         </div>
         {editing && quota.data && (
           <PostForm key={editing.post?.id ?? editing.kind} kind={editing.kind} post={editing.post} listing={listing}
-            billing={editing.post?.billing ?? billingFor(editing.kind, quota.data)}
+            billing={editing.post ? editing.post.billing : billingFor(quota.data)}
+            billingMonth={editing.post ? editing.post.billing_month : currentMonth()}
             onDone={() => { setEditing(null); refresh(); }} onCancel={() => setEditing(null)} />
         )}
       </div>
@@ -93,8 +119,8 @@ export default function PortalPostsSection({ listing }: { listing: Record<string
   );
 }
 
-function PostForm({ kind, post, listing, billing, onDone, onCancel }: {
-  kind: PostKind; post?: Post; listing: Record<string, unknown>; billing: string | null; onDone: () => void; onCancel: () => void;
+function PostForm({ kind, post, listing, billing, billingMonth, onDone, onCancel }: {
+  kind: PostKind; post?: Post; listing: Record<string, unknown>; billing: string | null; billingMonth: string | null; onDone: () => void; onCancel: () => void;
 }) {
   const s = (k: string) => (typeof listing[k] === "string" ? (listing[k] as string) : "");
   const [form, setForm] = useState<PostForm>(() => post
@@ -147,7 +173,7 @@ function PostForm({ kind, post, listing, billing, onDone, onCancel }: {
         <label style={fieldLabel} htmlFor="pp-poster">{post?.poster_path ? "Replace Poster (optional)" : "Poster (optional, JPG or PNG, 10 MB)"}</label>
         <input id="pp-poster" type="file" accept="image/jpeg,image/png" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
       </div>
-      <div style={{ fontWeight: 600, color: INK, fontSize: 14 }}>{billingLabel(billing)}</div>
+      <div style={{ fontWeight: 600, color: INK, fontSize: 14 }}>{formBillingLine(billing, billingMonth)}</div>
       {errors.map((e) => <div key={e} style={{ color: "#B42318", fontSize: 14 }}>{e}</div>)}
       <PrimaryButton type="button" fullWidth disabled={busy} onClick={submit}>{post ? "Resubmit" : "Send for Approval"}</PrimaryButton>
       <button type="button" onClick={onCancel} style={{ color: TAN, fontWeight: 600, background: "none", border: 0 }}>Cancel</button>
@@ -160,7 +186,7 @@ const HAIR = "1px solid rgba(26,26,26,0.08)";
 function PostCard({ p, onWithdraw, onEdit }: { p: Post; onWithdraw: () => void; onEdit: () => void }) {
   const st = STATUS_STYLE[p.status] ?? STATUS_STYLE.pending;
   const Icon = STATUS_ICON[st.icon];
-  const tag = postBillingTag(p.status, p.billing);
+  const tag = postBillingTag(p.status, p.billing, p.billing_month);
   const note = p.admin_note && (p.status === "changes_requested" ? { bg: "#FAECE7", fg: "#712B13" } : p.status === "rejected" ? { bg: "#FCEBEB", fg: "#791F1F" } : null);
   const pill = { fontSize: 13, padding: "6px 14px", borderRadius: 999, fontWeight: 600, whiteSpace: "nowrap" as const };
   return (

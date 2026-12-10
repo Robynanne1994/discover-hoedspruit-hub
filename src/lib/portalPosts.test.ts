@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { EMPTY_POST, billingFor, billingLabel, postPayload, validatePost } from "./portalPosts";
+import { EMPTY_POST, billingFor, formBillingLine, quotaDetail, quotaHeadline, postPayload, validatePost } from "./portalPosts";
 
 const f = (p: Partial<typeof EMPTY_POST>) => ({ ...EMPTY_POST, ...p });
 
@@ -15,10 +15,17 @@ describe("portal post rules", () => {
   it("caps the title at 120 characters", () => expect(validatePost("event", f({ title: "x".repeat(121) })).length).toBe(1));
   it("specials never send times or location", () =>
     expect(postPayload("special", f({ title: "A", start_time: "18:00", location: "Here" }))).toEqual({ title: "A" }));
-  it("shows included or the R50 extra", () => {
-    const q = { event_used: 1, special_used: 0, event_billing: "extra", special_billing: "included", occasion_billing: "included" };
-    expect(billingLabel(billingFor("event", q))).toBe("Extra post: R50");
-    expect(billingLabel(billingFor("occasion", q))).toBe("Included in your plan");
+  it("one shared included post a month, then extras", () => {
+    const free = { included_used: 0, included_limit: 1, next_billing: "included", resets_on: "2027-01-01", used_on_title: null, used_on_kind: null };
+    const used = { ...free, included_used: 1, next_billing: "extra", used_on_title: "Kareoke", used_on_kind: "event" };
+    expect(billingFor(free)).toBe("included");
+    expect(billingFor(used)).toBe("extra");
+    expect(quotaHeadline(free)).toBe("1 included post left this month");
+    expect(quotaDetail(free)).toBe("Use it on an event, special or occasion. Resets 1 Jan.");
+    expect(quotaHeadline(used)).toBe("Included post used");
+    expect(quotaDetail(used)).toBe("Used on Kareoke (event). Extra posts are R50 each until 1 Jan.");
+    expect(formBillingLine("included", "2026-12-01")).toBe("This uses your included post for December.");
+    expect(formBillingLine("extra", "2026-12-01")).toBe("This is an extra post: R50.");
   });
 });
 
@@ -33,7 +40,8 @@ describe("post card helpers", () => {
   });
   it("does not charge rejected or withdrawn posts", () => {
     expect(postBillingTag("rejected", "extra").text).toBe("Not charged");
-    expect(postBillingTag("pending", "included").text).toBe("Included in plan");
-    expect(postBillingTag("pending", "extra").text).toBe("Extra post · R50");
+    expect(postBillingTag("withdrawn", "included", "2026-12-01").text).toBe("Not charged");
+    expect(postBillingTag("pending", "included", "2026-12-01").text).toBe("Included · Dec");
+    expect(postBillingTag("approved", "extra", "2026-12-01").text).toBe("Extra · R50 · Dec");
   });
 });

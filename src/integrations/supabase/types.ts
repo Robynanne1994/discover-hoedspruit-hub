@@ -3680,6 +3680,7 @@ export type Database = {
         Returns: {
           admin_note: string
           billing: string
+          billing_month: string
           created_at: string
           id: string
           kind: string
@@ -3770,8 +3771,9 @@ export type Database = {
       portal_month_usage: {
         Args: { _listing_id: string; _month: string }
         Returns: {
-          event_used: number
-          special_used: number
+          included_used: number
+          used_on_kind: string
+          used_on_title: string
         }[]
       }
       portal_post_validate: {
@@ -3782,11 +3784,12 @@ export type Database = {
       portal_submission_quota: {
         Args: { _listing_id: string }
         Returns: {
-          event_billing: string
-          event_used: number
-          occasion_billing: string
-          special_billing: string
-          special_used: number
+          included_limit: number
+          included_used: number
+          next_billing: string
+          resets_on: string
+          used_on_kind: string
+          used_on_title: string
         }[]
       }
       portal_valid_phone: { Args: { _v: string }; Returns: boolean }

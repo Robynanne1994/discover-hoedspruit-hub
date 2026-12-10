@@ -37,11 +37,24 @@ export function validatePost(kind: PostKind, f: PostForm): string[] {
   return errs;
 }
 
-export type Quota = { event_used: number; special_used: number; event_billing: string; special_billing: string; occasion_billing: string };
-export const billingFor = (kind: PostKind, q: Quota) =>
-  kind === "event" ? q.event_billing : kind === "special" ? q.special_billing : q.occasion_billing;
-export const billingLabel = (b: string | null | undefined) => (b === "included" ? "Included in your plan" : "Extra post: R50");
-export const usageLine = (q: Quota) => `Used this Month: ${q.event_used} of 1 Events, ${q.special_used} of 1 Specials`;
+export type Quota = { included_used: number; included_limit: number; next_billing: string; resets_on: string; used_on_title: string | null; used_on_kind: string | null };
+export const billingFor = (q: Quota) => q.next_billing;
+const MONTHS_LONG = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+const ymd = (s?: string | null) => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(s ?? ""); return m ? { y: +m[1], m: +m[2] - 1, d: +m[3] } : null; };
+/** "1 Jan" from a yyyy-mm-dd date. */
+export const shortDate = (s: string) => { const d = ymd(s); return d ? `${d.d} ${MO_SHORT[d.m]}` : ""; };
+export const quotaHeadline = (q: Quota) => (q.included_used < q.included_limit ? "1 included post left this month" : "Included post used");
+export function quotaDetail(q: Quota): string {
+  const reset = shortDate(q.resets_on);
+  if (q.included_used < q.included_limit) return `Use it on an event, special or occasion. Resets ${reset}.`;
+  return `Used on ${q.used_on_title ?? "a post"} (${q.used_on_kind ?? "post"}). Extra posts are R50 each until ${reset}.`;
+}
+/** Line above Send; month is the post's billing month (yyyy-mm-dd). */
+export function formBillingLine(billing: string | null | undefined, month: string | null | undefined): string {
+  if (billing === "included") { const d = ymd(month); return `This uses your included post for ${d ? MONTHS_LONG[d.m] : "this month"}.`; }
+  return "This is an extra post: R50.";
+}
+const MO_SHORT = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
 /** Card status look for portal post cards; one place for the colours. */
 export const STATUS_STYLE: Record<string, { bg: string; fg: string; icon: "check" | "clock" | "pencil" | "x" | "undo"; label: string }> = {
@@ -71,8 +84,9 @@ export function postDateLabel(start?: string, end?: string, today: Date = new Da
 }
 
 /** Billing tag; rejected and withdrawn posts do not count towards the month. */
-export function postBillingTag(status: string, billing: string | null): { text: string; bg: string; fg: string } {
+export function postBillingTag(status: string, billing: string | null, billingMonth?: string | null): { text: string; bg: string; fg: string } {
   if (status === "rejected" || status === "withdrawn") return { text: "Not charged", bg: "#F1EFE8", fg: "#5F5E5A" };
-  if (billing === "included") return { text: "Included in plan", bg: "#EAF3DE", fg: "#27500A" };
-  return { text: "Extra post · R50", bg: "#F5F0E8", fg: "#715A3D" };
+  const d = ymd(billingMonth); const mon = d ? ` · ${MO_SHORT[d.m]}` : "";
+  if (billing === "included") return { text: `Included${mon}`, bg: "#EAF3DE", fg: "#27500A" };
+  return { text: `Extra · R50${mon}`, bg: "#F5F0E8", fg: "#715A3D" };
 }
