@@ -1,4 +1,4 @@
-import { Link, useParams } from "react-router-dom";
+import { useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import PageHeader from "@/components/PageHeader";
 import NotFound from "@/pages/NotFound";
@@ -28,8 +28,6 @@ const BusinessListingPosts = () => {
     <div style={{ minHeight: "100vh", background: "#E6E0CC", paddingBottom: "var(--nav-clearance)" }}>
       <PageHeader title="Events, Specials & Occasions" />
       <div style={{ padding: 20, maxWidth: 560, margin: "0 auto" }}>
-        <div style={{ color: MUTED, fontSize: 14, marginBottom: 6 }}>{listing.data.title}</div>
-        <Link to={`/business/listing/${listing.data.id}`} style={{ display: "inline-block", color: "#715A3D", fontWeight: 600, fontSize: 14, marginBottom: 12 }}>Edit Listing Details</Link>
         <PortalPostsSection listing={listing.data} />
       </div>
     </div>
