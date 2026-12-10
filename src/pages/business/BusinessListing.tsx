@@ -105,7 +105,6 @@ function InstantSection({ listing }: { listing: ListingRow }) {
           </div>
         </div>
         <div style={cardStyle}>
-          <CardBar>Opening Hours</CardBar>
           <HoursEditor label={form.opening_hours_label} hours={form.opening_hours} extraSets={form.additional_hours}
             onChange={(n) => set({ opening_hours_label: n.label, opening_hours: n.hours, additional_hours: n.extraSets })} />
         </div>
