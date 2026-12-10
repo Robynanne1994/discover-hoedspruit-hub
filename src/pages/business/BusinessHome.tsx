@@ -142,7 +142,7 @@ const BusinessHome = () => {
               <Row to={`/business/listing/${id}/posts`} icon={<CalendarDays size={20} color={TAN} />} title="Events, Specials & Occasions">
                 {pills.length ? (
                   <span style={{ display: "flex", flexWrap: "wrap", gap: 6, marginTop: 4 }}>
-                    {pills.map((p) => <span key={p.key} style={{ background: p.bg, color: p.fg, fontSize: 12, fontWeight: 600, borderRadius: 999, padding: "2px 8px" }}>{p.n} {p.word}</span>)}
+                    {pills.map((p) => <span key={p.key} style={{ background: p.bg, color: p.fg, fontSize: 12, fontWeight: 600, borderRadius: 999, padding: "2px 8px" }}>{p.n}{"\u00a0"}{p.word}</span>)}
                   </span>
                 ) : <span style={{ display: "block", fontSize: 13, color: MUTED, marginTop: 2 }}>Add events, specials and occasions</span>}
               </Row>
