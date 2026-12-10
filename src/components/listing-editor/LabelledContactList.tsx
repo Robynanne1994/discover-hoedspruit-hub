@@ -64,9 +64,16 @@ const LabelledContactList = ({
               onClick={() => onExtras(extras.filter((_, j) => j !== i), labels.filter((_, j) => j !== i))}>Remove</button>
           </div>
         ))}
-        {[primary, ...extras][extras.length].trim() !== "" && (
-          <button type="button" style={linkButton} onClick={() => onExtras([...extras, ""], [...labels, ""])}>{addLabel}</button>
-        )}
+        {(() => {
+          const ready = [primary, ...extras][extras.length].trim() !== "";
+          return (
+            <div>
+              <button type="button" disabled={!ready} style={{ ...linkButton, opacity: ready ? 1 : 0.45, cursor: ready ? "pointer" : "not-allowed" }}
+                onClick={() => ready && onExtras([...extras, ""], [...labels, ""])}>{addLabel}</button>
+              {!ready && <p style={{ fontSize: 12, color: "#6B6A5E", margin: "4px 0 0" }}>Fill in the one above first, then you can add another.</p>}
+            </div>
+          );
+        })()}
       </div>
     </div>
   );

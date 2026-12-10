@@ -78,9 +78,16 @@ const PhoneContactList = ({ title, codePlaceholder, numberPlaceholder, labelPlac
               onClick={() => commitRows(rows.filter((_, j) => j !== i))}>Remove</button>
           </div>
         ))}
-        {[head, ...rows][rows.length].number.trim() !== "" && (
-          <button type="button" style={linkButton} onClick={() => commitRows([...rows, rowOf("", "")])}>{addLabel}</button>
-        )}
+        {(() => {
+          const ready = [head, ...rows][rows.length].number.trim() !== "";
+          return (
+            <div>
+              <button type="button" disabled={!ready} style={{ ...linkButton, opacity: ready ? 1 : 0.45, cursor: ready ? "pointer" : "not-allowed" }}
+                onClick={() => ready && commitRows([...rows, rowOf("", "")])}>{addLabel}</button>
+              {!ready && <p style={{ fontSize: 12, color: "#6B6A5E", margin: "4px 0 0" }}>Fill in the one above first, then you can add another.</p>}
+            </div>
+          );
+        })()}
       </div>
     </div>
   );

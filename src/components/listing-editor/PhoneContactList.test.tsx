@@ -97,6 +97,7 @@ describe("adding another number", () => {
   it("offers Add only once the first number is filled in", () => {
     render(<PhoneContactList title="Phone" codePlaceholder="+27" numberPlaceholder="15" addLabel="Add Phone"
       primary="" primaryLabel="" onPrimary={() => undefined} extras={[]} extraLabels={[]} onExtras={() => undefined} />);
-    expect(screen.queryByRole("button", { name: "Add Phone" })).toBeNull();
+    expect(screen.getByRole("button", { name: "Add Phone" })).toBeDisabled();
+    expect(screen.getByText("Fill in the one above first, then you can add another.")).toBeTruthy();
   });
 });
