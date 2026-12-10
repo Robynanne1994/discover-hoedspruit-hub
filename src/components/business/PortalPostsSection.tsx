@@ -1,5 +1,6 @@
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import { Calendar, CalendarDays, Check, Clock, Pencil, Plus, Tag, Undo2, Wine, X } from "lucide-react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -113,7 +114,7 @@ export default function PortalPostsSection({ listing }: { listing: Record<string
         <h2 style={{ ...type.sectionTitle, textTransform: "none", margin: 0 }}>My {POST_KIND_LABEL[activeKind]}s</h2>
         <div className="flex flex-col gap-3">
             {(posts.data ?? []).filter((p) => p.kind === activeKind).map((p) => (
-              <PostCard key={p.id} p={p} onWithdraw={() => withdraw(p)} onEdit={() => setEditing({ kind: p.kind, post: p })} />
+              <PostCard key={p.id} p={p} listingId={listing.id} onWithdraw={() => withdraw(p)} onEdit={() => setEditing({ kind: p.kind, post: p })} />
             ))}
         </div>
       </section>
@@ -185,7 +186,7 @@ function PostForm({ kind, post, listing, billing, billingMonth, onDone, onCancel
 
 const STATUS_ICON = { check: Check, clock: Clock, pencil: Pencil, x: X, undo: Undo2 };
 const HAIR = "1px solid rgba(26,26,26,0.08)";
-function PostCard({ p, onWithdraw, onEdit }: { p: Post; onWithdraw: () => void; onEdit: () => void }) {
+function PostCard({ p, listingId, onWithdraw, onEdit }: { p: Post; listingId: string; onWithdraw: () => void; onEdit: () => void }) {
   const st = STATUS_STYLE[p.status] ?? STATUS_STYLE.pending;
   const Icon = STATUS_ICON[st.icon];
   const tag = postBillingTag(p.status, p.billing, p.billing_month, p.created_at);
@@ -214,6 +215,7 @@ function PostCard({ p, onWithdraw, onEdit }: { p: Post; onWithdraw: () => void; 
       <div style={{ borderTop: HAIR, paddingTop: 10, display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
         <span style={{ fontSize: 12, padding: "3px 10px", borderRadius: 999, background: tag.bg, color: tag.fg, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", minWidth: 0 }}>{tag.text}</span>
         {p.status === "pending" && <button type="button" onClick={() => setConfirm(true)} style={{ ...pill, background: "#FFFFFF", border: "1px solid rgba(26,26,26,0.18)", color: INK }}>Withdraw</button>}
+        {p.status === "approved" && <Link to={`/business/listing/${listingId}/featuring?type=${p.kind}&title=${encodeURIComponent(p.payload.title ?? "")}`} style={{ ...pill, background: INK, border: 0, color: "#FFFFFF", textDecoration: "none" }}>Feature</Link>}
         {p.status === "changes_requested" && <button type="button" onClick={onEdit} style={{ ...pill, background: INK, border: 0, color: "#FFFFFF" }}>Edit and resubmit</button>}
       </div>
       <AlertDialog open={confirm} onOpenChange={setConfirm}>

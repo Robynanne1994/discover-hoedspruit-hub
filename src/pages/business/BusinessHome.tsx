@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link, Navigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { CalendarDays, Check, ChevronRight, Clock, FileCheck, Plus, Store } from "lucide-react";
+import { CalendarDays, Check, ChevronRight, Clock, FileCheck, Plus, Sparkles, Store } from "lucide-react";
 import PageHeader from "@/components/PageHeader";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
@@ -145,6 +145,10 @@ const BusinessHome = () => {
                     {pills.map((p) => <span key={p.key} style={{ background: p.bg, color: p.fg, fontSize: 12, fontWeight: 600, borderRadius: 999, padding: "2px 8px" }}>{p.n}{"\u00a0"}{p.word}</span>)}
                   </span>
                 ) : <span style={{ display: "block", fontSize: 13, color: MUTED, marginTop: 2 }}>Add events, specials and occasions</span>}
+              </Row>
+              <Divider />
+              <Row to={`/business/listing/${id}/featuring`} icon={<Sparkles size={20} color={TAN} />} title="Feature">
+                <span style={{ display: "block", fontSize: 13, color: MUTED, marginTop: 2 }}>Show at the top of a page from R250 a week</span>
               </Row>
             </div>
 

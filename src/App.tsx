@@ -59,6 +59,8 @@ import BusinessClaims from "./pages/business/BusinessClaims.tsx";
 import BusinessHome from "./pages/business/BusinessHome.tsx";
 import BusinessListing from "./pages/business/BusinessListing.tsx";
 import BusinessListingPosts from "./pages/business/BusinessListingPosts.tsx";
+import BusinessFeaturing from "./pages/business/BusinessFeaturing.tsx";
+import AdminFeaturing from "./pages/admin/AdminFeaturing.tsx";
 import AdminListingEdits from "./pages/admin/AdminListingEdits.tsx";
 import AdminSubmissions from "./pages/admin/AdminSubmissions.tsx";
 import AdminClaims from "./pages/admin/AdminClaims.tsx";
@@ -324,6 +326,7 @@ const App = () => (
               <Route path="/business" element={<BusinessGate><BusinessHome /></BusinessGate>} />
               <Route path="/business/listing/:id" element={<BusinessGate><BusinessListing /></BusinessGate>} />
               <Route path="/business/listing/:id/posts" element={<BusinessGate><BusinessListingPosts /></BusinessGate>} />
+              <Route path="/business/listing/:id/featuring" element={<BusinessGate><BusinessFeaturing /></BusinessGate>} />
               <Route path="/business/claim" element={<BusinessGate><BusinessClaim /></BusinessGate>} />
               <Route path="/business/claims" element={<BusinessGate><BusinessClaims /></BusinessGate>} />
               <Route path="/admin" element={<AdminLayout />}>
@@ -338,6 +341,7 @@ const App = () => (
                 <Route path="claims" element={isNativeApp() ? <NotFound /> : <AdminClaims />} />
                 <Route path="listing-edits" element={isNativeApp() ? <NotFound /> : <AdminListingEdits />} />
                 <Route path="submissions" element={isNativeApp() ? <NotFound /> : <AdminSubmissions />} />
+                <Route path="featuring" element={isNativeApp() ? <NotFound /> : <AdminFeaturing />} />
                 <Route path="events" element={<AdminEvents />} />
                 <Route path="events/upcoming" element={<AdminEvents />} />
                 <Route path="events/past" element={<AdminEvents />} />

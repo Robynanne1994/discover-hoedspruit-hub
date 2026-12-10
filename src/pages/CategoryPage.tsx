@@ -23,6 +23,9 @@ import { formatServiceLabel } from "@/lib/serviceLabels";
 import { RefineDrawer, RefineSection, RefineOption, RefineChip, RefineRectOption, RefineToggle, RefineSlider } from "@/components/RefineDrawer";
 import { getDisplayTitle, noTitleCaseProps } from "@/lib/displayTitle";
 import { pinFeatured } from "@/lib/featuredFirst";
+import { applyPaidFeatures } from "@/lib/featuring";
+import { usePaidFeatures } from "@/hooks/usePaidFeatures";
+import FeaturedLabel from "@/components/FeaturedLabel";
 import { bayesianRating, RATING_FALLBACK_MEAN } from "@/lib/rating";
 import { getHoursSchedules, isMissingHoursColumn, withHoursColumns } from "@/lib/openHours";
 import { listingMatchesHours, type ListingHoursFilter } from "@/lib/listingCardHours";
@@ -991,6 +994,7 @@ const CategoryPage = () => {
     return sum / rated.length;
   }, [listings]);
 
+  const paidIds = usePaidFeatures("category", id);
   const filteredListings = useMemo(() => {
     if (!listings) return [];
     const q = search.trim().toLowerCase();
@@ -1036,9 +1040,10 @@ const CategoryPage = () => {
         return (a.title || "").localeCompare(b.title || "");
       }));
     }
-    return pinFeatured(result);
+    // Paid featuring changes the default order only, never a visitor's search.
+    return q ? pinFeatured(result) : applyPaidFeatures(pinFeatured(result), paidIds);
 
-  }, [listings, filterCuisine, filterVibe, filterMeal, filterSeating, filterFoods, filterServiceType, filterKids, filterDrinks, filterAccessibility, filterChildFriendly, filterPetFriendly, filterWheelchair, filterWifi, hoursFilter, filterSaved, filterBeenTo, filterMaxKm, filterPropertyTypes, filterMinNights, filterGrading, filterAccomAmenities, filterFoodDrinks, filterShopTypes, filterPriceRanges, filterShopServices, filterProductCategories, filterAfterHours, filterTreatments, savedIds, beenIds, sortBy, search, categoryRatingMean]);
+  }, [listings, filterCuisine, filterVibe, filterMeal, filterSeating, filterFoods, filterServiceType, filterKids, filterDrinks, filterAccessibility, filterChildFriendly, filterPetFriendly, filterWheelchair, filterWifi, hoursFilter, filterSaved, filterBeenTo, filterMaxKm, filterPropertyTypes, filterMinNights, filterGrading, filterAccomAmenities, filterFoodDrinks, filterShopTypes, filterPriceRanges, filterShopServices, filterProductCategories, filterAfterHours, filterTreatments, savedIds, beenIds, sortBy, search, categoryRatingMean, paidIds]);
 
   const totalCount = listings?.length ?? 0;
   // The count only appears once the listings have actually arrived — a header
@@ -2021,6 +2026,7 @@ const CategoryPage = () => {
                       loading="lazy"
                     />
                   ) : null}
+                  {sortBy === "default" && !search.trim() && paidIds.includes(l.id) && <FeaturedLabel style={{ position: "absolute", top: 8, right: 8 }} />}
 
                   {l.google_rating ? (
                     <div

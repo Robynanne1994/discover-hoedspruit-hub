@@ -1098,51 +1098,84 @@ export type Database = {
       feature_requests: {
         Row: {
           admin_note: string | null
+          category_id: string | null
           created_at: string
           feature_end: string | null
           feature_start: string | null
           id: string
           item_id: string | null
           item_type: string
+          listing_id: string | null
           owner_id: string
           payment_intent_id: string | null
           payment_status: string | null
           pending_id: string | null
+          placement: string | null
+          price_cents: number
           resolved_at: string | null
           status: string
+          updated_at: string
+          weeks: number | null
         }
         ComputedFields: never
         Insert: {
           admin_note?: string | null
+          category_id?: string | null
           created_at?: string
           feature_end?: string | null
           feature_start?: string | null
           id?: string
           item_id?: string | null
           item_type: string
+          listing_id?: string | null
           owner_id: string
           payment_intent_id?: string | null
           payment_status?: string | null
           pending_id?: string | null
+          placement?: string | null
+          price_cents?: number
           resolved_at?: string | null
           status?: string
+          updated_at?: string
+          weeks?: number | null
         }
         Update: {
           admin_note?: string | null
+          category_id?: string | null
           created_at?: string
           feature_end?: string | null
           feature_start?: string | null
           id?: string
           item_id?: string | null
           item_type?: string
+          listing_id?: string | null
           owner_id?: string
           payment_intent_id?: string | null
           payment_status?: string | null
           pending_id?: string | null
+          placement?: string | null
+          price_cents?: number
           resolved_at?: string | null
           status?: string
+          updated_at?: string
+          weeks?: number | null
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "feature_requests_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: false
+            referencedRelation: "categories"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "feature_requests_listing_id_fkey"
+            columns: ["listing_id"]
+            isOneToOne: false
+            referencedRelation: "listings"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       feedback: {
         Row: {
@@ -3249,8 +3282,19 @@ export type Database = {
     }
     Functions: {
       account_exists_for_email: { Args: { _email: string }; Returns: boolean }
+      active_paid_features: {
+        Args: { _category?: string; _placement: string }
+        Returns: {
+          item_id: string
+          item_type: string
+        }[]
+      }
       add_claim_proof_file: {
         Args: { _claim_id: string; _path: string }
+        Returns: undefined
+      }
+      admin_resolve_feature_request: {
+        Args: { _approve: boolean; _id: string; _note: string }
         Returns: undefined
       }
       admin_resolve_portal_post: {
@@ -3341,6 +3385,41 @@ export type Database = {
         Args: { raw_tag: string; sub_tag_1?: string; sub_tag_2?: string }
         Returns: string[]
       }
+      expire_feature_requests: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
+      feature_availability: {
+        Args: {
+          _category: string
+          _item: string
+          _listing: string
+          _placement: string
+          _type: string
+          _weeks_ahead?: number
+        }
+        Returns: {
+          after_end: boolean
+          booked: number
+          free: number
+          week_start: string
+        }[]
+      }
+      feature_booked: {
+        Args: {
+          _category: string
+          _exclude?: string
+          _placement: string
+          _week: string
+        }
+        Returns: number
+      }
+      feature_capacity: { Args: Record<PropertyKey, never>; Returns: number }
+      feature_item_end: {
+        Args: { _item: string; _listing: string; _type: string }
+        Returns: string
+      }
+      feature_today: { Args: Record<PropertyKey, never>; Returns: string }
       get_been_here_count: { Args: { _listing_id: string }; Returns: number }
       get_block_cooldown: {
         Args: { _blocked_id: string }
@@ -3646,6 +3725,26 @@ export type Database = {
         }
         Returns: number
       }
+      my_feature_requests: {
+        Args: { _listing: string }
+        Returns: {
+          admin_note: string
+          category_id: string
+          category_name: string
+          created_at: string
+          feature_end: string
+          feature_start: string
+          id: string
+          item_id: string
+          item_title: string
+          item_type: string
+          payment_status: string
+          placement: string
+          price_cents: number
+          status: string
+          weeks: number
+        }[]
+      }
       my_listing_edit_requests: {
         Args: { _listing_id: string }
         Returns: {
@@ -3860,6 +3959,18 @@ export type Database = {
           username: string
         }[]
       }
+      submit_feature_request: {
+        Args: {
+          _category: string
+          _item: string
+          _listing: string
+          _placement: string
+          _start: string
+          _type: string
+          _weeks: number
+        }
+        Returns: string
+      }
       submit_listing_claim: { Args: { _claim_id: string }; Returns: undefined }
       submit_portal_post: {
         Args: {
@@ -3874,6 +3985,7 @@ export type Database = {
         Args: { _secret: string }
         Returns: boolean
       }
+      withdraw_feature_request: { Args: { _id: string }; Returns: undefined }
       withdraw_portal_post: {
         Args: { _id: string; _kind: string }
         Returns: undefined

@@ -86,3 +86,4 @@
 - Keep the saved occasion card's foot-strip countdown words in savedOccasions' savedOccasionBar so the strip and the tests agree.
 - Portal posts: only via the *_portal_post functions; form rules mirror the server in portalPosts.
 - Portal posts UI: BusinessListingPosts only.
+- Paid featuring rules: featuring; writes via *_feature_request only; display via active_paid_features; never in search.

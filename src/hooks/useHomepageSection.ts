@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { mergeFeaturedFirst } from "@/lib/featuredFirst";
 import { LISTING_IMAGE_COLUMNS } from "@/lib/imageFallback";
+import { applyPaidFeatures } from "@/lib/featuring";
 
 const COLUMNS =
   `id, title, title_override, google_rating, google_reviews_count, location, is_featured, ${LISTING_IMAGE_COLUMNS}`;
@@ -78,8 +79,24 @@ export const useHomepageSection = (
         .eq("is_featured", true)
         .limit(TARGET);
 
+      // Paid home-page featuring (empty while the business switch is off, so the
+      // row is unchanged). Paid listings from this section's category join the row.
+      const { data: paidRows } = await supabase.rpc("active_paid_features", { _placement: "home", _category: null as unknown as string });
+      const paidIds = ((paidRows ?? []) as { item_id: string }[]).map((r) => r.item_id);
+      let paidListings: any[] = [];
+      if (paidIds.length) {
+        const { data } = await supabase.from("listings").select(COLUMNS).eq("is_active", true).or(inCategory).in("id", paidIds);
+        paidListings = data ?? [];
+      }
+      const withPaid = (rows: any[]) => {
+        if (!paidListings.length) return rows;
+        const ids = paidIds.filter((id) => paidListings.some((l) => l.id === id));
+        const all = mergeFeaturedFirst([featured, paidListings, rows]);
+        return applyPaidFeatures(all, ids).slice(0, TARGET).map((l) => (ids.includes(l.id) ? { ...l, _paidFeatured: true } : l));
+      };
+
       const pinned = mergeFeaturedFirst([featured, curatedListings], TARGET);
-      if (pinned.length >= TARGET) return pinned;
+      if (pinned.length >= TARGET && !paidListings.length) return pinned;
 
       // 4. Anything still empty falls back to automatic category picks.
       const { data: autoPicks } = await supabase
@@ -90,6 +107,7 @@ export const useHomepageSection = (
         .order("is_featured", { ascending: false })
         .limit(TARGET + curatedIds.length);
 
+      if (paidListings.length) return withPaid(mergeFeaturedFirst([featured, curatedListings, autoPicks]));
       return mergeFeaturedFirst([featured, curatedListings, autoPicks], TARGET);
 
     },

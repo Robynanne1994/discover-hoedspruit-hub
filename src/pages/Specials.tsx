@@ -1,3 +1,5 @@
+import { paidFeaturedRail } from "@/lib/featuring";
+import { usePaidFeatures } from "@/hooks/usePaidFeatures";
 import { useNavigate, useLocation } from "react-router-dom";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -199,8 +201,13 @@ const Specials = () => {
   }, [categorySpecials, bookingFilter, specialTypeFilter, kindFilter, validityFilter, sortBy]);
 
   // Featured deals headline the page; everything else falls into the grid below.
-  const featured = useMemo(() => filteredSpecials.filter((s) => s.is_featured && !isUpcomingSpecial(s)), [filteredSpecials]);
-  const rest = useMemo(() => filteredSpecials.filter((s) => !s.is_featured || isUpcomingSpecial(s)), [filteredSpecials]);
+  // Paid featuring joins the rail (never during a search); with none booked the rail is unchanged.
+  const paidSpecialIds = usePaidFeatures("specials");
+  const featured = useMemo(
+    () => paidFeaturedRail(filteredSpecials.filter((s) => !isUpcomingSpecial(s)), search.trim() ? [] : paidSpecialIds),
+    [filteredSpecials, paidSpecialIds, search],
+  );
+  const rest = useMemo(() => { const ids = new Set(featured.map((s) => s.id)); return filteredSpecials.filter((s) => !ids.has(s.id)); }, [filteredSpecials, featured]);
 
 
   // Active filters, one removable chip each; sort only reorders so never counts.

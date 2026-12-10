@@ -1,9 +1,10 @@
 # Roadmap
 
 ## Pending
-- Business portal step 4: featuring (waiting on Robyn's approval of the SQL, then build portal, admin and display).
+(none)
 
 ## Done
+- Business portal step 4: featuring. Weekly R250 bookings from next Monday for listings, live events, specials and occasions; 10 paid places per place plus up to 2 manual picks; admin Featuring page with requests and weekly bookings; automatic start, end and expiry; hidden behind the switch.
 - Business portal: one shared included post a month across events, specials and occasions; new Add Posts card and month-aware billing tags.
 - Business portal posts: Add Happening heading, clearer active-tab underline and quieter inactive labels, more space around the tabs, and submission titles without type prefixes.
 - Business portal posts: Events, Specials and Occasions tabs use the Events page treatment, with matching listing-style My Events, My Specials and My Occasions headings and one card per submission.

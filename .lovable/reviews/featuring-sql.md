@@ -163,7 +163,7 @@ LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = public AS $$
 BEGIN
   IF NOT public.business_access_allowed() OR NOT public.business_can_manage(_listing) THEN RAISE EXCEPTION 'Not allowed'; END IF;
   RETURN QUERY SELECT f.id, f.item_type, f.item_id,
-    coalesce(l.title, e.title, s.title, o.title), f.placement, f.category_id, c.name,
+    coalesce(l.title, e.title, s.title, o.title), f.placement, f.category_id, c.title,
     f.feature_start, f.feature_end, f.weeks, f.price_cents,
     CASE WHEN f.status = 'pending' AND f.feature_start < public.feature_today() THEN 'expired' ELSE f.status END,
     f.payment_status, f.admin_note, f.created_at

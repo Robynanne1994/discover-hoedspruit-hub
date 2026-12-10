@@ -2,6 +2,7 @@ import { type PointerEvent } from "react";
 import { Link } from "react-router-dom";
 import { useHomepageSection, useHomepageSectionTitle } from "@/hooks/useHomepageSection";
 import HomeSectionHead from "./HomeSectionHead";
+import FeaturedLabel from "@/components/FeaturedLabel";
 
 import { getDisplayTitle, noTitleCaseProps } from "@/lib/displayTitle";
 import { listingImage } from "@/lib/imageFallback";
@@ -121,7 +122,7 @@ const HomeListings = ({ sectionKey, categorySearch, defaultTitle, seeAllHref }: 
                     style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
                   />
                 )}
-                
+                {l._paidFeatured && <FeaturedLabel style={{ position: "absolute", top: 8, right: 8 }} />}
               </div>
               <div
                 {...noTitleCaseProps(l)}

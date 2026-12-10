@@ -41,6 +41,7 @@ import { getNextOccurrence, getUpcomingPerformancesCount, hasPerformances, parse
 import { getDisplayTitle, noTitleCaseProps } from "@/lib/displayTitle";
 import { oneDayDateLine, shortWeekday } from "@/lib/eventDayLabel";
 import { compareFeaturedEvents } from "@/lib/featuredEventOrder";
+import { usePaidFeatures } from "@/hooks/usePaidFeatures";
 import Seo from "@/components/Seo";
 import { MUTED, NOHEMI, tab as tabStyle, type } from "@/lib/type";
 import { POSTER_CARD_CHROME } from "@/lib/cardChrome";
@@ -883,9 +884,10 @@ const Events = () => {
   }, [sortedEvents]);
 
   // Featured Events — every featured event not yet past, in the admin's order.
+  const paidEventIds = usePaidFeatures("events");
   const featuredEvents = useMemo(() => {
     const today = startOfToday();
-    return sortedEvents
+    const manual = sortedEvents
       .filter((e) => e.is_featured && (!e._parsed || !isBefore(e._parsed, today)))
       // Featured events keep the admin's order; featured occasions follow by date.
       .sort((a, b) => {
@@ -893,7 +895,11 @@ const Events = () => {
         if (ao !== bo) return ao ? 1 : -1;
         return ao ? 0 : compareFeaturedEvents(a, b);
       });
-  }, [sortedEvents]);
+    if (!paidEventIds.length) return manual;
+    // Paid featuring: up to two manual picks, then paid events and occasions.
+    const paid = paidEventIds.map((id) => sortedEvents.find((e) => e.id === id && !e.is_featured)).filter(Boolean) as typeof manual;
+    return [...manual.slice(0, 2), ...paid];
+  }, [sortedEvents, paidEventIds]);
 
 
 
