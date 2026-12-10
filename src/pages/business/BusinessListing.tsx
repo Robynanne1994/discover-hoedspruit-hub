@@ -202,7 +202,7 @@ function DetailsSection({ listing, open }: { listing: ListingRow; open?: EditRow
             <label style={fieldLabel} htmlFor="bl-title">Business Name</label>
             <input id="bl-title" style={inputStyle} value={form.title} onChange={(e) => set({ title: e.target.value })} />
           </div>
-          <LabelledContactList title="Email" placeholder="name@business.co.za" inputMode="email" addLabel="Add Email"
+          <LabelledContactList title="Email" placeholder="name@business.co.za" inputMode="email" addLabel="Add Another Email"
             stacked labelPlaceholder="Email Address Label ie: Bookings"
             primary={form.email} primaryLabel={form.email_label} onPrimary={(v, l) => set({ email: v, email_label: l })}
             extras={form.additional_emails} extraLabels={form.additional_email_labels}
