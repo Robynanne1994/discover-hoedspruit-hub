@@ -4,6 +4,7 @@
 (none)
 
 ## Done
+- Business editor: each hours day now shows its name on its own line with the OPEN and CLOSE pickers underneath, for the main week and every extra set; signed-in screen check confirmed all seven days.
 - Business editor: the Add Another buttons show by default and only explain themselves after one is tapped while the box above is still empty.
 - Business editor: the Email row shows the address on its own line with the label box underneath, saying "Email Address Label ie: Bookings".
 - Business editor: the "Opening Hours" card title is removed; the hours week now starts the card.
