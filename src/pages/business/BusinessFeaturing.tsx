@@ -11,7 +11,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { type } from "@/lib/type";
 import { cardStyle, fieldLabel, INK, inputStyle, LINE, MUTED, TAN } from "@/components/listing-editor/portalStyles";
 import {
-  MAX_WEEKS, PLACEMENTS_FOR, PLACEMENT_LABEL, featurePrice, featureStatus, johannesburgToday, nextFreeStart, nextMonday,
+  MAX_WEEKS, PLACEMENTS_FOR, addDays, PLACEMENT_LABEL, featurePrice, featureStatus, johannesburgToday, nextFreeStart, nextMonday,
   paymentLine, placementLabel, runBookable, weekRangeLabel, type FeatureItemType, type FeaturePlacement, type FeatureWeek,
 } from "@/lib/featuring";
 
@@ -121,9 +121,7 @@ const BusinessFeaturing = () => {
     if (!start || !weeksList.some((w) => w.week_start === start)) setStart(nextFreeStart(weeksList, firstMonday, 1) ?? weeksList[0].week_start);
   }, [weeksList, start, firstMonday]);
 
-  const chosen = useMemo(() => new Set(Array.from({ length: weeks }, (_, i) => {
-    const d = new Date(`${start}T00:00:00Z`); d.setUTCDate(d.getUTCDate() + i * 7); return d.toISOString().slice(0, 10);
-  })), [start, weeks]);
+  const chosen = useMemo(() => new Set(start ? Array.from({ length: weeks }, (_, i) => addDays(start, i * 7)) : []), [start, weeks]);
   const runOk = !!start && runBookable(weeksList, start, weeks);
   const suggestion = !runOk && weeksList.length ? nextFreeStart(weeksList, start || firstMonday, weeks) : null;
 
@@ -196,8 +194,8 @@ const BusinessFeaturing = () => {
             <div>
               <span style={fieldLabel}>Starting Week</span>
               {availability.isLoading && <p style={{ margin: 0, fontSize: 13, color: MUTED }}>Checking free weeks…</p>}
-              {availability.isError && <p style={{ margin: 0, fontSize: 13, color: "#B42318" }}>{(availability.error as Error)?.message || "Free weeks could not be loaded."}</p>}
-              <div style={{ display: "flex", flexDirection: "column", border: `1px solid ${LINE}`, borderRadius: 12, overflow: "hidden" }} role="listbox" aria-label="Starting Week">
+              {availability.isError && <p style={{ margin: 0, fontSize: 13, color: "#B42318" }}>{/live/i.test((availability.error as Error)?.message ?? "") ? "This needs to be live in the app before it can be featured." : "Free weeks could not be loaded."}</p>}
+              {weeksList.length > 0 && <div style={{ display: "flex", flexDirection: "column", border: `1px solid ${LINE}`, borderRadius: 12, overflow: "hidden" }} role="listbox" aria-label="Starting Week">
                 {weeksList.map((w, i) => {
                   const inRun = chosen.has(w.week_start);
                   const note = w.after_end ? "After it ends" : w.free === 0 ? "Full" : `${w.free} of 10 free`;
@@ -216,7 +214,7 @@ const BusinessFeaturing = () => {
                     </button>
                   );
                 })}
-              </div>
+              </div>}
             </div>
             {start && !runOk && weeksList.length > 0 && (
               <div style={{ fontSize: 14, color: "#B42318" }}>
