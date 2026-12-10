@@ -4,6 +4,8 @@
 (none)
 
 ## Done
+- Business editor: the Email row shows the address on its own line with the label box underneath, saying "Email Address Label ie: Bookings".
+- Business editor: the "Opening Hours" card title is removed; the hours week now starts the card.
 - Business editor: Other Socials now shows the link on its own row with the label box underneath, saying "Name of Social Platform ie: TikTok".
 - Business editor: more space between the cards, now 12px instead of 4px; a signed-in screen check measured each gap.
 - Business editor: the phone label box says "Phone Number Label" and the WhatsApp label box says "WhatsApp Number Label". Four tests and a signed-in screen check passed.
