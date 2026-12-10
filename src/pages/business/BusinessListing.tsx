@@ -98,7 +98,7 @@ function InstantSection({ listing }: { listing: ListingRow }) {
       <p style={{ fontSize: 13, color: MUTED, margin: "0 0 8px" }}>{"\n"}</p>
       <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
         <div style={cardStyle}>
-          <CardBar htmlFor="bl-long">About</CardBar>
+          <CardBar htmlFor="bl-long">Business Description</CardBar>
           <div>
             <textarea id="bl-long" style={{ ...textareaStyle, minHeight: 180 }} value={form.long_description} onChange={(e) => set({ long_description: e.target.value })} />
             <span style={{ fontSize: 12, color: form.long_description.length > LONG_DESCRIPTION_MAX ? "#B42318" : MUTED }}>{form.long_description.length} / {LONG_DESCRIPTION_MAX}</span>
