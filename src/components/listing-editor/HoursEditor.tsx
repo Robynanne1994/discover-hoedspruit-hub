@@ -128,7 +128,7 @@ const HoursEditor = ({ label, hours, extraSets, onChange }: Props) => (
           onChange={(h) => onChange({ label, hours, extraSets: extraSets.map((s, j) => (j === i ? { ...s, hours: h } : s)) })} />
       </div>
     ))}
-    <button type="button" style={linkButton} onClick={() => onChange({ label, hours, extraSets: [...extraSets, { label: "", hours: emptyWeek() }] })}>Add Extra Hours</button>
+    <button type="button" style={linkButton} onClick={() => onChange({ label, hours, extraSets: [...extraSets, { label: "", hours: emptyWeek() }] })}>Add Another Set of Hours</button>
   </div>
 );
 
