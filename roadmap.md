@@ -4,6 +4,7 @@
 (none)
 
 ## Done
+- Business editor: more space between the cards, now 12px instead of 4px; a signed-in screen check measured each gap.
 - Business editor: the phone label box says "Phone Number Label" and the WhatsApp label box says "WhatsApp Number Label". Four tests and a signed-in screen check passed.
 - Business editor: the Website row is one bar with the placeholder "Website Link" and no label box; extra website links and the website label are no longer edited there.
 - Business editor: Phone and WhatsApp now have a dialling code box and a number box side by side, with the label under each. Nine tests and a signed-in save, reload and restore check passed.

@@ -96,7 +96,7 @@ function InstantSection({ listing }: { listing: ListingRow }) {
     <>
       <H2>Live Straight Away</H2>
       <p style={{ fontSize: 13, color: MUTED, margin: "0 0 8px" }}>{"\n"}</p>
-      <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+      <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
         <div style={cardStyle}>
           <CardBar htmlFor="bl-long">About</CardBar>
           <div>
