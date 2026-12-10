@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { EMPTY_POST, billingFor, formBillingLine, quotaDetail, quotaHeadline, postPayload, validatePost } from "./portalPosts";
+import { EMPTY_POST, isQuota, billingFor, formBillingLine, quotaDetail, quotaHeadline, postPayload, validatePost } from "./portalPosts";
 
 const f = (p: Partial<typeof EMPTY_POST>) => ({ ...EMPTY_POST, ...p });
 
@@ -20,10 +20,15 @@ describe("portal post rules", () => {
     const used = { ...free, included_used: 1, next_billing: "extra", used_on_title: "Kareoke", used_on_kind: "event" };
     expect(billingFor(free)).toBe("included");
     expect(billingFor(used)).toBe("extra");
-    expect(quotaHeadline(free)).toBe("1 included post left this month");
-    expect(quotaDetail(free)).toBe("Use it on an event, special or occasion. Resets 1 Jan.");
-    expect(quotaHeadline(used)).toBe("Included post used");
-    expect(quotaDetail(used)).toBe("Used on Kareoke (event). Extra posts are R50 each until 1 Jan.");
+    expect(quotaHeadline(free)).toBe("1 included post left for December");
+    expect(quotaDetail(free)).toBe("Use it on an event, special or occasion. After that, posts are R50 each this month.");
+    expect(quotaHeadline(used)).toBe("December's included post is used");
+    expect(quotaDetail(used)).toBe('You used it on "Kareoke" (event). Any more posts this month are R50 each. You get a new included post on 1 January.');
+    expect(quotaDetail({ ...used, used_on_title: null, used_on_kind: null })).toBe("You've already used it this month. Any more posts this month are R50 each. You get a new included post on 1 January.");
+    expect(isQuota(free)).toBe(true);
+    expect(isQuota(undefined)).toBe(false);
+    expect(isQuota({ ...free, included_used: undefined })).toBe(false);
+    expect(isQuota({ ...free, resets_on: null })).toBe(false);
     expect(formBillingLine("included", "2026-12-01")).toBe("This uses your included post for December.");
     expect(formBillingLine("extra", "2026-12-01")).toBe("This is an extra post: R50.");
   });

@@ -8,7 +8,7 @@ import { tab as tabStyle, type } from "@/lib/type";
 import { supabase } from "@/integrations/supabase/client";
 import { cardStyle, fieldLabel, INK, inputStyle, LINE, MUTED, TAN, textareaStyle } from "@/components/listing-editor/portalStyles";
 import {
-  EMPTY_POST, POST_KIND_LABEL, POST_STATUS_LABEL, STATUS_STYLE, postBillingTag, postDateLabel, billingFor, formBillingLine, postFields, postPayload, quotaDetail, quotaHeadline, validatePost,
+  EMPTY_POST, POST_KIND_LABEL, POST_STATUS_LABEL, STATUS_STYLE, postBillingTag, postDateLabel, billingFor, formBillingLine, postFields, postPayload, quotaDetail, quotaHeadline, isQuota, validatePost,
   type PostForm, type PostKind, type Quota,
 } from "@/lib/portalPosts";
 
@@ -34,7 +34,8 @@ export default function PortalPostsSection({ listing }: { listing: Record<string
     queryFn: async () => {
       const { data, error } = await supabase.rpc("portal_submission_quota", { _listing_id: listing.id });
       if (error) throw error;
-      return (data as unknown as Quota[])[0];
+      const row = (data as unknown as Quota[] | null)?.[0];
+      return isQuota(row) ? row : null;
     },
   });
   const posts = useQuery({

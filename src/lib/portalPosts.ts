@@ -43,11 +43,23 @@ const MONTHS_LONG = ["January", "February", "March", "April", "May", "June", "Ju
 const ymd = (s?: string | null) => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(s ?? ""); return m ? { y: +m[1], m: +m[2] - 1, d: +m[3] } : null; };
 /** "1 Jan" from a yyyy-mm-dd date. */
 export const shortDate = (s: string) => { const d = ymd(s); return d ? `${d.d} ${MO_SHORT[d.m]}` : ""; };
-export const quotaHeadline = (q: Quota) => (q.included_used < q.included_limit ? "1 included post left this month" : "Included post used");
+/** True only for a complete quota row; anything else hides the block and never counts as used. */
+export function isQuota(q: unknown): q is Quota {
+  const r = q as Quota | null | undefined;
+  return !!r && typeof r.included_used === "number" && typeof r.included_limit === "number" && !!ymd(r.resets_on);
+}
+const resetParts = (q: Quota) => { const d = ymd(q.resets_on)!; return { month: MONTHS_LONG[(d.m + 11) % 12], reset: `${d.d} ${MONTHS_LONG[d.m]}` }; };
+export const quotaHeadline = (q: Quota) => {
+  const { month } = resetParts(q);
+  return q.included_used < q.included_limit ? `1 included post left for ${month}` : `${month}'s included post is used`;
+};
 export function quotaDetail(q: Quota): string {
-  const reset = shortDate(q.resets_on);
-  if (q.included_used < q.included_limit) return `Use it on an event, special or occasion. Resets ${reset}.`;
-  return `Used on ${q.used_on_title ?? "a post"} (${q.used_on_kind ?? "post"}). Extra posts are R50 each until ${reset}.`;
+  const { reset } = resetParts(q);
+  if (q.included_used < q.included_limit) return "Use it on an event, special or occasion. After that, posts are R50 each this month.";
+  const tail = `Any more posts this month are R50 each. You get a new included post on ${reset}.`;
+  const title = q.used_on_title?.trim();
+  const kind = q.used_on_kind && ["event", "special", "occasion"].includes(q.used_on_kind) ? ` (${q.used_on_kind})` : "";
+  return title ? `You used it on "${title}"${kind}. ${tail}` : `You've already used it this month. ${tail}`;
 }
 /** Line above Send; month is the post's billing month (yyyy-mm-dd). */
 export function formBillingLine(billing: string | null | undefined, month: string | null | undefined): string {
