@@ -15,9 +15,8 @@ One booking = one item, one place, one or more whole weeks (Monday to Sunday, Jo
 
 ## Places per week
 
-- 10 places per place per week (each category, home, events, specials).
-- Some of those 10 are kept for Robyn's own picks (number to confirm). Businesses can book only the rest.
-- Robyn's manual Featured switch keeps working exactly as now and never uses up a paid place.
+- 10 paid places per place per week (each category, home, events, specials), all for sale.
+- Robyn's own picks are extra: the manual Featured switch keeps working exactly as now, shows on top of the paid places and never uses one up.
 - When a chosen week is full, the form says so and offers the next free week.
 - Pending, awaiting-payment and approved bookings all hold a place; rejected and withdrawn ones free it.
 
@@ -55,7 +54,7 @@ New "Featuring" page in the admin nav:
 
 - Reuse `feature_requests` (0 rows today). Add columns: `listing_id` (the claimed listing), `placement` text (`home`, `category`, `events`, `specials`), `category_id` uuid null, `weeks` int, `price_cents` int default 25000 per week, `updated_at`. Keep `feature_start` (a Monday) and `feature_end` (a Sunday), `status` (`pending`, `approved`, `rejected`, `withdrawn`), `payment_status` default `awaiting_payment`, `admin_note`. Unused `pending_id` and `payment_intent_id` left alone. Indexes on `(placement, category_id, feature_start, feature_end)` and `listing_id`.
 - Drop the existing owner INSERT policy so writes go only through functions (matches the portal posts rule); owners keep SELECT of their own rows; admins keep ALL.
-- New table `feature_settings` (single row) for reserved places per placement, admin-editable. Capacity 10 constant in a function.
+- Capacity of 10 paid places per placement per week held as one constant in a function; manual `is_featured` rows are not counted.
 - Functions (SECURITY DEFINER, checks `business_access_allowed()` and `business_can_manage(listing_id)`):
   - `feature_availability(placement, category_id, from_week, weeks_ahead)` returns per week booked and free counts.
   - `submit_feature_request(listing_id, item_type, item_id, placement, category_id, start_monday, weeks)`: validates item belongs to the listing and is live, placement matches item type, category is one of the listing's categories, start is a future-or-current Monday, every week has a free paid place (row lock per placement to stop double booking), then inserts.
