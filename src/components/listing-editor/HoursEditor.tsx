@@ -7,7 +7,7 @@ import { fieldLabel, INK, linkButton, MUTED, removeButton, smallInputStyle } fro
 const dayName = (d: string) => d[0].toUpperCase() + d.slice(1);
 const emptyWeek = () => Object.fromEntries(PORTAL_DAYS.map((d) => [d, ""])) as Record<string, string>;
 
-const DAY_COLS = "84px 1fr 1fr";
+const DAY_COLS = "1fr 1fr";
 const colHead = { fontSize: 10, fontWeight: 600, letterSpacing: "0.18em", textTransform: "uppercase", color: MUTED } as const;
 
 const HOURS = Array.from({ length: 24 }, (_, h) => String(h).padStart(2, "0"));
@@ -81,19 +81,22 @@ const Week = ({ hours, onChange, prefix }: { hours: Record<string, string>; onCh
   };
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-      <div style={{ display: "grid", gridTemplateColumns: DAY_COLS, gap: 8 }}>
-        <span />
-        <span style={colHead}>OPEN</span>
-        <span style={colHead}>CLOSE</span>
-      </div>
+    <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
       {PORTAL_DAYS.map((d) => (
-        <div key={d} style={{ display: "grid", gridTemplateColumns: DAY_COLS, alignItems: "center", gap: 8 }}>
+        <div key={d} style={{ display: "flex", flexDirection: "column", gap: 4 }}>
           <span style={{ fontSize: 14, fontWeight: 700, color: INK }}>{dayName(d)}</span>
-          <HoursTimeSelect value={rows[d].open} opening label={`${prefix} ${dayName(d)} Opens`}
-            onChange={(open) => commit(d, ALL_DAY.includes(open) ? { open, close: "" } : { open })} />
-          <HoursTimeSelect value={rows[d].close} label={`${prefix} ${dayName(d)} Closes`}
-            disabled={ALL_DAY.includes(rows[d].open)} onChange={(close) => commit(d, { close })} />
+          <div style={{ display: "grid", gridTemplateColumns: DAY_COLS, gap: 8 }}>
+            <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
+              <span style={colHead}>OPEN</span>
+              <HoursTimeSelect value={rows[d].open} opening label={`${prefix} ${dayName(d)} Opens`}
+                onChange={(open) => commit(d, ALL_DAY.includes(open) ? { open, close: "" } : { open })} />
+            </div>
+            <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
+              <span style={colHead}>CLOSE</span>
+              <HoursTimeSelect value={rows[d].close} label={`${prefix} ${dayName(d)} Closes`}
+                disabled={ALL_DAY.includes(rows[d].open)} onChange={(close) => commit(d, { close })} />
+            </div>
+          </div>
         </div>
       ))}
     </div>
