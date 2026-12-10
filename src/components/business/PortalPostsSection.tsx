@@ -19,7 +19,7 @@ const LABELS: Record<keyof PostForm, string> = {
 };
 const KIND_ROW: Record<PostKind, { icon: typeof Tag; hint: string }> = {
   event: { icon: CalendarDays, hint: "Markets, live music, quizzes" },
-  special: { icon: Tag, hint: "Deals and discounts" },
+  special: { icon: Tag, hint: "Deals & discounts" },
   occasion: { icon: Wine, hint: "Set lunches, menus, bookings" },
 };
 const currentMonth = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Johannesburg", year: "numeric", month: "2-digit" }).format(new Date()) + "-01";
