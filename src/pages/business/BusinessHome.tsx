@@ -135,11 +135,11 @@ const BusinessHome = () => {
 
             <h2 style={label}>Manage</h2>
             <div style={card}>
-              <Row to={`/business/listing/${id}`} icon={<Store size={20} color={TAN} />} title="Listing details">
+              <Row to={`/business/listing/${id}`} icon={<Store size={20} color={TAN} />} title="Listing Details">
                 <span style={{ display: "block", fontSize: 13, color: MUTED, marginTop: 2 }}>Hours, contact, description, links</span>
               </Row>
               <Divider />
-              <Row to={`/business/listing/${id}/posts`} icon={<CalendarDays size={20} color={TAN} />} title="Events, specials and occasions">
+              <Row to={`/business/listing/${id}/posts`} icon={<CalendarDays size={20} color={TAN} />} title="Events, Specials & Occasions">
                 {pills.length ? (
                   <span style={{ display: "flex", flexWrap: "wrap", gap: 6, marginTop: 4 }}>
                     {pills.map((p) => <span key={p.key} style={{ background: p.bg, color: p.fg, fontSize: 12, fontWeight: 600, borderRadius: 999, padding: "2px 8px" }}>{p.n} {p.word}</span>)}
@@ -157,9 +157,9 @@ const BusinessHome = () => {
 
             <h2 style={label}>Account</h2>
             <div style={card}>
-              <Row small to="/business/claims" icon={<FileCheck size={18} color={TAN} />} title="My claims" />
+              <Row small to="/business/claims" icon={<FileCheck size={18} color={TAN} />} title="My Claims" />
               <Divider />
-              <Row small to="/business/claim" icon={<Plus size={18} color={TAN} />} title="Claim another listing" />
+              <Row small to="/business/claim" icon={<Plus size={18} color={TAN} />} title="Claim Another Listing" />
             </div>
           </>
         )}
