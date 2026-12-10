@@ -42,3 +42,37 @@ export const billingFor = (kind: PostKind, q: Quota) =>
   kind === "event" ? q.event_billing : kind === "special" ? q.special_billing : q.occasion_billing;
 export const billingLabel = (b: string | null | undefined) => (b === "included" ? "Included in your plan" : "Extra post: R50");
 export const usageLine = (q: Quota) => `Used this Month: ${q.event_used} of 1 Events, ${q.special_used} of 1 Specials`;
+
+/** Card status look for portal post cards; one place for the colours. */
+export const STATUS_STYLE: Record<string, { bg: string; fg: string; icon: "check" | "clock" | "pencil" | "x" | "undo"; label: string }> = {
+  approved: { bg: "#3B6D11", fg: "#3B6D11", icon: "check", label: "Live" },
+  pending: { bg: "#FAEEDA", fg: "#854F0B", icon: "clock", label: "Waiting" },
+  changes_requested: { bg: "#FAECE7", fg: "#993C1D", icon: "pencil", label: "Needs changes" },
+  rejected: { bg: "#FCEBEB", fg: "#A32D2D", icon: "x", label: "Rejected" },
+  withdrawn: { bg: "#F1EFE8", fg: "#5F5E5A", icon: "undo", label: "Withdrawn" },
+};
+
+const WD = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const MO = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const parseYmd = (s?: string) => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(s ?? ""); return m ? new Date(Date.UTC(+m[1], +m[2] - 1, +m[3])) : null; };
+
+/** "Sat 12 Dec", "Sat 19 – Sun 20 Dec", year added when not this year, "No dates" when empty. */
+export function postDateLabel(start?: string, end?: string, today: Date = new Date()): string {
+  const s = parseYmd(start) ?? parseYmd(end); const e = parseYmd(end);
+  if (!s) return "No dates";
+  const yr = today.getFullYear();
+  const day = (d: Date) => `${WD[d.getUTCDay()]} ${d.getUTCDate()}`;
+  const tail = (d: Date) => ` ${MO[d.getUTCMonth()]}${d.getUTCFullYear() !== yr ? ` ${d.getUTCFullYear()}` : ""}`;
+  if (!e || e.getTime() === s.getTime()) return day(s) + tail(s);
+  const sameMonth = s.getUTCMonth() === e.getUTCMonth() && s.getUTCFullYear() === e.getUTCFullYear();
+  const sameYear = s.getUTCFullYear() === e.getUTCFullYear();
+  const first = sameMonth ? day(s) : sameYear ? `${day(s)} ${MO[s.getUTCMonth()]}` : day(s) + tail(s);
+  return `${first} – ${day(e)}${tail(e)}`;
+}
+
+/** Billing tag; rejected and withdrawn posts do not count towards the month. */
+export function postBillingTag(status: string, billing: string | null): { text: string; bg: string; fg: string } {
+  if (status === "rejected" || status === "withdrawn") return { text: "Not charged", bg: "#F1EFE8", fg: "#5F5E5A" };
+  if (billing === "included") return { text: "Included in plan", bg: "#EAF3DE", fg: "#27500A" };
+  return { text: "Extra post · R50", bg: "#F5F0E8", fg: "#715A3D" };
+}

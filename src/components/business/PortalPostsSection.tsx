@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Calendar, Check, Clock, Pencil, Undo2, X } from "lucide-react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import PrimaryButton from "@/components/ui/PrimaryButton";
@@ -7,7 +8,7 @@ import { tab as tabStyle, type } from "@/lib/type";
 import { supabase } from "@/integrations/supabase/client";
 import { cardStyle, fieldLabel, INK, inputStyle, LINE, MUTED, TAN, textareaStyle } from "@/components/listing-editor/portalStyles";
 import {
-  EMPTY_POST, POST_KIND_LABEL, POST_STATUS_LABEL, billingFor, billingLabel, postFields, postPayload, usageLine, validatePost,
+  EMPTY_POST, POST_KIND_LABEL, POST_STATUS_LABEL, STATUS_STYLE, postBillingTag, postDateLabel, billingFor, billingLabel, postFields, postPayload, usageLine, validatePost,
   type PostForm, type PostKind, type Quota,
 } from "@/lib/portalPosts";
 
@@ -84,20 +85,7 @@ export default function PortalPostsSection({ listing }: { listing: Record<string
         <h2 style={{ ...type.sectionTitle, textTransform: "none", margin: 0 }}>My {POST_KIND_LABEL[activeKind]}s</h2>
         <div className="flex flex-col gap-3">
             {(posts.data ?? []).filter((p) => p.kind === activeKind).map((p) => (
-              <div key={p.id} style={cardStyle} className="text-sm">
-                <div style={{ fontWeight: 700, color: INK }}>{p.payload.title}</div>
-                <div style={{ color: MUTED }}>
-                  {[p.payload.start_date, p.payload.end_date].filter(Boolean).join(" to ") || "No dates"} · {POST_STATUS_LABEL[p.status] ?? p.status} · {p.billing === "included" ? "Included" : "Extra"}
-                </div>
-                {p.status === "changes_requested" && p.admin_note && (
-                  <div style={{ background: "#F5F0E8", borderRadius: 12, padding: 12, marginTop: 6, color: INK }}>
-                    <div style={{ fontWeight: 600, marginBottom: 4 }}>Changes Requested</div>{p.admin_note}
-                  </div>
-                )}
-                {p.status === "rejected" && p.admin_note && <div style={{ color: "#2B2420", marginTop: 4 }}>{p.admin_note}</div>}
-                {p.status === "pending" && <button type="button" onClick={() => withdraw(p)} style={{ color: TAN, fontWeight: 600, background: "none", border: 0, padding: 0, marginTop: 4 }}>Withdraw</button>}
-                {p.status === "changes_requested" && <button type="button" onClick={() => setEditing({ kind: p.kind, post: p })} style={{ color: TAN, fontWeight: 600, background: "none", border: 0, padding: 0, marginTop: 6 }}>Edit and Resubmit</button>}
-              </div>
+              <PostCard key={p.id} p={p} onWithdraw={() => withdraw(p)} onEdit={() => setEditing({ kind: p.kind, post: p })} />
             ))}
         </div>
       </section>
@@ -163,6 +151,41 @@ function PostForm({ kind, post, listing, billing, onDone, onCancel }: {
       {errors.map((e) => <div key={e} style={{ color: "#B42318", fontSize: 14 }}>{e}</div>)}
       <PrimaryButton type="button" fullWidth disabled={busy} onClick={submit}>{post ? "Resubmit" : "Send for Approval"}</PrimaryButton>
       <button type="button" onClick={onCancel} style={{ color: TAN, fontWeight: 600, background: "none", border: 0 }}>Cancel</button>
+    </div>
+  );
+}
+
+const STATUS_ICON = { check: Check, clock: Clock, pencil: Pencil, x: X, undo: Undo2 };
+const HAIR = "1px solid rgba(26,26,26,0.08)";
+function PostCard({ p, onWithdraw, onEdit }: { p: Post; onWithdraw: () => void; onEdit: () => void }) {
+  const st = STATUS_STYLE[p.status] ?? STATUS_STYLE.pending;
+  const Icon = STATUS_ICON[st.icon];
+  const tag = postBillingTag(p.status, p.billing);
+  const note = p.admin_note && (p.status === "changes_requested" ? { bg: "#FAECE7", fg: "#712B13" } : p.status === "rejected" ? { bg: "#FCEBEB", fg: "#791F1F" } : null);
+  const pill = { fontSize: 13, padding: "6px 14px", borderRadius: 999, fontWeight: 600, whiteSpace: "nowrap" as const };
+  return (
+    <div style={{ background: "#FFFFFF", borderRadius: 16, border: HAIR, padding: "14px 16px", display: "flex", flexDirection: "column", gap: 10 }}>
+      <div style={{ display: "flex", justifyContent: "space-between", gap: 12, alignItems: "flex-start" }}>
+        <div style={{ minWidth: 0, display: "flex", flexDirection: "column", gap: 6 }}>
+          <div style={{ fontSize: 16, fontWeight: 700, color: p.status === "withdrawn" ? MUTED : INK }}>{p.payload.title}</div>
+          <div style={{ fontSize: 13, color: MUTED, display: "flex", flexWrap: "wrap", gap: "4px 12px", alignItems: "center" }}>
+            <span style={{ display: "inline-flex", alignItems: "center", gap: 5 }}><Calendar size={14} strokeWidth={1.75} />{postDateLabel(p.payload.start_date, p.payload.end_date)}</span>
+            {p.kind !== "special" && p.payload.start_time && <span style={{ display: "inline-flex", alignItems: "center", gap: 5 }}><Clock size={14} strokeWidth={1.75} />{p.payload.start_time}</span>}
+          </div>
+        </div>
+        <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 4, flexShrink: 0 }}>
+          <span role="img" aria-label={POST_STATUS_LABEL[p.status] ?? p.status} style={{ width: 30, height: 30, borderRadius: 999, background: st.bg, display: "flex", alignItems: "center", justifyContent: "center" }}>
+            <Icon size={17} color={p.status === "approved" ? "#FFFFFF" : st.fg} strokeWidth={2} />
+          </span>
+          <span style={{ fontSize: 12, color: st.fg, whiteSpace: "nowrap" }}>{st.label}</span>
+        </div>
+      </div>
+      {note && <div style={{ background: note.bg, color: note.fg, borderRadius: 12, padding: "10px 12px", fontSize: 13 }}>{p.admin_note}</div>}
+      <div style={{ borderTop: HAIR, paddingTop: 10, display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
+        <span style={{ fontSize: 12, padding: "3px 10px", borderRadius: 999, background: tag.bg, color: tag.fg, whiteSpace: "nowrap" }}>{tag.text}</span>
+        {p.status === "pending" && <button type="button" onClick={onWithdraw} style={{ ...pill, background: "#FFFFFF", border: "1px solid rgba(26,26,26,0.18)", color: INK }}>Withdraw</button>}
+        {p.status === "changes_requested" && <button type="button" onClick={onEdit} style={{ ...pill, background: INK, border: 0, color: "#FFFFFF" }}>Edit and resubmit</button>}
+      </div>
     </div>
   );
 }

@@ -21,3 +21,19 @@ describe("portal post rules", () => {
     expect(billingLabel(billingFor("occasion", q))).toBe("Included in your plan");
   });
 });
+
+import { postDateLabel, postBillingTag } from "./portalPosts";
+describe("post card helpers", () => {
+  const today = new Date(2026, 11, 10);
+  it("formats dates", () => {
+    expect(postDateLabel("2026-12-12", "2026-12-12", today)).toBe("Sat 12 Dec");
+    expect(postDateLabel("2026-12-19", "2026-12-20", today)).toBe("Sat 19 – Sun 20 Dec");
+    expect(postDateLabel("2027-01-02", "", today)).toBe("Sat 2 Jan 2027");
+    expect(postDateLabel("", "", today)).toBe("No dates");
+  });
+  it("does not charge rejected or withdrawn posts", () => {
+    expect(postBillingTag("rejected", "extra").text).toBe("Not charged");
+    expect(postBillingTag("pending", "included").text).toBe("Included in plan");
+    expect(postBillingTag("pending", "extra").text).toBe("Extra post · R50");
+  });
+});
