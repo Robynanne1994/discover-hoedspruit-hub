@@ -110,11 +110,6 @@ type Props = {
 /** Main opening hours plus extra named schedules (for example Kitchen, Bar). */
 const HoursEditor = ({ label, hours, extraSets, onChange }: Props) => (
   <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-    <div>
-      <label style={fieldLabel} htmlFor="hours-label">Hours Title</label>
-      <input id="hours-label" style={smallInputStyle} value={label} placeholder="Opening Hours"
-        onChange={(e) => onChange({ label: e.target.value, hours, extraSets })} />
-    </div>
     <Week hours={hours} prefix="Hours" onChange={(h) => onChange({ label, hours: h, extraSets })} />
     {extraSets.map((set, i) => (
       <div key={i} style={{ display: "flex", flexDirection: "column", gap: 8, borderTop: "1px solid rgba(26,26,26,0.10)", paddingTop: 12 }}>
