@@ -7,16 +7,22 @@ import { fieldLabel, INK, linkButton, MUTED, removeButton, smallInputStyle } fro
 const dayName = (d: string) => d[0].toUpperCase() + d.slice(1);
 const emptyWeek = () => Object.fromEntries(PORTAL_DAYS.map((d) => [d, ""])) as Record<string, string>;
 
-const DAY_COLS = "96px 1fr 1fr";
+const DAY_COLS = "84px 1fr 1fr";
 const colHead = { fontSize: 10, fontWeight: 600, letterSpacing: "0.18em", textTransform: "uppercase", color: MUTED } as const;
 
-const TIME_OPTIONS = Array.from({ length: 24 * 60 }, (_, minute) =>
-  `${String(Math.floor(minute / 60)).padStart(2, "0")}:${String(minute % 60).padStart(2, "0")}`);
+const HOURS = Array.from({ length: 24 }, (_, h) => String(h).padStart(2, "0"));
+const MINUTES = Array.from({ length: 12 }, (_, m) => String(m * 5).padStart(2, "0"));
 const EMPTY_TIME = "__empty__";
 const ALL_DAY = ["Closed", "Always Open"];
 
-const HoursTimeSelect = ({ value, onChange, label, opening = false, disabled = false }: {
-  value: string; onChange: (value: string) => void; label: string; opening?: boolean; disabled?: boolean;
+/** Reads "8", "08:30" or "8.30" as hour and minute; anything else is kept whole. */
+const parseTime = (v: string) => {
+  const m = v.trim().match(/^(\d{1,2})(?:[:.](\d{1,2}))?$/);
+  return m && Number(m[1]) < 24 ? { h: m[1].padStart(2, "0"), m: (m[2] ?? "00").padStart(2, "0") } : null;
+};
+
+const SmallSelect = ({ value, onChange, label, options, disabled }: {
+  value: string; onChange: (v: string) => void; label: string; options: string[]; disabled?: boolean;
 }) => (
   <Select value={value || EMPTY_TIME} onValueChange={(next) => onChange(next === EMPTY_TIME ? "" : next)} disabled={disabled}>
     <SelectTrigger aria-label={label} style={smallInputStyle} className="min-w-0 bg-card text-foreground border-input px-2">
@@ -24,14 +30,31 @@ const HoursTimeSelect = ({ value, onChange, label, opening = false, disabled = f
     </SelectTrigger>
     <SelectContent className="max-h-64" position="popper">
       <SelectItem value={EMPTY_TIME}>—</SelectItem>
-      {opening && ALL_DAY.map((option) => <SelectItem key={option} value={option}>{option}</SelectItem>)}
-      {value && !TIME_OPTIONS.includes(value) && !(opening && ALL_DAY.includes(value)) && (
-        <SelectItem value={value}>{value}</SelectItem>
-      )}
-      {TIME_OPTIONS.map((time) => <SelectItem key={time} value={time}>{time}</SelectItem>)}
+      {options.map((o) => <SelectItem key={o} value={o}>{o}</SelectItem>)}
     </SelectContent>
   </Select>
 );
+
+/** Separate hour and minute pickers so neither list is a long scroll. */
+const HoursTimeSelect = ({ value, onChange, label, opening = false, disabled = false }: {
+  value: string; onChange: (value: string) => void; label: string; opening?: boolean; disabled?: boolean;
+}) => {
+  const t = parseTime(value);
+  const special = !t && value ? value : "";
+  const hourOptions = [...(opening ? ALL_DAY : []), ...(special && !ALL_DAY.includes(special) ? [special] : []), ...HOURS];
+  const hourValue = t ? t.h : special;
+  const minute = t ? (MINUTES.includes(t.m) ? MINUTES : [...MINUTES, t.m].sort()) : MINUTES;
+  return (
+    <div style={{ display: "flex", gap: 4, minWidth: 0 }}>
+      <SmallSelect label={`${label} hour`} value={hourValue} options={hourOptions} disabled={disabled}
+        onChange={(h) => onChange(!h ? "" : HOURS.includes(h) ? `${h}:${t?.m ?? "00"}` : h)} />
+      {!special && (
+        <SmallSelect label={`${label} minutes`} value={t?.m ?? ""} options={minute} disabled={disabled || !t}
+          onChange={(m) => t && onChange(`${t.h}:${m || "00"}`)} />
+      )}
+    </div>
+  );
+};
 
 /** A day's stored cell plus the two boxes it is shown as. */
 type Row = { raw: string; open: string; close: string };
