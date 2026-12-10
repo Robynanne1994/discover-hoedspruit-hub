@@ -46,7 +46,7 @@ export default function PortalPostsSection({ listing }: { listing: Record<string
 
   return (
     <>
-      <h2 style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 20, fontWeight: 700, color: INK, margin: "24px 0 8px" }}>Events, Specials and Occasions</h2>
+      <h2 style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 20, fontWeight: 700, color: INK, margin: "24px 0 8px" }}>Events, Specials &amp; Occasions</h2>
       <div style={cardStyle}>
         {quota.data && <p style={{ margin: 0, fontSize: 14, color: MUTED }}>{usageLine(quota.data)}</p>}
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
