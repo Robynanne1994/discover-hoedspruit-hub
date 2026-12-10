@@ -6,6 +6,8 @@ type Props = {
   title: string;
   codePlaceholder: string;
   numberPlaceholder: string;
+  /** Words shown in the label box before anything is typed. */
+  labelPlaceholder?: string;
   primary: string;
   primaryLabel: string;
   onPrimary: (value: string, label: string) => void;
@@ -32,7 +34,7 @@ const edit = (row: Row, patch: Partial<Row>): Row => {
 };
 
 /** A main number with its label, plus any number of extra labelled numbers. */
-const PhoneContactList = ({ title, codePlaceholder, numberPlaceholder, primary, primaryLabel, onPrimary, extras, extraLabels, onExtras, addLabel }: Props) => {
+const PhoneContactList = ({ title, codePlaceholder, numberPlaceholder, labelPlaceholder = "Label", primary, primaryLabel, onPrimary, extras, extraLabels, onExtras, addLabel }: Props) => {
   const [head, setHead] = useState<Row>(() => rowOf(primary, primaryLabel));
   const [rows, setRows] = useState<Row[]>(() => extras.map((v, i) => rowOf(v, extraLabels[i] ?? "")));
 
@@ -44,7 +46,7 @@ const PhoneContactList = ({ title, codePlaceholder, numberPlaceholder, primary, 
         <input style={smallInputStyle} value={row.number} placeholder={numberPlaceholder} inputMode="tel"
           aria-label={`${name} number`} onChange={(e) => onPatch({ number: e.target.value })} />
       </div>
-      <input style={smallInputStyle} value={row.label} placeholder="Label" aria-label={`${name} label`}
+      <input style={smallInputStyle} value={row.label} placeholder={labelPlaceholder} aria-label={`${name} label`}
         onChange={(e) => onPatch({ label: e.target.value })} />
     </div>
   );
