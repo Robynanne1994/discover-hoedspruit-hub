@@ -1,11 +1,10 @@
 import { useState, type ReactNode } from "react";
-import { useParams } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import PageHeader from "@/components/PageHeader";
 import PrimaryButton from "@/components/ui/PrimaryButton";
 import NotFound from "@/pages/NotFound";
-import PortalPostsSection from "@/components/business/PortalPostsSection";
 import { supabase } from "@/integrations/supabase/client";
 import HoursEditor from "@/components/listing-editor/HoursEditor";
 import SpecialHoursEditor from "@/components/listing-editor/SpecialHoursEditor";
@@ -61,10 +60,10 @@ const BusinessListing = () => {
     <div style={{ minHeight: "100vh", background: "#E6E0CC", paddingBottom: "var(--nav-clearance)" }}>
       <PageHeader title={listing.data.title} />
       <div style={{ padding: 20, maxWidth: 560, margin: "0 auto" }}>
+        <Link to={`/business/listing/${listing.data.id}/posts`} style={{ display: "inline-block", color: "#715A3D", fontWeight: 600, fontSize: 14, marginBottom: 12 }}>Events, Specials & Occasions</Link>
         <InstantSection key={`i-${listing.data.updated_at}`} listing={listing.data} />
         <DetailsSection key={`d-${listing.data.updated_at}`} listing={listing.data} open={requests.data?.find((r) => r.field_set === "details")} />
         <RequestSection listingId={listing.data.id} open={requests.data?.find((r) => r.field_set === "request")} />
-        <PortalPostsSection listing={listing.data} />
       </div>
     </div>
   );

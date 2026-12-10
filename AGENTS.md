@@ -47,7 +47,7 @@
 - Keep the listing action bar's two-tile top-up rule in actionBarFill.
 - Keep the quick-filter card's line rule in quickCardLines: category names take a second line unless title and location have both already used two, measured from rendered heights.
 - Keep the specials default (All) order in specialOrder: unpositioned first (newest), then admin sort_position; featured specials are lifted above it.
-- Featured Events carousel order: featuredEventOrder; list stays date-ordered.
+- Featured Events carousel: featuredEventOrder.
 - Past-events window/order: eventPastWindow.
 - Keep the event weekday tag in eventDayLabel's shortWeekday so listed cards and carousel cards share one bracketed form ("4 Nov (Wed)"); listed cards tag only one-day runs, carousel cards every card.
 - Keep carousel poster card date/location rows on one shared style (no time) and carousel gaps on one value.
@@ -85,3 +85,4 @@
 - Saved occasions: savedOccasions (active, in-window); join Events tab on others' profiles.
 - Keep the saved occasion card's foot-strip countdown words in savedOccasions' savedOccasionBar so the strip and the tests agree.
 - Portal posts: only via the *_portal_post functions; form rules mirror the server in portalPosts.
+- Portal posts UI: BusinessListingPosts only.

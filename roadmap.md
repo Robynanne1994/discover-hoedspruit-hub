@@ -154,3 +154,4 @@
   up/down arrows. Curated or addable listings that are not active show a "Not live" chip plus a warning
   that users will not see them. Verified signed in: 10 rows, add then remove round trip 10 to 11 to 10,
   29 results for "ca", row fill rgb(255,255,255), no phone overflow.
+- Done: Business portal Events, Specials & Occasions moved to their own page /business/listing/:id/posts, with links both ways and a second button on /business.

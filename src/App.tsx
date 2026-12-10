@@ -58,6 +58,7 @@ import BusinessClaim from "./pages/business/BusinessClaim.tsx";
 import BusinessClaims from "./pages/business/BusinessClaims.tsx";
 import BusinessHome from "./pages/business/BusinessHome.tsx";
 import BusinessListing from "./pages/business/BusinessListing.tsx";
+import BusinessListingPosts from "./pages/business/BusinessListingPosts.tsx";
 import AdminListingEdits from "./pages/admin/AdminListingEdits.tsx";
 import AdminSubmissions from "./pages/admin/AdminSubmissions.tsx";
 import AdminClaims from "./pages/admin/AdminClaims.tsx";
@@ -322,6 +323,7 @@ const App = () => (
               <Route path="/profile/:id/:type" element={<FollowList />} />
               <Route path="/business" element={<BusinessGate><BusinessHome /></BusinessGate>} />
               <Route path="/business/listing/:id" element={<BusinessGate><BusinessListing /></BusinessGate>} />
+              <Route path="/business/listing/:id/posts" element={<BusinessGate><BusinessListingPosts /></BusinessGate>} />
               <Route path="/business/claim" element={<BusinessGate><BusinessClaim /></BusinessGate>} />
               <Route path="/business/claims" element={<BusinessGate><BusinessClaims /></BusinessGate>} />
               <Route path="/admin" element={<AdminLayout />}>
