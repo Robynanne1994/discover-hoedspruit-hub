@@ -19,7 +19,7 @@ import {
   Star,
   Tag,
   Upload,
-  Users, Inbox, Sparkles,
+  Users, Inbox, Sparkles, Store,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
@@ -79,16 +79,20 @@ const notificationNavItems: NavItem[] = [
   { label: "Notification Settings", path: "/admin/notifications", icon: Bell },
 ];
 
+const businessNavItems: NavItem[] = [
+  { label: "Claims", path: "/admin/claims", icon: BadgeCheck, webOnly: true },
+  { label: "Submissions", path: "/admin/submissions", icon: Inbox, webOnly: true },
+  { label: "Featuring", path: "/admin/featuring", icon: Sparkles, webOnly: true },
+];
+
 export const adminNavEntries: NavEntry[] = [
   { label: "Dashboard", path: "/admin", icon: LayoutDashboard },
   { label: "App Content", icon: FolderOpen, children: appContentNavItems },
   { label: "Users", icon: Users, children: userNavItems },
   { label: "Categories", path: "/admin/categories", icon: FolderOpen },
   { label: "Listings", path: "/admin/listings", icon: List },
-  { label: "Claims", path: "/admin/claims", icon: BadgeCheck, webOnly: true },
+  { label: "Businesses", icon: Store, children: businessNavItems },
   { label: "Listing Edits", path: "/admin/listing-edits", icon: PencilLine, webOnly: true },
-  { label: "Submissions", path: "/admin/submissions", icon: Inbox, webOnly: true },
-  { label: "Featuring", path: "/admin/featuring", icon: Sparkles, webOnly: true },
   { label: "Events", path: "/admin/events", icon: Calendar, children: eventNavItems },
   { label: "Specials", path: "/admin/specials", icon: Tag, children: specialNavItems },
   { label: "Occasions", path: "/admin/occasions", icon: Gift, children: occasionNavItems },
@@ -122,4 +126,10 @@ export const navGroupActive = (group: NavGroup, pathname: string) =>
 
 /** Sidebar entries for this device: web-only items drop out inside the native app. */
 export const visibleAdminNavEntries = (native: boolean): NavEntry[] =>
-  native ? adminNavEntries.filter((e) => isNavGroup(e) || !e.webOnly) : adminNavEntries;
+  native
+    ? adminNavEntries.flatMap((e): NavEntry[] => {
+        if (!isNavGroup(e)) return e.webOnly ? [] : [e];
+        const children = e.children.filter((c) => !c.webOnly);
+        return children.length ? [{ ...e, children }] : [];
+      })
+    : adminNavEntries;
