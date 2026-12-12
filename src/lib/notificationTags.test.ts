@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { splitEventNotificationTags, splitNotificationTags } from "./notificationTags";
+import { splitEventNotificationTags, splitNotificationTags, splitSpecialNotificationTags } from "./notificationTags";
 
 describe("splitNotificationTags", () => {
   it("splits pipe-separated cells into separate tags", () => {
@@ -63,5 +63,12 @@ describe("splitEventNotificationTags", () => {
       "Art",
       "Workshops",
     ]);
+  });
+});
+
+describe("splitSpecialNotificationTags", () => {
+  it("removes Game Drives as a specials notification option", () => {
+    expect(splitSpecialNotificationTags(["Game Drives|Accommodation", "game drive", "Beauty"]))
+      .toEqual(["Accommodation", "Beauty"]);
   });
 });

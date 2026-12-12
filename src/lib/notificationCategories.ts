@@ -1,4 +1,4 @@
-import { splitEventNotificationTags, splitNotificationTags } from "./notificationTags";
+import { splitEventNotificationTags, splitNotificationTags, splitSpecialNotificationTags } from "./notificationTags";
 // Notification filter catalogues.
 //
 // These are no longer hand-maintained lists — they are the app's REAL data:
@@ -91,7 +91,7 @@ export const fetchNotificationOptions = async (
 
   // special_tag
   const { data } = await supabase.from("specials").select("tag,tags").eq("is_active", true);
-  const tags = splitNotificationTags(
+  const tags = splitSpecialNotificationTags(
     (data ?? []).flatMap((s: any) => [s.tag, ...((s.tags as string[] | null) ?? [])]),
   );
   return tags.map((t) => ({ id: t, label: t }));

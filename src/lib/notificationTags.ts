@@ -50,3 +50,10 @@ export const splitEventNotificationTags = (values: Array<string | null | undefin
         .filter((tag) => !EVENT_NOTIFICATION_EXCLUSIONS.has(tag.toLowerCase())),
     ),
   ).sort((a, b) => a.localeCompare(b));
+
+// Specials notification options leave out activity-specific tags. The special
+// tags themselves stay untouched for the specials filters and CSV files.
+const SPECIAL_NOTIFICATION_EXCLUSIONS = new Set(["game drive", "game drives"]);
+
+export const splitSpecialNotificationTags = (values: Array<string | null | undefined>): string[] =>
+  splitNotificationTags(values).filter((t) => !SPECIAL_NOTIFICATION_EXCLUSIONS.has(t.toLowerCase()));
