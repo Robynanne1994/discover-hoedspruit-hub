@@ -29,6 +29,10 @@ export const ADMIN_FIELD_GRID_THIRDS = "grid grid-cols-[minmax(0,1fr)] gap-4 lg:
 export const ADMIN_PICKER_LIST =
   "space-y-2 lg:space-y-0 max-h-40 lg:max-h-72 overflow-y-auto border border-border rounded-lg p-3 border-gray-950 bg-slate-50 lg:grid lg:grid-cols-2 xl:grid-cols-3 lg:gap-x-6 lg:gap-y-2";
 
+/** Subcategories are supplied as pre-sorted columns, so they read down A–Z. */
+export const ADMIN_SUBCATEGORY_PICKER =
+  "max-h-40 lg:max-h-72 overflow-y-auto border border-border rounded-lg p-3 border-gray-950 bg-slate-50 grid grid-cols-1 lg:grid-cols-3 gap-x-6 gap-y-2";
+
 /**
  * A run of Yes/No/N/A toggles. Stacked on a phone, then two and three up —
  * narrower columns keep each label next to its own buttons rather than

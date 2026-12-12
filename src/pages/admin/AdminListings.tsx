@@ -1,6 +1,9 @@
 import { parseSpecialHoursSets, serializeSpecialHoursSets, type SpecialHoursSet } from "@/lib/specialHours";
 import { appPlatform } from "@/lib/listingAppLinks";
 import { normalizeSelfCatering } from "@/lib/accommodationCsv";
+import { accommodationDependentDisabled, accommodationDependentValue, accommodationParentUpdate } from "@/lib/accommodationDependencies";
+import { adminSubcategoriesForCategory, adminSubcategoryColumns } from "@/lib/adminSubcategoryOptions";
+import { addTreatmentChoice, treatmentChoiceOptions } from "@/lib/treatmentFilters";
 import { useState, useEffect, useRef, useMemo } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -26,6 +29,7 @@ import {
   ADMIN_FIELD_GRID,
   ADMIN_IMAGE_GRID,
   ADMIN_PICKER_LIST,
+  ADMIN_SUBCATEGORY_PICKER,
   ADMIN_TOGGLE_GRID,
 } from "@/lib/adminEditorLayout";
 import GalleryUpload from "@/components/admin/GalleryUpload";
@@ -350,17 +354,8 @@ const AdminListings = () => {
     },
   });
 
-  // Which subcategories and sub-subcategories are actually used by at least one
-  // listing. The pickers only show those (plus whatever is already ticked on the
-  // listing being edited), so unused and duplicate entries stay out of the way.
-  const { data: usedSubIds } = useQuery({
-    queryKey: ["admin-used-subcategory-ids"],
-    queryFn: async () => {
-      const { data } = await supabase.from("listing_subcategories").select("subcategory_id");
-      return (data ?? []).map((r: any) => r.subcategory_id as string);
-    },
-  });
-
+  // Sub-subcategories still hide unused entries; the main subcategory picker
+  // deliberately lists every option for its category.
   const { data: usedSubSubIds } = useQuery({
     queryKey: ["admin-used-sub-subcategory-ids"],
     queryFn: async () => {
@@ -400,6 +395,13 @@ const AdminListings = () => {
       .forEach((v) => { if (!seen.has(v.toLowerCase())) seen.set(v.toLowerCase(), v); });
     return Array.from(seen.values()).sort((a, b) => a.localeCompare(b));
   }, [listings]);
+
+  // Saved treatment filters become reusable choices for every Wellness & Beauty
+  // listing. Include the open form's values so a new custom one is visible too.
+  const treatmentChoices = useMemo(
+    () => treatmentChoiceOptions(listings ?? [], form.treatment_filters),
+    [listings, form.treatment_filters],
+  );
 
 
   // Fetch listing_categories for the editing listing, along with the per-category
@@ -637,14 +639,14 @@ const AdminListings = () => {
         has_bar: values.has_bar,
         has_room_service: values.has_room_service,
         has_breakfast: values.has_breakfast,
-        breakfast_included: values.breakfast_included,
+        breakfast_included: accommodationDependentValue(values.has_breakfast, values.breakfast_included),
         has_swimming_pool: values.has_swimming_pool,
         has_laundry: values.has_laundry,
         child_friendly: values.child_friendly,
         has_spa: values.has_spa,
         has_fitness_centre: values.has_fitness_centre,
         has_airport_shuttle: values.has_airport_shuttle,
-        airport_shuttle_free: values.airport_shuttle_free,
+        airport_shuttle_free: accommodationDependentValue(values.has_airport_shuttle, values.airport_shuttle_free),
         has_aircon: values.has_aircon,
         has_wifi_accom: values.has_wifi_accom,
         has_free_parking: values.has_free_parking,
@@ -1085,24 +1087,6 @@ const AdminListings = () => {
   const isWellnessBeautyType = categories?.some((c) => selectedCatIds.includes(c.id) && isWellnessBeautyCategory(c.title));
   const isEventVenueSub = subcategories?.some((s) => selectedSubIds.includes(s.id) && /event\s*venue/i.test(s.title)) ?? false;
 
-  // Only subcategories in use by at least one listing (or ticked on this one)
-  // appear in the picker. Case-insensitive duplicate titles are collapsed to the
-  // first used entry; anything explicitly ticked always stays visible.
-  const visibleSubsFor = (categoryId: string) => {
-    const used = new Set(usedSubIds ?? []);
-    const seen = new Set<string>();
-    return (subcategories ?? [])
-      .filter((s) => s.category_id === categoryId)
-      .filter((s) => {
-        if (selectedSubIds.includes(s.id)) return true;
-        if (!used.has(s.id)) return false;
-        const key = s.title.trim().toLowerCase();
-        if (seen.has(key)) return false;
-        seen.add(key);
-        return true;
-      });
-  };
-
   const visibleSubSubsFor = (parentSubId: string) => {
     const used = new Set(usedSubSubIds ?? []);
     const seen = new Set<string>();
@@ -1201,20 +1185,26 @@ const AdminListings = () => {
                     {selectedCatIds.length > 0 && (
                       <div className="space-y-3">
                         {(categories ?? []).filter((c) => selectedCatIds.includes(c.id)).map((cat) => {
-                          const catSubs = visibleSubsFor(cat.id);
-                          if (catSubs.length === 0) return null;
+                          const catSubColumns = adminSubcategoryColumns(
+                            adminSubcategoriesForCategory(subcategories ?? [], cat.id),
+                          );
+                          if (catSubColumns.length === 0) return null;
                           return (
                             <div key={cat.id}>
                               <p className="text-[12px] font-semibold uppercase tracking-[0.18em] text-[#1A1A1A] mb-1">{cat.title}</p>
-                              <div className={ADMIN_PICKER_LIST}>
-                                {catSubs.map((sub) => (
-                                  <div key={sub.id} className="flex items-center gap-2">
-                                    <Checkbox
-                                      id={`sub-${sub.id}`}
-                                      checked={selectedSubIds.includes(sub.id)}
-                                      onCheckedChange={() => toggleSub(sub.id)}
-                                    />
-                                    <label htmlFor={`sub-${sub.id}`} className="text-sm text-foreground cursor-pointer">{sub.title}</label>
+                              <div className={ADMIN_SUBCATEGORY_PICKER}>
+                                {catSubColumns.map((column, columnIndex) => (
+                                  <div key={columnIndex} className="space-y-2">
+                                    {column.map((sub) => (
+                                      <div key={sub.id} className="flex items-center gap-2">
+                                        <Checkbox
+                                          id={`sub-${sub.id}`}
+                                          checked={selectedSubIds.includes(sub.id)}
+                                          onCheckedChange={() => toggleSub(sub.id)}
+                                        />
+                                        <label htmlFor={`sub-${sub.id}`} className="text-sm text-foreground cursor-pointer">{sub.title}</label>
+                                      </div>
+                                    ))}
                                   </div>
                                 ))}
                               </div>
@@ -2115,7 +2105,17 @@ const AdminListings = () => {
                         { label: "Pets Allowed", key: "pets_allowed" as const },
                         { label: "Wheelchair-Friendly", key: "wheelchair_friendly" as const },
                       ].map(({ label, key }) => (
-                        <TriStateToggle key={key} label={label} value={form[key] as boolean | null} onChange={(v) => setForm({ ...form, [key]: v })} />
+                        <TriStateToggle
+                          key={key}
+                          label={label}
+                          value={form[key] as boolean | null}
+                          disabled={key === "airport_shuttle_free" && accommodationDependentDisabled(form.has_airport_shuttle)}
+                          onChange={(v) => setForm((current) => ({
+                            ...current,
+                            [key]: v,
+                            ...(key === "has_airport_shuttle" ? accommodationParentUpdate("has_airport_shuttle", v) : {}),
+                          }))}
+                        />
                       ))}
                     </div>
 
@@ -2128,7 +2128,17 @@ const AdminListings = () => {
                         { label: "Breakfast", key: "has_breakfast" as const },
                         { label: "Free Breakfast", key: "breakfast_included" as const },
                       ].map(({ label, key }) => (
-                        <TriStateToggle key={key} label={label} value={form[key]} onChange={(v) => setForm({ ...form, [key]: v })} />
+                        <TriStateToggle
+                          key={key}
+                          label={label}
+                          value={form[key]}
+                          disabled={key === "breakfast_included" && accommodationDependentDisabled(form.has_breakfast)}
+                          onChange={(v) => setForm((current) => ({
+                            ...current,
+                            [key]: v,
+                            ...(key === "has_breakfast" ? accommodationParentUpdate("has_breakfast", v) : {}),
+                          }))}
+                        />
                       ))}
                       <div className="flex items-center justify-between gap-3">
                         <Label>Self-Catering</Label>
@@ -2504,11 +2514,33 @@ const AdminListings = () => {
                     </div>
                     <div>
                       <Label>Treatment Filters</Label>
-                      <IncludedChipsInput
-                        value={form.treatment_filters}
-                        onChange={(v) => setForm({ ...form, treatment_filters: v })}
-                        placeholder="e.g. Massage"
-                      />
+                      <Select
+                        value=""
+                        onValueChange={(key) => {
+                          const choice = treatmentChoices.find((option) => option.key === key);
+                          if (!choice) return;
+                          setForm((current) => ({
+                            ...current,
+                            treatment_filters: addTreatmentChoice(current.treatment_filters, choice.label),
+                          }));
+                        }}
+                      >
+                        <SelectTrigger className="mt-1">
+                          <SelectValue placeholder="Choose an existing treatment filter" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {treatmentChoices.map((option) => (
+                            <SelectItem key={option.key} value={option.key}>{option.label}</SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      <div className="mt-2">
+                        <IncludedChipsInput
+                          value={form.treatment_filters}
+                          onChange={(v) => setForm({ ...form, treatment_filters: v })}
+                          placeholder="Add a custom treatment filter"
+                        />
+                      </div>
                     </div>
                   </div>
                 )}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { matchesTreatmentFilters, treatmentFilterOptions, treatmentLabels } from "./treatmentFilters";
+import { addTreatmentChoice, matchesTreatmentFilters, treatmentChoiceOptions, treatmentFilterOptions, treatmentLabels } from "./treatmentFilters";
 
 describe("Wellness & Beauty treatment filters", () => {
   it("reads pipe-separated labels without changing words within a treatment", () => {
@@ -29,5 +29,26 @@ describe("Wellness & Beauty treatment filters", () => {
       { key: "massage", label: "Massage", count: 1 },
       { key: "waxing", label: "Waxing", count: 0 },
     ]);
+  });
+
+  it("offers saved filters alphabetically and carries a new custom value into the shared choices", () => {
+    const saved = [
+      { treatment_filters: ["Waxing", "Massage"] },
+      { treatment_filters: ["Facials", "massage"] },
+    ];
+    expect(treatmentChoiceOptions(saved)).toEqual([
+      { key: "facials", label: "Facials" },
+      { key: "massage", label: "Massage" },
+      { key: "waxing", label: "Waxing" },
+    ]);
+    expect(treatmentChoiceOptions(saved, ["Hot Stone Massage"])).toContainEqual({
+      key: "hot stone massage",
+      label: "Hot Stone Massage",
+    });
+  });
+
+  it("adds a selected treatment once, ignoring case-only duplicates", () => {
+    expect(addTreatmentChoice(["Massage"], "Facials")).toEqual(["Massage", "Facials"]);
+    expect(addTreatmentChoice(["Massage"], "massage")).toEqual(["Massage"]);
   });
 });

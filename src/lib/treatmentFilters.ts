@@ -19,6 +19,27 @@ export function matchesTreatmentFilters(listing: TreatmentListing, selected: str
   return selected.some((key) => labels.has(key.trim().toLowerCase()));
 }
 
+/** Shared editor choices, including an unsaved custom value on the open listing. */
+export function treatmentChoiceOptions(all: TreatmentListing[], selected: string[] = []) {
+  const labels = new Map<string, string>();
+  [...all, { treatment_filters: selected }].forEach((listing) => {
+    treatmentLabels(listing).forEach((label, key) => {
+      if (!labels.has(key)) labels.set(key, label);
+    });
+  });
+  return Array.from(labels, ([key, label]) => ({ key, label }))
+    .sort((a, b) => a.label.localeCompare(b.label));
+}
+
+/** Selecting an existing choice must not create a case-only duplicate chip. */
+export function addTreatmentChoice(selected: string[], choice: string): string[] {
+  const label = choice.trim();
+  if (!label || selected.some((item) => item.trim().toLowerCase() === label.toLowerCase())) {
+    return selected;
+  }
+  return [...selected, label];
+}
+
 export function treatmentFilterOptions(all: TreatmentListing[], pool: TreatmentListing[]) {
   const labels = new Map<string, string>();
   const counts = new Map<string, number>();

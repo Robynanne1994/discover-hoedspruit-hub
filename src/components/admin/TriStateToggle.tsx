@@ -7,6 +7,7 @@ interface TriStateToggleProps {
   value: boolean | null | undefined;
   onChange: (value: boolean | null) => void;
   className?: string;
+  disabled?: boolean;
 }
 
 const OPTIONS: { label: string; value: boolean | null }[] = [
@@ -15,10 +16,10 @@ const OPTIONS: { label: string; value: boolean | null }[] = [
   { label: "No", value: false },
 ];
 
-export const TriStateToggle = ({ label, value, onChange, className }: TriStateToggleProps) => {
+export const TriStateToggle = ({ label, value, onChange, className, disabled = false }: TriStateToggleProps) => {
   const current = value === true ? true : value === false ? false : null;
   return (
-    <div className={cn("flex items-center justify-between gap-3", className)}>
+    <div className={cn("flex items-center justify-between gap-3", disabled && "opacity-40", className)}>
       <Label className="text-sm font-semibold text-foreground">{label}</Label>
       <div className="inline-flex shrink-0 rounded-md border border-primary bg-card overflow-hidden">
         {OPTIONS.map((opt) => {
@@ -27,8 +28,9 @@ export const TriStateToggle = ({ label, value, onChange, className }: TriStateTo
             <Button
               key={String(opt.value)}
               type="button"
-                      variant="ghost"
-                      aria-pressed={active}
+              variant="ghost"
+              aria-pressed={active}
+              disabled={disabled}
               onClick={() => onChange(opt.value)}
               className={cn(
                 "h-7 rounded-none px-3 py-1 text-xs font-medium transition-colors border-0 border-l border-primary-hover first:border-l-0",
