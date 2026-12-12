@@ -400,6 +400,13 @@
       "when": 1796912986669,
       "tag": "0056_business_portal_step4_featuring",
       "breakpoints": true
+    },
+    {
+      "idx": 57,
+      "version": "7",
+      "when": 1797082526831,
+      "tag": "0057_notification_painting_falls_under_art",
+      "breakpoints": true
     }
   ]
 }

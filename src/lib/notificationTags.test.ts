@@ -57,4 +57,11 @@ describe("splitEventNotificationTags", () => {
   it("removes Theatre without removing other event interests", () => {
     expect(splitEventNotificationTags(["Theatre", "Art"])).toEqual(["Art"]);
   });
+
+  it("sends painting events to the Art category instead of their own option", () => {
+    expect(splitEventNotificationTags(["Workshops|Art|Painting", "Painting"])).toEqual([
+      "Art",
+      "Workshops",
+    ]);
+  });
 });
