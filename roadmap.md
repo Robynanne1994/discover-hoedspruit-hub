@@ -4,6 +4,7 @@
 (none)
 
 ## Done
+- New Events notification settings: the Art option is worded "Arts & Crafts"; the stored value and backend matching stay "Art" so existing selections keep working. Test and signed-out screen check passed.
 - Listings editor: Wellness & Beauty treatment filters can be chosen from shared saved options or added as custom values; accommodation free breakfast and free airport shuttle depend on their parent service being Yes; every category subcategory is offered A–Z down three columns. Nine tests and signed-in editor checks passed without saving listing changes.
 - Business portal step 4: featuring. Weekly R250 bookings from next Monday for listings, live events, specials and occasions; 10 paid places per place plus up to 2 manual picks; admin Featuring page with requests and weekly bookings; automatic start, end and expiry; hidden behind the switch.
 - Business portal: one shared included post a month across events, specials and occasions; new Add Posts card and month-aware billing tags.

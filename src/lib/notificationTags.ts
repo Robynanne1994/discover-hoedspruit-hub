@@ -42,6 +42,15 @@ const mergedEventNotificationTag = (tag: string): string => {
   return tag;
 };
 
+// Display-only rename: the stored value and the backend matching keep using
+// "Art", so existing user selections and painting merges are untouched.
+const EVENT_NOTIFICATION_LABELS: Record<string, string> = {
+  art: "Arts & Crafts",
+};
+
+export const eventNotificationLabel = (tag: string): string =>
+  EVENT_NOTIFICATION_LABELS[tag.toLowerCase()] ?? tag;
+
 export const splitEventNotificationTags = (values: Array<string | null | undefined>): string[] =>
   Array.from(
     new Set(

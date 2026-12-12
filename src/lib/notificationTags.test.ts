@@ -1,5 +1,10 @@
 import { describe, it, expect } from "vitest";
-import { splitEventNotificationTags, splitNotificationTags, splitSpecialNotificationTags } from "./notificationTags";
+import {
+  eventNotificationLabel,
+  splitEventNotificationTags,
+  splitNotificationTags,
+  splitSpecialNotificationTags,
+} from "./notificationTags";
 
 describe("splitNotificationTags", () => {
   it("splits pipe-separated cells into separate tags", () => {
@@ -70,5 +75,12 @@ describe("splitSpecialNotificationTags", () => {
   it("removes Game Drives as a specials notification option", () => {
     expect(splitSpecialNotificationTags(["Game Drives|Accommodation", "game drive", "Beauty"]))
       .toEqual(["Accommodation", "Beauty"]);
+  });
+});
+
+describe("eventNotificationLabel", () => {
+  it("shows the Art option as Arts & Crafts without changing its stored value", () => {
+    expect(eventNotificationLabel("Art")).toBe("Arts & Crafts");
+    expect(eventNotificationLabel("Workshops")).toBe("Workshops");
   });
 });
