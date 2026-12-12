@@ -2015,8 +2015,10 @@ const AdminListings = () => {
                     <div className="w-full sm:w-[calc(50%-0.5rem)] space-y-1.5">
                       <Label>Shop Type</Label>
                       {(() => {
-                        const dbTypes = Array.from(new Set((listings ?? []).map((l: any) => l.shop_type).filter(Boolean))) as string[];
-                        const merged = Array.from(new Set([...SHOP_TYPE_OPTIONS, ...customShopTypes, ...dbTypes]));
+                        // Only the approved shop types, plus anything typed in here
+                        // during this session. Values stored on older listings no
+                        // longer reappear in the list.
+                        const merged = Array.from(new Set([...SHOP_TYPE_OPTIONS, ...customShopTypes]));
                         return (
                           <>
                             <Select value={form.shop_type || "__none__"} onValueChange={(v) => { if (!v) return; setForm((f) => ({ ...f, shop_type: v === "__none__" ? "" : v })); setShowNewShopType(false); setNewShopType(""); }}>
