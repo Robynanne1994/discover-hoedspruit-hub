@@ -22,10 +22,21 @@ Everything stays behind the business features switch, web only, blocked in the p
 - After 7 failed days the portal locks: the business sees only a "Payment needed" page. The listing stays live with its last approved details.
 - Paying what is owed (Pay Now) unlocks the portal straight away and the next renewal date moves forward from the original due date.
 
+## Updating the card
+- "Update Card" button in the portal opens a small Paystack checkout (a R1 check, refunded straight away). The new card replaces the saved one for future renewals.
+- Any Pay Now payment also saves its card for future renewals.
+
+## Long locks
+- If a portal stays locked for more than 90 days, the subscription ends and the claim is released. The business must claim the listing again. The listing stays live as a basic listing; nothing is deleted.
+
 ## Cancelling
 - "Cancel Plan" in the portal, with a confirm dialog.
 - Monthly: access runs to the end of the paid month, then the listing goes back to a basic listing (claim kept, manager kept, nothing deleted; portal editing locked until they subscribe again).
 - Yearly: access ends at the end of the current month; the full unused months are refunded through Paystack (yearly price / 12 x unused full months).
+
+## Cancelling featuring
+- Before it starts: full refund.
+- After it has started: refund only the weeks that haven't started yet (R250 each). No refund for weeks already shown. Booked places for refunded weeks are freed.
 
 ## Who can change subscription status
 Only the Paystack webhook handler and admins. Businesses can only start a checkout or request a cancel; status columns stay protected by the existing guard.
@@ -46,8 +57,8 @@ Table like your other admin tables: date, business, listing, what for (plan, pos
   - payments: owner_id, subscription_id, kind (subscription, post, featuring), item_id, amount_cents, currency ZAR, status (pending, paid, failed, refunded, partly_refunded), reference unique (derived: sub-<id>-<period>, post-<id>, feat-<id>), paystack_transaction_id, refunded_cents, paid_at, receipt_sent_at, created_at.
 - Existing tables: portal post submissions and feature_requests gain/use payment_status (awaiting_payment -> paid -> refunded); admin queues show only paid rows. submit functions keep billing logic; included post needs no payment.
 - business_access_allowed() extended: also requires an active/cancelling/past_due (within grace) subscription for that listing; locked shows the Payment Needed page.
-- Edge functions: paystack-checkout (signed-in, validates origin, server computes amount, initialize with reference + metadata), paystack-webhook (verify_jwt=false, signature + verify, idempotent confirm, charge.success / refund.processed), paystack-billing (daily cron, charges due renewals and retries, locks after 7, ends cancelled periods), paystack-refund (admin only; also called on reject/withdraw/early yearly cancel).
+- Edge functions: paystack-checkout (signed-in, validates origin, server computes amount, initialize with reference + metadata), paystack-webhook (verify_jwt=false, signature + verify, idempotent confirm, charge.success / refund.processed), paystack-billing (daily cron, charges due renewals and retries, locks after 7, ends cancelled periods, ends subscriptions locked over 90 days and releases the claim), paystack-card-update (R1 authorization checkout, refunded, swaps authorization_code), paystack-refund (admin only; also called on reject/withdraw/early yearly cancel).
 - Emails via app emails (infrastructure exists; scaffold the send function): payment-receipt, payment-failed, refund-issued, claim-approved-choose-plan. Unsubscribe footer is always added by the system.
 - Cron: one daily run (1 per day) at 06:00 Johannesburg.
-- Tests in src/lib/billing.ts: tier pricing, renewal date (month-end clamp), retry schedule and lock after 7, yearly unused-months refund, featuring total.
+- Tests in src/lib/billing.ts: tier pricing, renewal date (month-end clamp), retry schedule and lock after 7, yearly unused-months refund, featuring total, unstarted-weeks featuring refund, 90-day lock end.
 - Memory: save prices and payment rules; AGENTS.md rules for billing module and webhook-only status changes.
