@@ -4,14 +4,16 @@ import { z } from 'npm:zod@3.23.8'
 import * as R from '../_shared/billingRules.ts'
 import { admin, confirmReference, processRefunds, ps, PaystackError, today } from '../_shared/paystackCore.ts'
 
-const PROJECT_URL = 'https://project--090761ea-efdc-4e3f-ac22-6e2ad0989e23.lovable.app'
-const APP_ORIGINS = ['https://app.hellohoedspruit.co', 'https://hello-hoedspruit-hub.lovable.app', PROJECT_URL,
+// Live key: only the real site. Test key (sk_test_): the Lovable preview and test addresses too.
+const LIVE_ORIGINS = ['https://app.hellohoedspruit.co', 'https://hello-hoedspruit-hub.lovable.app']
+const TEST_ORIGINS = ['https://id-preview--090761ea-efdc-4e3f-ac22-6e2ad0989e23.lovable.app',
+  'https://project--090761ea-efdc-4e3f-ac22-6e2ad0989e23.lovable.app',
   'https://project--090761ea-efdc-4e3f-ac22-6e2ad0989e23-dev.lovable.app', 'http://localhost:8080']
-const PREVIEW_SUFFIX = new URL(PROJECT_URL).hostname.replace(/^project/, '')
+const isTestKey = () => (Deno.env.get('PAYSTACK_SECRET_KEY') ?? '').startsWith('sk_test_')
 const isAppOrigin = (o: string) => {
   if (!URL.canParse(o)) return false
-  const { protocol, hostname } = new URL(o)
-  return APP_ORIGINS.includes(o) || (protocol === 'https:' && hostname.startsWith('id-preview') && hostname.endsWith(PREVIEW_SUFFIX))
+  const origin = new URL(o).origin
+  return LIVE_ORIGINS.includes(origin) || (isTestKey() && TEST_ORIGINS.includes(origin))
 }
 
 const Body = z.discriminatedUnion('action', [
