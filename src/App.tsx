@@ -60,6 +60,10 @@ import BusinessHome from "./pages/business/BusinessHome.tsx";
 import BusinessListing from "./pages/business/BusinessListing.tsx";
 import BusinessListingPosts from "./pages/business/BusinessListingPosts.tsx";
 import BusinessFeaturing from "./pages/business/BusinessFeaturing.tsx";
+import BusinessPlan from "./pages/business/BusinessPlan.tsx";
+import PlanGate from "./components/business/PlanGate.tsx";
+import AdminPayments from "./pages/admin/AdminPayments.tsx";
+import Unsubscribe from "./pages/Unsubscribe.tsx";
 import AdminFeaturing from "./pages/admin/AdminFeaturing.tsx";
 import AdminListingEdits from "./pages/admin/AdminListingEdits.tsx";
 import AdminSubmissions from "./pages/admin/AdminSubmissions.tsx";
@@ -324,9 +328,11 @@ const App = () => (
               <Route path="/follow-requests" element={<FollowRequests />} />
               <Route path="/profile/:id/:type" element={<FollowList />} />
               <Route path="/business" element={<BusinessGate><BusinessHome /></BusinessGate>} />
-              <Route path="/business/listing/:id" element={<BusinessGate><BusinessListing /></BusinessGate>} />
-              <Route path="/business/listing/:id/posts" element={<BusinessGate><BusinessListingPosts /></BusinessGate>} />
-              <Route path="/business/listing/:id/featuring" element={<BusinessGate><BusinessFeaturing /></BusinessGate>} />
+              <Route path="/business/listing/:id" element={<BusinessGate><PlanGate><BusinessListing /></PlanGate></BusinessGate>} />
+              <Route path="/business/listing/:id/posts" element={<BusinessGate><PlanGate><BusinessListingPosts /></PlanGate></BusinessGate>} />
+              <Route path="/business/listing/:id/featuring" element={<BusinessGate><PlanGate><BusinessFeaturing /></PlanGate></BusinessGate>} />
+              <Route path="/business/listing/:id/plan" element={<BusinessGate><BusinessPlan /></BusinessGate>} />
+              <Route path="/unsubscribe" element={<Unsubscribe />} />
               <Route path="/business/claim" element={<BusinessGate><BusinessClaim /></BusinessGate>} />
               <Route path="/business/claims" element={<BusinessGate><BusinessClaims /></BusinessGate>} />
               <Route path="/admin" element={<AdminLayout />}>
