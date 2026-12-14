@@ -407,6 +407,13 @@
       "when": 1797082526831,
       "tag": "0057_notification_painting_falls_under_art",
       "breakpoints": true
+    },
+    {
+      "idx": 58,
+      "version": "7",
+      "when": 1797248377475,
+      "tag": "0058_business_portal_step5_payments",
+      "breakpoints": true
     }
   ]
 }

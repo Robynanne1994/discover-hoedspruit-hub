@@ -180,6 +180,36 @@ export type Database = {
           },
         ]
       }
+      billing_authorizations: {
+        Row: {
+          authorization_code: string
+          email: string
+          subscription_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          authorization_code: string
+          email: string
+          subscription_id: string
+          updated_at?: string
+        }
+        Update: {
+          authorization_code?: string
+          email?: string
+          subscription_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "billing_authorizations_subscription_id_fkey"
+            columns: ["subscription_id"]
+            isOneToOne: true
+            referencedRelation: "business_subscriptions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       bush_telegraph_resources: {
         Row: {
           admin_name: string | null
@@ -379,6 +409,84 @@ export type Database = {
           user_id?: string
         }
         Relationships: []
+      }
+      business_subscriptions: {
+        Row: {
+          amount_cents: number
+          anchor_day: number | null
+          cancel_requested_at: string | null
+          card_brand: string | null
+          card_last4: string | null
+          created_at: string
+          current_period_end: string | null
+          current_period_start: string | null
+          ended_at: string | null
+          id: string
+          last_attempt_on: string | null
+          listing_id: string
+          locked_on: string | null
+          next_charge_on: string | null
+          owner_id: string
+          plan_interval: string
+          retry_count: number
+          status: string
+          tier: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount_cents: number
+          anchor_day?: number | null
+          cancel_requested_at?: string | null
+          card_brand?: string | null
+          card_last4?: string | null
+          created_at?: string
+          current_period_end?: string | null
+          current_period_start?: string | null
+          ended_at?: string | null
+          id?: string
+          last_attempt_on?: string | null
+          listing_id: string
+          locked_on?: string | null
+          next_charge_on?: string | null
+          owner_id: string
+          plan_interval?: string
+          retry_count?: number
+          status?: string
+          tier?: string
+          updated_at?: string
+        }
+        Update: {
+          amount_cents?: number
+          anchor_day?: number | null
+          cancel_requested_at?: string | null
+          card_brand?: string | null
+          card_last4?: string | null
+          created_at?: string
+          current_period_end?: string | null
+          current_period_start?: string | null
+          ended_at?: string | null
+          id?: string
+          last_attempt_on?: string | null
+          listing_id?: string
+          locked_on?: string | null
+          next_charge_on?: string | null
+          owner_id?: string
+          plan_interval?: string
+          retry_count?: number
+          status?: string
+          tier?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "business_subscriptions_listing_id_fkey"
+            columns: ["listing_id"]
+            isOneToOne: false
+            referencedRelation: "listings"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       business_testers: {
         Row: {
@@ -997,6 +1105,7 @@ export type Database = {
           listing_id: string | null
           owner_id: string
           payload: NonNullable<Json>
+          payment_status: string | null
           poster_path: string | null
           resolved_at: string | null
           status: string
@@ -1014,6 +1123,7 @@ export type Database = {
           listing_id?: string | null
           owner_id: string
           payload?: NonNullable<Json>
+          payment_status?: string | null
           poster_path?: string | null
           resolved_at?: string | null
           status?: string
@@ -1030,6 +1140,7 @@ export type Database = {
           listing_id?: string | null
           owner_id?: string
           payload?: NonNullable<Json>
+          payment_status?: string | null
           poster_path?: string | null
           resolved_at?: string | null
           status?: string
@@ -2606,6 +2717,7 @@ export type Database = {
           occasion_id: string | null
           owner_id: string
           payload: NonNullable<Json>
+          payment_status: string | null
           poster_path: string | null
           resolved_at: string | null
           status: string
@@ -2623,6 +2735,7 @@ export type Database = {
           occasion_id?: string | null
           owner_id: string
           payload?: NonNullable<Json>
+          payment_status?: string | null
           poster_path?: string | null
           resolved_at?: string | null
           status?: string
@@ -2639,6 +2752,7 @@ export type Database = {
           occasion_id?: string | null
           owner_id?: string
           payload?: NonNullable<Json>
+          payment_status?: string | null
           poster_path?: string | null
           resolved_at?: string | null
           status?: string
@@ -2656,6 +2770,103 @@ export type Database = {
             columns: ["occasion_id"]
             isOneToOne: false
             referencedRelation: "occasions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      payments: {
+        Row: {
+          access_code: string | null
+          amount_cents: number
+          authorization_url: string | null
+          created_at: string
+          currency: string
+          description: string
+          failure_reason: string | null
+          id: string
+          item_id: string | null
+          item_kind: string | null
+          kind: string
+          listing_id: string | null
+          owner_id: string
+          paid_at: string | null
+          paystack_transaction_id: number | null
+          period_end: string | null
+          period_start: string | null
+          receipt_sent_at: string | null
+          reference: string
+          refund_pending_cents: number
+          refunded_cents: number
+          status: string
+          subscription_id: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          access_code?: string | null
+          amount_cents: number
+          authorization_url?: string | null
+          created_at?: string
+          currency?: string
+          description: string
+          failure_reason?: string | null
+          id?: string
+          item_id?: string | null
+          item_kind?: string | null
+          kind: string
+          listing_id?: string | null
+          owner_id: string
+          paid_at?: string | null
+          paystack_transaction_id?: number | null
+          period_end?: string | null
+          period_start?: string | null
+          receipt_sent_at?: string | null
+          reference: string
+          refund_pending_cents?: number
+          refunded_cents?: number
+          status?: string
+          subscription_id?: string | null
+          updated_at?: string
+        }
+        Update: {
+          access_code?: string | null
+          amount_cents?: number
+          authorization_url?: string | null
+          created_at?: string
+          currency?: string
+          description?: string
+          failure_reason?: string | null
+          id?: string
+          item_id?: string | null
+          item_kind?: string | null
+          kind?: string
+          listing_id?: string | null
+          owner_id?: string
+          paid_at?: string | null
+          paystack_transaction_id?: number | null
+          period_end?: string | null
+          period_start?: string | null
+          receipt_sent_at?: string | null
+          reference?: string
+          refund_pending_cents?: number
+          refunded_cents?: number
+          status?: string
+          subscription_id?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "payments_listing_id_fkey"
+            columns: ["listing_id"]
+            isOneToOne: false
+            referencedRelation: "listings"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "payments_subscription_id_fkey"
+            columns: ["subscription_id"]
+            isOneToOne: false
+            referencedRelation: "business_subscriptions"
             referencedColumns: ["id"]
           },
         ]
@@ -3029,6 +3240,7 @@ export type Database = {
           listing_id: string | null
           owner_id: string
           payload: NonNullable<Json>
+          payment_status: string | null
           poster_path: string | null
           resolved_at: string | null
           special_id: string | null
@@ -3046,6 +3258,7 @@ export type Database = {
           listing_id?: string | null
           owner_id: string
           payload?: NonNullable<Json>
+          payment_status?: string | null
           poster_path?: string | null
           resolved_at?: string | null
           special_id?: string | null
@@ -3062,6 +3275,7 @@ export type Database = {
           listing_id?: string | null
           owner_id?: string
           payload?: NonNullable<Json>
+          payment_status?: string | null
           poster_path?: string | null
           resolved_at?: string | null
           special_id?: string | null
@@ -3301,6 +3515,10 @@ export type Database = {
         Args: { _action: string; _id: string; _kind: string; _note: string }
         Returns: string
       }
+      admin_set_subscription_status: {
+        Args: { _id: string; _status: string }
+        Returns: undefined
+      }
       apply_moderation_action: {
         Args: {
           _action: string
@@ -3343,6 +3561,7 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: boolean
       }
+      cancel_feature_request: { Args: { _id: string }; Returns: number }
       claim_apns_token: {
         Args: { _candidate: string; _key_id: string; _max_age_seconds?: number }
         Returns: string
@@ -3784,6 +4003,7 @@ export type Database = {
           id: string
           kind: string
           payload: Json
+          payment_status: string
           poster_path: string
           status: string
         }[]
@@ -3875,6 +4095,7 @@ export type Database = {
           used_on_title: string
         }[]
       }
+      portal_plan_ok: { Args: { _listing: string }; Returns: boolean }
       portal_post_validate: {
         Args: { _kind: string; _p: Json }
         Returns: undefined
@@ -3895,6 +4116,10 @@ export type Database = {
       portal_valid_url: { Args: { _v: string }; Returns: boolean }
       purge_expired_verification_codes: {
         Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
+      queue_item_refund: {
+        Args: { _cents?: number; _item: string }
         Returns: undefined
       }
       read_email_batch: {
