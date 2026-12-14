@@ -208,7 +208,8 @@ function ClaimRow({
             .eq("id", claim.id);
     setBusy(false);
     if (error) return toast.error(error.message || "That did not save.");
-    toast.success(kind === "approve" ? "Claim approved." : kind === "reject" ? "Claim rejected." : "Changes requested.");
+    if (kind === "approve") await supabase.functions.invoke("paystack-billing", { body: { action: "claim_approved", claim_id: claim.id } });
+    toast.success(kind === "approve" ? "Claim approved. The business has been emailed to choose a plan." : kind === "reject" ? "Claim rejected." : "Changes requested.");
     setAction(null);
     setNote("");
     if (kind !== "changes" && !(await deleteDocuments())) toast.error("Documents not deleted. Use Retry on the claim.");

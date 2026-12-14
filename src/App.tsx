@@ -348,6 +348,7 @@ const App = () => (
                 <Route path="listing-edits" element={isNativeApp() ? <NotFound /> : <AdminListingEdits />} />
                 <Route path="submissions" element={isNativeApp() ? <NotFound /> : <AdminSubmissions />} />
                 <Route path="featuring" element={isNativeApp() ? <NotFound /> : <AdminFeaturing />} />
+                <Route path="payments" element={isNativeApp() ? <NotFound /> : <AdminPayments />} />
                 <Route path="events" element={<AdminEvents />} />
                 <Route path="events/upcoming" element={<AdminEvents />} />
                 <Route path="events/past" element={<AdminEvents />} />

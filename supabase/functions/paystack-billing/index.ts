@@ -9,6 +9,7 @@ const json = (data: unknown, status = 200) => new Response(JSON.stringify(data),
 const Body = z.union([
   z.object({ action: z.literal('run') }),
   z.object({ action: z.literal('refund'), payment_id: z.string().uuid(), cents: z.number().int().positive() }),
+  z.object({ action: z.literal('claim_approved'), claim_id: z.string().uuid() }),
 ])
 
 async function isAdmin(authHeader: string) {
@@ -67,6 +68,16 @@ Deno.serve(async (req) => {
     }
     if (!adminCaller) return json({ error: 'Not allowed' }, 403)
     const sb = admin()
+    if (b.action === 'claim_approved') {
+      const { data: c } = await sb.from('claim_requests').select('id, user_id, listing_id, status').eq('id', b.claim_id).maybeSingle()
+      if (!c || c.status !== 'approved') return json({ error: 'Claim not approved' }, 409)
+      await sendEmail(sb, 'business-notice', c.user_id, c.listing_id, `claim-approved-${c.id}`, {
+        heading: 'Your claim is approved',
+        lines: ['Your claim has been approved. Choose a monthly or yearly plan to start managing your listing.', 'Billing starts the day you pay.'],
+        buttonLabel: 'Choose a Plan', buttonUrl: planUrl(c.listing_id),
+      })
+      return json({ ok: true })
+    }
     const { data: p } = await sb.from('payments').select('*').eq('id', b.payment_id).maybeSingle()
     if (!p || !['paid', 'partly_refunded'].includes(p.status)) return json({ error: 'This payment cannot be refunded' }, 409)
     if (b.cents > p.amount_cents - p.refunded_cents) return json({ error: 'That is more than is left to refund' }, 400)

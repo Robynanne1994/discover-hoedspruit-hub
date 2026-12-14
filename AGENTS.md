@@ -87,3 +87,4 @@
 - Portal posts: only via the *_portal_post functions; form rules mirror the server in portalPosts.
 - Portal posts UI: BusinessListingPosts only.
 - Paid featuring rules: featuring; writes via *_feature_request only; display via active_paid_features; never in search.
+- Billing rules: supabase/functions/_shared/billingRules.ts (src/lib/billing.ts re-exports). Payments only via the paystack-* functions; confirmReference alone marks paid; card tokens only in billing_authorizations.

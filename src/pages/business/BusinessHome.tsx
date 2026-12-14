@@ -1,7 +1,9 @@
 import { useState } from "react";
 import { Link, Navigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { CalendarDays, Check, ChevronRight, Clock, FileCheck, Plus, Sparkles, Store } from "lucide-react";
+import { CalendarDays, Check, ChevronRight, Clock, CreditCard, FileCheck, Plus, Sparkles, Store } from "lucide-react";
+import { useListingPlan } from "@/hooks/useListingPlan";
+import { PLAN_STATUS_LABEL } from "@/lib/payments";
 import PageHeader from "@/components/PageHeader";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
@@ -46,6 +48,7 @@ const BusinessHome = () => {
   });
   const current = listings.data?.find((l) => l.id === picked) ?? listings.data?.[0];
   const id = current?.id;
+  const plan = useListingPlan(id);
 
   const detail = useQuery({
     queryKey: ["business-home-listing", id],
@@ -135,6 +138,12 @@ const BusinessHome = () => {
 
             <h2 style={label}>Manage</h2>
             <div style={card}>
+              <Row to={`/business/listing/${id}/plan`} icon={<CreditCard size={20} color={TAN} />} title="Plan & Billing">
+                <span style={{ display: "block", fontSize: 13, color: plan.data && ["past_due", "locked"].includes(plan.data.status) ? "#B42318" : MUTED, marginTop: 2 }}>
+                  {plan.data && !["cancelled", "ended"].includes(plan.data.status) ? PLAN_STATUS_LABEL[plan.data.status] : "Choose a plan to start"}
+                </span>
+              </Row>
+              <Divider />
               <Row to={`/business/listing/${id}`} icon={<Store size={20} color={TAN} />} title="Business Details">
                 <span style={{ display: "block", fontSize: 13, color: MUTED, marginTop: 2 }}>Hours, contact, description, links</span>
               </Row>

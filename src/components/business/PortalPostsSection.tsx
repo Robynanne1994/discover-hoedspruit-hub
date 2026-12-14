@@ -1,5 +1,5 @@
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { Link } from "react-router-dom";
 import { Calendar, CalendarDays, Check, Clock, Pencil, Plus, Tag, Undo2, Wine, X } from "lucide-react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -8,13 +8,15 @@ import PrimaryButton from "@/components/ui/PrimaryButton";
 import { Button } from "@/components/ui/button";
 import { tab as tabStyle, type } from "@/lib/type";
 import { supabase } from "@/integrations/supabase/client";
+import { callPortal, payWithPaystack } from "@/lib/payments";
+import { usePaystackReturn } from "@/hooks/usePaystackReturn";
 import { cardStyle, fieldLabel, INK, inputStyle, LINE, MUTED, TAN, textareaStyle } from "@/components/listing-editor/portalStyles";
 import {
   EMPTY_POST, POST_KIND_LABEL, POST_STATUS_LABEL, STATUS_STYLE, postBillingTag, postBillingMonth, postDateLabel, billingFor, formBillingLine, postFields, postPayload, quotaDetail, quotaHeadline, isQuota, validatePost,
   type PostForm, type PostKind, type Quota,
 } from "@/lib/portalPosts";
 
-type Post = { kind: PostKind; id: string; status: string; billing: string | null; billing_month: string | null; payload: Record<string, string>; admin_note: string | null; poster_path: string | null; created_at: string };
+type Post = { kind: PostKind; id: string; status: string; billing: string | null; billing_month: string | null; payload: Record<string, string>; admin_note: string | null; poster_path: string | null; created_at: string; payment_status: string | null };
 const LABELS: Record<keyof PostForm, string> = {
   title: "Title", description: "Description", start_date: "Start Date", end_date: "End Date", start_time: "Start Time", end_time: "End Time",
   price: "Price", booking_link: "Booking Link", contact_phone: "Contact Phone", contact_email: "Contact Email", location: "Location",
@@ -48,12 +50,14 @@ export default function PortalPostsSection({ listing }: { listing: Record<string
       return (data ?? []) as unknown as Post[];
     },
   });
-  const refresh = () => { qc.invalidateQueries({ queryKey: ["portal-quota", listing.id] }); qc.invalidateQueries({ queryKey: ["portal-posts", listing.id] }); };
+  const refresh = useCallback(() => { qc.invalidateQueries({ queryKey: ["portal-quota", listing.id] }); qc.invalidateQueries({ queryKey: ["portal-posts", listing.id] }); }, [qc, listing.id]);
+  usePaystackReturn(refresh);
   const withdraw = async (p: Post) => {
     const { error } = await supabase.rpc("withdraw_portal_post", { _kind: p.kind, _id: p.id });
     if (error) return toast.error("That did not work. Please try again.");
     if (p.poster_path) await supabase.storage.from("portal-submissions").remove([p.poster_path]);
-    toast.success("Withdrawn.");
+    if (p.payment_status === "paid") await callPortal({ action: "process_refunds" }).catch(() => undefined);
+    toast.success(p.payment_status === "paid" ? "Withdrawn. Your R50 is being refunded." : "Withdrawn.");
     refresh();
   };
 
@@ -155,6 +159,10 @@ function PostForm({ kind, post, listing, billing, billingMonth, onDone, onCancel
     setBusy(false);
     if (res.error) return setErrors([res.error.message || "That did not send. Please try again."]);
     if (post && typeof res.data === "string" && res.data) await supabase.storage.from("portal-submissions").remove([res.data]);
+    if (!post && billing === "extra" && typeof res.data === "string") {
+      try { await payWithPaystack({ action: "pay_post", post_kind: kind, post_id: res.data }); return; }
+      catch { toast.error("Saved. Pay the R50 from the post card to send it for approval."); onDone(); return; }
+    }
     toast.success("Sent for approval.");
     onDone();
   };
@@ -178,7 +186,7 @@ function PostForm({ kind, post, listing, billing, billingMonth, onDone, onCancel
       </div>
       <div style={{ fontWeight: 600, color: INK, fontSize: 14 }}>{formBillingLine(billing, billingMonth)}</div>
       {errors.map((e) => <div key={e} style={{ color: "#B42318", fontSize: 14 }}>{e}</div>)}
-      <PrimaryButton type="button" fullWidth disabled={busy} onClick={submit}>{post ? "Resubmit" : "Send for Approval"}</PrimaryButton>
+      <PrimaryButton type="button" fullWidth disabled={busy} onClick={submit}>{post ? "Resubmit" : billing === "extra" ? "Pay R50 and Send" : "Send for Approval"}</PrimaryButton>
       <button type="button" onClick={onCancel} style={{ color: TAN, fontWeight: 600, background: "none", border: 0 }}>Cancel</button>
     </div>
   );
@@ -191,6 +199,9 @@ function PostCard({ p, listingId, onWithdraw, onEdit }: { p: Post; listingId: st
   const Icon = STATUS_ICON[st.icon];
   const tag = postBillingTag(p.status, p.billing, p.billing_month, p.created_at);
   const [confirm, setConfirm] = useState(false);
+  const [paying, setPaying] = useState(false);
+  const unpaid = p.status === "pending" && p.payment_status === "awaiting_payment";
+  const pay = async () => { setPaying(true); try { await payWithPaystack({ action: "pay_post", post_kind: p.kind, post_id: p.id }); } catch (e) { toast.error((e as Error).message); setPaying(false); } };
   const note = p.admin_note && (p.status === "changes_requested" ? { bg: "#FAECE7", fg: "#712B13" } : p.status === "rejected" ? { bg: "#FCEBEB", fg: "#791F1F" } : null);
   const pill = { fontSize: 13, padding: "6px 14px", borderRadius: 999, fontWeight: 600, whiteSpace: "nowrap" as const };
   return (
@@ -212,8 +223,10 @@ function PostCard({ p, listingId, onWithdraw, onEdit }: { p: Post; listingId: st
       </div>
       {note && <div style={{ background: note.bg, color: note.fg, borderRadius: 12, padding: "10px 12px", fontSize: 13 }}>{p.admin_note}</div>}
       {p.status === "changes_requested" && <p style={{ margin: 0, fontSize: 12, color: MUTED }}>Resubmitting won't change the price.</p>}
+      {unpaid && <p style={{ margin: 0, fontSize: 12, color: "#B42318" }}>Not paid yet. It goes to us for approval once the R50 is paid.</p>}
       <div style={{ borderTop: HAIR, paddingTop: 10, display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
         <span style={{ fontSize: 12, padding: "3px 10px", borderRadius: 999, background: tag.bg, color: tag.fg, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", minWidth: 0 }}>{tag.text}</span>
+        {unpaid && <button type="button" disabled={paying} onClick={pay} style={{ ...pill, background: INK, border: 0, color: "#FFFFFF" }}>Pay R50</button>}
         {p.status === "pending" && <button type="button" onClick={() => setConfirm(true)} style={{ ...pill, background: "#FFFFFF", border: "1px solid rgba(26,26,26,0.18)", color: INK }}>Withdraw</button>}
         {p.status === "approved" && <Link to={`/business/listing/${listingId}/featuring?type=${p.kind}&title=${encodeURIComponent(p.payload.title ?? "")}`} style={{ ...pill, background: INK, border: 0, color: "#FFFFFF", textDecoration: "none" }}>Feature</Link>}
         {p.status === "changes_requested" && <button type="button" onClick={onEdit} style={{ ...pill, background: INK, border: 0, color: "#FFFFFF" }}>Edit and resubmit</button>}
@@ -222,7 +235,7 @@ function PostCard({ p, listingId, onWithdraw, onEdit }: { p: Post; listingId: st
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Withdraw this post?</AlertDialogTitle>
-            <AlertDialogDescription>{p.billing === "included" ? `Your ${postBillingMonth(p.billing_month, p.created_at)} included post will be free to use again.` : "You won't be charged the R50."}</AlertDialogDescription>
+            <AlertDialogDescription>{p.billing === "included" ? `Your ${postBillingMonth(p.billing_month, p.created_at)} included post will be free to use again.` : p.payment_status === "paid" ? "Your R50 will be refunded in full." : "You won't be charged the R50."}</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Keep it</AlertDialogCancel>

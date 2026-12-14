@@ -31,7 +31,7 @@ const AdminSubmissions = () => {
     queryKey: ["admin-submissions", tab],
     queryFn: async () => {
       const lists = await Promise.all((Object.keys(TABLE) as PostKind[]).map(async (kind) => {
-        const { data, error } = await supabase.from(TABLE[kind]).select(COLS).eq("status", tab).not("billing", "is", null).order("created_at", { ascending: false });
+        const { data, error } = await supabase.from(TABLE[kind]).select(COLS).eq("status", tab).not("billing", "is", null).or("payment_status.is.null,payment_status.neq.awaiting_payment").order("created_at", { ascending: false });
         if (error) throw error;
         return ((data ?? []) as unknown as Omit<Row, "kind">[]).map((r) => ({ ...r, kind }));
       }));
@@ -108,7 +108,8 @@ function Detail({ row, listingTitle, onClose }: { row: Row; listingTitle?: strin
     if (error) return toast.error(error.message || "That did not save.");
     if (a === "reject") await removePoster();
     if (a === "approve") setItemId(data as string);
-    toast.success(a === "approve" ? "Approved. A hidden draft was created." : a === "reject" ? "Rejected." : "Changes requested.");
+    if (a === "reject") await supabase.functions.invoke("paystack-portal", { body: { action: "process_refunds" } });
+    toast.success(a === "approve" ? "Approved. A hidden draft was created." : a === "reject" ? "Rejected. Any payment is refunded in full." : "Changes requested.");
     setAction(null);
     qc.invalidateQueries({ queryKey: ["admin-submissions"] });
     if (a !== "approve") onClose();

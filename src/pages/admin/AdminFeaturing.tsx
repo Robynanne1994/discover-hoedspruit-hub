@@ -61,7 +61,7 @@ function Requests({ status, onStatus }: { status: string; onStatus: (s: string) 
   const q = useQuery({
     queryKey: ["admin-featuring", status],
     queryFn: async () => {
-      let query = supabase.from("feature_requests").select("*").not("placement", "is", null);
+      let query = supabase.from("feature_requests").select("*").not("placement", "is", null).neq("payment_status", "awaiting_payment");
       query = status === "closed" ? query.in("status", ["withdrawn", "expired"]) : query.eq("status", status);
       const { data, error } = await query.order(status === "pending" ? "feature_start" : "created_at", { ascending: status === "pending" });
       if (error) throw error;
@@ -119,7 +119,8 @@ function Detail({ row, names, onClose }: { row: Row; names: Names; onClose: () =
     const { error } = await supabase.rpc("admin_resolve_feature_request", { _id: row.id, _approve: approve, _note: note.trim() || (null as unknown as string) });
     setBusy(false);
     if (error) return toast.error(error.message || "That did not save.");
-    toast.success(approve ? "Approved. It will show on the booked weeks." : "Rejected.");
+    if (!approve) await supabase.functions.invoke("paystack-portal", { body: { action: "process_refunds" } });
+    toast.success(approve ? "Approved. It will show on the booked weeks." : "Rejected. Any payment is refunded in full.");
     qc.invalidateQueries({ queryKey: ["admin-featuring"] });
     qc.invalidateQueries({ queryKey: ["admin-featuring-week"] });
     onClose();

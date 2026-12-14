@@ -1,4 +1,4 @@
-import {
+import { CreditCard,
   Bell,
   BadgeCheck,
   PencilLine,
@@ -84,6 +84,7 @@ const businessNavItems: NavItem[] = [
   { label: "Listing Edits", path: "/admin/listing-edits", icon: PencilLine, webOnly: true },
   { label: "Submissions", path: "/admin/submissions", icon: Inbox, webOnly: true },
   { label: "Featuring", path: "/admin/featuring", icon: Sparkles, webOnly: true },
+  { label: "Payments", path: "/admin/payments", icon: CreditCard, webOnly: true },
 ];
 
 export const adminNavEntries: NavEntry[] = [
