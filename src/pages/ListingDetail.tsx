@@ -12,7 +12,7 @@ import { compareChannels } from "@/lib/channelOrder";
 import { getDisplayTitle } from "@/lib/displayTitle";
 import {
   Star, Pencil, Heart, Share2, Check, X as XIcon, Phone, Send,
-  Mail, Globe, ArrowUpRight, MapPin, Navigation, ChevronRight, Clock, Flag, Copy,
+  Mail, Globe, ArrowUpRight, MapPin, Navigation, ChevronRight, Clock, Copy,
   Sparkles, Coffee, Car, HeartPulse, BedDouble, PawPrint, Users, Banknote,
   ShoppingBag, CreditCard, Package, MessageCircleMore, Calendar, Wrench, Leaf,
   Tag, ClipboardList, Baby, Accessibility, Home, Sofa, Utensils, Soup, Music, Wine,
@@ -1916,7 +1916,6 @@ const ListingDetail = () => {
           </div>
         )}
 
-        <SuggestEditCard onClick={() => setSuggestEditOpen(true)} />
       </div>
     );
   };
@@ -2219,7 +2218,6 @@ const SuggestEditCard = ({ onClick }: { onClick: () => void }) => (
     padding: "20px 22px",
   }}>
     <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 12 }}>
-      <Flag size={16} strokeWidth={1.75} color={C.primary} />
       <h3 style={{
         ...type.eyebrow, margin: 0,
       }}>
