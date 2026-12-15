@@ -34,9 +34,12 @@ export const isAlwaysOpen = (v: string | null | undefined): boolean => {
   return /always\s*open|24\s*\/?\s*7|open\s*24|24\s*hours?|24h\b/i.test(v);
 };
 
+export const isByAppointment = (v: string | null | undefined): boolean =>
+  typeof v === "string" && /\bby\s+appointment\b/i.test(v);
+
 export const isOpenNow = (openingHours: HoursMap | null | undefined): boolean => {
   const v = todayHours(openingHours);
-  if (!v || /closed/i.test(v)) return false;
+  if (!v || /closed/i.test(v) || isByAppointment(v)) return false;
   if (isAlwaysOpen(v)) return true;
   const m = v.match(/(\d{1,2}[:.]?\d{0,2})\s*[-–]\s*(\d{1,2}[:.]?\d{0,2})/);
   if (!m) return false;
@@ -55,7 +58,7 @@ export const isOpenNow = (openingHours: HoursMap | null | undefined): boolean =>
 
 export const opensAt = (openingHours: HoursMap | null | undefined): string | null => {
   const v = todayHours(openingHours);
-  if (!v || /closed/i.test(v)) return null;
+  if (!v || /closed/i.test(v) || isByAppointment(v)) return null;
   const m = v.match(/(\d{1,2}[:.]?\d{0,2})\s*[-–]/);
   return m ? m[1].replace(".", ":") : null;
 };

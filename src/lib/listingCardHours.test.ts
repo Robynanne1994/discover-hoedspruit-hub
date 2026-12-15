@@ -3,6 +3,39 @@ import { formatCardClock, listingCardHours, listingMatchesHours } from "./listin
 
 const weekdays = { monday: "07:30 - 17:00", tuesday: "07:30 - 17:00", wednesday: "07:30 - 17:00", thursday: "07:30 - 17:00", friday: "07:30 - 17:00", saturday: "Closed", sunday: "Closed" };
 describe("category card hours", () => {
+  const mixed = { opening_hours: { ...weekdays, saturday: "By Appointment" } };
+  const saturday = new Date("2026-11-07T10:00:00");
+  it("excludes By Appointment from Open Now", () => {
+    expect(listingMatchesHours(mixed, "open", saturday)).toBe(false);
+  });
+  it("excludes By Appointment from Closed Now but includes it under All", () => {
+    expect(listingMatchesHours(mixed, "closed", saturday)).toBe(false);
+    expect(listingMatchesHours(mixed, "all", saturday)).toBe(true);
+  });
+  it("preserves normal open and closed days on a mixed listing", () => {
+    const listing = { opening_hours: { ...weekdays, monday: "08:00 - 17:00", saturday: "By Appointment" } };
+    expect(listingCardHours(listing, new Date("2026-11-09T10:00:00"))).toEqual({ state: "open", label: "Open", detail: "Closes 5PM" });
+    expect(listingMatchesHours(listing, "closed", new Date("2026-11-08T10:00:00"))).toBe(true);
+    expect(listingMatchesHours(listing, "open", new Date("2026-11-09T18:00:00"))).toBe(false);
+  });
+  it("labels the card By Appointment without a next-change time", () => {
+    expect(listingCardHours(mixed, saturday)).toEqual({ state: "appointment", label: "By Appointment" });
+  });
+  it("recognises case-insensitive appointment hours in an additional schedule", () => {
+    expect(listingCardHours({ additional_hours: [{ label: "Office", hours: { saturday: "by APPOINTMENT" } }] }, saturday)).toEqual({ state: "appointment", label: "By Appointment" });
+  });
+  it("keeps the first populated appointment schedule when another is open", () => {
+    const listing = { ...mixed, additional_hours: [{ label: "Bar", hours: { saturday: "Always Open" } }] };
+    expect(listingMatchesHours(listing, "open", saturday)).toBe(false);
+    expect(listingMatchesHours(listing, "closed", saturday)).toBe(false);
+  });
+  it("uses By Appointment from a special-date override", () => {
+    const listing = { opening_hours: weekdays, special_open_hours: "09 Nov 2026: By Appointment" };
+    const now = new Date("2026-11-09T10:00:00");
+    expect(listingCardHours(listing, now)).toEqual({ state: "appointment", label: "By Appointment" });
+    expect(listingMatchesHours(listing, "open", now)).toBe(false);
+    expect(listingMatchesHours(listing, "closed", now)).toBe(false);
+  });
   it("filters Open Now and Closed Now by the first populated schedule", () => {
     const listing = { opening_hours: weekdays, additional_hours: [{ label: "Bar", hours: { saturday: "Always Open" } }] };
     const saturday = new Date("2026-11-07T10:00:00");

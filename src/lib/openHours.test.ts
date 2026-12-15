@@ -10,6 +10,8 @@ import {
   headlineSchedule,
   isAnyOpenNow,
   isOpenNow,
+  isByAppointment,
+  opensAt,
   parseAdditionalHours,
   schedulePillLabel,
 } from "./openHours";
@@ -37,6 +39,16 @@ const SLEEPERS = {
 
 // A Wednesday, so every day-keyed fixture above is in play.
 const at = (hhmm: string) => new Date(`2026-08-19T${hhmm}:00`);
+
+describe("isByAppointment", () => {
+  it("recognises By Appointment case-insensitively", () => {
+    expect(isByAppointment("By Appointment")).toBe(true);
+    expect(isByAppointment("  BY appointment  ")).toBe(true);
+    expect(isByAppointment("Always Open")).toBe(false);
+    expect(isByAppointment("Closed")).toBe(false);
+    expect(isByAppointment(null)).toBe(false);
+  });
+});
 
 describe("getHoursSchedules", () => {
   it("gives a single unnamed listing one schedule under the default label", () => {
@@ -92,6 +104,19 @@ describe("open status across schedules", () => {
   beforeEach(() => vi.useFakeTimers());
   afterEach(() => vi.useRealTimers());
 
+  it("does not give an appointment day an open state or opening time", () => {
+    vi.setSystemTime(at("12:00"));
+    const hours = { wednesday: "By Appointment" };
+    expect(isOpenNow(hours)).toBe(false);
+    expect(opensAt(hours)).toBeNull();
+    expect(isAnyOpenNow({ opening_hours: hours })).toBe(false);
+  });
+  it("preserves any-open selection when a second schedule opens normally", () => {
+    vi.setSystemTime(at("12:00"));
+    const listing = { opening_hours: { wednesday: "By Appointment" }, additional_hours: SLEEPERS.additional_hours };
+    expect(isAnyOpenNow(listing)).toBe(true);
+    expect(headlineSchedule(getHoursSchedules(listing))?.label).toBe("Bar");
+  });
   it("counts the listing as open while only the bar is still serving", () => {
     vi.setSystemTime(at("22:30"));
     expect(isOpenNow(SLEEPERS.opening_hours)).toBe(false);

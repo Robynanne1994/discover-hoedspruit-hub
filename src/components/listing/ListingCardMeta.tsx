@@ -29,7 +29,7 @@ export const listingStatus = (
   listing: ListingHoursSource | null | undefined
 ): { label: string; detail?: string; tone: string } => {
   const status = listingCardHours(listing);
-  return { label: status.label, detail: status.detail, tone: status.state === "open" ? SAGE : status.state === "closed" ? CLAY : BROWN };
+  return { label: status.label, detail: status.detail, tone: status.state === "open" ? SAGE : status.state === "closed" ? CLAY : status.state === "appointment" ? MUTED : BROWN };
 };
 
 interface Props {

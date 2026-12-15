@@ -1,4 +1,4 @@
-import { DAY_KEYS, formatClock12, getHoursSchedules, isAlwaysOpen, type HoursMap } from "./openHours";
+import { DAY_KEYS, formatClock12, getHoursSchedules, isAlwaysOpen, isByAppointment, type HoursMap } from "./openHours";
 
 type HoursSource = Parameters<typeof getHoursSchedules>[0];
 export type ListingHoursFilter = "all" | "open" | "closed";
@@ -8,7 +8,7 @@ export function listingMatchesHours(listing: HoursSource, filter: ListingHoursFi
 export const formatCardClock = (time: string): string =>
   formatClock12(time).replace(/:00(?=AM|PM)/, "");
 const range = (value?: string) => {
-  if (!value || /closed/i.test(value)) return null;
+  if (!value || /closed/i.test(value) || isByAppointment(value)) return null;
   const match = value.match(/(\d{1,2}(?:[:.]\d{2})?)\s*[-–]\s*(\d{1,2}(?:[:.]\d{2})?)/);
   if (!match) return null;
   const minutes = (time: string) => {
@@ -34,15 +34,16 @@ function nextOpening(hours: HoursMap, now: Date, includeToday: boolean): string 
 
 /** Cards always speak for the first populated schedule, not whichever is open. */
 export function listingCardHours(listing: HoursSource, now = new Date()): {
-  state: "unknown" | "open" | "closed";
+  state: "unknown" | "open" | "appointment" | "closed";
   label: string;
   detail?: string;
 } {
-  const schedule = getHoursSchedules(listing)[0];
+  const schedule = getHoursSchedules(listing, now)[0];
   if (!schedule) return { state: "unknown", label: "Hours Unknown" };
   const hours = schedule.hours;
   const today = (now.getDay() + 6) % 7;
   const value = hours[DAY_KEYS[today]];
+  if (isByAppointment(value)) return { state: "appointment", label: "By Appointment" };
   if (isAlwaysOpen(value)) return { state: "open", label: "Open", detail: "Always Open" };
   const current = now.getHours() * 60 + now.getMinutes();
   // An overnight opening belongs to yesterday, not to tonight's schedule.

@@ -31,7 +31,7 @@ import ImageLightbox from "@/components/ImageLightbox";
 import { toast } from "sonner";
 import { getWeekPublicHolidays, getSADate } from "@/lib/southAfricaHolidays";
 import { upcomingSpecialHoursSets, specialHoursCover, specialHoursTitleCovering, formatSpecialDate, johannesburgDate } from "@/lib/specialHours";
-import { getHoursSchedules, DEFAULT_HOURS_LABEL, formatClock12, schedulePillLabel, type HoursSchedule } from "@/lib/openHours";
+import { getHoursSchedules, DEFAULT_HOURS_LABEL, formatClock12, isByAppointment, schedulePillLabel, type HoursSchedule } from "@/lib/openHours";
 import { sanitizeDashes } from "@/lib/sanitizeListing";
 import { formatSAPhone } from "@/lib/formatPhone";
 import { collectContacts, isUsableSocialLink, isUsableWebsite, websiteHref, websiteKind } from "@/lib/contacts";
@@ -584,17 +584,19 @@ const ListingDetail = () => {
   type OpenStatus =
     | { state: "open"; closes?: string; alwaysOpen?: boolean }
     | { state: "closed"; opensAt?: string; opensDay?: string }
+    | { state: "appointment" }
     | { state: "temporarily_closed" };
   const computeOpenStatus = (openingHours: Record<string, string> | null): OpenStatus | null => {
     if (!openingHours) return null;
     const rawTodayVal = openingHours[todayLabel.toLowerCase()];
     const todayVal = typeof rawTodayVal === "string" ? rawTodayVal : "";
+    if (isByAppointment(todayVal)) return { state: "appointment" };
     if (todayVal && /temporarily\s*closed/i.test(todayVal)) return { state: "temporarily_closed" };
     const findNext = (start: number) => {
       for (let i = start; i < start + 7; i++) {
         const idx = (DAY_LABELS.indexOf(todayLabel) + i) % 7;
         const v = openingHours[DAY_LABELS[idx].toLowerCase()] || "";
-        if (!v || v.toLowerCase() === "closed") continue;
+        if (!v || v.toLowerCase() === "closed" || isByAppointment(v)) continue;
         // An always-open day opens as soon as it starts.
         if (/always\s*open|24\s*\/?\s*7|24\s*hours?/i.test(v)) return { opensAt: "00:00", opensDay: i === 1 ? "Tomorrow" : DAY_LABELS[idx] };
         const mm = v.match(/(\d{1,2}[:.]?\d{0,2})\s*[-–]\s*(\d{1,2}[:.]?\d{0,2})/);
@@ -1196,9 +1198,11 @@ const ListingDetail = () => {
   // same thing, in the same voice, as the everyday card.
   const hoursStatusLine = (status: OpenStatus | null) => {
     if (!status) return null;
-    const color = status.state === "open" ? C.open : C.closed;
+    const color = status.state === "appointment" ? C.muted : status.state === "open" ? C.open : C.closed;
     const text = status.state === "open"
       ? "Open Now"
+      : status.state === "appointment"
+        ? "By Appointment"
       : status.state === "temporarily_closed"
         ? "Temporarily Closed"
         : "Closed Now";
@@ -1270,6 +1274,7 @@ const ListingDetail = () => {
         <div style={{ ...cardStyle, padding: "6px 18px" }}>
           {specialHoursEntries.map((e, i) => {
             const closed = /^closed$/i.test(e.hours.trim());
+            const appointment = isByAppointment(e.hours);
             const isToday = e.date === todayIso;
             return (
               <div key={e.date} style={{
@@ -1279,8 +1284,8 @@ const ListingDetail = () => {
                 <span style={{ fontSize: 15, color: isToday ? C.heading : C.muted, fontWeight: isToday ? 700 : 400 }}>
                   {formatSpecialDate(e.date)}{isToday && <span style={{ marginLeft: 6, fontSize: 11, fontWeight: 600, letterSpacing: "0.06em", textTransform: "uppercase", color: C.primary }}>(Today)</span>}
                 </span>
-                <span style={{ fontSize: 15, whiteSpace: "nowrap", color: closed ? C.muted : isToday ? C.heading : C.text, fontWeight: isToday ? 700 : 400 }}>
-                  {closed ? "Closed" : e.hours.replace(/\s*-\s*/g, " – ")}
+                <span style={{ fontSize: 15, whiteSpace: "nowrap", color: closed || appointment ? C.muted : isToday ? C.heading : C.text, fontWeight: isToday ? 700 : 400 }}>
+                  {appointment ? "By Appointment" : closed ? "Closed" : e.hours.replace(/\s*-\s*/g, " – ")}
                 </span>
               </div>
             );
@@ -1364,7 +1369,7 @@ const ListingDetail = () => {
                   <span style={{
                     width: 6, height: 6, borderRadius: "50%", flexShrink: 0,
                     transform: "translateY(-1.5px)",
-                    background: schedOpen
+                    background: sched.status?.state === "appointment" ? C.muted : schedOpen
                       ? (selected ? "#7BC48C" : C.open)
                       : (selected ? "#E0A78F" : C.closed),
                   }} />
@@ -1377,6 +1382,7 @@ const ListingDetail = () => {
         <div style={{ padding: `${multipleSchedules ? 0 : 6}px 18px 6px` }}>
           {DAY_LABELS.map((day, i) => {
             const v = activeHours[day.toLowerCase()] || "";
+            const appointment = isByAppointment(v);
             const isAlwaysOpenValue = /always\s*open|24\s*\/?\s*7|open\s*24|24\s*hours?|24h\b/i.test(v);
             const isClosed = !alwaysOpen && !isAlwaysOpenValue && (!v || v.toLowerCase() === "closed");
             const isToday = day === todayLabel;
@@ -1386,7 +1392,7 @@ const ListingDetail = () => {
             // sliver of the card shows past the cream band.
             const topPad = multipleSchedules ? 0 : 6;
             const bottomPad = 6;
-            const displayValue = alwaysOpen || isAlwaysOpenValue
+            const displayValue = appointment ? "By Appointment" : alwaysOpen || isAlwaysOpenValue
               ? "Always Open"
               : isClosed
                 ? "Closed"
@@ -1443,7 +1449,7 @@ const ListingDetail = () => {
                     )}
                   </span>
                   <span style={{ display: "flex", alignItems: "center", gap: 10, whiteSpace: "nowrap" }}>
-                    <span style={{ fontSize: 15, color: isClosed ? C.muted : isToday ? C.heading : C.text, fontWeight: isToday ? 700 : 400 }}>
+                    <span style={{ fontSize: 15, color: isClosed || appointment ? C.muted : isToday ? C.heading : C.text, fontWeight: isToday ? 700 : 400 }}>
                       {displayValue}
                     </span>
                   </span>
@@ -2052,14 +2058,14 @@ const ListingDetail = () => {
           <div style={{ marginTop: 10, display: "flex", alignItems: "center", flexWrap: "wrap", gap: 8 }}>
             <span style={{
               width: 8, height: 8, borderRadius: "50%", flexShrink: 0,
-              background: openStatus.state === "open" ? C.open : C.closed,
+              background: openStatus.state === "appointment" ? C.muted : openStatus.state === "open" ? C.open : C.closed,
             }} />
             <span style={{
               fontSize: 13, fontWeight: 600, letterSpacing: "0.01em",
-              color: openStatus.state === "open" ? C.open : C.closed,
+              color: openStatus.state === "appointment" ? C.muted : openStatus.state === "open" ? C.open : C.closed,
             }}>
               {headlineHoursLabel ? `${headlineHoursLabel} ` : ""}
-              {openStatus.state === "open" ? "Open Now" : openStatus.state === "temporarily_closed" ? "Temporarily Closed" : "Closed"}
+              {openStatus.state === "appointment" ? "By Appointment" : openStatus.state === "open" ? "Open Now" : openStatus.state === "temporarily_closed" ? "Temporarily Closed" : "Closed"}
             </span>
             {openStatus.state === "open" && openStatus.alwaysOpen && (
               <span style={{ fontSize: 13, color: MUTED }}>· Never Closes</span>

@@ -1,6 +1,7 @@
 # Roadmap
 
 ## Pending
+- Done: By Appointment hours now use neutral labels on cards and listing pages, stay outside Open Now and Closed Now, and work with mixed, additional and special-date schedules. 64 hours tests and phone/desktop preview checks passed; editors and listing data unchanged. Existing sorting retained because no open-status sort exists.
 - Business portal step 5 payments: waiting on the Paystack test secret key and the webhook URL being added in Paystack, then a test payment.
 
 ## Done
