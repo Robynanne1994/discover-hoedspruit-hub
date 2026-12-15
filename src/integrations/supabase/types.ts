@@ -417,9 +417,11 @@ export type Database = {
           cancel_requested_at: string | null
           card_brand: string | null
           card_last4: string | null
+          cooling_off_waived_at: string | null
           created_at: string
           current_period_end: string | null
           current_period_start: string | null
+          end_reason: string | null
           ended_at: string | null
           id: string
           last_attempt_on: string | null
@@ -428,10 +430,12 @@ export type Database = {
           next_charge_on: string | null
           owner_id: string
           plan_interval: string
+          renew_yearly: boolean
           retry_count: number
           status: string
           tier: string
           updated_at: string
+          year_end_notice_sent_at: string | null
         }
         ComputedFields: never
         Insert: {
@@ -440,9 +444,11 @@ export type Database = {
           cancel_requested_at?: string | null
           card_brand?: string | null
           card_last4?: string | null
+          cooling_off_waived_at?: string | null
           created_at?: string
           current_period_end?: string | null
           current_period_start?: string | null
+          end_reason?: string | null
           ended_at?: string | null
           id?: string
           last_attempt_on?: string | null
@@ -451,10 +457,12 @@ export type Database = {
           next_charge_on?: string | null
           owner_id: string
           plan_interval?: string
+          renew_yearly?: boolean
           retry_count?: number
           status?: string
           tier?: string
           updated_at?: string
+          year_end_notice_sent_at?: string | null
         }
         Update: {
           amount_cents?: number
@@ -462,9 +470,11 @@ export type Database = {
           cancel_requested_at?: string | null
           card_brand?: string | null
           card_last4?: string | null
+          cooling_off_waived_at?: string | null
           created_at?: string
           current_period_end?: string | null
           current_period_start?: string | null
+          end_reason?: string | null
           ended_at?: string | null
           id?: string
           last_attempt_on?: string | null
@@ -473,10 +483,12 @@ export type Database = {
           next_charge_on?: string | null
           owner_id?: string
           plan_interval?: string
+          renew_yearly?: boolean
           retry_count?: number
           status?: string
           tier?: string
           updated_at?: string
+          year_end_notice_sent_at?: string | null
         }
         Relationships: [
           {
@@ -2779,6 +2791,7 @@ export type Database = {
           access_code: string | null
           amount_cents: number
           authorization_url: string | null
+          cooling_off_waived_at: string | null
           created_at: string
           currency: string
           description: string
@@ -2806,6 +2819,7 @@ export type Database = {
           access_code?: string | null
           amount_cents: number
           authorization_url?: string | null
+          cooling_off_waived_at?: string | null
           created_at?: string
           currency?: string
           description: string
@@ -2832,6 +2846,7 @@ export type Database = {
           access_code?: string | null
           amount_cents?: number
           authorization_url?: string | null
+          cooling_off_waived_at?: string | null
           created_at?: string
           currency?: string
           description?: string

@@ -6,7 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { formatRand } from "@/lib/billing";
+import { adminEndRefund, formatRand } from "@/lib/billing";
 import { longDate, PAYMENT_STATUS_LABEL, PLAN_STATUS_LABEL, type Payment, type Subscription } from "@/lib/payments";
 
 const FILTERS = [
@@ -19,6 +19,7 @@ const SUB_STATUSES = ["active", "past_due", "locked", "cancelling", "cancelled",
 const AdminPayments = () => {
   const [filter, setFilter] = useState<(typeof FILTERS)[number]["key"]>("all");
   const [open, setOpen] = useState<Payment | null>(null);
+  const [ending, setEnding] = useState<Subscription | null>(null);
   const qc = useQueryClient();
   const q = useQuery({
     queryKey: ["admin-payments", filter],
@@ -92,7 +93,7 @@ const AdminPayments = () => {
         <div className="rounded-xl border bg-card overflow-x-auto">
           <table className="w-full min-w-[760px] text-sm">
             <thead className="bg-muted/50"><tr>
-              {["Listing", "Plan", "Amount", "Next Renewal", "Paid Until", "Status"].map((h) => <th key={h} className="p-3 text-left font-bold align-middle">{h}</th>)}
+              {["Listing", "Plan", "Amount", "Next Renewal", "Paid Until", "Status", ""].map((h) => <th key={h} className="p-3 text-left font-bold align-middle">{h}</th>)}
             </tr></thead>
             <tbody>
               {subs.data.rows.map((s) => (
@@ -109,16 +110,69 @@ const AdminPayments = () => {
                       </select>
                     )}
                   </td>
+                  <td className="p-3 align-middle">
+                    {["active", "past_due", "locked", "cancelling"].includes(s.status) && <Button size="sm" variant="outline" className="rounded-full" onClick={() => setEnding(s)}>End Plan</Button>}
+                    {s.end_reason && <span className="text-muted-foreground">{s.end_reason === "false_claim" ? "Ended: false claim" : "Ended: guidelines"}</span>}
+                  </td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
       )}
+      {ending && <EndPlan s={ending} title={subs.data?.titles.get(ending.listing_id)} onClose={() => setEnding(null)} />}
       {open && <Detail p={open} title={open.listing_id ? q.data?.titles.get(open.listing_id) : undefined} onClose={() => setOpen(null)} />}
     </div>
   );
 };
+
+function EndPlan({ s, title, onClose }: { s: Subscription; title?: string; onClose: () => void }) {
+  const qc = useQueryClient();
+  const [reason, setReason] = useState<"false_claim" | "guidelines" | "">("");
+  const [busy, setBusy] = useState(false);
+  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Johannesburg" }).format(new Date());
+  const est = s.current_period_start && s.status !== "cancelling"
+    ? adminEndRefund(s.plan_interval, s.amount_cents, s.current_period_start, s.anchor_day ?? Number(s.current_period_start.slice(8, 10)), today)
+    : { refundMonths: 0, refundCents: 0 };
+  const end = async () => {
+    setBusy(true);
+    const { data, error } = await supabase.functions.invoke("paystack-billing", { body: { action: "end_plan", subscription_id: s.id, reason } });
+    setBusy(false);
+    if (error) {
+      let msg = "The plan could not be ended.";
+      if (error instanceof FunctionsHttpError) { try { msg = (await error.context.json()).error ?? msg; } catch { /* default */ } }
+      return toast.error(msg);
+    }
+    toast.success(data?.refund_cents ? `Plan ended. ${formatRand(data.refund_cents)} is being refunded.` : "Plan ended. No refund was due.");
+    qc.invalidateQueries({ queryKey: ["admin-subscriptions"] });
+    qc.invalidateQueries({ queryKey: ["admin-payments"] });
+    onClose();
+  };
+  return (
+    <Dialog open onOpenChange={(o) => !o && onClose()}>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>End Plan</DialogTitle>
+          <DialogDescription>{title ?? "Listing"} · {s.plan_interval === "year" ? "Yearly" : "Monthly"} · {formatRand(s.amount_cents)}</DialogDescription>
+        </DialogHeader>
+        <div role="radiogroup" aria-label="Reason" className="space-y-2">
+          {([["false_claim", "False claim"], ["guidelines", "Broken Community Guidelines"]] as const).map(([k, l]) => (
+            <label key={k} className="flex items-center gap-2 text-sm cursor-pointer">
+              <input type="radio" name="end-reason" checked={reason === k} onChange={() => setReason(k)} className="accent-[#423324]" />{l}
+            </label>
+          ))}
+        </div>
+        <p className="text-sm">{s.plan_interval === "year"
+          ? est.refundCents ? `Refund: ${formatRand(est.refundCents)} (${est.refundMonths} unused full month${est.refundMonths === 1 ? "" : "s"}, minus one month).` : "No refund is due."
+          : "Monthly plan: no refund."} The listing stays live as a basic listing and the business is emailed.</p>
+        <DialogFooter>
+          <Button variant="outline" onClick={onClose}>Keep Plan</Button>
+          <Button disabled={!reason || busy} onClick={end}>End Plan</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
 
 function Detail({ p, title, onClose }: { p: Payment; title?: string; onClose: () => void }) {
   const qc = useQueryClient();

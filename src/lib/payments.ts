@@ -6,6 +6,7 @@ export type Subscription = {
   status: "awaiting_payment" | "active" | "past_due" | "locked" | "cancelling" | "cancelled" | "ended";
   current_period_start: string | null; current_period_end: string | null; next_charge_on: string | null;
   retry_count: number; locked_on: string | null; card_brand: string | null; card_last4: string | null; created_at: string;
+  renew_yearly?: boolean; end_reason?: string | null; anchor_day?: number | null;
 };
 export type Payment = {
   id: string; kind: string; description: string; amount_cents: number; refunded_cents: number; refund_pending_cents: number;

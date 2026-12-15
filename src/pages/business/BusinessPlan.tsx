@@ -10,7 +10,7 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import { supabase } from "@/integrations/supabase/client";
 import { type } from "@/lib/type";
 import { cardStyle, INK, LINE, MUTED, TAN } from "@/components/listing-editor/portalStyles";
-import { formatRand, planPrice, type PlanInterval } from "@/lib/billing";
+import { businessDaysBetween, formatRand, planPrice, type PlanInterval } from "@/lib/billing";
 import { callPortal, longDate, PAYMENT_STATUS_LABEL, payWithPaystack, PLAN_STATUS_LABEL, type Payment } from "@/lib/payments";
 import { useListingPlan } from "@/hooks/useListingPlan";
 import { usePaystackReturn } from "@/hooks/usePaystackReturn";
@@ -24,6 +24,7 @@ const BusinessPlan = () => {
   const [interval, setInterval] = useState<PlanInterval>("month");
   const [busy, setBusy] = useState(false);
   const [confirm, setConfirm] = useState(false);
+  const [ack, setAck] = useState(false);
 
   const listing = useQuery({
     queryKey: ["managed-listing", id], enabled: !!id,
@@ -68,14 +69,45 @@ const BusinessPlan = () => {
     setBusy(false);
   };
 
+  const renew = async (on: boolean) => {
+    setBusy(true);
+    try {
+      await callPortal({ action: "renew_yearly", subscription_id: s!.id, renew: on, cooling_off_ack: on ? ack : undefined });
+      toast.success(on ? "Your plan will renew yearly." : "Your plan will move to monthly when the year ends.");
+      refresh();
+    } catch (e) { toast.error((e as Error).message); }
+    setBusy(false);
+  };
+
   if (listing.isLoading || plan.isLoading) return <div style={{ minHeight: "100vh", background: "#E6E0CC" }} />;
   if (!listing.data) return <NotFound />;
   const s = plan.data;
   const open = s && ["active", "past_due", "locked", "cancelling"].includes(s.status);
   const t = tier.data ?? "first";
   const yearlyCancelNote = s?.plan_interval === "year"
-    ? "Your access runs to the end of this plan month, and the full months you haven't used are refunded."
+    ? "You keep access until the end of this plan month or 20 business days from today, whichever is later. Every full month after that is refunded."
     : `Your access runs until ${longDate(s?.current_period_end ?? null)}. After that your listing goes back to a basic listing. Nothing is deleted.`;
+
+  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Johannesburg" }).format(new Date());
+  const yearEndNear = s?.status === "active" && s.plan_interval === "year" && !!s.current_period_end && businessDaysBetween(today, s.current_period_end) <= 80;
+  const ackBox = (
+    <label style={{ display: "flex", gap: 10, alignItems: "flex-start", fontSize: 14, color: INK, cursor: "pointer" }}>
+      <input type="checkbox" checked={ack} onChange={(e) => setAck(e.target.checked)} style={{ width: 20, height: 20, marginTop: 1, accentColor: "#423324", flexShrink: 0 }} />
+      <span>I want my plan to start now. I understand this ends my 7-day cooling-off right.</span>
+    </label>
+  );
+  const monthlyPrice = formatRand(planPrice(s?.tier ?? t, "month"));
+  const rules = (
+    <div style={{ ...cardStyle, gap: 10 }}>
+      <h3 style={{ margin: 0, fontSize: 15, fontWeight: 700, color: INK }}>Cancelling and Refunds</h3>
+      <ul style={{ margin: 0, paddingLeft: 18, fontSize: 14, color: INK, display: "flex", flexDirection: "column", gap: 6 }}>
+        <li>Monthly plans renew each month on the day you first paid. Cancel any time and you keep access to the end of the month you paid for. There are no refunds for part months.</li>
+        <li>Yearly plans do not renew for another year by themselves. We email you about 2 months before your year ends. If you don't choose to renew yearly, you move to monthly at {monthlyPrice} a month.</li>
+        <li>If you cancel a yearly plan early, you keep access until the end of your current month or 20 business days after you cancel, whichever is later. Every full month after that is refunded.</li>
+        <li>If we end your plan because a claim was false or our Community Guidelines were broken, yearly plans are refunded the unused full months minus one month. Monthly plans are not refunded.</li>
+      </ul>
+    </div>
+  );
 
   return (
     <div style={{ minHeight: "100vh", background: "#E6E0CC", paddingBottom: "var(--nav-clearance)" }}>
@@ -95,8 +127,10 @@ const BusinessPlan = () => {
                   </button>
                 ))}
               </div>
-              <PrimaryButton type="button" fullWidth disabled={busy} onClick={() => go({ action: "start_plan", listing_id: id, interval })}>Pay Now</PrimaryButton>
+              {ackBox}
+              <PrimaryButton type="button" fullWidth disabled={busy || !ack} onClick={() => go({ action: "start_plan", listing_id: id, interval, cooling_off_ack: true })}>Pay Now</PrimaryButton>
             </div>
+            {rules}
           </section>
         )}
         {open && s && (
@@ -107,12 +141,25 @@ const BusinessPlan = () => {
                 <span style={{ fontSize: 16, fontWeight: 700, color: INK }}>{s.plan_interval === "year" ? "Yearly" : "Monthly"} · {formatRand(s.amount_cents)}</span>
                 <span style={{ fontSize: 12, fontWeight: 600, padding: "3px 10px", borderRadius: 999, background: s.status === "active" ? "#EAF3DE" : "#FAEEDA", color: s.status === "active" ? "#27500A" : "#854F0B", whiteSpace: "nowrap" }}>{PLAN_STATUS_LABEL[s.status]}</span>
               </div>
-              {s.status === "active" && s.next_charge_on && <p style={{ margin: 0, fontSize: 14, color: INK }}>Renews on {longDate(s.next_charge_on)}.</p>}
+              {s.status === "active" && s.next_charge_on && s.plan_interval === "month" && <p style={{ margin: 0, fontSize: 14, color: INK }}>Renews on {longDate(s.next_charge_on)}.</p>}
+              {s.status === "active" && s.plan_interval === "year" && (
+                <p style={{ margin: 0, fontSize: 14, color: INK }}>{s.renew_yearly
+                  ? `Your year ends on ${longDate(s.current_period_end)}. You chose to renew yearly at ${formatRand(planPrice(s.tier, "year"))}.`
+                  : `Your year ends on ${longDate(s.current_period_end)}. After that you move to monthly at ${monthlyPrice} a month unless you renew yearly.`}</p>
+              )}
+              {yearEndNear && !s.renew_yearly && (
+                <>
+                  {ackBox}
+                  <PrimaryButton type="button" fullWidth disabled={busy || !ack} onClick={() => renew(true)}>Renew Yearly</PrimaryButton>
+                </>
+              )}
+              {yearEndNear && s.renew_yearly && <button type="button" style={secondary} disabled={busy} onClick={() => renew(false)}>Move to Monthly Instead</button>}
               {s.status === "cancelling" && <p style={{ margin: 0, fontSize: 14, color: INK }}>Active until {longDate(s.current_period_end)}, then your listing goes back to a basic listing.</p>}
               {(s.status === "past_due" || s.status === "locked") && (
                 <>
                   <p style={{ margin: 0, fontSize: 14, color: "#B42318" }}>{s.status === "locked" ? "Your portal is locked because your plan payment is overdue. Your listing stays live." : "Your last plan payment did not go through. We'll try again each day for 7 days."}</p>
-                  <PrimaryButton type="button" fullWidth disabled={busy} onClick={() => go({ action: "pay_owed", subscription_id: s.id })}>Pay {formatRand(s.amount_cents)} Now</PrimaryButton>
+                  {ackBox}
+                  <PrimaryButton type="button" fullWidth disabled={busy || !ack} onClick={() => go({ action: "pay_owed", subscription_id: s.id, cooling_off_ack: true })}>Pay {formatRand(s.amount_cents)} Now</PrimaryButton>
                 </>
               )}
               <div style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 14, color: MUTED }}>
@@ -122,6 +169,7 @@ const BusinessPlan = () => {
               {s.status !== "cancelling" && <p style={{ margin: 0, fontSize: 12, color: MUTED }}>Updating your card takes a R1 check that is refunded straight away.</p>}
               {s.status !== "cancelling" && <button type="button" onClick={() => setConfirm(true)} style={{ color: TAN, fontWeight: 600, background: "none", border: 0, fontSize: 14 }}>Cancel Plan</button>}
             </div>
+            {rules}
           </section>
         )}
         <section className="flex flex-col gap-3.5">

@@ -164,3 +164,4 @@
   that users will not see them. Verified signed in: 10 rows, add then remove round trip 10 to 11 to 10,
   29 results for "ca", row fill rgb(255,255,255), no phone overflow.
 - Done: Business portal Events, Specials & Occasions moved to their own page /business/listing/:id/posts, with links both ways and a second button on /business.
+- Done: Business portal payments updated for SA consumer law (no yearly auto-renew, year-end email, move to monthly, new yearly cancel and admin end refunds, cooling-off tick box, rules on Plan & Billing). Test mode.

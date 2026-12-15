@@ -414,6 +414,13 @@
       "when": 1797248377475,
       "tag": "0058_business_portal_step5_payments",
       "breakpoints": true
+    },
+    {
+      "idx": 59,
+      "version": "7",
+      "when": 1797319670016,
+      "tag": "0059_billing_consumer_law",
+      "breakpoints": true
     }
   ]
 }

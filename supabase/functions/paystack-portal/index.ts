@@ -17,8 +17,9 @@ const isAppOrigin = (o: string) => {
 }
 
 const Body = z.discriminatedUnion('action', [
-  z.object({ action: z.literal('start_plan'), listing_id: z.string().uuid(), interval: z.enum(['month', 'year']), origin: z.string() }),
-  z.object({ action: z.literal('pay_owed'), subscription_id: z.string().uuid(), origin: z.string() }),
+  z.object({ action: z.literal('start_plan'), listing_id: z.string().uuid(), interval: z.enum(['month', 'year']), cooling_off_ack: z.literal(true), origin: z.string() }),
+  z.object({ action: z.literal('pay_owed'), subscription_id: z.string().uuid(), cooling_off_ack: z.literal(true), origin: z.string() }),
+  z.object({ action: z.literal('renew_yearly'), subscription_id: z.string().uuid(), renew: z.boolean(), cooling_off_ack: z.boolean().optional() }),
   z.object({ action: z.literal('card'), subscription_id: z.string().uuid(), origin: z.string() }),
   z.object({ action: z.literal('pay_post'), post_kind: z.enum(['event', 'special', 'occasion']), post_id: z.string().uuid(), origin: z.string() }),
   z.object({ action: z.literal('pay_feature'), feature_id: z.string().uuid(), origin: z.string() }),
@@ -54,11 +55,14 @@ Deno.serve(async (req) => {
       const { data } = await sb.from('business_subscriptions').select('*').eq('id', id).eq('owner_id', user.id).maybeSingle()
       return data
     }
-    const checkout = async (row: { listing_id: string | null; subscription_id?: string | null; kind: string; item_kind?: string; item_id?: string; description: string; amount_cents: number; reference: string }, returnPath: string, origin: string) => {
+    const checkout = async (row: { listing_id: string | null; subscription_id?: string | null; cooling_off_waived_at?: string; kind: string; item_kind?: string; item_id?: string; description: string; amount_cents: number; reference: string }, returnPath: string, origin: string) => {
       const { data: reuse } = await sb.from('payments').select('*').eq('owner_id', user.id).eq('kind', row.kind).eq('status', 'pending')
         .eq('amount_cents', row.amount_cents).match(row.item_id ? { item_id: row.item_id } : { subscription_id: row.subscription_id })
         .not('authorization_url', 'is', null).gt('created_at', new Date(Date.now() - 20 * 3600_000).toISOString()).limit(1).maybeSingle()
-      if (reuse) return json({ authorization_url: reuse.authorization_url, reference: reuse.reference })
+      if (reuse) {
+        if (row.cooling_off_waived_at) await sb.from('payments').update({ cooling_off_waived_at: row.cooling_off_waived_at }).eq('id', reuse.id)
+        return json({ authorization_url: reuse.authorization_url, reference: reuse.reference })
+      }
       const { data: p, error } = await sb.from('payments').insert({ ...row, owner_id: user.id }).select('*').single()
       if (error) throw error
       const tx = await ps('transaction/initialize', { method: 'POST', body: {
@@ -69,6 +73,7 @@ Deno.serve(async (req) => {
       return json({ authorization_url: tx.authorization_url, reference: p.reference })
     }
     const stamp = Date.now().toString(36)
+    const ackedAt = new Date().toISOString()
 
     switch (b.action) {
       case 'start_plan': {
@@ -82,19 +87,28 @@ Deno.serve(async (req) => {
         const amount = R.planPrice(tier, b.interval)
         let sub = current
         if (sub) {
-          const { data } = await sb.from('business_subscriptions').update({ tier, plan_interval: b.interval, amount_cents: amount, updated_at: new Date().toISOString() }).eq('id', sub.id).select('*').single()
+          const { data } = await sb.from('business_subscriptions').update({ tier, plan_interval: b.interval, amount_cents: amount, cooling_off_waived_at: ackedAt, updated_at: new Date().toISOString() }).eq('id', sub.id).select('*').single()
           sub = data
         } else {
-          const { data, error } = await sb.from('business_subscriptions').insert({ owner_id: user.id, listing_id: b.listing_id, tier, plan_interval: b.interval, amount_cents: amount }).select('*').single()
+          const { data, error } = await sb.from('business_subscriptions').insert({ owner_id: user.id, listing_id: b.listing_id, tier, plan_interval: b.interval, amount_cents: amount, cooling_off_waived_at: ackedAt }).select('*').single()
           if (error) throw error
           sub = data
         }
-        return checkout({ listing_id: b.listing_id, subscription_id: sub.id, kind: 'plan', description: `your ${b.interval === 'year' ? 'yearly' : 'monthly'} plan`, amount_cents: amount, reference: `plan-${sub.id.slice(0, 8)}-${stamp}` }, `/business/listing/${b.listing_id}/plan`, b.origin)
+        return checkout({ listing_id: b.listing_id, subscription_id: sub.id, cooling_off_waived_at: ackedAt, kind: 'plan', description: `your ${b.interval === 'year' ? 'yearly' : 'monthly'} plan`, amount_cents: amount, reference: `plan-${sub.id.slice(0, 8)}-${stamp}` }, `/business/listing/${b.listing_id}/plan`, b.origin)
       }
       case 'pay_owed': {
         const s = await ownSub(b.subscription_id)
         if (!s || !['past_due', 'locked'].includes(s.status)) return json({ error: 'Nothing is owed' }, 409)
-        return checkout({ listing_id: s.listing_id, subscription_id: s.id, kind: 'owed', description: 'your overdue plan payment', amount_cents: s.amount_cents, reference: `owed-${s.id.slice(0, 8)}-${stamp}` }, `/business/listing/${s.listing_id}/plan`, b.origin)
+        await sb.from('business_subscriptions').update({ cooling_off_waived_at: ackedAt }).eq('id', s.id)
+        return checkout({ listing_id: s.listing_id, subscription_id: s.id, cooling_off_waived_at: ackedAt, kind: 'owed', description: 'your overdue plan payment', amount_cents: s.amount_cents, reference: `owed-${s.id.slice(0, 8)}-${stamp}` }, `/business/listing/${s.listing_id}/plan`, b.origin)
+      }
+      case 'renew_yearly': {
+        const s = await ownSub(b.subscription_id)
+        if (!s || s.status !== 'active' || s.plan_interval !== 'year' || !s.current_period_end) return json({ error: 'Only an active yearly plan can be renewed' }, 409)
+        if (b.renew && b.cooling_off_ack !== true) return json({ error: 'Please tick the box to confirm' }, 400)
+        if (R.businessDaysBetween(today(), s.current_period_end) > 80) return json({ error: 'You can choose this from about 4 months before your year ends' }, 409)
+        await sb.from('business_subscriptions').update({ renew_yearly: b.renew, ...(b.renew ? { cooling_off_waived_at: ackedAt } : {}), updated_at: ackedAt }).eq('id', s.id)
+        return json({ renew_yearly: b.renew })
       }
       case 'card': {
         const s = await ownSub(b.subscription_id)
