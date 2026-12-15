@@ -2226,11 +2226,8 @@ const SuggestEditCard = ({ onClick }: { onClick: () => void }) => (
         Something out of date?
       </h3>
     </div>
-    <p style={{ ...type.body, margin: 0 }}>
-      Hours, numbers and prices change. Let us know if you spot anything out of date and we will review and fix accordingly.
-    </p>
     <button onClick={onClick} style={{
-      marginTop: 14, background: "none", border: "none", cursor: "pointer", padding: 0,
+      marginTop: 0, background: "none", border: "none", cursor: "pointer", padding: 0,
       ...type.button, fontWeight: 700, color: C.primary,
     }}>
       Suggest an Edit →
