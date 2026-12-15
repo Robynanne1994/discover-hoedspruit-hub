@@ -1,10 +1,10 @@
 # Roadmap
 
 ## Pending
-- Done: By Appointment hours now use neutral labels on cards and listing pages, stay outside Open Now and Closed Now, and work with mixed, additional and special-date schedules. 64 hours tests and phone/desktop preview checks passed; editors and listing data unchanged. Existing sorting retained because no open-status sort exists.
 - Business portal step 5 payments: waiting on the Paystack test secret key and the webhook URL being added in Paystack, then a test payment.
 
 ## Done
+- By Appointment hours now use neutral labels on cards and listing pages, stay outside Open Now and Closed Now, and work with mixed, additional and special-date schedules. 64 hours tests and phone/desktop preview checks passed; editors and listing data unchanged. Existing sorting retained because no open-status sort exists.
 - Business portal step 5: Paystack payments (test mode). Plans R299/R199 monthly or R2,990/R1,990 yearly, paid R50 extra posts and R250/week featuring before approval, automatic refunds on reject/withdraw/expiry, daily renewals with 7 daily retries then lock, 90-day lock ends the claim, Update Card, cancel with yearly unused-month refunds, started-featuring partial refunds, receipt emails, admin Payments page. Hidden behind the switch.
 - New Events notification settings: the Art option is worded "Arts & Crafts"; the stored value and backend matching stay "Art" so existing selections keep working. Test and signed-out screen check passed.
 - Listings editor: Wellness & Beauty treatment filters can be chosen from shared saved options or added as custom values; accommodation free breakfast and free airport shuttle depend on their parent service being Yes; every category subcategory is offered A–Z down three columns. Nine tests and signed-in editor checks passed without saving listing changes.
