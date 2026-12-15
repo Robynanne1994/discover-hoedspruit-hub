@@ -168,3 +168,4 @@
 - Done: Business portal payments updated for SA consumer law (no yearly auto-renew, year-end email, move to monthly, new yearly cancel and admin end refunds, cooling-off tick box, rules on Plan & Billing). Test mode.
 - Done: "Something out of date?" card on listing pages keeps only its title and the Suggest an Edit button; the middle sentence is removed on every tab.
 - Done: "Something out of date?" card drops its flag icon, and the card is removed from the listing Location tab.
+- Done: Profile page "SAVED" stat now counts the same items as the "All" pill below it, instead of every row in the favourites table.

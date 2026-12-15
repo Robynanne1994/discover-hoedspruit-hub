@@ -149,35 +149,31 @@ const MyProfile = () => {
         .eq("item_id", item_id)
         .eq("item_type", item_type);
     },
-    // Optimistically drop just the unsaved item from the relevant saved list,
-    // the total count, and the shared favourites cache. This makes the card
-    // disappear instantly without a list-wide refetch — the cascading
-    // invalidations were what made the whole grid flash/reflow on every unsave.
+    // Optimistically drop just the unsaved item from the relevant saved list
+    // and the shared favourites cache. This makes the card disappear instantly
+    // without a list-wide refetch — the cascading invalidations were what made
+    // the whole grid flash/reflow on every unsave. The Saved stat reads from
+    // these same lists, so it drops with the card.
     onMutate: async ({ item_id, item_type }) => {
       const listKey = [SAVED_LIST_KEY[item_type] ?? "my-saved-listings", id];
-      const countKey = ["my-saved-count", id];
       const setKey = ["favourites-set", id];
       await Promise.all([
         queryClient.cancelQueries({ queryKey: listKey }),
-        queryClient.cancelQueries({ queryKey: countKey }),
         queryClient.cancelQueries({ queryKey: setKey }),
       ]);
       const prevList = queryClient.getQueryData<any[]>(listKey);
-      const prevCount = queryClient.getQueryData<number>(countKey);
       const prevSet = queryClient.getQueryData<Set<string>>(setKey);
       if (prevList) queryClient.setQueryData(listKey, prevList.filter((it) => it.id !== item_id));
-      if (typeof prevCount === "number") queryClient.setQueryData(countKey, Math.max(0, prevCount - 1));
       if (prevSet) {
         const next = new Set(prevSet);
         next.delete(`${item_type}:${item_id}`);
         queryClient.setQueryData(setKey, next);
       }
-      return { listKey, countKey, setKey, prevList, prevCount, prevSet };
+      return { listKey, setKey, prevList, prevSet };
     },
     onError: (_e, _v, ctx) => {
       if (!ctx) return;
       if (ctx.prevList !== undefined) queryClient.setQueryData(ctx.listKey, ctx.prevList);
-      if (ctx.prevCount !== undefined) queryClient.setQueryData(ctx.countKey, ctx.prevCount);
       if (ctx.prevSet !== undefined) queryClient.setQueryData(ctx.setKey, ctx.prevSet);
     },
   });
@@ -317,18 +313,6 @@ const MyProfile = () => {
         .in("id", ids);
       const map = Object.fromEntries((resources || []).map((r: any) => [r.id, r]));
       return favs.map((f) => ({ ...map[f.item_id], created_at: f.created_at })).filter((r) => r.id).sort(compareChannels);
-    },
-    enabled: !!id,
-  });
-
-  const { data: savedCount } = useQuery({
-    queryKey: ["my-saved-count", id],
-    queryFn: async () => {
-      const { count } = await supabase
-        .from("favourites")
-        .select("id", { count: "exact", head: true })
-        .eq("user_id", id!);
-      return count ?? 0;
     },
     enabled: !!id,
   });
@@ -785,7 +769,7 @@ const MyProfile = () => {
             }}
           >
             {[
-              { label: "SAVED", value: savedCount ?? 0, to: "#", clickable: false },
+              { label: "SAVED", value: items.length, to: "#", clickable: false },
               { label: "FOLLOWING", value: counts?.following ?? 0, to: id ? `/profile/${id}/following` : "#", clickable: true },
               { label: counts?.followers === 1 ? "FOLLOWER" : "FOLLOWERS", value: counts?.followers ?? 0, to: id ? `/profile/${id}/followers` : "#", clickable: true },
             ].map((s, i) => {
