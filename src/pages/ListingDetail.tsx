@@ -1162,22 +1162,29 @@ const ListingDetail = () => {
       {goodToKnow.length > 0 && (
         <>
           <h2 style={{ ...headStyle, margin: descriptionText ? "14px 0 0" : 0 }}>Good to Know</h2>
-          <div style={{ ...cardStyle, padding: "20px 22px" }}>
-          <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
-            {goodToKnow.map((item) => (
-              <span
+          {/* One row per point: a filled check, the wording, and a hairline
+              between rows (never under the last). */}
+          <div style={{ ...cardStyle, padding: "6px 22px" }}>
+            {goodToKnow.map((item, i) => (
+              <div
                 key={item}
                 style={{
-                  display: "inline-flex", alignItems: "center", gap: 8,
-                  background: C.ivory, borderRadius: 999, padding: "9px 15px",
-                  fontFamily: FONT, fontSize: 14, color: C.text, lineHeight: 1.2,
+                  display: "flex", alignItems: "center", gap: 14, padding: "14px 0",
+                  borderTop: i === 0 ? "none" : `1px solid ${C.divider}`,
+                  fontFamily: FONT, fontSize: 16, color: C.heading, lineHeight: 1.3,
                 }}
               >
-                <Check size={15} strokeWidth={2.25} color={C.primary} style={{ flexShrink: 0 }} />
-                {item}
-              </span>
+                <span
+                  style={{
+                    width: 26, height: 26, borderRadius: "50%", background: C.dark, flexShrink: 0,
+                    display: "flex", alignItems: "center", justifyContent: "center",
+                  }}
+                >
+                  <Check size={15} strokeWidth={3} color="#ffffff" />
+                </span>
+                <span style={{ minWidth: 0 }}>{item}</span>
+              </div>
             ))}
-          </div>
           </div>
         </>
       )}
