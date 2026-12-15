@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { isOccasionOver, savedOccasionBar } from "@/lib/savedOccasions";
+import { isOccasionOver, occasionEndIso, savedOccasionBar } from "@/lib/savedOccasions";
+import { specialEndedAt } from "@/lib/savedPastWindow";
 import { Link } from "react-router-dom";
 import { BedDouble, Calendar, Clock, Coffee, Compass, Facebook, Flower, Globe, Heart, MapPin, MessageCircle, Mountain, ShoppingBag, Store, Tag, Utensils, Wrench } from "lucide-react";
 import InstagramIcon from "@/components/ui/InstagramIcon";
@@ -120,6 +121,18 @@ const daysAway = (iso?: string | null) => {
   const t = startOfDay(parsed);
   return Math.round((t - startOfDay(new Date())) / DAY);
 };
+
+// The one bar every finished item wears: the same red "3 Days Ago" line a past
+// event wears on the Events tab, so a finished deal or occasion reads the same
+// as a finished event instead of its own grey or sage wording.
+const endedBar = (ref?: string | number | null) => {
+  const ms = typeof ref === "number" ? ref : ref ? new Date(ref).getTime() : NaN;
+  if (Number.isNaN(ms)) return null;
+  const d = Math.round((startOfDay(new Date()) - startOfDay(new Date(ms))) / DAY);
+  if (d < 0) return null;
+  const words = d <= 0 ? "Today" : d === 1 ? "1 Day Ago" : `${d} Days Ago`;
+  return { items: [{ text: words, tone: CLAY }] };
+};
 const fmt = (iso: string | null | undefined, opts: Intl.DateTimeFormatOptions) => {
   if (!iso) return null;
   const d = new Date(iso);
@@ -200,14 +213,7 @@ const buildContent = (it: any, type: CardType) => {
       // ended. It wears the same red a deal inside its last week wears, so the
       // green "ahead of you" line and the red "already gone" line read as the
       // two halves of one countdown.
-      if (over) {
-        const ago = daysAway(ref);
-        const d = ago == null ? null : -ago;
-        if (d != null && d >= 0) {
-          const words = d <= 0 ? "Today" : d === 1 ? "1 Day Ago" : `${d} Days Ago`;
-          status = { items: [{ text: words, tone: CLAY }] };
-        }
-      }
+      if (over) status = endedBar(ref);
     } else {
       const d = daysAway(nextIso);
       if (d != null) {
@@ -227,10 +233,16 @@ const buildContent = (it: any, type: CardType) => {
     const first = [dateLabel, time].filter(Boolean).join(" · ");
     lines.push(first ? { icon: Calendar, text: first } : null);
     lines.push(it.location ? { icon: MapPin, text: it.location } : null);
-    if (isOccasionOver(it)) badge = { text: "Ended", tone: "ended" };
-    // The foot strip counts down like a saved event's, in the same sage ink.
-    const bar = savedOccasionBar(it);
-    if (bar) status = { items: [{ text: bar.head, tone: SAGE, detail: bar.detail ?? undefined, detailTone: SAGE }] };
+    const over = isOccasionOver(it);
+    if (over) badge = { text: "Ended", tone: "ended" };
+    // A finished occasion wears the same red days-ago bar as a past event.
+    // While it is still ahead, the strip counts down in the same sage ink.
+    if (over) {
+      status = endedBar(occasionEndIso(it));
+    } else {
+      const bar = savedOccasionBar(it);
+      if (bar) status = { items: [{ text: bar.head, tone: SAGE, detail: bar.detail ?? undefined, detailTone: SAGE }] };
+    }
   }
 
   if (type === "special") {
@@ -246,23 +258,28 @@ const buildContent = (it: any, type: CardType) => {
     // cards beside it. "Ended" is the one state the picture's badge already
     // carries, so the bar repeats it in the strip's own calm grey.
     const bar = specialSavedBar(it);
-    if (bar.state === "ended") badge = { text: "Ended", tone: "ended" };
+    const ended = bar.state === "ended";
+    if (ended) badge = { text: "Ended", tone: "ended" };
     else badge = { text: card.badge.text, tone: card.badge.tone === "discount" ? "deal" : "quiet" };
 
-    const urgent = bar.state === "urgent";
-    // The line wears the same olive ink as a channel card's member count: one
-    // colour for the whole strip, with red only for a deal inside its last week
-    // and grey for one that has finished.
-    const ink = bar.state === "ended" ? MUTED : urgent ? CLAY : OLIVE;
-    status = {
-      items: [{
-        // The offer alone. The dates and schedule already sit in the rows
-        // above, and beside a price they always wrapped to a second line.
-        text: bar.head,
-        tone: ink,
-        lift: true,
-      }],
-    };
+    // A finished deal wears the same red days-ago bar as a past event.
+    if (ended) {
+      status = endedBar(specialEndedAt(it));
+    } else {
+      const urgent = bar.state === "urgent";
+      // The line wears the same olive ink as a channel card's member count: one
+      // colour for the whole strip, with red only for a deal inside its last week.
+      const ink = urgent ? CLAY : OLIVE;
+      status = {
+        items: [{
+          // The offer alone. The dates and schedule already sit in the rows
+          // above, and beside a price they always wrapped to a second line.
+          text: bar.head,
+          tone: ink,
+          lift: true,
+        }],
+      };
+    }
   }
 
   if (type === "resource") {

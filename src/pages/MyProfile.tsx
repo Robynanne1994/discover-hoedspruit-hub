@@ -12,7 +12,7 @@ import {
 } from "@/lib/imageFallback";
 import { useAuth } from "@/hooks/useAuth";
 import { useFollowCounts, useFollowRequestCount } from "@/hooks/useFollows";
-import { ChevronDown, ChevronRight, Pencil, Search, Settings, User, UserPlus } from "lucide-react";
+import { ChevronRight, Pencil, Search, Settings, User, UserPlus } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import PageHeader from "@/components/PageHeader";
 import SavedCard from "@/components/profile/SavedCard";
@@ -118,7 +118,6 @@ const MyProfile = () => {
   const [category, setCategory] = useState<string | null>(null);
   const [eventsSub, setEventsSub] = useState<"upcoming" | "past">("upcoming");
   const [dealsSub, setDealsSub] = useState<"active" | "expired">("active");
-  const [showPast, setShowPast] = useState(false);
 
   useEffect(() => {
     if (authLoading) return;
@@ -133,7 +132,6 @@ const MyProfile = () => {
     setCategory(null);
     setEventsSub("upcoming");
     setDealsSub("active");
-    setShowPast(false);
   }, [tab]);
 
   const id = user?.id;
@@ -530,10 +528,9 @@ const MyProfile = () => {
     return null;
   }, [tab, tabItems, eventsSub, dealsSub, categories, activeCategory]);
 
-  // The grid, split into what is still ahead of you and what has already been
-  // and gone. Past events and expired deals are real clutter in a saved list,
-  // so on All they sit behind a toggle underneath rather than in the grid.
-  const { current, past } = useMemo(() => {
+  // The grid, in one run: what is still ahead of you leads, and what has
+  // already been and gone finishes it. Nothing is held behind a toggle.
+  const current = useMemo<SavedItem[]>(() => {
     const now = Date.now();
     const q = search.trim().toLowerCase();
     let list = tabItems.filter((it) => !q || it.search.includes(q));
@@ -555,7 +552,7 @@ const MyProfile = () => {
       const sorted = [...list];
       if (tab === "events" || tab === "occasions" || tab === "deals") sorted.sort(byDate(over));
       else sorted.sort((a, b) => b.savedAt - a.savedAt);
-      return { current: sorted, past: [] as SavedItem[] };
+      return sorted;
     }
 
     // Anything happening in the next week leads, soonest first, then the rest
@@ -569,11 +566,8 @@ const MyProfile = () => {
         if (sa && sb) return (a.dueAt ?? 0) - (b.dueAt ?? 0);
         return b.savedAt - a.savedAt;
       });
-    return { current: upcoming, past: list.filter((it) => it.isPast).sort(byDate(true)) };
+    return [...upcoming, ...list.filter((it) => it.isPast).sort(byDate(true))];
   }, [tabItems, search, activeCategory, tab, eventsSub, dealsSub, pastCount]);
-
-  // Searching is deliberate, so a match that happens to be over still shows.
-  const pastOpen = showPast || !!search.trim();
 
   const badge = residencyBadge(profile?.location);
 
@@ -1013,76 +1007,10 @@ const MyProfile = () => {
               ? "Nothing saved yet. Tap the heart on anything you'd like to save and you can find it here later."
               : search.trim() || activeCategory
                 ? "Nothing here matches that. Try clearing your search or filters."
-                : past.length
-                  ? "Nothing coming up. Everything you've saved has already been and gone."
-                  : "Nothing saved in this tab yet."}
+                : "Nothing saved in this tab yet."}
           </div>
         )}
 
-        {/* Been and gone. Kept out of the grid above so a saved list doesn't
-            fill up with events that already happened, but still reachable. */}
-        {past.length > 0 && (
-          <>
-            <button
-              type="button"
-              onClick={() => setShowPast((v) => !v)}
-              aria-expanded={pastOpen}
-              style={{
-                width: "100%",
-                marginTop: current.length ? 20 : 0,
-                background: "none",
-                border: "none",
-                borderTop: `1px solid rgba(26,26,26,0.10)`,
-                padding: "16px 0 0",
-                cursor: "pointer",
-                display: "inline-flex",
-                alignItems: "center",
-                justifyContent: "center",
-                gap: 5,
-                fontFamily: SANS,
-                fontSize: 13,
-                fontWeight: 600,
-                color: INK,
-              }}
-            >
-              {pastOpen ? "Hide" : "Show"} Past ({past.length})
-              <ChevronDown
-                size={15}
-                strokeWidth={2}
-                color={INK}
-                style={{
-                  transform: pastOpen ? "rotate(180deg)" : "none",
-                  transition: "transform 200ms ease",
-                }}
-              />
-            </button>
-
-            {pastOpen && (
-              <div
-                style={{
-                  display: "grid",
-                  gridTemplateColumns: "1fr 1fr",
-                  gap: 12,
-                  marginTop: 14,
-                  // Dimmed so the two groups stay legible as separate things
-                  // even once you've scrolled past the divider.
-                  opacity: 0.62,
-                }}
-              >
-                {past.map((it) => (
-                  <SavedCard
-                    key={`past-${it.type}-${it.id}`}
-                    it={it.raw}
-                    type={it.type}
-                    href={it.href}
-                    subtitle={it.subtitle}
-                    onUnsave={(e) => handleUnsave(e, it.id, it.type)}
-                  />
-                ))}
-              </div>
-            )}
-          </>
-        )}
       </div>
     </div>
   );

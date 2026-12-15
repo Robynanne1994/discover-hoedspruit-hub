@@ -169,3 +169,4 @@
 - Done: "Something out of date?" card on listing pages keeps only its title and the Suggest an Edit button; the middle sentence is removed on every tab.
 - Done: "Something out of date?" card drops its flag icon, and the card is removed from the listing Location tab.
 - Done: Profile page "SAVED" stat now counts the same items as the "All" pill below it, instead of every row in the favourites table.
+- Done: Profile page All tab holds every saved item in one list with no "Show Past" drop down, and every finished item (event, deal or occasion) wears the same red "N Days Ago" bar the Events past tab uses.
