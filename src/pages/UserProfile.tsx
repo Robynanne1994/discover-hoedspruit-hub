@@ -9,6 +9,9 @@ import {
   EVENT_IMAGE_COLUMNS,
   LISTING_IMAGE_COLUMNS,
   SPECIAL_IMAGE_COLUMNS,
+  channelImage,
+  listingImage,
+  specialSurfaceImage,
 } from "@/lib/imageFallback";
 import { useAuth } from "@/hooks/useAuth";
 import {
@@ -16,7 +19,7 @@ import {
   useFollowMutation,
   useFollowCounts,
 } from "@/hooks/useFollows";
-import { MoreVertical, X, Share2, Flag, Ban, ChevronRight, Lock } from "lucide-react";
+import { MoreHorizontal, X, Share2, Flag, Ban, ChevronRight, Lock, MapPin, Check, Bookmark, Calendar } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   Dialog,
@@ -35,7 +38,9 @@ import { toast } from "sonner";
 import BottomNav from "@/components/BottomNav";
 import PageHeader from "@/components/PageHeader";
 import ReportUserDialog from "@/components/ReportUserDialog";
-import SavedCard from "@/components/profile/SavedCard";
+import BackArrowIcon from "@/components/ui/BackArrowIcon";
+import { getNextOccurrence } from "@/lib/eventSchedule";
+import { emptySavesLine, eventDateBlock, firstName, followerLabel, savedLine, savesHeading } from "@/lib/publicProfile";
 import { useRequireAuth } from "@/hooks/useGuestAuth";
 import { useShare } from "@/hooks/useShare";
 import { invalidateBlockQueries, useBlockedUsers } from "@/hooks/useBlockedUsers";
@@ -66,7 +71,7 @@ const SERIF = "'Helvetica Neue', Helvetica, Arial, sans-serif";
 const titleCase = (s?: string | null) =>
   (s || "")
     .toLowerCase()
-    .replace(/\b\w/g, (c) => c.toUpperCase());
+    .replace(/(^|[^\p{L}\p{N}'’])(\p{L})/gu, (_m, sep, ch) => sep + ch.toUpperCase());
 
 const fmtCount = (n: number) => n.toLocaleString("en-US");
 
@@ -87,7 +92,7 @@ function SubTabs<T extends string>({
   options: { id: T; label: string }[];
 }) {
   return (
-    <div style={{ display: "flex", gap: 8, marginBottom: 16 }}>
+    <div style={{ display: "flex", gap: 8, flexShrink: 0 }}>
       {options.map((opt) => {
         const active = value === opt.id;
         return (
@@ -115,6 +120,134 @@ function SubTabs<T extends string>({
     </div>
   );
 }
+
+// Public profile look. One place for the page's colours so they can be swapped together.
+const BROWN = "#423324";
+const SUB = TOKEN_MUTED;
+const SOFT = "#F5F0E8";
+const ROW_LINE = "rgba(26,26,26,0.08)";
+const SIDE = 24;
+
+const ROUND_BTN: React.CSSProperties = {
+  width: 44,
+  height: 44,
+  borderRadius: "50%",
+  background: "#FFFFFF",
+  border: "none",
+  padding: 0,
+  display: "inline-flex",
+  alignItems: "center",
+  justifyContent: "center",
+  cursor: "pointer",
+  flexShrink: 0,
+};
+
+type SaveRow = {
+  key: string;
+  href: string;
+  title: string;
+  meta: string;
+  image?: string | null;
+  date?: { day: string; date: string } | null;
+  isEvent?: boolean;
+};
+
+// The date an event's block shows: its next real occurrence when it still has
+// one (recurring events), otherwise the date it was held.
+const eventDateOf = (it: any): string | null => {
+  try {
+    const next = getNextOccurrence(it);
+    if (next?.date) {
+      const d = next.date;
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    }
+  } catch {
+    // fall through to the stored date
+  }
+  return it.start_date || it.date || null;
+};
+
+const SaveRowLink = ({ row, last }: { row: SaveRow; last: boolean }) => {
+  const tile: React.CSSProperties = {
+    width: 56,
+    height: 56,
+    borderRadius: 16,
+    flexShrink: 0,
+    background: SOFT,
+    overflow: "hidden",
+    display: "flex",
+    flexDirection: "column",
+    alignItems: "center",
+    justifyContent: "center",
+    color: BROWN,
+    fontFamily: SANS,
+  };
+  return (
+    <Link
+      to={row.href}
+      style={{
+        display: "flex",
+        alignItems: "center",
+        gap: 14,
+        padding: "12px 0",
+        textDecoration: "none",
+        borderBottom: last ? "none" : `1px solid ${ROW_LINE}`,
+      }}
+    >
+      {row.isEvent ? (
+        <div style={tile} data-testid="event-date-block">
+          {row.date ? (
+            <>
+              <span style={{ fontSize: 12, lineHeight: 1.2, textTransform: "none" }}>{row.date.day}</span>
+              <span style={{ fontSize: 20, fontWeight: 500, lineHeight: 1.15 }}>{row.date.date}</span>
+            </>
+          ) : (
+            <Calendar size={22} strokeWidth={1.75} />
+          )}
+        </div>
+      ) : row.image ? (
+        <img src={row.image} alt="" loading="lazy" style={{ ...tile, objectFit: "cover" }} />
+      ) : (
+        <div style={tile}>
+          <Bookmark size={20} strokeWidth={1.75} />
+        </div>
+      )}
+      <div style={{ flex: 1, minWidth: 0 }}>
+        <div
+          data-no-title-case="true"
+          style={{
+            fontFamily: SANS,
+            fontSize: 16,
+            fontWeight: 500,
+            color: INK,
+            whiteSpace: "nowrap",
+            overflow: "hidden",
+            textOverflow: "ellipsis",
+          }}
+        >
+          {row.title}
+        </div>
+        {row.meta && (
+          <div
+            style={{
+              fontFamily: SANS,
+              fontSize: 13,
+              fontWeight: 400,
+              color: SUB,
+              marginTop: 3,
+              whiteSpace: "nowrap",
+              overflow: "hidden",
+              textOverflow: "ellipsis",
+            }}
+          >
+            {row.meta}
+          </div>
+        )}
+      </div>
+      <ChevronRight size={20} strokeWidth={1.75} color={SUB} style={{ flexShrink: 0 }} />
+    </Link>
+  );
+};
 
 const UserProfile = () => {
   const { id } = useParams<{ id: string }>();
@@ -369,6 +502,21 @@ const UserProfile = () => {
     (savedSpecials?.length ?? 0) +
     (savedResources?.length ?? 0);
 
+  // Show the button and the follower number change the moment it is tapped;
+  // the reply then confirms it, or resyncFollow puts the real state back.
+  const showFollowNow = (status: "accepted" | null, delta: number) => {
+    queryClient.setQueryData(["is-following", user?.id, id], status);
+    queryClient.setQueryData(["follow-counts", id], (old: any) =>
+      old && typeof old.followers === "number"
+        ? { ...old, followers: Math.max(0, old.followers + delta) }
+        : old,
+    );
+  };
+  const resyncFollow = () => {
+    queryClient.invalidateQueries({ queryKey: ["is-following", user?.id, id] });
+    queryClient.invalidateQueries({ queryKey: ["follow-counts"] });
+  };
+
   const handleFollowClick = () => {
     // Guests get a dismissable bottom sheet, not a full-screen redirect.
     if (!requireAuth("follow people")) return;
@@ -376,12 +524,18 @@ const UserProfile = () => {
       // Only a private account needs a warning: re-following means requesting
       // approval again. Public accounts unfollow straight away.
       if ((profile as any)?.is_private) setUnfollowOpen(true);
-      else unfollow.mutate();
+      else {
+        showFollowNow(null, -1);
+        unfollow.mutate(undefined, { onError: resyncFollow });
+      }
     } else if (requested) {
       // Cancel pending request — no confirmation needed
       unfollow.mutate();
     } else {
-      follow.mutate();
+      // A private account answers with a request, so only a public one can be
+      // shown as followed before the reply comes back.
+      if (!(profile as any)?.is_private) showFollowNow("accepted", 1);
+      follow.mutate(undefined, { onError: resyncFollow });
     }
   };
 
@@ -399,29 +553,8 @@ const UserProfile = () => {
     });
   };
 
-  const renderCard = (
-    it: any,
-    type: "listing" | "event" | "special" | "resource" | "occasion",
-    href: string,
-    subtitle: React.ReactNode,
-  ) => (
-    <SavedCard key={it.id} it={it} type={type} href={href} subtitle={subtitle} />
-  );
-
-  const EmptyTab = ({ text }: { text: string }) => (
-    <div
-      style={{
-        padding: "60px 24px",
-        textAlign: "center",
-        fontFamily: SANS,
-        fontSize: 14,
-        color: TAB_SUBTLE,
-        letterSpacing: "0.01em",
-      }}
-    >
-      {text}
-    </div>
-  );
+  const viewedFirstName = firstName(profile?.display_name);
+  const outlined = following || requested;
 
   // Somebody who has been blocked must not be able to tell that they were:
   // this is the same dead end an account that no longer exists gives, worded
@@ -492,34 +625,31 @@ const UserProfile = () => {
         color: BODY,
       }}
     >
-      <PageHeader
-        title="Profile"
-        right={
-          <button
-            onClick={() => setMenuOpen(true)}
-            aria-label="More"
-            style={{
-              width: 40,
-              height: 40,
-              borderRadius: "50%",
-              background: "#FFFFFF",
-              border: "none",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              cursor: "pointer",
-              padding: 0,
-              boxShadow: "0 1px 2px rgba(0,0,0,0.05)",
-            }}
-          >
-            <MoreVertical size={16} strokeWidth={1.6} color={"#1A1A1A"} />
+      {/* Top bar — sits straight on the page background, no title or divider */}
+      <div
+        style={{
+          padding: `var(--header-top) ${SIDE}px 0`,
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+        }}
+      >
+        <button type="button" aria-label="Back" onClick={() => navigate(-1)} style={ROUND_BTN}>
+          <BackArrowIcon size={20} color={INK} />
+        </button>
+        <div style={{ display: "flex", gap: 8 }}>
+          <button type="button" aria-label="Share profile" onClick={handleShare} style={ROUND_BTN}>
+            <Share2 size={19} strokeWidth={1.75} color={INK} />
           </button>
-        }
-      />
+          <button type="button" aria-label="More options" onClick={() => setMenuOpen(true)} style={ROUND_BTN}>
+            <MoreHorizontal size={20} strokeWidth={1.75} color={INK} />
+          </button>
+        </div>
+      </div>
 
       {/* Blocked banner */}
       {isBlocked && (
-        <div style={{ padding: "12px 20px 0" }}>
+        <div style={{ padding: `16px ${SIDE}px 0` }}>
           <div
             style={{
               background: "#FFFFFF",
@@ -571,278 +701,224 @@ const UserProfile = () => {
       )}
 
       {!isBlocked && (<>
-      {/* Profile card — matches MyProfile */}
-      <div style={{ padding: "16px 20px 0" }}>
-        <section style={{ background: "#FFFFFF", borderRadius: 18, padding: "16px 16px 14px" }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
-            <ConnectionAvatar
-              userId={id || ""}
-              name={profile?.display_name || profile?.username}
-              avatarUrl={profile?.avatar_url}
-              size={64}
-            />
-
-            <div style={{ flex: 1, minWidth: 0 }}>
-              {isLoading ? (
-                <Skeleton className="h-7 w-40" />
-              ) : (
-                <>
-                  <h1
-                    style={{
-                      fontFamily: HEAD,
-                      fontWeight: 550,
-                      fontSize: 15,
-                      lineHeight: 1.2,
-                      letterSpacing: "-0.3px",
-                      color: "#1A1A1A",
-                      margin: 0,
-                    }}
-                  >
-                    {titleCase(profile?.display_name) || "User"}
-                  </h1>
-                  {(() => {
-                    const handle = profile?.username
-                      ? profile.username.toLowerCase()
-                      : (profile?.display_name || "").toLowerCase().replace(/[^a-z0-9]+/g, "");
-                    if (!handle) return null;
+      {/* Identity */}
+      <div style={{ padding: `20px ${SIDE}px 0` }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 18 }}>
+          <ConnectionAvatar
+            userId={id || ""}
+            name={profile?.display_name || profile?.username}
+            avatarUrl={profile?.avatar_url}
+            size={92}
+          />
+          <div style={{ flex: 1, minWidth: 0 }}>
+            {isLoading ? (
+              <Skeleton className="h-8 w-40" />
+            ) : (
+              <>
+                <h1
+                  style={{
+                    fontFamily: HEAD,
+                    fontWeight: 500,
+                    fontSize: 30,
+                    lineHeight: 1.1,
+                    letterSpacing: "-0.8px",
+                    color: INK,
+                    margin: 0,
+                    overflowWrap: "anywhere",
+                  }}
+                >
+                  {titleCase(profile?.display_name) || "User"}
+                </h1>
+                {(() => {
+                  const handle = profile?.username
+                    ? profile.username.toLowerCase()
+                    : (profile?.display_name || "").toLowerCase().replace(/[^a-z0-9]+/g, "");
+                  if (!handle) return null;
+                  return (
+                    <div
+                      style={{
+                        fontFamily: SANS,
+                        fontSize: 15,
+                        color: SUB,
+                        marginTop: 4,
+                        overflow: "hidden",
+                        textOverflow: "ellipsis",
+                        whiteSpace: "nowrap",
+                      }}
+                    >
+                      @{handle}
+                    </div>
+                  );
+                })()}
+                {/* Residency badge: visible on public profiles, and on
+                    private ones only once you follow them. */}
+                {!isPrivateLocked &&
+                  (() => {
+                    const badge = residencyBadge((profile as any)?.location, true);
+                    if (!badge) return null;
                     return (
                       <div
                         style={{
+                          display: "inline-flex",
+                          alignItems: "center",
+                          gap: 5,
+                          marginTop: 10,
+                          background: BROWN,
+                          borderRadius: 999,
+                          padding: "5px 11px 5px 9px",
                           fontFamily: SANS,
-                          fontWeight: 400,
-                          fontSize: 13,
-                          color: TOKEN_MUTED,
-                          marginTop: 2,
+                          fontSize: 12,
+                          fontWeight: 500,
+                          color: "#FFFFFF",
+                          lineHeight: 1.2,
                         }}
                       >
-                        @{handle}
+                        <MapPin size={12} strokeWidth={1.75} color="#FFFFFF" />
+                        {titleCase(badge)}
                       </div>
                     );
                   })()}
-                  {/* Residency badge: visible on public profiles, and on
-                      private ones only once you follow them. */}
-                  {!isPrivateLocked &&
-                    (() => {
-                      const badge = residencyBadge((profile as any)?.location, true);
-                      if (!badge) return null;
-                      return (
-                        <div
-                          style={{
-                            display: "inline-block",
-                            marginTop: 8,
-                            background: "#F2EFE5",
-                            borderRadius: 999,
-                            padding: "5px 11px",
-                            fontFamily: SANS,
-                            fontSize: 10,
-                            fontWeight: 700,
-                            letterSpacing: "0.1em",
-                            color: "rgba(26,26,26,0.7)",
-                            lineHeight: 1,
-                          }}
-                        >
-                          {badge}
-                        </div>
-                      );
-                    })()}
-                </>
-              )}
-            </div>
-
-            {!isOwnProfile && (
-              <button
-                onClick={handleFollowClick}
-                disabled={isPending}
-                aria-label={following ? "Unfollow" : requested ? "Cancel follow request" : "Follow"}
-                style={{
-                  flexShrink: 0,
-                  height: 32,
-                  padding: "0 14px",
-                  borderRadius: 999,
-                  background: "#F2EFE5",
-                  color: "#1A1A1A",
-                  border: "1px solid #E8E4DF",
-                  fontFamily: SANS,
-                  fontWeight: 600,
-                  fontSize: 13,
-                  letterSpacing: "0.02em",
-                  cursor: "pointer",
-                  display: "inline-flex",
-                  alignItems: "center",
-                  gap: 6,
-                }}
-              >
-                {following ? "Following" : requested ? "Requested" : "Follow"}
-              </button>
+              </>
             )}
           </div>
+        </div>
 
-
-          {/* Stats inner card — a private account shows nobody its follower,
-              following or saved numbers until they approve them. The counts
-              are a fact about who this person knows and what they like, which
-              is exactly what privacy is being asked to cover. */}
-          {!isPrivateLocked && (
-          <div
-            style={{
-              marginTop: 14,
-              background: "#F2EFE5",
-              borderRadius: 14,
-              padding: "12px 6px",
-              display: "grid",
-              gridTemplateColumns: "1fr 1fr 1fr",
-            }}
-          >
+        {/* Stats — a private account shows nobody its follower, following or
+            saved numbers until they approve them. */}
+        {!isPrivateLocked && (
+          <div style={{ display: "flex", flexWrap: "wrap", columnGap: 24, marginTop: 14 }}>
             {[
-              { label: (counts?.followers ?? 0) === 1 ? "FOLLOWER" : "FOLLOWERS", value: counts?.followers ?? 0, to: `/profile/${id}/followers`, clickable: true, scrollTo: null as string | null },
-              { label: "FOLLOWING", value: counts?.following ?? 0, to: `/profile/${id}/following`, clickable: true, scrollTo: null },
-              { label: "SAVED", value: savedCount ?? 0, to: "", clickable: true, scrollTo: "user-saved-section" },
-            ].map((s, i) => {
+              { key: "followers", value: counts?.followers ?? 0, label: followerLabel(counts?.followers ?? 0), to: `/profile/${id}/followers` },
+              { key: "following", value: counts?.following ?? 0, label: "following", to: `/profile/${id}/following` },
+              { key: "saved", value: savedCount ?? 0, label: "saved", to: "" },
+            ].map((s) => {
               const inner = (
                 <>
-                  <span style={{ fontFamily: SANS, fontWeight: 700, fontSize: 20, color: "#1A1A1A", lineHeight: 1 }}>
-                    {fmtCount(s.value)}
-                  </span>
-                  <span
-                    style={{
-                      fontFamily: SANS,
-                      fontSize: 10.5,
-                      fontWeight: 600,
-                      letterSpacing: "0.12em",
-                      color: "rgba(26,26,26,0.75)",
-                      marginTop: 6,
-                    }}
-                  >
-                    {s.label}
-                  </span>
+                  <span style={{ fontSize: 17, fontWeight: 500, color: INK }}>{fmtCount(s.value)}</span>
+                  <span style={{ fontSize: 14, fontWeight: 400, color: SUB }}>{s.label}</span>
                 </>
               );
-              const sharedStyle: React.CSSProperties = {
-                display: "flex",
-                flexDirection: "column",
-                alignItems: "center",
-                textDecoration: "none",
+              const style: React.CSSProperties = {
+                display: "inline-flex",
+                alignItems: "baseline",
+                gap: 5,
+                minHeight: 44,
+                padding: "12px 0",
                 background: "transparent",
                 border: "none",
-                borderLeft: i === 0 ? "none" : `1px solid #1A1A1A`,
-                padding: 0,
-                cursor: s.clickable ? "pointer" : "default",
-                font: "inherit",
-                color: "inherit",
+                textDecoration: "none",
+                fontFamily: SANS,
+                cursor: "pointer",
+                textTransform: "none",
               };
-              if (s.scrollTo) {
-                return (
-                  <button
-                    key={s.label}
-                    type="button"
-                    style={sharedStyle}
-                    onClick={() => {
-                      const el = document.getElementById(s.scrollTo!);
-                      if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
-                    }}
-                  >
-                    {inner}
-                  </button>
-                );
-              }
-              return s.clickable ? (
-                <Link key={s.label} to={s.to} style={sharedStyle}>{inner}</Link>
+              return s.to ? (
+                <Link key={s.key} to={s.to} style={style} data-testid={`stat-${s.key}`}>{inner}</Link>
               ) : (
-                <div key={s.label} style={sharedStyle}>{inner}</div>
+                <button
+                  key={s.key}
+                  type="button"
+                  style={style}
+                  data-testid={`stat-${s.key}`}
+                  onClick={() =>
+                    document.getElementById("user-saved-section")?.scrollIntoView({ behavior: "smooth", block: "start" })
+                  }
+                >
+                  {inner}
+                </button>
               );
             })}
-
           </div>
-          )}
-        </section>
+        )}
+
+        {!isOwnProfile && (
+          <button
+            onClick={handleFollowClick}
+            disabled={isPending}
+            aria-label={following ? "Unfollow" : requested ? "Cancel follow request" : "Follow"}
+            style={{
+              marginTop: isPrivateLocked ? 20 : 6,
+              width: "100%",
+              height: 48,
+              borderRadius: 999,
+              background: outlined ? "transparent" : BROWN,
+              color: outlined ? BROWN : "#FFFFFF",
+              border: outlined ? `1.5px solid ${BROWN}` : "none",
+              fontFamily: SANS,
+              fontWeight: 600,
+              fontSize: 15,
+              cursor: "pointer",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              gap: 8,
+            }}
+          >
+            {following && <Check size={18} strokeWidth={1.75} />}
+            {following ? "Following" : requested ? "Requested" : "Follow"}
+          </button>
+        )}
       </div>
 
       {isPrivateLocked ? (
-        <div style={{ padding: "20px 20px 0" }}>
+        <div style={{ padding: `20px ${SIDE}px 0` }}>
           <div
             style={{
               background: "#FFFFFF",
-              borderRadius: 18,
+              borderRadius: 24,
               padding: "28px 20px",
               textAlign: "center",
             }}
           >
             <div
               style={{
-                width: 44,
-                height: 44,
+                width: 56,
+                height: 56,
                 borderRadius: "50%",
-                background: "#F2EFE5",
+                background: SOFT,
                 display: "inline-flex",
                 alignItems: "center",
                 justifyContent: "center",
                 marginBottom: 14,
               }}
             >
-              <Lock size={18} strokeWidth={1.8} color={INK} />
+              <Lock size={22} strokeWidth={1.75} color={BROWN} />
             </div>
-            <h2
-              style={{
-                fontFamily: HEAD,
-                fontWeight: 550,
-                fontSize: 15,
-                letterSpacing: "0.01em",
-                textTransform: "uppercase",
-                color: INK,
-                margin: "0 0 8px",
-              }}
-            >
+            <div style={{ fontFamily: SANS, fontWeight: 500, fontSize: 17, color: INK, marginBottom: 6 }}>
               This account is private
-            </h2>
-            <p
-              style={{
-                fontFamily: SANS,
-                fontSize: 13.5,
-                lineHeight: 1.5,
-                color: MUTED,
-                margin: 0,
-              }}
-            >
+            </div>
+            <p style={{ fontFamily: SANS, fontSize: 14, lineHeight: 1.5, color: SUB, margin: 0 }}>
               {requested
                 ? `${personName === "this user" ? "They" : personName} still has to approve your follow request. You'll be notified when they do.`
                 : "Send a follow request to see their followers, who they follow and everything they've saved. They'll need to approve it first."}
             </p>
-            {!isOwnProfile && (
-              <button
-                onClick={handleFollowClick}
-                disabled={isPending}
-                style={{
-                  marginTop: 18,
-                  height: 38,
-                  padding: "0 22px",
-                  borderRadius: 999,
-                  background: requested ? "transparent" : "#423324",
-                  color: requested ? INK : "#FFFFFF",
-                  border: requested ? `1px solid ${LINE}` : "none",
-                  fontFamily: SANS,
-                  fontWeight: 600,
-                  fontSize: 13,
-                  letterSpacing: "0.02em",
-                  cursor: isPending ? "default" : "pointer",
-                  opacity: isPending ? 0.6 : 1,
-                }}
-              >
-                {requested ? "Cancel request" : "Send follow request"}
-              </button>
-            )}
           </div>
         </div>
-      ) : (<>
-      {/* Saved items — tabbed, identical to MyProfile */}
-      <div id="user-saved-section" style={{ scrollMarginTop: 16 }}>
-        {/* Top tabs */}
-        <div
+      ) : (
+      <div id="user-saved-section" style={{ scrollMarginTop: 16, padding: `36px ${SIDE}px 0` }}>
+        <h2
           style={{
-            marginTop: 22,
-            display: "flex",
-            padding: "0 20px",
-            gap: 0,
-            borderBottom: `1px solid ${TAB_LINE}`,
+            fontFamily: HEAD,
+            fontWeight: 500,
+            fontSize: 22,
+            lineHeight: 1.15,
+            letterSpacing: "-0.02em",
+            color: INK,
+            margin: "0 0 14px",
+            textTransform: "none",
+          }}
+        >
+          {savesHeading(viewedFirstName)}
+        </h2>
+
+        {/* Segmented tabs */}
+        <div
+          role="tablist"
+          style={{
+            display: "grid",
+            gridTemplateColumns: "repeat(4, 1fr)",
+            background: SOFT,
+            borderRadius: 999,
+            padding: 4,
           }}
         >
           {(["listings", "deals", "events", "resources"] as Tab[]).map((t) => {
@@ -851,162 +927,170 @@ const UserProfile = () => {
               <button
                 key={t}
                 type="button"
+                role="tab"
+                aria-selected={active}
                 onClick={() => setTab(t)}
                 style={{
-                  flex: 1,
-                  background: "none",
+                  height: 40,
+                  minWidth: 0,
+                  borderRadius: 999,
                   border: "none",
-                  padding: "14px 0 12px",
-                  cursor: "pointer",
+                  padding: 0,
+                  background: active ? BROWN : "transparent",
+                  color: active ? "#FFFFFF" : INK,
                   fontFamily: SANS,
-                  fontSize: 16,
-                  fontWeight: 700,
-                  color: active ? TAB_INK : TAB_SUBTLE,
-                  letterSpacing: "0.02em",
-                  lineHeight: 1.2,
-                  position: "relative",
+                  fontSize: 13.5,
+                  fontWeight: 500,
+                  cursor: "pointer",
                   textTransform: "capitalize",
                 }}
               >
                 {t}
-                <span
-                  style={{
-                    position: "absolute",
-                    left: "20%",
-                    right: "20%",
-                    bottom: -1,
-                    height: 2,
-                    background: active ? TAB_INK : "transparent",
-                    borderRadius: 2,
-                  }}
-                />
               </button>
             );
           })}
         </div>
 
-        {/* Tab content */}
-        <div style={{ padding: "20px 20px 0" }}>
-          {tab === "listings" && (
-            saved?.length ? (
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
-                {saved.map((it: any) => renderCard(it, "listing", `/listing/${it.id}`, null))}
-              </div>
-            ) : (
-              <EmptyTab text="No saved listings yet." />
-            )
-          )}
+        {(() => {
+          const now = Date.now();
+          let rows: SaveRow[] = [];
+          let sub: React.ReactNode = null;
 
-          {tab === "deals" && (() => {
-            const now = Date.now();
-            const filtered = (savedSpecials ?? []).filter((it: any) => {
-              const expired = it.valid_until && new Date(it.valid_until).getTime() < now;
-              return dealsSub === "active" ? !expired : expired;
-            });
-            return (
-              <>
-                <SubTabs<"active" | "expired">
-                  value={dealsSub}
-                  onChange={setDealsSub}
-                  options={[
-                    { id: "active", label: "Active" },
-                    { id: "expired", label: "Expired" },
-                  ]}
-                />
-                {filtered.length ? (
-                  <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
-                    {filtered.map((it: any) =>
-                      renderCard(
-                        it,
-                        "special",
-                        `/special/${it.id}`,
-                        it.business_name ? titleCase(it.business_name) : null,
-                      ),
-                    )}
-                  </div>
-                ) : (
-                  <EmptyTab text={dealsSub === "active" ? "No active deals saved." : "No expired deals."} />
-                )}
-              </>
+          if (tab === "listings") {
+            rows = (saved ?? []).map((it: any) => ({
+              key: it.id,
+              href: `/listing/${it.id}`,
+              title: it.title_override?.trim() || titleCase(it.title),
+              meta: [it.categories?.title ? titleCase(it.categories.title) : null, it.location].filter(Boolean).join(" · "),
+              image: listingImage(it, "saved"),
+            }));
+          }
+
+          if (tab === "deals") {
+            rows = (savedSpecials ?? [])
+              .filter((it: any) => {
+                const expired = it.valid_until && new Date(it.valid_until).getTime() < now;
+                return dealsSub === "active" ? !expired : expired;
+              })
+              .map((it: any) => ({
+                key: it.id,
+                href: `/special/${it.id}`,
+                title: it.title_override?.trim() || titleCase(it.title),
+                meta: it.business_name ? titleCase(it.business_name) : "",
+                image: specialSurfaceImage(it, "saved"),
+              }));
+            sub = (
+              <SubTabs<"active" | "expired">
+                value={dealsSub}
+                onChange={setDealsSub}
+                options={[
+                  { id: "active", label: "Active" },
+                  { id: "expired", label: "Expired" },
+                ]}
+              />
             );
-          })()}
+          }
 
-          {tab === "events" && (() => {
-            const now = Date.now();
-            const filtered = (savedEvents ?? []).filter((it: any) => {
+          if (tab === "events") {
+            const events = (savedEvents ?? []).filter((it: any) => {
               const ref = it.end_date || it.start_date;
               if (!ref) return eventsSub === "upcoming";
               const past = new Date(ref).getTime() < now;
               return eventsSub === "upcoming" ? !past : past;
             });
-            const occasionsShown = (savedOccasions ?? []).filter((it: any) =>
+            const occasions = (savedOccasions ?? []).filter((it: any) =>
               eventsSub === "upcoming" ? !isOccasionOver(it) : isOccasionOver(it),
             );
-            return (
-              <>
-                <SubTabs<"upcoming" | "past">
-                  value={eventsSub}
-                  onChange={setEventsSub}
-                  options={[
-                    { id: "upcoming", label: "Upcoming" },
-                    { id: "past", label: "Past" },
-                  ]}
-                />
-                {filtered.length || occasionsShown.length ? (
-                  <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
-                    {filtered.map((it: any) =>
-                      renderCard(
-                        it,
-                        "event",
-                        `/event/${it.id}`,
-                        <>
-                          {it.start_date && (
-                            <span>
-                              {new Date(it.start_date).toLocaleDateString("en-GB", {
-                                day: "numeric",
-                                month: "short",
-                              })}
-                            </span>
-                          )}
-                          {it.start_date && it.location && <span> · </span>}
-                          {it.location && <span>{it.location}</span>}
-                        </>,
-                      ),
-                    )}
-                    {occasionsShown.map((it: any) => renderCard(it, "occasion", `/occasions/${it.id}`, null))}
-                      </div>
-                ) : (
-                  <EmptyTab text={eventsSub === "upcoming" ? "No upcoming saved events." : "No past saved events."} />
-                )}
-              </>
+            const toRow = (it: any, href: string, rawTitle: boolean): SaveRow => {
+              const block = eventDateBlock(eventDateOf(it));
+              return {
+                key: it.id,
+                href,
+                title: rawTitle ? it.title || "" : it.title_override?.trim() || titleCase(it.title),
+                meta: [block ? `${block.date} ${block.month}` : null, it.location].filter(Boolean).join(" · "),
+                date: block,
+                isEvent: true,
+              };
+            };
+            rows = [
+              ...events.map((it: any) => toRow(it, `/event/${it.id}`, false)),
+              ...occasions.map((it: any) => toRow(it, `/occasions/${it.id}`, true)),
+            ];
+            sub = (
+              <SubTabs<"upcoming" | "past">
+                value={eventsSub}
+                onChange={setEventsSub}
+                options={[
+                  { id: "upcoming", label: "Upcoming" },
+                  { id: "past", label: "Past" },
+                ]}
+              />
             );
-          })()}
+          }
 
-          {tab === "resources" && (
-            savedResources?.length ? (
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
-                {savedResources.map((it: any) => {
-                  const displayTitle = (it.title_override?.trim()) || it.title;
-                  const metaParts = [it.meta, it.meta_2].filter((m: string | null) => m && m.trim());
-                  const href = it.slug ? `/local-channels/${it.slug}` : `/local-channels`;
-                  return renderCard(
-                    { ...it, title: displayTitle },
-                    "resource",
-                    href,
-                    <>
-                      {metaParts.length > 1 && <span>{metaParts.join(" · ")}</span>}
-                      {metaParts.length === 1 && <span>{metaParts[0]}</span>}
-                    </>,
-                  );
-                })}
+          if (tab === "resources") {
+            rows = (savedResources ?? []).map((it: any) => ({
+              key: it.id,
+              href: it.slug ? `/local-channels/${it.slug}` : `/local-channels`,
+              title: it.title_override?.trim() || it.title,
+              meta:
+                [it.meta, it.meta_2].filter((m: string | null) => m && m.trim()).join(" · ") ||
+                titleCase(it.platform),
+              image: channelImage(it, "saved"),
+            }));
+          }
+
+          return (
+            <>
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                  gap: 12,
+                  minHeight: 32,
+                  margin: "12px 0",
+                }}
+              >
+                <div data-testid="saved-count-line" style={{ fontFamily: SANS, fontSize: 13, color: SUB, textTransform: "none" }}>
+                  {savedLine(rows.length, tab)}
+                </div>
+                {sub}
               </div>
-            ) : (
-              <EmptyTab text="No saved resources yet." />
-            )
-          )}
-        </div>
+
+              <div style={{ background: "#FFFFFF", borderRadius: 24, padding: "0 16px" }} data-testid="saves-card">
+                {rows.length ? (
+                  rows.map((r, i) => <SaveRowLink key={r.key} row={r} last={i === rows.length - 1} />)
+                ) : (
+                  <div style={{ padding: "36px 8px", textAlign: "center" }}>
+                    <div
+                      style={{
+                        width: 56,
+                        height: 56,
+                        borderRadius: "50%",
+                        background: SOFT,
+                        display: "inline-flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        marginBottom: 14,
+                      }}
+                    >
+                      <Bookmark size={22} strokeWidth={1.75} color={BROWN} />
+                    </div>
+                    <div style={{ fontFamily: SANS, fontWeight: 500, fontSize: 17, color: INK, marginBottom: 6, textTransform: "none" }}>
+                      Nothing saved yet
+                    </div>
+                    <p style={{ fontFamily: SANS, fontSize: 14, lineHeight: 1.5, color: SUB, margin: 0 }}>
+                      {emptySavesLine(viewedFirstName, tab)}
+                    </p>
+                  </div>
+                )}
+              </div>
+            </>
+          );
+        })()}
       </div>
-      </>)}
+      )}
 
       </>)}
 

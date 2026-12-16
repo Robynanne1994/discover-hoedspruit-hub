@@ -181,3 +181,4 @@
 - Grouped notification titles now read "& 11 Others" with a capital O.
 - Done: Connections page redesign: pill tabs, search, Following/Requested/Follow Back buttons, unfollow bottom sheet for everyone with Undo on public accounts only, "Follows you" tag, remove a follower, new list card and bottom cards. No database changes.
 - Done: Another user's profile card avatar now uses the shared Connections avatar: initials on that person's flat warm tint in dark ink, no gradient.
+- Done: Another person's profile page redesigned to the brief: round top-bar buttons with no title, large avatar and name, plain stats line, full-width Follow button, "[First name]'s Saves" with segmented tabs and one white list card, new empty state. App colours kept; no data changes.
