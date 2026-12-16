@@ -180,3 +180,4 @@
 - Done: Listing page info card between the title and the tabs (Hours, Rating, Location rows) replaces the status line, holiday note, rating/Favourited line and distance line; public holiday state asks on WhatsApp or Call; the favourite-count hook stays in the page for the heart button.
 - Grouped notification titles now read "& 11 Others" with a capital O.
 - Done: Connections page redesign: pill tabs, search, Following/Requested/Follow Back buttons, unfollow bottom sheet for everyone with Undo on public accounts only, "Follows you" tag, remove a follower, new list card and bottom cards. No database changes.
+- Done: Another user's profile card avatar now uses the shared Connections avatar: initials on that person's flat warm tint in dark ink, no gradient.

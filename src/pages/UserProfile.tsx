@@ -42,6 +42,7 @@ import { invalidateBlockQueries, useBlockedUsers } from "@/hooks/useBlockedUsers
 import { useBlockCooldown, fetchBlockCooldown } from "@/hooks/useBlockCooldown";
 import BlockActionSheet from "@/components/BlockActionSheet";
 import { residencyBadge } from "@/lib/residencyBadge";
+import { ConnectionAvatar } from "@/components/follow/ConnectionSheet";
 import { MUTED as TOKEN_MUTED } from "@/lib/type";
 import { isMissingHoursColumn, withHoursColumns } from "@/lib/openHours";
 import {
@@ -66,12 +67,6 @@ const titleCase = (s?: string | null) =>
   (s || "")
     .toLowerCase()
     .replace(/\b\w/g, (c) => c.toUpperCase());
-
-const getInitials = (name?: string | null) => {
-  if (!name) return "?";
-  const parts = name.trim().split(/\s+/);
-  return ((parts[0]?.[0] || "") + (parts[1]?.[0] || "")).toUpperCase() || "?";
-};
 
 const fmtCount = (n: number) => n.toLocaleString("en-US");
 
@@ -580,31 +575,12 @@ const UserProfile = () => {
       <div style={{ padding: "16px 20px 0" }}>
         <section style={{ background: "#FFFFFF", borderRadius: 18, padding: "16px 16px 14px" }}>
           <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
-            <div
-              style={{
-                width: 64,
-                height: 64,
-                borderRadius: "50%",
-                overflow: "hidden",
-                flexShrink: 0,
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                background: "linear-gradient(135deg, #E8B999 0%, #C18866 50%, #8B5C3E 100%)",
-              }}
-            >
-              {profile?.avatar_url ? (
-                <img
-                  src={profile.avatar_url}
-                  alt=""
-                  style={{ width: "100%", height: "100%", objectFit: "cover" }}
-                />
-              ) : (
-                <span style={{ fontFamily: SANS, fontWeight: 700, fontSize: 26, color: "#fff" }}>
-                  {getInitials(profile?.display_name || profile?.username)}
-                </span>
-              )}
-            </div>
+            <ConnectionAvatar
+              userId={id || ""}
+              name={profile?.display_name || profile?.username}
+              avatarUrl={profile?.avatar_url}
+              size={64}
+            />
 
             <div style={{ flex: 1, minWidth: 0 }}>
               {isLoading ? (
