@@ -29,7 +29,8 @@ Redesign of the Followers and Following screens. All existing follow behaviour, 
    - Stacked full-width 52px buttons: "Unfollow" (solid brown), then "Cancel" (#F5F0E4).
 
 5. Undo toast
-   - "Unfollowed [name]" with an "Undo" action for about 5 seconds. Undo follows them again (a pending request for private accounts).
+   - Public accounts: "Unfollowed [name]" with an "Undo" action for about 5 seconds. Undo follows them again.
+   - Private accounts: "Unfollowed [name]" with no Undo, so no new follow request is sent to them.
 
 6. "Follows you" tag (own Following tab only)
    - Small tag under the handle: 12px, #F5F0E4 background, brown text, radius 8, padding 2px 8px.
@@ -53,27 +54,25 @@ Someone else's Connections page gets the new tabs, search, card and buttons, but
 
 ## What I found while checking
 
-- The brief says only the follower can delete a follow. The live rules already let the followed person delete a follow to them ("Users can remove their own followers"). The new remove_follower function is still added as asked, so the page has one clear, safe route.
-- The follow-request clean-up only acts when the deleted follow was still pending, and even then it only removes the request card; it records nothing as declined. Removing an accepted follower is already ignored by it, so that trigger needs no change. This will be re-checked after the function is added.
+- The brief says only the follower can delete a follow. The live rules already let the followed person delete a follow to them ("Users can remove their own followers"), so removing a follower uses that directly. No new database function and no migration.
+- The follow-request clean-up only acts when the deleted follow was still pending, and even then it only removes the request card; it records nothing as declined. Removing an accepted follower is already ignored by it, so that trigger needs no change.
 - "Follow Back if they follow me" currently only works on my own Followers tab. Loading my followers list once makes it correct on every tab, including other people's pages.
 - The brief says both "with Undo" and "without Undo" for the remove toast; the plan follows its last word: no Undo.
-- New colours from the brief (#D6CFBC, #EFEAE0, #6E675B and the three avatar tints, one of them a soft sage) are taken as approved by you and kept to this page only.
+- New colours from the brief (#D6CFBC, #EFEAE0, #6E675B and the three avatar tints) are approved by you for this page only.
 
 ## Technical details
 
-- Database: one migration, SQL shown before it runs.
-  - `public.remove_follower(_follower_id uuid) returns void`, SECURITY DEFINER, `search_path = public`; raises when not signed in; deletes from `follows` where `follower_id = _follower_id and following_id = auth.uid()`; no error when no row matches. Revoke from public and anon, grant execute to authenticated.
-  - No change to `cleanup_follow_request_notification` or to any policy.
-- `src/hooks/useFollows.ts`: export the shared invalidation used by `useFollowMutation`, add `useRemoveFollower()` calling the RPC and using the same invalidation.
-- `src/lib/followList.ts` (new, with tests): `followButton(status, followsMe)` label and style rule, `filterFollowUsers(users, query)`, `avatarTint(userId)`, `unfollowBody(name, isPrivate)`.
+- Database: no changes.
+- `src/hooks/useFollows.ts`: export the shared invalidation used by `useFollowMutation`, add `useRemoveFollower()` deleting the `follows` row directly (`follower_id` = their id, `following_id` = my id) and using the same invalidation.
+- `src/lib/followList.ts` (new, with tests): `followButton(status, followsMe)` label and style rule, `filterFollowUsers(users, query)`, `avatarTint(userId)`, `unfollowBody(name, isPrivate)`, `unfollowToastHasUndo(isPrivate)`.
 - `src/components/follow/ConnectionSheet.tsx` (new): one bottom sheet for both Unfollow and Remove, built on the app's existing bottom-sheet pattern.
 - `src/pages/FollowList.tsx`: new tabs, search state reset on tab change, restyled row and card, sheets replacing the AlertDialog, sonner toasts, my-followers set loaded once when signed in, the two bottom cards replacing `ArrowCta` here (search's Discover More keeps `ArrowCta`).
 - Housekeeping: update the Social Community memory, the ArrowCta rule in AGENTS.md and roadmap.md.
 
 ## Checks
 
-- Tests for the button rule, search filter, tint choice and body text.
-- In the preview at 393px and 320px with a throwaway account and browser-only fixtures: both tabs, search and no-match line, unfollow sheet for a public and a private account, Undo, the "Follows you" tag, remove follower, someone else's page, lock screen and empty states. No real follows of yours are changed.
+- Tests for the button rule, search filter, tint choice, body text and the Undo rule (public only).
+- In the preview at 393px and 320px with a throwaway account and browser-only fixtures: both tabs, search and no-match line, unfollow sheet for a public and a private account, Undo on public only, the "Follows you" tag, remove follower, someone else's page, lock screen and empty states. No real follows of yours are changed.
 - Confirm in the database that removing an accepted follower leaves no declined-request record.
 
 Nothing is published.
