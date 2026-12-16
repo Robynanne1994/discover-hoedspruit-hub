@@ -64,6 +64,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { MUTED, tab as tabStyle, type, metaRow, metaIcon, metaIconSolid } from "@/lib/type";
 import { useSuppressStatusBarCover } from "@/lib/statusBarCoverVisibility";
 import { useBusinessFeaturesEnabled } from "@/lib/businessAccess";
+import ListingInfoCard from "@/components/listing/ListingInfoCard";
+import { hoursRow, ratingRow, locationRow, type InfoRow } from "@/lib/listingInfoCard";
 
 
 const WhatsAppIcon = ({ size = 20, color = C.primary, ...props }: { size?: number; color?: string } & React.SVGProps<SVGSVGElement>) => (
@@ -585,8 +587,8 @@ const ListingDetail = () => {
   };
   const formatTime = (s: string) => (s.includes(":") ? s : `${s}:00`);
   type OpenStatus =
-    | { state: "open"; closes?: string; alwaysOpen?: boolean }
-    | { state: "closed"; opensAt?: string; opensDay?: string }
+    | { state: "open"; closes?: string; alwaysOpen?: boolean; minutesLeft?: number }
+    | { state: "closed"; opensAt?: string; opensDay?: string; minutesLeft?: number }
     | { state: "appointment" }
     | { state: "temporarily_closed" };
   const computeOpenStatus = (openingHours: Record<string, string> | null): OpenStatus | null => {
@@ -621,10 +623,10 @@ const ListingDetail = () => {
     // which is exactly the listing that needs a second set of hours.
     if (c <= o) {
       c += 24 * 60;
-      if (cur < o && cur + 24 * 60 <= c) return { state: "open", closes: formatTime(m[2]) };
+      if (cur < o && cur + 24 * 60 <= c) return { state: "open", closes: formatTime(m[2]), minutesLeft: c - cur - 24 * 60 };
     }
-    if (cur >= o && cur <= c) return { state: "open", closes: formatTime(m[2]) };
-    if (cur < o) return { state: "closed", opensAt: formatTime(m[1]), opensDay: "Today" };
+    if (cur >= o && cur <= c) return { state: "open", closes: formatTime(m[2]), minutesLeft: c - cur };
+    if (cur < o) return { state: "closed", opensAt: formatTime(m[1]), opensDay: "Today", minutesLeft: o - cur };
     return { state: "closed", ...(findNext(1) || {}) };
   };
   // One status per schedule, so the kitchen closing doesn't shut the bar.
@@ -644,6 +646,30 @@ const ListingDetail = () => {
   // the Monday row on screen, which stands for the Monday just gone.
   const weekHolidays = getWeekPublicHolidays(getSADate());
   const todayHoliday = Object.values(weekHolidays).find((h) => h.daysAway === 0) || null;
+
+  // ----- Info card (hours, rating, location) under the title -----
+  // Special-date hours covering today are the business's own word on the day,
+  // so they replace both the everyday status and the holiday warning.
+  const todaySpecialHours = specialSets
+    .flatMap((set) => set.entries)
+    .find((e) => e.date === johannesburgDate())?.hours ?? null;
+  const infoRows: InfoRow[] = [
+    hasHours
+      ? hoursRow({
+          status: todaySpecialHours != null
+            ? computeOpenStatus({ [todayLabel.toLowerCase()]: todaySpecialHours })
+            : openStatus,
+          scheduleLabel: todaySpecialHours != null ? null : headlineHoursLabel,
+          holidayName: todayHoliday?.name ?? null,
+          holidayHoursConfirmed: todaySpecialHours != null,
+          usualToday: scheduleStatuses[headlineHoursIdx]?.hours?.[todayLabel.toLowerCase()] ?? null,
+          whatsappHref: actionWhatsappClean ? `https://wa.me/${actionWhatsappClean}` : null,
+          callHref: actionPhone ? `tel:${actionPhone}` : null,
+        })
+      : null,
+    ratingRow({ rating: l.google_rating, reviewsCount: l.google_reviews_count, reviewsUrl: l.google_reviews_url }),
+    locationRow({ kmFromTown: l.km_from_town, address: listing.location, hasLocationTab: hasLocation }),
+  ].filter((r): r is InfoRow => !!r);
 
   // ----- Detail sections (flattened from old accordion logic) -----
   type DField = { label: string; on: boolean | string };
@@ -2064,70 +2090,9 @@ const ListingDetail = () => {
         </h1>
 
 
-        {hasHours && openStatus && (
-          <div style={{ marginTop: 10, display: "flex", alignItems: "center", flexWrap: "wrap", gap: 8 }}>
-            <span style={{
-              width: 8, height: 8, borderRadius: "50%", flexShrink: 0,
-              background: openStatus.state === "appointment" ? C.muted : openStatus.state === "open" ? C.open : C.closed,
-            }} />
-            <span style={{
-              fontSize: 13, fontWeight: 600, letterSpacing: "0.01em",
-              color: openStatus.state === "appointment" ? C.muted : openStatus.state === "open" ? C.open : C.closed,
-            }}>
-              {headlineHoursLabel ? `${headlineHoursLabel} ` : ""}
-              {openStatus.state === "appointment" ? "By Appointment" : openStatus.state === "open" ? "Open Now" : openStatus.state === "temporarily_closed" ? "Temporarily Closed" : "Closed"}
-            </span>
-            {openStatus.state === "open" && openStatus.alwaysOpen && (
-              <span style={{ fontSize: 13, color: MUTED }}>· Never Closes</span>
-            )}
-            {openStatus.state === "open" && !openStatus.alwaysOpen && openStatus.closes && (
-              <span style={{ fontSize: 13, color: MUTED }}>· Closes at {openStatus.closes}</span>
-            )}
-            {openStatus.state === "closed" && openStatus.opensAt && (
-              <span style={{ fontSize: 13, color: MUTED }}>· Opens at {openStatus.opensAt}&nbsp;{openStatus.opensDay || ""}</span>
-            )}
-            {todayHoliday && (
-              <span style={{ fontSize: 13, color: MUTED }}>· {todayHoliday.name} — hours might differ</span>
-            )}
-          </div>
-        )}
-
-        <div>
-          <div style={{ marginTop: 12, display: "flex", alignItems: "center", flexWrap: "wrap", gap: "10px 18px" }}>
-            {l.google_rating != null && (() => {
-              const reviewsHref: string | null = l.google_reviews_url || null;
-              const row: React.CSSProperties = {
-                ...metaRow, display: "inline-flex", gap: 5,
-                ...type.meta, alignItems: "center", lineHeight: "20px", color: C.heading, textDecoration: "none",
-              };
-              const inner = (
-                <>
-                  <Star size={14} fill={C.accent} color={C.accent} strokeWidth={0} style={{ flexShrink: 0 }} />
-                  <span style={{ fontWeight: 700 }}>{Number(l.google_rating).toFixed(1).replace(/\.0$/, "")}</span>
-                  {l.google_reviews_count != null && (
-                    <span style={{ color: C.muted }}>({l.google_reviews_count})</span>
-                  )}
-                  {/* A directional affordance rather than a glyph beside the text — it reads best optically centred. */}
-                  {reviewsHref && <ChevronRight size={14} strokeWidth={2} color={C.muted} style={{ alignSelf: "center", flexShrink: 0 }} />}
-                </>
-              );
-              return reviewsHref
-                ? <a href={reviewsHref} target="_blank" rel="noopener noreferrer" style={row}>{inner}</a>
-                : <div style={row}>{inner}</div>;
-            })()}
-
-            <div className="inline-flex items-center gap-[5px] text-foreground text-[13px] leading-5 whitespace-nowrap" aria-live="polite">
-              <Heart size={14} strokeWidth={0} className="shrink-0 fill-primary text-primary" />
-              <span>Favourited <span className="font-bold">({favouriteCount ?? (favouriteCountError ? "—" : "…")})</span></span>
-            </div>
-          </div>
-
-          {kmFromTown && (
-              <div style={{ ...metaRow, ...type.meta, marginTop: 10, alignItems: "center", lineHeight: "20px" }}>
-                <MapPin size={14} strokeWidth={1.75} color={MUTED} style={{ ...metaIcon(), alignSelf: "center", transform: "none" }} />
-                <span>{kmFromTown}</span>
-              </div>
-          )}
+        {/* 16px from each screen edge: the sheet's own padding is 20px. */}
+        <div style={{ margin: "16px -4px 0", paddingBottom: 16 }}>
+          <ListingInfoCard rows={infoRows} onOpenTab={(k) => setTab(k)} />
         </div>
 
       </div>
