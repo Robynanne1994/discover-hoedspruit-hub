@@ -1015,16 +1015,17 @@ const UserProfile = () => {
         <SheetContent
           side="bottom"
           className="[&>button]:hidden"
+          aria-describedby={undefined}
           style={{
-            background: "#ffffff",
-            borderRadius: 28,
+            background: CREAM,
+            borderRadius: "20px 20px 0 0",
             border: "none",
-            left: 12,
-            right: 12,
-            bottom: 12,
-            width: "auto",
-            padding: "10px 0 8px",
-            boxShadow: "0 8px 30px rgba(0,0,0,0.12)",
+            left: 0,
+            right: 0,
+            bottom: 0,
+            width: "100%",
+            padding: "16px 20px calc(20px + var(--safe-bottom))",
+            boxShadow: "none",
           }}
         >
           <div
@@ -1036,14 +1037,14 @@ const UserProfile = () => {
               margin: "0 auto 14px",
             }}
           />
-          <SheetHeader style={{ padding: "0 22px" }}>
+          <SheetHeader style={{ padding: 0 }}>
             <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
               <SheetTitle
                 style={{
                   fontFamily: HEAD,
-                  fontWeight: 700,
-                  fontSize: 22,
-                  letterSpacing: "-0.2px",
+                  fontWeight: 550,
+                  fontSize: 24,
+                  letterSpacing: "-0.02em",
                   color: INK,
                   textTransform: "none",
                 }}
@@ -1057,7 +1058,7 @@ const UserProfile = () => {
                   width: 38,
                   height: 38,
                   borderRadius: 999,
-                  background: "#EFEADD",
+                  background: "transparent",
                   border: "none",
                   display: "flex",
                   alignItems: "center",
@@ -1066,11 +1067,11 @@ const UserProfile = () => {
                   flexShrink: 0,
                 }}
               >
-                <X size={18} strokeWidth={2} color={INK} />
+                <X size={20} strokeWidth={1.75} color={INK} />
               </button>
             </div>
           </SheetHeader>
-          <div style={{ display: "flex", flexDirection: "column", marginTop: 10, padding: "0 22px" }}>
+          <div style={{ display: "flex", flexDirection: "column", marginTop: 8 }}>
             {[
               { label: "Share This Profile", icon: Share2, danger: false, onClick: handleShare },
               {
@@ -1107,7 +1108,8 @@ const UserProfile = () => {
                 onClick={o.onClick}
                 style={{
                   textAlign: "left",
-                  padding: "16px 0",
+                  padding: "12px 2px",
+                  minHeight: 56,
                   borderTop: i === 0 ? "none" : `1px solid ${LINE}`,
                   background: "transparent",
                   border: "none",
@@ -1115,9 +1117,9 @@ const UserProfile = () => {
                   borderTopStyle: "solid",
                   borderTopColor: i === 0 ? "transparent" : LINE,
                   fontFamily: SANS,
-                  fontSize: 17,
-                  fontWeight: 400,
-                  color: o.danger ? "#B4321F" : INK,
+                  fontSize: 16,
+                  fontWeight: 600,
+                  color: INK,
                   cursor: "pointer",
                   display: "flex",
                   alignItems: "center",
@@ -1125,9 +1127,9 @@ const UserProfile = () => {
                   width: "100%",
                 }}
               >
-                <o.icon size={20} strokeWidth={2} color={o.danger ? "#B4321F" : "#423324"} />
+                <o.icon size={20} strokeWidth={1.75} color="#423324" />
                 <span style={{ flex: 1 }}>{o.label}</span>
-                <ChevronRight size={18} strokeWidth={2} color="#8A8578" />
+                <ChevronRight size={18} strokeWidth={1.75} color={TOKEN_MUTED} />
               </button>
             ))}
           </div>
