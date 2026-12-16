@@ -6,6 +6,7 @@
 - Business portal step 5 payments: waiting on the Paystack test secret key and the webhook URL being added in Paystack, then a test payment.
 
 ## Done
+- Profile residency badge: another person's profile reads just "LOCAL" or "VISITOR"; your own profile keeps the longer "HOEDSPRUIT LOCAL". Signed-in preview check on both pages.
 - Listings editor subcategories: one checkbox per name within each category, preserving selected saved IDs and clearing duplicate aliases when unticked. Six tests and signed-in preview checks passed without saving real listing changes.
 - Gallery importer accepts submission images from the new Hub host c--6c170973-fc58-4e80-912c-625cc1480720-prod.lovable.cloud, restricted to /storage/v1/object/ under the submission-uploads bucket; the old astdcqcnbdnecalgqps.supabase.co host is unchanged. Applies to listing, event and special. Twelve gallery tests passed and the function was redeployed; no real import was run.
 - Specials gallery import: target "special" with special_id, specials storage paths, append/replace updates and gallery_import_log.special_id; service-only request_special_gallery_import matches the event wrapper. Edge function deployed. SpecialDetail's existing Gallery tab and lightbox verified on a real special; CSV updates leave gallery_images untouched. Nine gallery tests passed, including unchanged listing/event paths; no real keyed import was run.

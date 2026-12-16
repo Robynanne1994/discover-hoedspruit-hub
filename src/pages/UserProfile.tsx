@@ -647,7 +647,7 @@ const UserProfile = () => {
                       private ones only once you follow them. */}
                   {!isPrivateLocked &&
                     (() => {
-                      const badge = residencyBadge((profile as any)?.location);
+                      const badge = residencyBadge((profile as any)?.location, true);
                       if (!badge) return null;
                       return (
                         <div
