@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { activeSavedDeals, emptySavesHeading, emptySavesLine, eventDateBlock, firstName, followerLabel, savedLine, savesHeading, upcomingSavedEvents } from "./publicProfile";
+import { activeSavedDeals, emptySavesHeading, emptySavesLine, eventDateBlock, firstName, followerLabel, savesHeading, upcomingSavedEvents } from "./publicProfile";
 
 describe("public profile wording", () => {
   it("says follower for one and followers otherwise", () => {
@@ -14,17 +14,11 @@ describe("public profile wording", () => {
     expect(savesHeading(firstName("  "))).toBe("Saves");
   });
 
-  it("counts saved items per tab, singular for one", () => {
-    expect(savedLine(5, "listings")).toBe("5 Saved Listings");
-    expect(savedLine(1, "deals")).toBe("1 Saved Deal");
-    expect(savedLine(0, "resources")).toBe("0 Saved Resources");
-  });
-
   it("names the selected tab in the empty heading and description", () => {
-    expect(emptySavesHeading("listings")).toBe("No Listings saved yet");
-    expect(emptySavesHeading("deals")).toBe("No Deals saved yet");
-    expect(emptySavesHeading("events")).toBe("No Events saved yet");
-    expect(emptySavesHeading("resources")).toBe("No Resources saved yet");
+    expect(emptySavesHeading("listings")).toBe("No Listings Saved Yet");
+    expect(emptySavesHeading("deals")).toBe("No Deals Saved Yet");
+    expect(emptySavesHeading("events")).toBe("No Events Saved Yet");
+    expect(emptySavesHeading("resources")).toBe("No Resources Saved Yet");
     expect(emptySavesLine("Robyn", "listings")).toBe("When Robyn saves a listing, it will show up here.");
     expect(emptySavesLine("Robyn", "events")).toBe("When Robyn saves an event, it will show up here.");
     expect(emptySavesLine(null, "deals")).toBe("When they save a deal, it will show up here.");

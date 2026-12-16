@@ -40,7 +40,7 @@ import PageHeader from "@/components/PageHeader";
 import ReportUserDialog from "@/components/ReportUserDialog";
 import BackArrowIcon from "@/components/ui/BackArrowIcon";
 import { getNextOccurrence } from "@/lib/eventSchedule";
-import { activeSavedDeals, emptySavesHeading, emptySavesLine, eventDateBlock, firstName, followerLabel, savedLine, savesHeading, upcomingSavedEvents } from "@/lib/publicProfile";
+import { activeSavedDeals, emptySavesHeading, emptySavesLine, eventDateBlock, firstName, followerLabel, savesHeading, upcomingSavedEvents } from "@/lib/publicProfile";
 import { useRequireAuth } from "@/hooks/useGuestAuth";
 import { useShare } from "@/hooks/useShare";
 import { invalidateBlockQueries, useBlockedUsers } from "@/hooks/useBlockedUsers";
@@ -460,6 +460,15 @@ const UserProfile = () => {
     visibleSavedOccasions.length +
     visibleSavedDeals.length +
     (savedResources?.length ?? 0);
+
+  // Each tab pill carries its own count, taken from the same current sets that
+  // render the rows, so the pill number and the list can never disagree.
+  const tabCounts: Record<Tab, number> = {
+    listings: saved?.length ?? 0,
+    deals: visibleSavedDeals.length,
+    events: visibleSavedEvents.length + visibleSavedOccasions.length,
+    resources: savedResources?.length ?? 0,
+  };
 
   // Show the button and the follower number change the moment it is tapped;
   // the reply then confirms it, or resyncFollow puts the real state back.
@@ -898,13 +907,14 @@ const UserProfile = () => {
                   background: active ? BROWN : "transparent",
                   color: active ? "#FFFFFF" : INK,
                   fontFamily: SANS,
-                  fontSize: 13.5,
+                  fontSize: "clamp(10px, 3.05vw, 12px)",
                   fontWeight: 500,
                   cursor: "pointer",
+                  whiteSpace: "nowrap",
                   textTransform: "capitalize",
                 }}
               >
-                {t}
+                {t} ({tabCounts[t]})
               </button>
             );
           })}
@@ -968,21 +978,9 @@ const UserProfile = () => {
           return (
             <>
               <div
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "space-between",
-                  gap: 12,
-                  minHeight: 32,
-                  margin: "12px 0",
-                }}
+                style={{ background: "#FFFFFF", borderRadius: 24, padding: "0 16px", marginTop: 12 }}
+                data-testid="saves-card"
               >
-                <div data-testid="saved-count-line" style={{ fontFamily: SANS, fontSize: 13, color: SUB, textTransform: "none" }}>
-                  {savedLine(rows.length, tab)}
-                </div>
-              </div>
-
-              <div style={{ background: "#FFFFFF", borderRadius: 24, padding: "0 16px" }} data-testid="saves-card">
                 {rows.length ? (
                   rows.map((r, i) => <SaveRowLink key={r.key} row={r} last={i === rows.length - 1} />)
                 ) : (

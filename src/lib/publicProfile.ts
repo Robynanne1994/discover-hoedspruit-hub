@@ -29,10 +29,6 @@ export const followerLabel = (count: number): string => (count === 1 ? "follower
 /** "Robyn's Saves", or just "Saves" for someone with no name. */
 export const savesHeading = (name: string | null): string => (name ? `${name}'s Saves` : "Saves");
 
-/** "5 saved listings", "1 saved deal". */
-export const savedLine = (count: number, tab: SavesTab): string =>
-  `${count.toLocaleString("en-US")} Saved ${count === 1 ? SINGULAR[tab] : tab}`.replace(/\b\w/g, (letter) => letter.toUpperCase());
-
 /** Public saved events stay listed while upcoming or happening, including undated recurring events. */
 export const upcomingSavedEvents = <T extends EventScheduleLike>(events: readonly T[] | null | undefined, now = new Date()): T[] =>
   (events ?? []).filter((event) => getEventLiveStatus(event, now) !== "past");
