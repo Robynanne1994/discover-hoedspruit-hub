@@ -27,7 +27,7 @@ export const savesHeading = (name: string | null): string => (name ? `${name}'s 
 
 /** "5 saved listings", "1 saved deal". */
 export const savedLine = (count: number, tab: SavesTab): string =>
-  `${count.toLocaleString("en-US")} saved ${count === 1 ? SINGULAR[tab] : tab}`;
+  `${count.toLocaleString("en-US")} Saved ${count === 1 ? SINGULAR[tab] : tab}`.replace(/\b\w/g, (letter) => letter.toUpperCase());
 
 /** Empty-state sentence under "Nothing saved yet". */
 export const emptySavesLine = (name: string | null, tab: SavesTab): string =>
