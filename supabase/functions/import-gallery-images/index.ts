@@ -4,9 +4,28 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 // Imports listing, event and special gallery images from the Hello Hoedspruit
 // Hub submissions project into the listing-images bucket. Protected by
 // x-import-key, which must match internal_secrets.gallery_import_key.
-const ALLOWED_HOST = "astdkcqcnbdnecalgqps.supabase.co";
+// The Hub website's submission storage moved to the lovable.cloud host around
+// 11 Dec 2026. The old supabase.co host stays allowed.
+const OLD_SUBMISSION_HOST = "astdkcqcnbdnecalgqps.supabase.co";
+const NEW_SUBMISSION_HOST = "c--6c170973-fc58-4e80-912c-625cc1480720-prod.lovable.cloud";
+const SUBMISSION_BUCKET = "submission-uploads";
+const OBJECT_PATH_PREFIX = "/storage/v1/object/";
 const BUCKET = "listing-images";
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+// Signed and public storage URLs carry a delivery mode segment before the
+// bucket name, e.g. /storage/v1/object/sign/submission-uploads/<file>.
+function isSubmissionObjectPath(pathname: string): boolean {
+  if (!pathname.startsWith(OBJECT_PATH_PREFIX)) return false;
+  const withoutMode = pathname.slice(OBJECT_PATH_PREFIX.length).replace(/^(sign|public|auth)\//, "");
+  return withoutMode.startsWith(`${SUBMISSION_BUCKET}/`);
+}
+
+function isAllowedSource(parsed: URL): boolean {
+  if (parsed.protocol !== "https:") return false;
+  if (parsed.hostname === OLD_SUBMISSION_HOST) return true;
+  return parsed.hostname === NEW_SUBMISSION_HOST && isSubmissionObjectPath(parsed.pathname);
+}
 
 const EXT_BY_TYPE: Record<string, string> = {
   "image/jpeg": "jpg", "image/jpg": "jpg", "image/png": "png", "image/webp": "webp",
@@ -58,7 +77,7 @@ Deno.serve(async (req) => {
     const src = raw.trim();
     let parsed: URL;
     try { parsed = new URL(src); } catch { errors.push({ url: src, reason: "skipped: invalid url" }); continue; }
-    if (parsed.protocol !== "https:" || parsed.hostname !== ALLOWED_HOST) {
+    if (!isAllowedSource(parsed)) {
       errors.push({ url: src, reason: "skipped: host not allowed" });
       continue;
     }

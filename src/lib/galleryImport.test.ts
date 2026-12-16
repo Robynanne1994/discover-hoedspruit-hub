@@ -89,4 +89,40 @@ describe("gallery import target rules", () => {
     expect(out.uploads).toEqual([]);
     expect(out.writes.map((write) => write.table)).toEqual(["gallery_import_log"]);
   });
+
+  const newHost = "c--6c170973-fc58-4e80-912c-625cc1480720-prod.lovable.cloud";
+  const newHostUrl = `https://${newHost}/storage/v1/object/sign/submission-uploads/photo.png?token=abc`;
+
+  it("accepts the new submission host for every target", async () => {
+    for (const target of ["listing", "event", "special"] as const) {
+      const idField = target === "listing" ? "listing_id" : `${target}_id`;
+      const out = await run({ target, [idField]: id, image_urls: [newHostUrl] });
+      expect(out.result.errors).toEqual([]);
+      expect(out.uploads).toHaveLength(1);
+    }
+  });
+
+  it("refuses new-host urls outside the submission-uploads object path", async () => {
+    const out = await run({
+      target: "event",
+      event_id: id,
+      image_urls: [
+        `https://${newHost}/storage/v1/object/sign/other-bucket/photo.png`,
+        `https://${newHost}/storage/v1/object/`,
+        `https://${newHost}/other/photo.png`,
+      ],
+    });
+    expect(out.result.errors.map((e: { reason: string }) => e.reason)).toEqual([
+      "skipped: host not allowed",
+      "skipped: host not allowed",
+      "skipped: host not allowed",
+    ]);
+    expect(out.uploads).toEqual([]);
+  });
+
+  it("still accepts the old submission host", async () => {
+    const out = await run({ target: "special", special_id: id, image_urls });
+    expect(out.result.errors).toEqual([]);
+    expect(out.uploads).toHaveLength(1);
+  });
 });
