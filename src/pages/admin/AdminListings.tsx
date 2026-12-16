@@ -4,6 +4,7 @@ import { normalizeSelfCatering } from "@/lib/accommodationCsv";
 import { accommodationDependentDisabled, accommodationDependentValue, accommodationParentUpdate } from "@/lib/accommodationDependencies";
 import { adminSubcategoriesForCategory, adminSubcategoryColumns } from "@/lib/adminSubcategoryOptions";
 import { sortAdminListings } from "@/lib/adminListingOrder";
+import { adminListingCategoryNames, readListingCategoryLinks } from "@/lib/adminListingCategories";
 import { addTreatmentChoice, treatmentChoiceOptions } from "@/lib/treatmentFilters";
 import { useState, useEffect, useRef, useMemo } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -309,7 +310,7 @@ const AdminListings = () => {
 
 
 
-  const { data: listings, isLoading } = useQuery({
+  const { data: listings, isLoading, error: listingsError } = useQuery({
     queryKey: ["admin-listings"],
     queryFn: async () => {
       const { data, error } = await supabase.from("listings").select("*")
@@ -318,18 +319,14 @@ const AdminListings = () => {
         .order("id");
       if (error) throw error;
       // Fetch category names for each listing via junction
-      const { data: junctions } = await supabase.from("listing_categories").select("listing_id, category_id");
-      const { data: cats } = await supabase.from("categories").select("id, title");
-      const catMap = new Map((cats ?? []).map((c) => [c.id, c.title]));
-      const listingCatMap = new Map<string, string[]>();
-      (junctions ?? []).forEach((j) => {
-        const name = catMap.get(j.category_id);
-        if (name) {
-          const arr = listingCatMap.get(j.listing_id) ?? [];
-          arr.push(name);
-          listingCatMap.set(j.listing_id, arr);
-        }
-      });
+      const [junctions, { data: cats, error: categoryError }] = await Promise.all([
+        readListingCategoryLinks((from, to) => supabase.from("listing_categories")
+          .select("listing_id, category_id")
+          .order("listing_id").order("category_id").range(from, to)),
+        supabase.from("categories").select("id, title"),
+      ]);
+      if (categoryError) throw categoryError;
+      const listingCatMap = adminListingCategoryNames(data, junctions, cats ?? []);
       return sortAdminListings(data).map((l) => ({ ...l, _categoryNames: listingCatMap.get(l.id) ?? [] }));
     },
   });
@@ -2609,7 +2606,9 @@ const AdminListings = () => {
         />
       </div>
 
-      {isLoading ? <p className="text-muted-foreground">Loading...</p> : (
+      {isLoading ? <p className="text-muted-foreground">Loading...</p> : listingsError ? (
+        <p role="alert" className="text-destructive">Could not load listings and their categories. Please try again.</p>
+      ) : (
         <div className="bg-card border border-border rounded-xl overflow-hidden overflow-x-auto">
           <table className="w-full table-fixed text-sm min-w-[720px]">
             <thead className="bg-muted">
