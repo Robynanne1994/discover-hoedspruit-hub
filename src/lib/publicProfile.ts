@@ -41,7 +41,11 @@ export const upcomingSavedEvents = <T extends EventScheduleLike>(events: readonl
 export const activeSavedDeals = <T extends SpecialVisibilityFields>(deals: readonly T[] | null | undefined, today = specialToday()): T[] =>
   (deals ?? []).filter((deal) => isVisibleSpecial(deal, today));
 
-/** Empty-state sentence under "Nothing saved yet". */
+/** Empty-state heading naming the selected Saves tab. */
+export const emptySavesHeading = (tab: SavesTab): string =>
+  `No ${tab.charAt(0).toUpperCase()}${tab.slice(1)} saved yet`;
+
+/** Empty-state sentence under the tab-specific heading. */
 export const emptySavesLine = (name: string | null, tab: SavesTab): string =>
   name
     ? `When ${name} saves ${article(tab)} ${SINGULAR[tab]}, it will show up here.`

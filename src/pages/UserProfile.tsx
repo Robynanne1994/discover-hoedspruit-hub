@@ -40,7 +40,7 @@ import PageHeader from "@/components/PageHeader";
 import ReportUserDialog from "@/components/ReportUserDialog";
 import BackArrowIcon from "@/components/ui/BackArrowIcon";
 import { getNextOccurrence } from "@/lib/eventSchedule";
-import { activeSavedDeals, emptySavesLine, eventDateBlock, firstName, followerLabel, savedLine, savesHeading, upcomingSavedEvents } from "@/lib/publicProfile";
+import { activeSavedDeals, emptySavesHeading, emptySavesLine, eventDateBlock, firstName, followerLabel, savedLine, savesHeading, upcomingSavedEvents } from "@/lib/publicProfile";
 import { useRequireAuth } from "@/hooks/useGuestAuth";
 import { useShare } from "@/hooks/useShare";
 import { invalidateBlockQueries, useBlockedUsers } from "@/hooks/useBlockedUsers";
@@ -1002,7 +1002,7 @@ const UserProfile = () => {
                       <Bookmark size={22} strokeWidth={1.75} color={BROWN} />
                     </div>
                     <div style={{ fontFamily: SANS, fontWeight: 500, fontSize: 17, color: INK, marginBottom: 6, textTransform: "none" }}>
-                      Nothing saved yet
+                      {emptySavesHeading(tab)}
                     </div>
                     <p style={{ fontFamily: SANS, fontSize: 14, lineHeight: 1.5, color: SUB, margin: 0 }}>
                       {emptySavesLine(viewedFirstName, tab)}

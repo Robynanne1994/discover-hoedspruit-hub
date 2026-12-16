@@ -6,6 +6,7 @@
 - Business portal step 5 payments: waiting on the Paystack test secret key and the webhook URL being added in Paystack, then a test payment.
 
 ## Done
+- Public profile empty Saves tabs now name the selected tab: "No Listings saved yet", "No Deals saved yet", "No Events saved yet" or "No Resources saved yet".
 - Public profile saves: Deals lists active deals only and Events lists upcoming or happening events and occasions only, with the status pills removed and the Saved total and tab counts using those same visible items.
 - Profile residency badge: another person's profile reads just "LOCAL" or "VISITOR"; your own profile keeps the longer "HOEDSPRUIT LOCAL". Signed-in preview check on both pages.
 - Listings editor subcategories: one checkbox per name within each category, preserving selected saved IDs and clearing duplicate aliases when unticked. Six tests and signed-in preview checks passed without saving real listing changes.

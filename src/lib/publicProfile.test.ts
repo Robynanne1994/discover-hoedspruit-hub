@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { activeSavedDeals, emptySavesLine, eventDateBlock, firstName, followerLabel, savedLine, savesHeading, upcomingSavedEvents } from "./publicProfile";
+import { activeSavedDeals, emptySavesHeading, emptySavesLine, eventDateBlock, firstName, followerLabel, savedLine, savesHeading, upcomingSavedEvents } from "./publicProfile";
 
 describe("public profile wording", () => {
   it("says follower for one and followers otherwise", () => {
@@ -20,7 +20,11 @@ describe("public profile wording", () => {
     expect(savedLine(0, "resources")).toBe("0 Saved Resources");
   });
 
-  it("swaps the item word in the empty state", () => {
+  it("names the selected tab in the empty heading and description", () => {
+    expect(emptySavesHeading("listings")).toBe("No Listings saved yet");
+    expect(emptySavesHeading("deals")).toBe("No Deals saved yet");
+    expect(emptySavesHeading("events")).toBe("No Events saved yet");
+    expect(emptySavesHeading("resources")).toBe("No Resources saved yet");
     expect(emptySavesLine("Robyn", "listings")).toBe("When Robyn saves a listing, it will show up here.");
     expect(emptySavesLine("Robyn", "events")).toBe("When Robyn saves an event, it will show up here.");
     expect(emptySavesLine(null, "deals")).toBe("When they save a deal, it will show up here.");
