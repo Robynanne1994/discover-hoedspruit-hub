@@ -6,7 +6,7 @@ Replace the lines between the listing title and the tab row with one white info 
 
 - The "Open Now · Closes at 21:00" line, with its schedule name
 - The "· [Holiday] — hours might differ" note
-- The rating and "Favourited (N)" line (the favourited count leaves the page; saving still works from the heart button)
+- The rating and "Favourited (N)" line (the count is no longer shown, but its code stays in place for the heart button later)
 - The "1.2km from Town" line
 
 ## The card
@@ -50,7 +50,7 @@ Replace the lines between the listing title and the tab row with one white info 
 
 ## Row 3: Location
 
-- Pin on #EEF2F6, icon #3E5C76
+- Pin on brand cream #F5F0E8, icon brand brown #423324
 - "1.2 km From Town", then the listing's address or area
 - Action "Map", opens the Location tab
 
@@ -80,7 +80,7 @@ These are my choices; tell me if you want any changed.
 
 ## Colours
 
-The tile and status colours in the brief (soft green, amber and blue-grey) are new to the design system, which otherwise bars greens and blues. I will treat the brief as your approval and record them as info-card-only colours so they are not reused elsewhere.
+Only the green (hours) and amber (rating and public holiday) colours are new. I will record them in the design system as info-card-only exceptions so they are not reused elsewhere. The Location row uses existing brand colours, so no blue-grey is added.
 
 ## Small phones
 
@@ -91,6 +91,6 @@ At 320px the middle text wraps onto extra lines and the tile stays square. The a
 - New `src/lib/listingInfoCard.ts`: pure functions that turn open status, holiday, special-date cover, rating, distance and address into row data (title, subtitle, tone, action, target). The "soon" window and holiday rules live here.
 - New `src/lib/listingInfoCard.test.ts`: open, closes soon, closed, opens soon, holiday open day, holiday closed day, holiday with confirmed hours, WhatsApp then Call fallback, rating hidden, thousands comma, location fallbacks.
 - New `src/components/listing/ListingInfoCard.tsx`: presentational card; "km" in a span exempt from capitalising.
-- `src/pages/ListingDetail.tsx`: remove the status line, rating/favourited row and distance row from the title sheet; render the card with -4px side margins inside the 20px sheet; pass `setTab` for Hours and Location. `computeOpenStatus` gains minutes-until-change so "soon" can be judged; the Hours tab's own status line is untouched. The favourite-count hook is dropped if nothing else uses it.
+- `src/pages/ListingDetail.tsx`: remove the status line, rating/favourited row and distance row from the title sheet; render the card with -4px side margins inside the 20px sheet; pass `setTab` for Hours and Location. `computeOpenStatus` gains minutes-until-change so "soon" can be judged; the Hours tab's own status line is untouched. The favourite-count hook and its query stay in the page, unused for now.
 - Checks: tests, then the preview at 393px and 320px on a restaurant listing, with a browser-only fixture for the holiday state. No data changes.
 - Update the listing detail memory, the design document's colour note, and the roadmap (nothing removed).
