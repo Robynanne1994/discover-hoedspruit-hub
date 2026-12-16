@@ -31,7 +31,7 @@
 - Render section-specific Clear controls in RefineSection using active-only onClear callbacks from each page so clearing never resets unrelated sections.
 - Keep app store review links in storeReview so the account page's rating prompt and any later entry point share one URL; an unissued link stays null.
 - Keep canonical outbound links such as the app download page in appLinks so the share sheet and any later entry point share one URL.
-- Render the full-width brown CTA pill through the shared ArrowCta so search's Discover More and the follow lists' Find People and Share Profile stay identical, inside each page's content column.
+- ArrowCta: search's Discover More only. Connections rules: followList; its sheets: ConnectionSheet.
 - Keep the one-day special rule (start and end share a calendar day reads "1 Day Only", not "Last day") in specialValue's countdownLabel.
 - Keep specials Special Type option collection, matching and counts in specialKind so the drawer and results agree.
 - Render a rich-text line of only links through listingRichText's link-stack; a sentence that merely contains a link stays inline.
@@ -39,7 +39,7 @@
 - Keep a slot's subject rulers in its own definition as rulerBandGuides, in the slot's own box px, so crop tool and thumbnail draw the same pair.
 - Measure crop guides from layout px (offsetWidth), never getBoundingClientRect, so a dialog's zoom animation cannot leave guides stuck at its scale.
 - Keep the featured deal card's deal line in a words-only accent chip with a chevron.
-- Keep admin category rows unambiguous: the drag handle moves a category, the listings count opens its listings, the labelled Order button alone reaches the per-category order page.
+- Admin category rows: drag handle moves, count opens listings, only the Order button opens the order page.
 - Keep listing detail-row label casing in detailLabel's formatDetailLabel: every hyphenated part is capitalised (Mid-Range, Dine-In, Drive-Through), never only the whole label's first letter.
 - Keep admin custom rows (custom_title_N plus custom_text_N) collected by listingCustomFields and shown on the About tab under "Good to know", never as Details cards; a listing whose only detail was custom has no Details tab.
 - Keep restaurant facility placement and boolean visibility in restaurantDetailFields so Summary, service, family and accessibility cards share testable rules without duplicate fields.
@@ -56,7 +56,7 @@
 - Featured deal photo column: FEATURED_PHOTO_FRACTION/RATIO, slide width in appLayout.
 - Keep pill icons and the filter-count digit on pillIcon; keep the listed event card's three rows on one shared set in Events.tsx (ROW_*).
 - Keep the events filters row's active-filter count and Clear all visibility in eventFilterState.
-- Clear address-backed filters in one updateParams call: separate calls each read the address as it stood at press time, so only the last survives.
+- Clear address-backed filters in one updateParams call; separate calls overwrite each other.
 - Keep search's category matching and title-first ranking in smartSearch so the home search and Explore search agree.
 - Listing sheet contact cells: listingContactCsv; hours cells ("Label {json}", pipe extras): listingHoursCsv.
 - Keep the listing Contact tab's social links in one Socials card below Contact, ordered Instagram, Facebook, then the others, via listingSocials.

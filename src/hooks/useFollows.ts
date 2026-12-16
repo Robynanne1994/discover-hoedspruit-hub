@@ -117,11 +117,12 @@ const followErrorMessage = (err: any): string => {
   return "Could not update that follow. Please try again.";
 };
 
-export const useFollowMutation = (targetUserId: string) => {
+/** Every query a change to a follow can touch; shared by follow, unfollow and remove follower. */
+export const useFollowInvalidation = (targetUserId?: string) => {
   const { user } = useAuth();
   const qc = useQueryClient();
 
-  const invalidate = () => {
+  return () => {
     qc.invalidateQueries({ queryKey: ["is-following", user?.id, targetUserId] });
     qc.invalidateQueries({ queryKey: ["follow-counts"] });
     qc.invalidateQueries({ queryKey: ["followers"] });
@@ -131,6 +132,35 @@ export const useFollowMutation = (targetUserId: string) => {
     qc.invalidateQueries({ queryKey: ["follow-request-count", user?.id] });
     qc.invalidateQueries({ queryKey: ["follows-me"] });
   };
+};
+
+/**
+ * Removes someone from my followers. The follows policy "Users can remove
+ * their own followers" allows the followed person to delete that row, and
+ * deleting nothing is not an error.
+ */
+export const useRemoveFollower = (followerId: string) => {
+  const { user } = useAuth();
+  const invalidate = useFollowInvalidation(followerId);
+
+  return useMutation({
+    mutationFn: async () => {
+      const { error } = await supabase
+        .from("follows")
+        .delete()
+        .eq("follower_id", followerId)
+        .eq("following_id", user!.id);
+      if (error) throw error;
+    },
+    onSuccess: invalidate,
+    onError: () => toast.error("Could not remove that follower. Please try again."),
+  });
+};
+
+export const useFollowMutation = (targetUserId: string) => {
+  const { user } = useAuth();
+  const qc = useQueryClient();
+  const invalidate = useFollowInvalidation(targetUserId);
 
   const follow = useMutation({
     mutationFn: async () => {

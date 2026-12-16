@@ -1,12 +1,14 @@
-import { useParams, useNavigate, Link } from "react-router-dom";
-import { useState } from "react";
-import { ArrowLeft, Lock } from "lucide-react";
+import { useParams, useNavigate, Link, useSearchParams } from "react-router-dom";
+import { useMemo, useState } from "react";
+import { ArrowRight, ArrowUpRight, Lock, MoreVertical, Search, UserPlus, X } from "lucide-react";
+import { toast } from "sonner";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import {
   useFollowersList,
   useFollowingList,
   useFollowMutation,
+  useRemoveFollower,
   useMyFollowingIds,
   useFollowCounts,
   useIsFollowing,
@@ -16,19 +18,8 @@ import { useAuth } from "@/hooks/useAuth";
 import { useShare } from "@/hooks/useShare";
 import { Skeleton } from "@/components/ui/skeleton";
 import PageHeader from "@/components/PageHeader";
-import { ArrowCta } from "@/components/ArrowCta";
-
-import { MUTED as TOKEN_MUTED, tab as tabStyle } from "@/lib/type";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
+import ConnectionSheet, { ConnectionAvatar } from "@/components/follow/ConnectionSheet";
+import { filterFollowUsers, followButton, unfollowBody, unfollowToastHasUndo } from "@/lib/followList";
 
 const COLOR = {
   page: "#E6E0CC",
@@ -36,25 +27,16 @@ const COLOR = {
   cream: "#F5F0E4",
   ink: "#1A1A1A",
   muted: "#8A8275",
-  subtle: TOKEN_MUTED,
+  handle: "#6E675B",
   line: "rgba(26,26,26,0.10)",
-  pillBorder: "#E8E4DF",
+  rowLine: "#EFEAE0",
+  track: "#D6CFBC",
   brown: "#423324",
   soft: "#F2EFE5",
 };
 
-const SERIF = "'Helvetica Neue', Helvetica, Arial, sans-serif";
+const HEAD = "'Nohemi', 'Helvetica Neue', Helvetica, Arial, sans-serif";
 const SANS = "'Helvetica Neue', Helvetica, Arial, sans-serif";
-
-const initialsOf = (name?: string | null) => {
-  if (!name) return "";
-  return name
-    .trim()
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((p) => p[0]?.toUpperCase() ?? "")
-    .join("");
-};
 
 type RowUser = {
   id: string;
@@ -69,6 +51,9 @@ const handleOf = (user: RowUser) =>
   user.username
     ? `@${user.username.toLowerCase()}`
     : `@${(user.display_name || "user").toLowerCase().replace(/\s+/g, "")}`;
+
+// Shown at the top so the bottom nav never covers the message or its Undo.
+const CONNECTION_TOAST = { duration: 5000, position: "top-center" as const };
 
 const ActionButton = ({
   variant,
@@ -87,134 +72,23 @@ const ActionButton = ({
       onClick={onClick}
       disabled={disabled}
       style={{
-        height: 34,
-        padding: "0 18px",
+        height: 36,
+        padding: "0 16px",
         borderRadius: 999,
         fontFamily: SANS,
-        fontWeight: 700,
-        fontSize: 13,
-        letterSpacing: "0.02em",
+        fontWeight: 500,
+        fontSize: 14,
+        whiteSpace: "nowrap",
         cursor: disabled ? "default" : "pointer",
         flexShrink: 0,
         opacity: disabled ? 0.6 : 1,
-        transition: "transform 120ms ease",
-        background: isSolid ? COLOR.brown : COLOR.soft,
-        border: "none",
-        color: isSolid ? "#FFFFFF" : "#1A1A1A",
-        minWidth: 92,
+        background: isSolid ? COLOR.brown : "#FFFFFF",
+        border: isSolid ? "1px solid transparent" : `1px solid ${COLOR.track}`,
+        color: isSolid ? "#FFFFFF" : COLOR.ink,
       }}
     >
       {label}
     </button>
-  );
-};
-
-const UserRow = ({
-  user,
-  index,
-  label,
-  isSolid,
-  onToggle,
-  pending,
-  isSelf,
-}: {
-  user: RowUser;
-  index: number;
-  label: string;
-  isSolid: boolean;
-  onToggle: () => void;
-  pending: boolean;
-  isSelf?: boolean;
-}) => {
-  const navigate = useNavigate();
-  const handle = handleOf(user);
-  const initials = initialsOf(user.display_name);
-
-  return (
-    <div
-      onClick={() => navigate(`/profile/${user.id}`)}
-      style={{
-        display: "flex",
-        alignItems: "center",
-        gap: 14,
-        padding: "14px 0",
-        borderTop: index === 0 ? "none" : `1px solid ${COLOR.line}`,
-        cursor: "pointer",
-      }}
-    >
-      <div
-        style={{
-          width: 48,
-          height: 48,
-          borderRadius: "50%",
-          flexShrink: 0,
-          overflow: "hidden",
-          background: user.avatar_url ? "#000" : "#FFFFFF",
-          border: user.avatar_url ? "none" : `1px solid ${COLOR.pillBorder}`,
-          backgroundSize: "cover",
-          backgroundPosition: "center",
-          backgroundImage: user.avatar_url ? `url(${user.avatar_url})` : undefined,
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          fontFamily: SANS,
-          fontWeight: 500,
-          fontSize: 16,
-          color: COLOR.ink,
-        }}
-      >
-        {!user.avatar_url && initials}
-      </div>
-
-      <div style={{ flex: 1, minWidth: 0 }}>
-        <p
-          style={{
-            margin: 0,
-            fontFamily: SANS,
-            fontWeight: 400,
-            fontSize: 16,
-            lineHeight: 1.2,
-            letterSpacing: "-0.1px",
-            color: COLOR.ink,
-            marginBottom: 2,
-            overflow: "hidden",
-            textOverflow: "ellipsis",
-            whiteSpace: "nowrap",
-          }}
-        >
-          {user.display_name || "User"}
-        </p>
-        <p
-          style={{
-            margin: 0,
-            fontFamily: SANS,
-            fontStyle: "normal",
-            fontWeight: 400,
-            fontSize: 13,
-            color: COLOR.muted,
-            overflow: "hidden",
-            textOverflow: "ellipsis",
-            whiteSpace: "nowrap",
-          }}
-        >
-          {handle}
-        </p>
-      </div>
-
-      {!isSelf && (
-        <div onClick={(e) => e.stopPropagation()}>
-          <ActionButton
-            variant={isSolid ? "solid" : "outlined"}
-            label={label}
-            onClick={(e) => {
-              e.stopPropagation();
-              onToggle();
-            }}
-            disabled={pending}
-          />
-        </div>
-      )}
-    </div>
   );
 };
 
@@ -224,6 +98,7 @@ const RowWithMutation = ({
   isFollowedInitially,
   isOwnFollowingPage,
   isFollowersOfSelf,
+  followsMe,
   isSelf,
 }: {
   user: RowUser;
@@ -231,11 +106,14 @@ const RowWithMutation = ({
   isFollowedInitially: boolean;
   isOwnFollowingPage: boolean;
   isFollowersOfSelf: boolean;
+  followsMe: boolean;
   isSelf?: boolean;
 }) => {
+  const navigate = useNavigate();
   const { follow, unfollow } = useFollowMutation(user.id);
+  const removeFollower = useRemoveFollower(user.id);
   const { data: followStatus, isFetched } = useIsFollowing(user.id);
-  const [confirmOpen, setConfirmOpen] = useState(false);
+  const [sheet, setSheet] = useState<"unfollow" | "remove" | null>(null);
 
   // Both list RPCs only return accepted follows, so the page the row is on
   // already tells us the answer. Use that until the per-row status query has
@@ -245,133 +123,153 @@ const RowWithMutation = ({
     isOwnFollowingPage || isFollowedInitially ? "accepted" : null;
   const status = isFetched ? followStatus ?? null : assumedStatus;
 
-  const isAccepted = status === "accepted";
-  const isPending = status === "pending";
-
-  // "Follow Back" only makes sense for someone following me that I don't follow;
-  // once it's mutual (or I already followed them) the action becomes "Unfollow".
-  const label = isAccepted
-    ? "Unfollow"
-    : isPending
-    ? "Requested"
-    : isFollowersOfSelf
-    ? "Follow Back"
-    : "Follow";
-  const isSolid = label === "Follow" || label === "Follow Back";
-
+  const { label, solid } = followButton(status, followsMe);
   const name = user.display_name?.trim() || handleOf(user);
   const isPrivate = !!user.is_private;
+  const busy = follow.isPending || unfollow.isPending || removeFollower.isPending;
 
   const handleToggle = () => {
-    if (isAccepted) {
-      // Only private accounts get the confirmation: re-following them means
-      // sending a request and waiting for approval.
-      if (isPrivate) setConfirmOpen(true);
-      else unfollow.mutate();
-    } else if (isPending) {
-      unfollow.mutate();
-    } else {
-      follow.mutate();
-    }
+    if (status === "accepted") setSheet("unfollow");
+    else if (status === "pending") unfollow.mutate();
+    else follow.mutate();
   };
 
+  const confirmUnfollow = () =>
+    unfollow.mutate(undefined, {
+      onSuccess: () =>
+        toast(`Unfollowed ${name}`, {
+          ...CONNECTION_TOAST,
+          // No Undo on a private account: it would send them a new request.
+          action: unfollowToastHasUndo(isPrivate)
+            ? { label: "Undo", onClick: () => follow.mutate() }
+            : undefined,
+        }),
+    });
+
+  const confirmRemove = () =>
+    removeFollower.mutate(undefined, {
+      onSuccess: () => toast(`Removed ${name}`, CONNECTION_TOAST),
+    });
 
   return (
     <>
-      <UserRow
-        user={user}
-        index={index}
-        label={label}
-        isSolid={isSolid}
-        onToggle={handleToggle}
-        pending={follow.isPending || unfollow.isPending}
-        isSelf={isSelf}
-      />
-      <AlertDialog open={confirmOpen} onOpenChange={setConfirmOpen}>
-        <AlertDialogContent
-          style={{
-            fontFamily: SANS,
-            background: COLOR.card,
-            borderRadius: 28,
-            border: "none",
-            padding: "28px 24px 24px",
-            maxWidth: 340,
-          }}
-        >
-          <AlertDialogHeader style={{ padding: 0, gap: 10 }}>
-            <AlertDialogTitle
-              style={{
-                fontFamily: SANS,
-                color: COLOR.ink,
-                fontSize: 22,
-                fontWeight: 700,
-                letterSpacing: "-0.02em",
-                lineHeight: 1.1,
-              }}
-            >
-              Unfollow {name}?
-            </AlertDialogTitle>
-            <AlertDialogDescription
-              style={{
-                fontFamily: SANS,
-                color: COLOR.muted,
-                fontSize: 14,
-                lineHeight: 1.45,
-                marginTop: 4,
-              }}
-            >
-              Their profile is private, so you'll have to request to follow{" "}
-              {name} again and wait for them to approve it.
-            </AlertDialogDescription>
+      <div
+        onClick={() => navigate(`/profile/${user.id}`)}
+        style={{
+          display: "flex",
+          alignItems: "center",
+          gap: 10,
+          padding: "14px 0",
+          borderTop: index === 0 ? "none" : `1px solid ${COLOR.rowLine}`,
+          cursor: "pointer",
+        }}
+      >
+        <ConnectionAvatar userId={user.id} name={user.display_name} avatarUrl={user.avatar_url} />
 
-          </AlertDialogHeader>
-          <AlertDialogFooter
+        <div style={{ flex: 1, minWidth: 0 }}>
+          <p
             style={{
-              display: "flex",
-              flexDirection: "row",
-              gap: 12,
-              marginTop: 24,
-              padding: 0,
+              margin: "0 0 2px",
+              fontFamily: SANS,
+              fontWeight: 500,
+              fontSize: 16,
+              lineHeight: 1.2,
+              color: COLOR.ink,
+              overflow: "hidden",
+              textOverflow: "ellipsis",
+              whiteSpace: "nowrap",
             }}
           >
-            <AlertDialogCancel
+            {user.display_name || "User"}
+          </p>
+          <p
+            style={{
+              margin: 0,
+              fontFamily: SANS,
+              fontWeight: 400,
+              fontSize: 13,
+              color: COLOR.handle,
+              overflow: "hidden",
+              textOverflow: "ellipsis",
+              whiteSpace: "nowrap",
+            }}
+          >
+            {handleOf(user)}
+          </p>
+          {isOwnFollowingPage && followsMe && (
+            <span
               style={{
+                display: "inline-block",
+                marginTop: 6,
                 fontFamily: SANS,
-                flex: 1,
-                height: 48,
-                borderRadius: 999,
-                background: "transparent",
-                border: `1.5px solid ${COLOR.line}`,
-                color: COLOR.ink,
-                fontSize: 15,
-                fontWeight: 600,
-                cursor: "pointer",
-                margin: 0,
+                fontSize: 12,
+                lineHeight: 1.4,
+                background: COLOR.cream,
+                color: COLOR.brown,
+                borderRadius: 8,
+                padding: "2px 8px",
               }}
             >
-              Cancel
-            </AlertDialogCancel>
-            <AlertDialogAction
-              onClick={() => unfollow.mutate()}
-              style={{
-                fontFamily: SANS,
-                flex: 1,
-                height: 48,
-                borderRadius: 999,
-                background: COLOR.brown,
-                color: "#FFFFFF",
-                fontSize: 15,
-                fontWeight: 600,
-                cursor: "pointer",
-                border: "none",
-                margin: 0,
-              }}
-            >
-              Unfollow
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+              Follows you
+            </span>
+          )}
+        </div>
+
+        {!isSelf && (
+          <ActionButton
+            variant={solid ? "solid" : "outlined"}
+            label={label}
+            onClick={(e) => {
+              e.stopPropagation();
+              handleToggle();
+            }}
+            disabled={busy}
+          />
+        )}
+
+        {isFollowersOfSelf && (
+          <button
+            aria-label={`More options for ${name}`}
+            onClick={(e) => {
+              e.stopPropagation();
+              setSheet("remove");
+            }}
+            style={{
+              width: 44,
+              height: 44,
+              margin: "0 -14px 0 -10px",
+              flexShrink: 0,
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              background: "transparent",
+              border: "none",
+              cursor: "pointer",
+            }}
+          >
+            <MoreVertical size={20} strokeWidth={1.75} color={COLOR.ink} />
+          </button>
+        )}
+      </div>
+
+      <ConnectionSheet
+        open={sheet === "unfollow"}
+        onClose={() => setSheet(null)}
+        user={user}
+        title={`Unfollow ${name}?`}
+        body={unfollowBody(name, isPrivate)}
+        confirmLabel="Unfollow"
+        onConfirm={confirmUnfollow}
+      />
+      <ConnectionSheet
+        open={sheet === "remove"}
+        onClose={() => setSheet(null)}
+        user={user}
+        title={`Remove ${name}?`}
+        body="They won't be told. They can follow you again later."
+        confirmLabel="Remove Follower"
+        onConfirm={confirmRemove}
+      />
     </>
   );
 };
@@ -426,6 +324,31 @@ const FollowList = () => {
   const isLoading = isFollowers ? loadingFollowers : loadingFollowing;
   const count = users?.length ?? 0;
 
+  // Who follows me, loaded once for the whole list: it drives "Follow Back"
+  // and the "Follows you" tag without a lookup per row.
+  const { data: myFollowers } = useFollowersList(authUser?.id);
+  const followsMeIds = useMemo(
+    () => new Set(((myFollowers ?? []) as RowUser[]).map((u) => u.id)),
+    [myFollowers],
+  );
+
+  // The search lives in the address, so switching tabs (a link to the other
+  // list, without it) clears it.
+  const [searchParams, setSearchParams] = useSearchParams();
+  const query = searchParams.get("q") ?? "";
+  const setQuery = (value: string) =>
+    setSearchParams(
+      (prev) => {
+        const next = new URLSearchParams(prev);
+        if (value) next.set("q", value);
+        else next.delete("q");
+        return next;
+      },
+      { replace: true },
+    );
+  const shown = useMemo(() => filterFollowUsers(users ?? [], query), [users, query]);
+  const canSearch = !isLocked && !isLoading && count > 0;
+
   const handlePrimaryCta = () => {
     if (!isFollowers) {
       // Search reads this state and opens straight on the People tab, which
@@ -448,11 +371,13 @@ const FollowList = () => {
       <PageHeader title="Connections" />
 
       {/* Tabs */}
-      <div style={{ paddingLeft: 20, paddingRight: 20, paddingTop: 18, paddingBottom: 18 }}>
+      <div style={{ padding: "18px 20px 0" }}>
         <div
           style={{
             display: "flex",
-            borderBottom: `1px solid ${COLOR.line}`,
+            background: COLOR.track,
+            padding: 4,
+            borderRadius: 999,
           }}
         >
           {/* The counts come back null for a profile we are not allowed to
@@ -467,31 +392,92 @@ const FollowList = () => {
                 key={tab.key}
                 to={`/profile/${id}/${tab.key}`}
                 replace
-
+                aria-current={active ? "page" : undefined}
                 style={{
                   flex: 1,
-                  textAlign: "center",
-                  padding: "12px 0",
-                  // Shared tab tokens keep the face, tracking and weights identical
-                  // to every other tab bar; 15px matches the app's standard text.
-                  ...tabStyle(active),
+                  height: 44,
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  gap: 6,
+                  borderRadius: 999,
+                  fontFamily: SANS,
+                  fontWeight: 600,
                   fontSize: 15,
-                  textTransform: "none",
-                  color: active ? COLOR.ink : COLOR.subtle,
+                  letterSpacing: "0.01em",
                   textDecoration: "none",
-                  borderBottom: active ? `2px solid ${COLOR.ink}` : "2px solid transparent",
-                  marginBottom: -1,
+                  background: active ? COLOR.brown : "transparent",
+                  color: active ? "#FFFFFF" : COLOR.brown,
                 }}
               >
-                {tab.count === null ? tab.label : `${tab.label} (${tab.count})`}
+                {tab.label}
+                {tab.count !== null && (
+                  <span style={{ fontSize: 13, fontWeight: 400, opacity: 0.75 }}>{tab.count}</span>
+                )}
               </Link>
             );
           })}
         </div>
       </div>
 
+      {/* Search */}
+      {canSearch && (
+        <div style={{ padding: "12px 20px 0" }}>
+          <div
+            style={{
+              height: 48,
+              borderRadius: 999,
+              background: COLOR.cream,
+              display: "flex",
+              alignItems: "center",
+              gap: 10,
+              padding: "0 16px",
+            }}
+          >
+            <Search size={18} strokeWidth={1.75} color={COLOR.handle} style={{ flexShrink: 0 }} />
+            <input
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder={isFollowers ? "Search followers" : "Search following"}
+              aria-label={isFollowers ? "Search followers" : "Search following"}
+              style={{
+                flex: 1,
+                minWidth: 0,
+                height: "100%",
+                border: "none",
+                outline: "none",
+                background: "transparent",
+                fontFamily: SANS,
+                fontSize: 16,
+                color: COLOR.ink,
+              }}
+            />
+            {query && (
+              <button
+                aria-label="Clear search"
+                onClick={() => setQuery("")}
+                style={{
+                  width: 28,
+                  height: 28,
+                  flexShrink: 0,
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  border: "none",
+                  background: "transparent",
+                  cursor: "pointer",
+                }}
+              >
+                <X size={16} strokeWidth={1.75} color={COLOR.handle} />
+              </button>
+            )}
+          </div>
+        </div>
+      )}
+
       {/* List card */}
-      <div style={{ paddingLeft: 20, paddingRight: 20, marginBottom: 24 }}>
+      <div style={{ paddingLeft: 20, paddingRight: 20, marginTop: 16, marginBottom: 16 }}>
         {isLocked ? (
           <div
             style={{
@@ -561,8 +547,8 @@ const FollowList = () => {
           <div
             style={{
               background: COLOR.card,
-              borderRadius: 18,
-              padding: "6px 18px",
+              borderRadius: 24,
+              padding: "4px 16px",
               overflow: "hidden",
             }}
           >
@@ -574,7 +560,7 @@ const FollowList = () => {
                   alignItems: "center",
                   gap: 14,
                   padding: "14px 0",
-                  borderTop: i === 0 ? "none" : `1px solid ${COLOR.line}`,
+                  borderTop: i === 0 ? "none" : `1px solid ${COLOR.rowLine}`,
                 }}
               >
                 <Skeleton className="h-12 w-12 rounded-full" />
@@ -629,33 +615,162 @@ const FollowList = () => {
           <div
             style={{
               background: COLOR.card,
-              borderRadius: 18,
-              padding: "6px 18px",
+              borderRadius: 24,
+              padding: "4px 16px",
               overflow: "hidden",
             }}
           >
-            {users!.map((u, i) => (
-              <RowWithMutation
-                key={u.id}
-                user={u}
-                index={i}
-                isFollowedInitially={myFollowingIds?.has(u.id) ?? false}
-                isOwnFollowingPage={!isFollowers && isOwnPage}
-                isFollowersOfSelf={isFollowers && isOwnPage}
-                isSelf={!!authUser && authUser.id === u.id}
-              />
-            ))}
+            {shown.length === 0 ? (
+              <p
+                style={{
+                  margin: 0,
+                  padding: "22px 0",
+                  textAlign: "center",
+                  fontFamily: SANS,
+                  fontSize: 14,
+                  color: COLOR.handle,
+                  overflowWrap: "anywhere",
+                }}
+              >
+                No one called "{query.trim()}" here.
+              </p>
+            ) : (
+              shown.map((u, i) => (
+                <RowWithMutation
+                  key={u.id}
+                  user={u}
+                  index={i}
+                  isFollowedInitially={myFollowingIds?.has(u.id) ?? false}
+                  isOwnFollowingPage={!isFollowers && isOwnPage}
+                  isFollowersOfSelf={isFollowers && isOwnPage}
+                  followsMe={followsMeIds.has(u.id)}
+                  isSelf={!!authUser && authUser.id === u.id}
+                />
+              ))
+            )}
           </div>
         )}
       </div>
 
-      {/* Primary CTA — only on your own profile */}
-      {isOwnPage && (
-        <div style={{ paddingLeft: 20, paddingRight: 20, marginTop: 8, marginBottom: 24 }}>
-          <ArrowCta label={isFollowers ? "Share Profile" : "Find People"} onClick={handlePrimaryCta} />
+      {/* Bottom card — only on your own page */}
+      {isOwnPage && isFollowers && (
+        <div style={{ padding: "0 20px", marginBottom: 24 }}>
+          <div style={{ background: COLOR.brown, borderRadius: 24, padding: 20 }}>
+            <h2
+              style={{
+                margin: "0 0 8px",
+                fontFamily: HEAD,
+                fontWeight: 550,
+                fontSize: 22,
+                lineHeight: 1.15,
+                letterSpacing: "-0.02em",
+                color: "#FFFFFF",
+                textTransform: "none",
+              }}
+            >
+              Get More Followers
+            </h2>
+            <p
+              style={{
+                margin: "0 0 16px",
+                fontFamily: SANS,
+                fontSize: 14,
+                lineHeight: 1.5,
+                color: "rgba(255,255,255,0.8)",
+              }}
+            >
+              Send your profile to friends so they can see what you save and where you're going.
+            </p>
+            <button
+              onClick={handlePrimaryCta}
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                gap: 8,
+                height: 44,
+                padding: "0 20px",
+                borderRadius: 999,
+                border: "none",
+                background: "#FFFFFF",
+                color: COLOR.brown,
+                fontFamily: SANS,
+                fontWeight: 600,
+                fontSize: 15,
+                cursor: "pointer",
+              }}
+            >
+              Share Profile
+              <ArrowUpRight size={18} strokeWidth={2} color={COLOR.brown} />
+            </button>
+          </div>
         </div>
       )}
-
+      {isOwnPage && !isFollowers && (
+        <div style={{ padding: "0 20px", marginBottom: 24 }}>
+          <button
+            onClick={handlePrimaryCta}
+            aria-label="Find People"
+            style={{
+              width: "100%",
+              display: "flex",
+              alignItems: "center",
+              gap: 14,
+              textAlign: "left",
+              background: COLOR.card,
+              border: "none",
+              borderRadius: 24,
+              padding: 20,
+              cursor: "pointer",
+            }}
+          >
+            <span
+              style={{
+                width: 48,
+                height: 48,
+                borderRadius: "50%",
+                background: COLOR.cream,
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                flexShrink: 0,
+              }}
+            >
+              <UserPlus size={22} strokeWidth={1.75} color={COLOR.brown} />
+            </span>
+            <span style={{ flex: 1, minWidth: 0 }}>
+              <span
+                style={{
+                  display: "block",
+                  fontFamily: SANS,
+                  fontWeight: 700,
+                  fontSize: 16,
+                  color: COLOR.ink,
+                  marginBottom: 2,
+                }}
+              >
+                Find People
+              </span>
+              <span style={{ display: "block", fontFamily: SANS, fontSize: 13, color: COLOR.handle }}>
+                Search by name or handle
+              </span>
+            </span>
+            <span
+              style={{
+                width: 44,
+                height: 44,
+                borderRadius: "50%",
+                background: COLOR.brown,
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                flexShrink: 0,
+              }}
+            >
+              <ArrowRight size={20} strokeWidth={2} color="#FFFFFF" />
+            </span>
+          </button>
+        </div>
+      )}
 
     </div>
   );
