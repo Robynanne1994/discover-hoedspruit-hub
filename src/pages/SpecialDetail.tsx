@@ -859,9 +859,9 @@ const SpecialDetail = () => {
         const availableTabs: TabKey[] = [
           ...(hasAbout ? ["about" as TabKey] : []),
           ...(hasContact ? ["contact" as TabKey] : []),
+          ...(hasGallery ? ["gallery" as TabKey] : []),
           ...(hasLocation ? ["location" as TabKey] : []),
           ...(hasTerms ? ["terms" as TabKey] : []),
-          ...(hasGallery ? ["gallery" as TabKey] : []),
         ];
         const activeTab: TabKey | null = availableTabs.includes(tab) ? tab : (availableTabs[0] ?? null);
         if (activeTab && activeTab !== tab && availableTabs.length > 0 && !availableTabs.includes(tab)) {
@@ -880,9 +880,9 @@ const SpecialDetail = () => {
             }} className="scrollbar-hide">
               {hasAbout && <TabBtn k="about" label="Details" />}
               {hasContact && <TabBtn k="contact" label="Contact" />}
+              {hasGallery && <TabBtn k="gallery" label="Gallery" />}
               {hasLocation && <TabBtn k="location" label="Location" />}
               {hasTerms && <TabBtn k="terms" label="Terms" />}
-              {hasGallery && <TabBtn k="gallery" label="Gallery" />}
             </nav>
 
             <section style={{ background: C.bg }}>
