@@ -18,7 +18,7 @@ Update only `src/pages/ListingDetail.tsx` and the shared business-access helper 
    - Build a small `ListingMoreOptionsSheet` with a data-driven option list, so later options only need another item rather than another sheet.
    - Match the existing sheet treatment: dimmed backdrop, cream surface, rounded top corners, slide-up motion and safe bottom padding. Give it an accessible dialog name, allow backdrop dismissal and prevent option taps from bubbling through the backdrop.
    - Include **Suggest an edit** with a pencil icon for everyone. Selecting it closes More options first, then opens the existing `SuggestEditSheet` for the current listing.
-   - Include **Own this business?** with a shop icon only when the business features switch is on. Selecting it closes the sheet and navigates to the existing `/business/claim` page, where the user can search for the listing.
+   - Include **Own this business?** with a shop icon only when the business features switch is on. Selecting it closes the sheet and navigates to the existing `/business/claim` page, where the user can search for the listing. The claim page currently supports only an existing `?claim=...` ID and has no listing-preselection parameter, so keep this navigation and `BusinessClaim` unchanged.
    - While the switch is off, still loading, unavailable or the app is running natively, omit the claim option entirely rather than showing it disabled. The existing `BusinessGate` remains responsible for access to the claim page.
 
 ## Verification
@@ -26,7 +26,7 @@ Update only `src/pages/ListingDetail.tsx` and the shared business-access helper 
 - Run the relevant tests and check the build result.
 - In the preview, check both a listing with a hero image and one without: Share, Save, More options and the admin pencil remain correctly placed and functional.
 - Open More options and confirm **Suggest an edit** closes the menu and opens the existing suggestion form, which still submits as before.
-- With the business switch off, confirm the sheet contains no claim option for an admin or tester. With it on in a temporary browser-only response fixture, confirm **Own this business?** appears and leads to `/business/claim`; restore the real switch state immediately afterwards if a live check needs it.
+- With the real business switch off, confirm the sheet contains no claim option for an admin or tester. Never change the real switch, even temporarily. Use a browser-only response fixture for the enabled state, confirm **Own this business?** appears and leads to `/business/claim`, and leave all live settings and data untouched.
 - Check the About, Contact, Details and Location tabs at phone and desktop widths to confirm the old card is absent and nothing else moved.
 - Append completion to `roadmap.md` without removing any entries, and record the shared More options placement in `AGENTS.md` if needed.
 
