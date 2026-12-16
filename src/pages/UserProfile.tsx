@@ -918,7 +918,7 @@ const UserProfile = () => {
               key: it.id,
               href: `/listing/${it.id}`,
               title: it.title_override?.trim() || titleCase(it.title),
-              meta: [it.categories?.title ? titleCase(it.categories.title) : null, it.location].filter(Boolean).join(" · "),
+              meta: it.categories?.title ? titleCase(it.categories.title) : "",
               image: listingImage(it, "saved"),
             }));
           }
