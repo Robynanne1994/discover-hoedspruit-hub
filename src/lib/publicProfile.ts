@@ -43,7 +43,7 @@ export const activeSavedDeals = <T extends SpecialVisibilityFields>(deals: reado
 
 /** Empty-state heading naming the selected Saves tab. */
 export const emptySavesHeading = (tab: SavesTab): string =>
-  `No ${tab.charAt(0).toUpperCase()}${tab.slice(1)} saved yet`;
+  `No ${tab.charAt(0).toUpperCase()}${tab.slice(1)} Saved Yet`;
 
 /** Empty-state sentence under the tab-specific heading. */
 export const emptySavesLine = (name: string | null, tab: SavesTab): string =>
