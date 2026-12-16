@@ -1,36 +1,96 @@
-# Listing More Options Sheet
+# Listing Page Info Card
 
-## Scope
-Update only `src/pages/ListingDetail.tsx` and the shared business-access helper needed for the feature-switch check. Remove the Suggest an Edit card from the About, Contact and Details tabs, move that action into a new More options sheet, and leave every other listing-page behaviour unchanged. Do not change listing data, the database, the admin pencil, the claim flow or the existing SuggestEditSheet contents. Do not publish the app.
+Replace the lines between the listing title and the tab row with one white info card of up to three tappable rows, as set out in the brief. The image, top buttons, category label, title, tabs and everything below the tabs stay exactly as they are.
 
-## Changes
-1. **Remove the old tab cards**
-   - Delete the three remaining `SuggestEditCard` renders from About, Contact and Details.
-   - Remove the now-unused `SuggestEditCard` definition and any imports it alone used.
-   - Leave the Location tab without the card, as it is now, and make no changes to Hours, Menus, Gallery or the related-content tabs.
+## What comes out
 
-2. **Add the header action**
-   - Add a third 40px round button beside Share and Save in both the hero header and the no-hero header, using the existing `floatBtn` style and an 8px gap.
-   - Use Lucide's horizontal three-dots `MoreHorizontal` icon and the exact accessible name **More options**.
-   - Keep the existing Share, Save and admin Edit buttons and their behaviour unchanged.
+- The "Open Now · Closes at 21:00" line, with its schedule name
+- The "· [Holiday] — hours might differ" note
+- The rating and "Favourited (N)" line (the favourited count leaves the page; saving still works from the heart button)
+- The "1.2km from Town" line
 
-3. **Add an extensible bottom sheet**
-   - Build a small `ListingMoreOptionsSheet` with a data-driven option list, so later options only need another item rather than another sheet.
-   - Match the existing sheet treatment: dimmed backdrop, cream surface, rounded top corners, slide-up motion and safe bottom padding. Give it an accessible dialog name, allow backdrop dismissal and prevent option taps from bubbling through the backdrop.
-   - Include **Suggest an edit** with a pencil icon for everyone. Selecting it closes More options first, then opens the existing `SuggestEditSheet` for the current listing.
-   - Include **Own this business?** with a shop icon only when the business features switch is on. Selecting it closes the sheet and navigates to the existing `/business/claim` page, where the user can search for the listing. The claim page currently supports only an existing `?claim=...` ID and has no listing-preselection parameter, so keep this navigation and `BusinessClaim` unchanged.
-   - While the switch is off, still loading, unavailable or the app is running natively, omit the claim option entirely rather than showing it disabled. The existing `BusinessGate` remains responsible for access to the claim page.
+## The card
 
-## Verification
-- Add focused business-access helper tests proving the claim option is available only for an enabled switch on web, and is hidden for off, loading, unavailable and native states.
-- Run the relevant tests and check the build result.
-- In the preview, check both a listing with a hero image and one without: Share, Save, More options and the admin pencil remain correctly placed and functional.
-- Open More options and confirm **Suggest an edit** closes the menu and opens the existing suggestion form, which still submits as before.
-- With the real business switch off, confirm the sheet contains no claim option for an admin or tester. Never change the real switch, even temporarily. Use a browser-only response fixture for the enabled state, confirm **Own this business?** appears and leads to `/business/claim`, and leave all live settings and data untouched.
-- Check the About, Contact, Details and Location tabs at phone and desktop widths to confirm the old card is absent and nothing else moved.
-- Append completion to `roadmap.md` without removing any entries, and record the shared More options placement in `AGENTS.md` if needed.
+- White, 20px corners, 1px #ECE7E1 border, shadow 0 6px 24px rgba(28,25,23,0.08), clipped corners
+- 16px from each screen edge, 16px under the title, 16px above the tabs
+- Rows split by 1px #ECE7E1 lines, none under the last row
+- Each row is one button: 13px 16px padding, 14px gap, centred
+  - Left: 38px tile, 12px corners, 19px outline icon
+  - Middle: title 15px bold, subtitle 13px #6B6460
+  - Right: action word 13.5px semi-bold muted grey, then a chevron
+- Every word capitalised, with "km" kept lower case
 
-## Technical Details
-- Extend `src/lib/businessAccess.ts` with a small hook/helper that reads the existing `business_features_enabled` RPC and combines it with `isNativeApp()`. Do not substitute `business_access_allowed()`: that also permits admins and testers while the global switch is off, which would violate this request.
-- Keep More options and Suggest an Edit as separate open states. The suggestion option sets More options closed before setting the suggestion sheet open, preventing stacked dialogs.
-- Reuse the existing `C.surface`, `C.heading`, `C.primary`, `C.divider`, `FONT` and `type` tokens. No new colours, fonts, routes, database columns or backend functions are needed.
+```text
++--------------------------------------------+
+| [clock]  Open Now                 Hours  > |
+|          Closes At 21:00                   |
+|--------------------------------------------|
+| [star]   4.3 Rating                Read  > |
+|          From 1,082 Google Reviews         |
+|--------------------------------------------|
+| [pin]    1.2 km From Town           Map  > |
+|          R527, Hoedspruit                  |
++--------------------------------------------+
+```
+
+## Row 1: Hours
+
+- Clock on #E6F4EC, icon #1F7A45
+- Title in green #1F7A45 when open: "Open Now", or "Closes Soon" in the last hour
+- Title in the existing muted red when closed: "Closed Now", or "Opens Soon" in the hour before opening
+- Subtitle "Closes At 21:00" when open, "Opens At 08:00" when closed (with "Tomorrow" or the weekday when it is not today, as now)
+- Action "Hours", opens the Hours tab
+
+## Row 2: Rating
+
+- Star on #FEF6E0, icon #C98A0B
+- "4.3 Rating", then "From 1,082 Google Reviews"
+- Action "Read", opens the Google reviews link in a new tab
+- Hidden when the listing has no rating
+
+## Row 3: Location
+
+- Pin on #EEF2F6, icon #3E5C76
+- "1.2 km From Town", then the listing's address or area
+- Action "Map", opens the Location tab
+
+## Public holiday
+
+Uses the existing South African holiday check. Only Row 1 changes.
+
+- Row background #FFFBF4, tile #FDF3E4, clock #B45309
+- Title "Hours Might Differ Today" in #8A4406
+- Subtitle "[Holiday Name] · Usually Open Till 21:00", or "Usually Closed" when that weekday is normally closed
+- Action "Ask", opens the listing's WhatsApp, or Call when there is no WhatsApp
+- When the listing has special-date hours covering today, the normal green or red Row 1 shows with those hours instead
+
+## Cases the brief does not spell out
+
+These are my choices; tell me if you want any changed.
+
+- "Soon" means within 60 minutes of opening or closing.
+- Always Open: "Open Now" with "Never Closes". By Appointment: "By Appointment" in muted grey with no subtitle. Temporarily Closed: "Temporarily Closed" in muted red.
+- A listing with several sets of hours keeps today's rule (the open set leads) and names the set in the subtitle: "Restaurant · Closes At 21:00".
+- No hours saved: Row 1 is hidden.
+- Rating with no review count: subtitle reads "Google Reviews". No reviews link: the row shows without an action word and does nothing on tap.
+- Location with no distance: title reads "Location" with the address below. No distance and no address: Row 3 is hidden.
+- Holiday with neither WhatsApp nor phone: action reads "Hours" and opens the Hours tab.
+- No rows at all: no card, and the title sits above the tabs as usual.
+- Clock times stay in the 24-hour form this header already uses.
+
+## Colours
+
+The tile and status colours in the brief (soft green, amber and blue-grey) are new to the design system, which otherwise bars greens and blues. I will treat the brief as your approval and record them as info-card-only colours so they are not reused elsewhere.
+
+## Small phones
+
+At 320px the middle text wraps onto extra lines and the tile stays square. The action word and chevron are fixed-width and never wrap or shrink.
+
+## Technical details
+
+- New `src/lib/listingInfoCard.ts`: pure functions that turn open status, holiday, special-date cover, rating, distance and address into row data (title, subtitle, tone, action, target). The "soon" window and holiday rules live here.
+- New `src/lib/listingInfoCard.test.ts`: open, closes soon, closed, opens soon, holiday open day, holiday closed day, holiday with confirmed hours, WhatsApp then Call fallback, rating hidden, thousands comma, location fallbacks.
+- New `src/components/listing/ListingInfoCard.tsx`: presentational card; "km" in a span exempt from capitalising.
+- `src/pages/ListingDetail.tsx`: remove the status line, rating/favourited row and distance row from the title sheet; render the card with -4px side margins inside the 20px sheet; pass `setTab` for Hours and Location. `computeOpenStatus` gains minutes-until-change so "soon" can be judged; the Hours tab's own status line is untouched. The favourite-count hook is dropped if nothing else uses it.
+- Checks: tests, then the preview at 393px and 320px on a restaurant listing, with a browser-only fixture for the holiday state. No data changes.
+- Update the listing detail memory, the design document's colour note, and the roadmap (nothing removed).
