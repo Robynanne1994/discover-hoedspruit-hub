@@ -177,3 +177,4 @@
 - Done: Profile page "SAVED" stat now counts the same items as the "All" pill below it, instead of every row in the favourites table.
 - Done: Profile page All tab holds every saved item in one list with no "Show Past" drop down, and every finished item (event, deal or occasion) wears the same red "N Days Ago" bar the Events past tab uses.
 - Done: Listing page info card between the title and the tabs (Hours, Rating, Location rows) replaces the status line, holiday note, rating/Favourited line and distance line; public holiday state asks on WhatsApp or Call; the favourite-count hook stays in the page for the heart button.
+- Grouped notification titles now read "& 11 Others" with a capital O.

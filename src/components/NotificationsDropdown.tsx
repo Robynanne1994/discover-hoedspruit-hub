@@ -11,7 +11,7 @@ import { useBlockedUsers } from "@/hooks/useBlockedUsers";
 import { visibleNotifications } from "@/lib/notificationVisibility";
 import { titleCaseSubject } from "@/lib/titleCaseSubject";
 import { MUTED as TOKEN_MUTED } from "@/lib/type";
-import { notifDestination, notifSubtitle } from "@/lib/notificationFeed";
+import { capitaliseOthers, notifDestination, notifSubtitle } from "@/lib/notificationFeed";
 
 const INK = "#2A2A24";
 const CREAM = "#EEE8DA";
@@ -433,7 +433,7 @@ export const NotificationsBell = ({ background = CREAM }: Props) => {
                             flex: 1,
                           }}
                         >
-                          {n.title}
+                          {capitaliseOthers(n.title)}
                         </span>
                         <span
                           style={{

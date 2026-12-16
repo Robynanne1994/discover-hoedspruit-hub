@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { matchesNotifFilter, notifEyebrow, notifDisplayTitle, notifDestination, notifUnreadCounts, notifSubtitle } from "./notificationFeed";
+import { matchesNotifFilter, notifEyebrow, notifDisplayTitle, notifDestination, notifUnreadCounts, notifSubtitle, capitaliseOthers } from "./notificationFeed";
 
 describe("notificationFeed", () => {
   it("opens all listings for an alert containing more than one business", () => {
@@ -54,8 +54,16 @@ describe("notificationFeed", () => {
     expect(notifEyebrow("special_new", "Flash Sale & 1 other")).toBe("New Specials");
     expect(notifEyebrow("listing_new", "Vodacom Shop")).toBe("New Listing");
   });
+  it("capitalises the Others word in a grouped alert title", () => {
+    expect(capitaliseOthers("Khaya Tatu & 11 others")).toBe("Khaya Tatu & 11 Others");
+    expect(capitaliseOthers("Rewild & 1 other")).toBe("Rewild & 1 Other");
+    expect(capitaliseOthers("Khaya Tatu & 11 OTHERS")).toBe("Khaya Tatu & 11 Others");
+    expect(capitaliseOthers("Vodacom Shop")).toBe("Vodacom Shop");
+    expect(capitaliseOthers("")).toBe("");
+  });
   it("drops the New special prefix from the card title", () => {
-    expect(notifDisplayTitle("New specials: Flash Sale & 1 other")).toBe("Flash Sale & 1 other");
+    expect(notifDisplayTitle("New specials: Flash Sale & 1 other")).toBe("Flash Sale & 1 Other");
+    expect(notifDisplayTitle("New listings: Khaya Tatu & 11 others")).toBe("Khaya Tatu & 11 Others");
     expect(notifDisplayTitle("Vodacom Shop")).toBe("Vodacom Shop");
   });
   it("says what a grouped alert opens, in place of the saved body", () => {

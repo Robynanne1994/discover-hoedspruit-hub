@@ -39,6 +39,14 @@ export function notifUnreadCounts<T extends { kind: string; is_read: boolean }>(
 
 const isGrouped = (title: string) => /&\s*\d+\s+others?\b/i.test(title || "");
 
+/** Grouped alerts read "& 11 others"; the card shows that word capitalised. */
+export function capitaliseOthers(title: string): string {
+  return (title || "").replace(
+    /(&\s*\d+\s+)(others?)/i,
+    (_match, lead: string, word: string) => `${lead}${word[0].toUpperCase()}${word.slice(1).toLowerCase()}`,
+  );
+}
+
 /** Grouped alerts open a page containing only their referenced items. */
 export function notifDestination(n: { id: string; kind: string; title: string; link: string | null; ref_ids?: string[] | null }): string | null {
   if (n.kind === "listing_new" && (new Set(n.ref_ids ?? []).size > 1 || isGrouped(n.title))) {
@@ -88,5 +96,5 @@ export function notifInitials(title: string): string {
 
 /** Card title without the "New special:" style prefix, which the eyebrow already says. */
 export function notifDisplayTitle(title: string): string {
-  return (title || "").replace(/^\s*new\s+(listings?|events?|specials?)\s*:\s*/i, "");
+  return capitaliseOthers((title || "").replace(/^\s*new\s+(listings?|events?|specials?)\s*:\s*/i, ""));
 }
