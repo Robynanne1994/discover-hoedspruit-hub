@@ -421,6 +421,13 @@
       "when": 1797319670016,
       "tag": "0059_billing_consumer_law",
       "breakpoints": true
+    },
+    {
+      "idx": 60,
+      "version": "7",
+      "when": 1797421022877,
+      "tag": "0060_special_gallery_import",
+      "breakpoints": true
     }
   ]
 }

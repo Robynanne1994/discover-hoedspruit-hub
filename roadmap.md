@@ -1,9 +1,13 @@
 # Roadmap
 
 ## Pending
+- Listing detail More options sheet: replace the remaining Suggest an Edit cards and gate the claim link with browser-only switch fixtures.
+- Specials gallery import: add the special target, SQL wrapper and log column; verify detail galleries and CSV preservation, then deploy the edge function.
 - Business portal step 5 payments: waiting on the Paystack test secret key and the webhook URL being added in Paystack, then a test payment.
 
 ## Done
+- Specials gallery import: target "special" with special_id, specials storage paths, append/replace updates and gallery_import_log.special_id; service-only request_special_gallery_import matches the event wrapper. Edge function deployed. SpecialDetail's existing Gallery tab and lightbox verified on a real special; CSV updates leave gallery_images untouched. Nine gallery tests passed, including unchanged listing/event paths; no real keyed import was run.
+- Listing detail More options: third round button in both headers, data-driven cream sheet, Suggest an edit opens the existing form, and Own this business? opens /business/claim only with the global switch on. Old tab cards removed, admin pencil unchanged. Nine business-access tests and phone/desktop browser checks passed using browser-only fixtures; the real switch stayed off and untouched.
 - By Appointment hours now use neutral labels on cards and listing pages, stay outside Open Now and Closed Now, and work with mixed, additional and special-date schedules. 64 hours tests and phone/desktop preview checks passed; editors and listing data unchanged. Existing sorting retained because no open-status sort exists.
 - Business portal step 5: Paystack payments (test mode). Plans R299/R199 monthly or R2,990/R1,990 yearly, paid R50 extra posts and R250/week featuring before approval, automatic refunds on reject/withdraw/expiry, daily renewals with 7 daily retries then lock, 90-day lock ends the claim, Update Card, cancel with yearly unused-month refunds, started-featuring partial refunds, receipt emails, admin Payments page. Hidden behind the switch.
 - New Events notification settings: the Art option is worded "Arts & Crafts"; the stored value and backend matching stay "Art" so existing selections keep working. Test and signed-out screen check passed.

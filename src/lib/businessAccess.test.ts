@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { businessPagesVisible, claimCanSubmit, claimEditable, claimProofFileError, claimProofPath, listingHasEmail } from "./businessAccess";
+import { businessFeaturesVisible, businessPagesVisible, claimCanSubmit, claimEditable, claimProofFileError, claimProofPath, listingHasEmail } from "./businessAccess";
 
 describe("claim rules", () => {
   it("only drafts and changes-requested claims take proof", () => {
@@ -40,5 +40,16 @@ describe("business page visibility", () => {
   it("follows the database answer on the web", () => {
     expect(businessPagesVisible(false, false, true)).toBe(true);
     expect(businessPagesVisible(false, false, false)).toBe(false);
+  });
+});
+
+describe("business feature entry visibility", () => {
+  it("shows only when the global switch is on", () => {
+    expect(businessFeaturesVisible(false, true)).toBe(true);
+    expect(businessFeaturesVisible(false, false)).toBe(false);
+    expect(businessFeaturesVisible(false, undefined)).toBeUndefined();
+  });
+  it("stays hidden in the native app, even with the switch on", () => {
+    expect(businessFeaturesVisible(true, true)).toBe(false);
   });
 });

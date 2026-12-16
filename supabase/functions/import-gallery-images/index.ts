@@ -1,9 +1,9 @@
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { createClient } from "npm:@supabase/supabase-js@2";
 
-// Imports listing gallery images from the Hello Hoedspruit Hub submissions
-// project into the listing-images bucket. Protected by x-import-key, which
-// must match internal_secrets.gallery_import_key.
+// Imports listing, event and special gallery images from the Hello Hoedspruit
+// Hub submissions project into the listing-images bucket. Protected by
+// x-import-key, which must match internal_secrets.gallery_import_key.
 const ALLOWED_HOST = "astdkcqcnbdnecalgqps.supabase.co";
 const BUCKET = "listing-images";
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -35,11 +35,12 @@ Deno.serve(async (req) => {
   let body: any;
   try { body = await req.json(); } catch { return json({ error: "Invalid JSON" }, 400); }
   const target = body?.target ?? "listing";
-  if (target !== "listing" && target !== "event") return json({ error: "target must be listing or event" }, 400);
+  if (target !== "listing" && target !== "event" && target !== "special") return json({ error: "target must be listing, event or special" }, 400);
   const isEvent = target === "event";
-  const table = isEvent ? "events" : "listings";
-  const idField = isEvent ? "event_id" : "listing_id";
-  const targetId = isEvent ? (body?.event_id ?? body?.listing_id) : body?.listing_id;
+  const isSpecial = target === "special";
+  const table = isEvent ? "events" : isSpecial ? "specials" : "listings";
+  const idField = isEvent ? "event_id" : isSpecial ? "special_id" : "listing_id";
+  const targetId = isEvent ? (body?.event_id ?? body?.listing_id) : isSpecial ? body?.special_id : body?.listing_id;
   const imageUrls = body?.image_urls;
   const mode = body?.mode ?? "append";
   if (typeof targetId !== "string" || !UUID_RE.test(targetId)) return json({ error: `${idField} must be a uuid` }, 400);
@@ -48,7 +49,7 @@ Deno.serve(async (req) => {
 
   const { data: listing, error: lErr } = await admin.from(table).select("id, gallery_images").eq("id", targetId).maybeSingle();
   if (lErr) return json({ error: lErr.message }, 500);
-  if (!listing) return json({ error: isEvent ? "Event not found" : "Listing not found" }, 404);
+  if (!listing) return json({ error: isEvent ? "Event not found" : isSpecial ? "Special not found" : "Listing not found" }, 404);
 
   const errors: { url: string; reason: string }[] = [];
   const newUrls: string[] = [];
@@ -71,7 +72,7 @@ Deno.serve(async (req) => {
       const contentType = EXT_BY_TYPE[headerType] ? headerType : TYPE_BY_EXT[ext];
       if (contentType === "image/jpg") ext = "jpg";
       const bytes = new Uint8Array(await res.arrayBuffer());
-      const path = `${isEvent ? "events" : "gallery"}/${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;
+      const path = `${isEvent ? "events" : isSpecial ? "specials" : "gallery"}/${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;
       const { error: upErr } = await admin.storage.from(BUCKET).upload(path, bytes, { contentType: contentType === "image/jpg" ? "image/jpeg" : contentType });
       if (upErr) { errors.push({ url: src, reason: `upload failed: ${upErr.message}` }); continue; }
       newUrls.push(admin.storage.from(BUCKET).getPublicUrl(path).data.publicUrl);
@@ -89,8 +90,9 @@ Deno.serve(async (req) => {
 
   const result = {
     target,
-    listing_id: isEvent ? null : targetId,
+    listing_id: target === "listing" ? targetId : null,
     event_id: isEvent ? targetId : null,
+    special_id: isSpecial ? targetId : null,
     mode,
     requested_count: imageUrls.length,
     imported_count: newUrls.length,

@@ -23,6 +23,34 @@ export function useBusinessAccess(): boolean | undefined {
   return businessPagesVisible(native, loading, data);
 }
 
+/**
+ * Public entry points into business features follow the global switch itself,
+ * not business_access_allowed(): admins and testers must not see them while
+ * the switch is off. Returns undefined while the switch is still loading.
+ */
+export function useBusinessFeaturesEnabled(): boolean | undefined {
+  const native = isNativeApp();
+  const { data } = useQuery({
+    queryKey: ["business-features-enabled"],
+    enabled: !native,
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc("business_features_enabled");
+      if (error) return false;
+      return data === true;
+    },
+  });
+  return businessFeaturesVisible(native, data);
+}
+
+/** Native always hides; otherwise wait for the switch, then follow its value. */
+export function businessFeaturesVisible(
+  native: boolean,
+  enabled: boolean | undefined,
+): boolean | undefined {
+  if (native) return false;
+  return enabled;
+}
+
 /** Native always hides; otherwise wait for sign-in, then follow the database. */
 export function businessPagesVisible(
   native: boolean,

@@ -18,7 +18,7 @@ import {
   Tag, ClipboardList, Baby, Accessibility, Home, Sofa, Utensils, Soup, Music, Wine,
   CalendarDays, Circle,
   Download,
-  UtensilsCrossed,
+  UtensilsCrossed, MoreHorizontal, Store,
 } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { useRequireAuth } from "@/hooks/useGuestAuth";
@@ -63,6 +63,7 @@ import Seo from "@/components/Seo";
 import { Skeleton } from "@/components/ui/skeleton";
 import { MUTED, tab as tabStyle, type, metaRow, metaIcon, metaIconSolid } from "@/lib/type";
 import { useSuppressStatusBarCover } from "@/lib/statusBarCoverVisibility";
+import { useBusinessFeaturesEnabled } from "@/lib/businessAccess";
 
 
 const WhatsAppIcon = ({ size = 20, color = C.primary, ...props }: { size?: number; color?: string } & React.SVGProps<SVGSVGElement>) => (
@@ -139,6 +140,8 @@ const ListingDetail = () => {
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [lightboxIndex, setLightboxIndex] = useState(0);
   const [suggestEditOpen, setSuggestEditOpen] = useState(false);
+  const [moreOptionsOpen, setMoreOptionsOpen] = useState(false);
+  const businessFeaturesEnabled = useBusinessFeaturesEnabled();
   const [mapPlace, setMapPlace] = useState<ResolvedLocation | null>(null);
   const [heroImgError, setHeroImgError] = useState(false);
   const [descExpanded, setDescExpanded] = useState(false);
@@ -1196,7 +1199,6 @@ const ListingDetail = () => {
         </div>
       ))}
 
-      <SuggestEditCard onClick={() => setSuggestEditOpen(true)} />
     </div>
   );
 
@@ -1550,7 +1552,6 @@ const ListingDetail = () => {
             <div style={{ ...cardStyle, padding: "4px 20px" }}>{socialRows.map(linkRow)}</div>
           </>
         )}
-        <SuggestEditCard onClick={() => setSuggestEditOpen(true)} />
       </div>
     );
   };
@@ -1642,9 +1643,6 @@ const ListingDetail = () => {
           ))}
         </div>
       )}
-      <div style={{ marginTop: 14 }}>
-        <SuggestEditCard onClick={() => setSuggestEditOpen(true)} />
-      </div>
     </div>
   );
 
@@ -1997,6 +1995,9 @@ const ListingDetail = () => {
             <button onClick={handleToggleFavourite} aria-label={isFavourited ? "Unsave" : "Save"} style={floatBtn}>
               <Heart size={20} strokeWidth={2} color={isFavourited ? "#715a3d" : C.primary} fill={isFavourited ? "#715a3d" : "none"} />
             </button>
+            <button onClick={() => setMoreOptionsOpen(true)} aria-label="More options" style={floatBtn}>
+              <MoreHorizontal size={20} strokeWidth={1.8} color={C.heading} />
+            </button>
             {isAdmin && (
               <button onClick={() => navigate(`/admin/listings?edit=${listing.id}&returnTo=${encodeURIComponent(window.location.pathname + window.location.search)}`, { replace: true })} aria-label="Edit" style={floatBtn}>
                 <Pencil size={18} strokeWidth={1.6} color={C.heading} />
@@ -2016,6 +2017,9 @@ const ListingDetail = () => {
               </button>
               <button onClick={handleToggleFavourite} aria-label={isFavourited ? "Unsave" : "Save"} style={floatBtn}>
                 <Heart size={20} strokeWidth={2} color={isFavourited ? "#715a3d" : C.primary} fill={isFavourited ? "#715a3d" : "none"} />
+              </button>
+              <button onClick={() => setMoreOptionsOpen(true)} aria-label="More options" style={floatBtn}>
+                <MoreHorizontal size={20} strokeWidth={1.8} color={C.heading} />
               </button>
               {isAdmin && (
                 <button onClick={() => navigate(`/admin/listings?edit=${listing.id}&returnTo=${encodeURIComponent(window.location.pathname + window.location.search)}`, { replace: true })} aria-label="Edit" style={floatBtn}>
@@ -2183,6 +2187,25 @@ const ListingDetail = () => {
         alt={listing.title}
       />
 
+      <ListingMoreOptionsSheet
+        open={moreOptionsOpen}
+        onClose={() => setMoreOptionsOpen(false)}
+        options={[
+          {
+            key: "suggest-edit",
+            label: "Suggest an edit",
+            Icon: Pencil,
+            onSelect: () => { setMoreOptionsOpen(false); setSuggestEditOpen(true); },
+          },
+          ...(businessFeaturesEnabled === true ? [{
+            key: "own-business",
+            label: "Own this business?",
+            Icon: Store,
+            onSelect: () => { setMoreOptionsOpen(false); navigate("/business/claim"); },
+          }] : []),
+        ]}
+      />
+
       <SuggestEditSheet
         open={suggestEditOpen}
         onClose={() => setSuggestEditOpen(false)}
@@ -2217,28 +2240,67 @@ const categoryLineStyle: React.CSSProperties = {
   color: "#715A3D",
 };
 
-const SuggestEditCard = ({ onClick }: { onClick: () => void }) => (
-  <div style={{
-    background: C.soft,
-    border: `1px solid rgba(112,90,61,0.28)`,
-    borderRadius: 20,
-    padding: "20px 22px",
-  }}>
-    <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 12 }}>
-      <h3 style={{
-        ...type.eyebrow, margin: 0,
-      }}>
-        Something out of date?
-      </h3>
+type ListingMoreOption = {
+  key: string;
+  label: string;
+  Icon: IconComp;
+  onSelect: () => void;
+};
+
+const ListingMoreOptionsSheet = ({
+  open, onClose, options,
+}: {
+  open: boolean;
+  onClose: () => void;
+  options: ListingMoreOption[];
+}) => {
+  if (!open) return null;
+
+  return (
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label="More options"
+      style={{ position: "fixed", inset: 0, zIndex: 60, background: "rgba(10,10,10,0.4)", display: "flex", alignItems: "flex-end" }}
+      onClick={onClose}
+    >
+      <div
+        onClick={(e) => e.stopPropagation()}
+        style={{
+          fontFamily: FONT, width: "100%", background: C.ivory,
+          borderRadius: "20px 20px 0 0", padding: "16px 20px calc(20px + var(--safe-bottom))",
+          animation: "ld-slide-up 250ms cubic-bezier(0.2, 0.8, 0.2, 1)",
+        }}
+      >
+        <style>{`@keyframes ld-slide-up { from { transform: translateY(100%);} to { transform: translateY(0);} }`}</style>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}>
+          <h2 style={{ ...type.sectionTitle, margin: 0 }}>More options</h2>
+          <button type="button" onClick={onClose} aria-label="Close" style={{ border: "none", background: "transparent", cursor: "pointer", padding: 4 }}>
+            <XIcon size={20} color={C.heading} strokeWidth={1.75} />
+          </button>
+        </div>
+        <div>
+          {options.map(({ key, label, Icon, onSelect }, index) => (
+            <button
+              key={key}
+              type="button"
+              onClick={onSelect}
+              style={{
+                width: "100%", minHeight: 56, display: "flex", alignItems: "center", gap: 14,
+                padding: "12px 2px", border: "none", borderTop: index === 0 ? "none" : `1px solid ${C.divider}`,
+                background: "transparent", color: C.heading, cursor: "pointer", textAlign: "left",
+                fontFamily: FONT, fontSize: 16, fontWeight: 600,
+              }}
+            >
+              <Icon size={20} strokeWidth={1.75} color={C.primary} />
+              <span>{label}</span>
+            </button>
+          ))}
+        </div>
+      </div>
     </div>
-    <button onClick={onClick} style={{
-      marginTop: 0, background: "none", border: "none", cursor: "pointer", padding: 0,
-      ...type.button, fontWeight: 700, color: C.primary,
-    }}>
-      Suggest an Edit →
-    </button>
-  </div>
-);
+  );
+};
 
 // ----- Suggest edit sheet -----
 const suggestInputStyle: React.CSSProperties = {

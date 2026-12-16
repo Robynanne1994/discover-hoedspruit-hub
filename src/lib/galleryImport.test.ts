@@ -60,6 +60,20 @@ describe("gallery import target rules", () => {
     const out = await run({ target: "event", event_id: id, image_urls, mode: "replace" });
     expect(out.writes[0]).toEqual({ table: "events", value: { gallery_images: out.result.new_urls } });
   });
+  it("appends special images in the specials folder and logs the special id", async () => {
+    const out = await run({ target: "special", special_id: id, image_urls });
+    expect(out.uploads[0]).toMatch(/^specials\/\d+-[a-z0-9]+\.png$/);
+    expect(out.writes[0]).toEqual({ table: "specials", value: { gallery_images: ["old-image", ...out.result.new_urls] } });
+    expect(out.writes[1].value).toMatchObject({ listing_id: null, event_id: null, special_id: id, target: "special" });
+  });
+  it("replaces only the special gallery when requested", async () => {
+    const out = await run({ target: "special", special_id: id, image_urls, mode: "replace" });
+    expect(out.writes[0]).toEqual({ table: "specials", value: { gallery_images: out.result.new_urls } });
+  });
+  it("keeps gallery images out of specials CSV updates", () => {
+    const importer = readFileSync("src/pages/admin/AdminSpecialsImport.tsx", "utf8");
+    expect(importer).not.toContain("gallery_images");
+  });
   it("accepts listing_id as the event id alias", async () => {
     const out = await run({ target: "event", listing_id: id, image_urls: [] });
     expect(out.result.event_id).toBe(id);

@@ -71,7 +71,7 @@
 - Saved deal card's foot strip: specialSavedBar, in the channel cards' olive ink.
 - Push: grouped pages go in group_link, link stays /my-notifications (old builds lack those routes).
 - Special-date hours: specialHours (ranges kept in typed order; expandSpecialHours per day).
-- Business portal pages render only through BusinessGate (business_access_allowed() plus isNativeApp() via businessPagesVisible); no link to /business routes anywhere in the app.
+- Business pages use BusinessGate; the only /business link is ListingDetail's "Own this business?" option, shown when business_features_enabled() is true on web.
 - Listing claim codes live in listing_claim_codes and the listing-claim-code function only; never reuse email_verification_codes or account-email for them.
 - Portal listing edits go only through save_managed_listing (instant whitelist) and request_listing_edit (approval); managers get no listings or listing_edits_pending write policy, and business_can_manage is the one access check.
 - Keep portal edit payloads, validation and the claimed-listing skip in managedListing, mirroring the server checks; portal editors live in src/components/listing-editor and never touch AdminListings.

@@ -1385,6 +1385,7 @@ export type Database = {
           mode: string | null
           new_urls: string[]
           requested_count: number
+          special_id: string | null
           target: string | null
         }
         ComputedFields: never
@@ -1398,6 +1399,7 @@ export type Database = {
           mode?: string | null
           new_urls?: string[]
           requested_count?: number
+          special_id?: string | null
           target?: string | null
         }
         Update: {
@@ -1410,6 +1412,7 @@ export type Database = {
           mode?: string | null
           new_urls?: string[]
           requested_count?: number
+          special_id?: string | null
           target?: string | null
         }
         Relationships: []
@@ -4160,6 +4163,10 @@ export type Database = {
       request_listing_edit: {
         Args: { _field_set: string; _listing_id: string; _payload: Json }
         Returns: string
+      }
+      request_special_gallery_import: {
+        Args: { p_image_urls: string[]; p_mode?: string; p_special_id: string }
+        Returns: number
       }
       respond_to_follow_request: {
         Args: { _accept: boolean; _request_id: string }
