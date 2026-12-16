@@ -40,7 +40,7 @@ import PageHeader from "@/components/PageHeader";
 import ReportUserDialog from "@/components/ReportUserDialog";
 import BackArrowIcon from "@/components/ui/BackArrowIcon";
 import { getNextOccurrence } from "@/lib/eventSchedule";
-import { emptySavesLine, eventDateBlock, firstName, followerLabel, savedLine, savesHeading } from "@/lib/publicProfile";
+import { activeSavedDeals, emptySavesLine, eventDateBlock, firstName, followerLabel, savedLine, savesHeading, upcomingSavedEvents } from "@/lib/publicProfile";
 import { useRequireAuth } from "@/hooks/useGuestAuth";
 import { useShare } from "@/hooks/useShare";
 import { invalidateBlockQueries, useBlockedUsers } from "@/hooks/useBlockedUsers";
@@ -75,51 +75,7 @@ const titleCase = (s?: string | null) =>
 
 const fmtCount = (n: number) => n.toLocaleString("en-US");
 
-// Saved-items tab styling — mirrors MyProfile for an identical look
-const TAB_INK = "#1A1A1A";
-const TAB_SUBTLE = TOKEN_MUTED;
-const TAB_LINE = "rgba(26,26,26,0.10)";
-
 type Tab = "listings" | "deals" | "events" | "resources";
-
-function SubTabs<T extends string>({
-  value,
-  onChange,
-  options,
-}: {
-  value: T;
-  onChange: (v: T) => void;
-  options: { id: T; label: string }[];
-}) {
-  return (
-    <div style={{ display: "flex", gap: 8, flexShrink: 0 }}>
-      {options.map((opt) => {
-        const active = value === opt.id;
-        return (
-          <button
-            key={opt.id}
-            type="button"
-            onClick={() => onChange(opt.id)}
-            style={{
-              background: active ? "#423324" : "transparent",
-              color: active ? "#fff" : TAB_INK,
-              border: `1px solid ${active ? "#423324" : TAB_LINE}`,
-              borderRadius: 999,
-              padding: "6px 14px",
-              cursor: "pointer",
-              fontFamily: SANS,
-              fontSize: 13,
-              fontWeight: active ? 600 : 400,
-              letterSpacing: "0.02em",
-            }}
-          >
-            {opt.label}
-          </button>
-        );
-      })}
-    </div>
-  );
-}
 
 // Public profile look. One place for the page's colours so they can be swapped together.
 const BROWN = "#423324";
@@ -262,8 +218,6 @@ const UserProfile = () => {
   const [cooldownOpen, setCooldownOpen] = useState(false);
   const [reportOpen, setReportOpen] = useState(false);
   const [tab, setTab] = useState<Tab>("listings");
-  const [eventsSub, setEventsSub] = useState<"upcoming" | "past">("upcoming");
-  const [dealsSub, setDealsSub] = useState<"active" | "expired">("active");
   const queryClient = useQueryClient();
 
   // Is the signed-in user currently blocking this profile?
@@ -426,7 +380,7 @@ const UserProfile = () => {
       const ids = favs.map((f: any) => f.item_id);
       const { data: events } = await supabase
         .from("events")
-        .select(`id, title, title_override, location, start_date, end_date, start_time, date, ${EVENT_IMAGE_COLUMNS}`)
+        .select(`id, title, title_override, location, start_date, end_date, start_time, end_time, date, recurrence, performances, ${EVENT_IMAGE_COLUMNS}`)
         .eq("is_active", true)
         .in("id", ids);
       const map = Object.fromEntries((events || []).map((e: any) => [e.id, e]));
@@ -461,7 +415,7 @@ const UserProfile = () => {
       const ids = favs.map((f: any) => f.item_id);
       const { data: specials } = await supabase
         .from("specials")
-        .select(`id, title, title_override, business_name, valid_until, badge_override, day_of_week, discount_type, discount_value, freebie_text, card_deal_text, redemption_note, card_footer_text, price, price_label, original_price, savings, ${SPECIAL_IMAGE_COLUMNS}`)
+        .select(`id, title, title_override, business_name, is_active, is_done, valid_from, valid_until, badge_override, day_of_week, discount_type, discount_value, freebie_text, card_deal_text, redemption_note, card_footer_text, price, price_label, original_price, savings, ${SPECIAL_IMAGE_COLUMNS}`)
         .eq("is_active", true)
         .in("id", ids);
       const map = Object.fromEntries((specials || []).map((s: any) => [s.id, s]));
@@ -491,15 +445,20 @@ const UserProfile = () => {
     enabled: canSeeActivity,
   });
 
+  // One current set feeds both the visible rows and every saved count.
+  const visibleSavedEvents = upcomingSavedEvents(savedEvents);
+  const visibleSavedOccasions = (savedOccasions ?? []).filter((it: any) => !isOccasionOver(it));
+  const visibleSavedDeals = activeSavedDeals(savedSpecials);
+
   // SAVED stat — derived from the same data that renders the cards so the
   // number always matches the total cards shown across the tabs. Counting the
   // raw favourites rows drifted out of sync (it included deleted items, types
-  // with no tab, and items hidden by privacy).
+  // with no tab, items hidden by privacy, and finished events and deals).
   const savedCount =
     (saved?.length ?? 0) +
-    (savedEvents?.length ?? 0) +
-    (savedOccasions?.length ?? 0) +
-    (savedSpecials?.length ?? 0) +
+    visibleSavedEvents.length +
+    visibleSavedOccasions.length +
+    visibleSavedDeals.length +
     (savedResources?.length ?? 0);
 
   // Show the button and the follower number change the moment it is tapped;
@@ -952,9 +911,7 @@ const UserProfile = () => {
         </div>
 
         {(() => {
-          const now = Date.now();
           let rows: SaveRow[] = [];
-          let sub: React.ReactNode = null;
 
           if (tab === "listings") {
             rows = (saved ?? []).map((it: any) => ({
@@ -967,40 +924,18 @@ const UserProfile = () => {
           }
 
           if (tab === "deals") {
-            rows = (savedSpecials ?? [])
-              .filter((it: any) => {
-                const expired = it.valid_until && new Date(it.valid_until).getTime() < now;
-                return dealsSub === "active" ? !expired : expired;
-              })
-              .map((it: any) => ({
-                key: it.id,
-                href: `/special/${it.id}`,
-                title: it.title_override?.trim() || titleCase(it.title),
-                meta: it.business_name ? titleCase(it.business_name) : "",
-                image: specialSurfaceImage(it, "saved"),
-              }));
-            sub = (
-              <SubTabs<"active" | "expired">
-                value={dealsSub}
-                onChange={setDealsSub}
-                options={[
-                  { id: "active", label: "Active" },
-                  { id: "expired", label: "Expired" },
-                ]}
-              />
-            );
+            rows = visibleSavedDeals.map((it: any) => ({
+              key: it.id,
+              href: `/special/${it.id}`,
+              title: it.title_override?.trim() || titleCase(it.title),
+              meta: it.business_name ? titleCase(it.business_name) : "",
+              image: specialSurfaceImage(it, "saved"),
+            }));
           }
 
           if (tab === "events") {
-            const events = (savedEvents ?? []).filter((it: any) => {
-              const ref = it.end_date || it.start_date;
-              if (!ref) return eventsSub === "upcoming";
-              const past = new Date(ref).getTime() < now;
-              return eventsSub === "upcoming" ? !past : past;
-            });
-            const occasions = (savedOccasions ?? []).filter((it: any) =>
-              eventsSub === "upcoming" ? !isOccasionOver(it) : isOccasionOver(it),
-            );
+            const events = visibleSavedEvents;
+            const occasions = visibleSavedOccasions;
             const toRow = (it: any, href: string, rawTitle: boolean): SaveRow => {
               const block = eventDateBlock(eventDateOf(it));
               return {
@@ -1016,16 +951,6 @@ const UserProfile = () => {
               ...events.map((it: any) => toRow(it, `/event/${it.id}`, false)),
               ...occasions.map((it: any) => toRow(it, `/occasions/${it.id}`, true)),
             ];
-            sub = (
-              <SubTabs<"upcoming" | "past">
-                value={eventsSub}
-                onChange={setEventsSub}
-                options={[
-                  { id: "upcoming", label: "Upcoming" },
-                  { id: "past", label: "Past" },
-                ]}
-              />
-            );
           }
 
           if (tab === "resources") {
@@ -1055,7 +980,6 @@ const UserProfile = () => {
                 <div data-testid="saved-count-line" style={{ fontFamily: SANS, fontSize: 13, color: SUB, textTransform: "none" }}>
                   {savedLine(rows.length, tab)}
                 </div>
-                {sub}
               </div>
 
               <div style={{ background: "#FFFFFF", borderRadius: 24, padding: "0 16px" }} data-testid="saves-card">

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { emptySavesLine, eventDateBlock, firstName, followerLabel, savedLine, savesHeading } from "./publicProfile";
+import { activeSavedDeals, emptySavesLine, eventDateBlock, firstName, followerLabel, savedLine, savesHeading, upcomingSavedEvents } from "./publicProfile";
 
 describe("public profile wording", () => {
   it("says follower for one and followers otherwise", () => {
@@ -15,9 +15,9 @@ describe("public profile wording", () => {
   });
 
   it("counts saved items per tab, singular for one", () => {
-    expect(savedLine(5, "listings")).toBe("5 saved listings");
-    expect(savedLine(1, "deals")).toBe("1 saved deal");
-    expect(savedLine(0, "resources")).toBe("0 saved resources");
+    expect(savedLine(5, "listings")).toBe("5 Saved Listings");
+    expect(savedLine(1, "deals")).toBe("1 Saved Deal");
+    expect(savedLine(0, "resources")).toBe("0 Saved Resources");
   });
 
   it("swaps the item word in the empty state", () => {
@@ -31,5 +31,38 @@ describe("public profile wording", () => {
     expect(eventDateBlock("2026-12-19T22:30:00+02:00")?.date).toBe("19");
     expect(eventDateBlock("Every Saturday")).toBeNull();
     expect(eventDateBlock(null)).toBeNull();
+  });
+});
+
+describe("public profile current saves", () => {
+  const now = new Date("2026-12-16T12:00:00Z");
+
+  it("keeps only upcoming, happening and undated events", () => {
+    const events = [
+      { id: "past", start_date: "2026-12-15", start_time: "10:00", end_time: "12:00" },
+      { id: "happening", start_date: "2026-12-16", start_time: "10:00", end_time: "16:00" },
+      { id: "future", start_date: "2026-12-20", start_time: "10:00" },
+      { id: "undated", recurrence: "weekly:6" },
+    ];
+
+    expect(upcomingSavedEvents(events, now).map((event) => event.id)).toEqual(["happening", "future", "undated"]);
+  });
+
+  it("keeps a multi-day event until its final session finishes", () => {
+    const events = [{ id: "running", start_date: "2026-12-15", end_date: "2026-12-16", start_time: "10:00", end_time: "16:00" }];
+    expect(upcomingSavedEvents(events, now)).toHaveLength(1);
+    expect(upcomingSavedEvents(events, new Date("2026-12-16T14:00:00Z"))).toHaveLength(0);
+  });
+
+  it("keeps active deals through their last valid day and excludes expired or done deals", () => {
+    const deals = [
+      { id: "ongoing", is_active: true, valid_until: null },
+      { id: "last-day", is_active: true, valid_until: "2026-12-16" },
+      { id: "expired", is_active: true, valid_until: "2026-12-15" },
+      { id: "done", is_active: true, is_done: true, valid_until: null },
+      { id: "inactive", is_active: false, valid_until: null },
+    ];
+
+    expect(activeSavedDeals(deals, "2026-12-16").map((deal) => deal.id)).toEqual(["ongoing", "last-day"]);
   });
 });

@@ -1,6 +1,10 @@
 // Wording and small rules for another person's profile page, kept here so the
 // page and its tests agree.
 
+import { getEventLiveStatus } from "./eventLive";
+import type { EventScheduleLike } from "./eventSchedule";
+import { isVisibleSpecial, specialToday, type SpecialVisibilityFields } from "./specialVisibility";
+
 export type SavesTab = "listings" | "deals" | "events" | "resources";
 
 const SINGULAR: Record<SavesTab, string> = {
@@ -28,6 +32,14 @@ export const savesHeading = (name: string | null): string => (name ? `${name}'s 
 /** "5 saved listings", "1 saved deal". */
 export const savedLine = (count: number, tab: SavesTab): string =>
   `${count.toLocaleString("en-US")} Saved ${count === 1 ? SINGULAR[tab] : tab}`.replace(/\b\w/g, (letter) => letter.toUpperCase());
+
+/** Public saved events stay listed while upcoming or happening, including undated recurring events. */
+export const upcomingSavedEvents = <T extends EventScheduleLike>(events: readonly T[] | null | undefined, now = new Date()): T[] =>
+  (events ?? []).filter((event) => getEventLiveStatus(event, now) !== "past");
+
+/** Public saved deals use the same inclusive Johannesburg validity window as the Specials page. */
+export const activeSavedDeals = <T extends SpecialVisibilityFields>(deals: readonly T[] | null | undefined, today = specialToday()): T[] =>
+  (deals ?? []).filter((deal) => isVisibleSpecial(deal, today));
 
 /** Empty-state sentence under "Nothing saved yet". */
 export const emptySavesLine = (name: string | null, tab: SavesTab): string =>
