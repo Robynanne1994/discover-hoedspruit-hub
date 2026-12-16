@@ -32,7 +32,6 @@ export default function ListingInfoCard({ rows, onOpenTab }: {
   return (
     <div
       data-testid="listing-info-card"
-      data-no-title-case="true"
       style={{
         background: "#FFFFFF", borderRadius: 20, border: `1px solid ${LINE}`,
         boxShadow: "0 6px 24px rgba(28,25,23,0.08)", overflow: "hidden", textTransform: "capitalize",

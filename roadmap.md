@@ -175,3 +175,4 @@
 - Done: "Something out of date?" card drops its flag icon, and the card is removed from the listing Location tab.
 - Done: Profile page "SAVED" stat now counts the same items as the "All" pill below it, instead of every row in the favourites table.
 - Done: Profile page All tab holds every saved item in one list with no "Show Past" drop down, and every finished item (event, deal or occasion) wears the same red "N Days Ago" bar the Events past tab uses.
+- Done: Listing page info card between the title and the tabs (Hours, Rating, Location rows) replaces the status line, holiday note, rating/Favourited line and distance line; public holiday state asks on WhatsApp or Call; the favourite-count hook stays in the page for the heart button.
