@@ -2,7 +2,7 @@ import { parseSpecialHoursSets, serializeSpecialHoursSets, type SpecialHoursSet 
 import { appPlatform } from "@/lib/listingAppLinks";
 import { normalizeSelfCatering } from "@/lib/accommodationCsv";
 import { accommodationDependentDisabled, accommodationDependentValue, accommodationParentUpdate } from "@/lib/accommodationDependencies";
-import { adminSubcategoriesForCategory, adminSubcategoryColumns } from "@/lib/adminSubcategoryOptions";
+import { adminSubcategoriesForCategory, adminSubcategoryColumns, subcategoryNameKey, toggleAdminSubcategory } from "@/lib/adminSubcategoryOptions";
 import { sortAdminListings } from "@/lib/adminListingOrder";
 import { adminListingCategoryNames, readListingCategoryLinks } from "@/lib/adminListingCategories";
 import { addTreatmentChoice, treatmentChoiceOptions } from "@/lib/treatmentFilters";
@@ -1004,7 +1004,7 @@ const AdminListings = () => {
 
   const toggleSub = (subId: string) => {
     setSelectedSubIds((prev) =>
-      prev.includes(subId) ? prev.filter((id) => id !== subId) : [...prev, subId]
+      toggleAdminSubcategory(subcategories ?? [], prev, subId)
     );
   };
 
@@ -1031,7 +1031,8 @@ const AdminListings = () => {
     const name = newSubName.trim();
     const parentId = newSubParent || selectedCatIds[0];
     if (!name || !parentId) { toast.error("Pick a parent category"); return; }
-    const existing = subcategories?.find((s) => s.category_id === parentId && s.title.toLowerCase() === name.toLowerCase());
+    const existing = adminSubcategoriesForCategory(subcategories ?? [], parentId, selectedSubIds)
+      .find((s) => subcategoryNameKey(s.title) === subcategoryNameKey(name));
     if (existing) {
       if (!selectedSubIds.includes(existing.id)) toggleSub(existing.id);
       setNewSubName(""); setNewSubParent(""); setShowNewSub(false);
@@ -1187,7 +1188,7 @@ const AdminListings = () => {
                       <div className="space-y-3">
                         {(categories ?? []).filter((c) => selectedCatIds.includes(c.id)).map((cat) => {
                           const catSubColumns = adminSubcategoryColumns(
-                            adminSubcategoriesForCategory(subcategories ?? [], cat.id),
+                            adminSubcategoriesForCategory(subcategories ?? [], cat.id, selectedSubIds),
                           );
                           if (catSubColumns.length === 0) return null;
                           return (
