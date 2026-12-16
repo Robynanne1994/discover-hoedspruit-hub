@@ -3,6 +3,7 @@ import { appPlatform } from "@/lib/listingAppLinks";
 import { normalizeSelfCatering } from "@/lib/accommodationCsv";
 import { accommodationDependentDisabled, accommodationDependentValue, accommodationParentUpdate } from "@/lib/accommodationDependencies";
 import { adminSubcategoriesForCategory, adminSubcategoryColumns } from "@/lib/adminSubcategoryOptions";
+import { sortAdminListings } from "@/lib/adminListingOrder";
 import { addTreatmentChoice, treatmentChoiceOptions } from "@/lib/treatmentFilters";
 import { useState, useEffect, useRef, useMemo } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -311,7 +312,10 @@ const AdminListings = () => {
   const { data: listings, isLoading } = useQuery({
     queryKey: ["admin-listings"],
     queryFn: async () => {
-      const { data, error } = await supabase.from("listings").select("*").order("created_at", { ascending: false });
+      const { data, error } = await supabase.from("listings").select("*")
+        .order("is_active", { ascending: true, nullsFirst: false })
+        .order("created_at", { ascending: false })
+        .order("id");
       if (error) throw error;
       // Fetch category names for each listing via junction
       const { data: junctions } = await supabase.from("listing_categories").select("listing_id, category_id");
@@ -326,7 +330,7 @@ const AdminListings = () => {
           listingCatMap.set(j.listing_id, arr);
         }
       });
-      return data.map((l) => ({ ...l, _categoryNames: listingCatMap.get(l.id) ?? [] }));
+      return sortAdminListings(data).map((l) => ({ ...l, _categoryNames: listingCatMap.get(l.id) ?? [] }));
     },
   });
 
