@@ -9,6 +9,7 @@ import airlinkLogo from "@/assets/airlink-logo.png.asset.json";
 import flysafairLogo from "@/assets/flysafair-logo.png.asset.json";
 import cemairLogo from "@/assets/cemair-logo.png.asset.json";
 import fedairLogo from "@/assets/fedair-logo.png.asset.json";
+import moneyTipsImage from "@/assets/money-tips-bill-folder.png.asset.json";
 
 export type GuideIcon = "Car" | "Calendar" | "MapPin" | "Info" | "Signal" | "Wifi" | "Download" | "Clock" | "Banknote" | "Receipt" | "Sun" | "Stethoscope" | "Thermometer";
 
@@ -18,7 +19,7 @@ export type GuideInfoRow = { title: string; meta?: string; value?: string; to?: 
 export type GuideLink = { title: string; meta: string; to: string };
 export type GuideTip = { lead: string; text: string };
 export type GuideNote = { icon: GuideIcon; title: string; text: string };
-export type GuideHero = { slot: string; title: string; meta: string };
+export type GuideHero = { slot: string; title: string; meta: string; image?: string };
 export type GuideSection = { id: string; pill: string; title: string };
 
 export const GETTING_HERE_PATH = `${TOURISTS_CORNER_PATH}/getting-here`;
@@ -355,7 +356,7 @@ export const LOCAL_LINGO = {
 
 export const MONEY_TIPS = {
   title: "Money & Tips",
-  hero: { slot: "money-tips-hero", title: "What to Pay & What to Tip", meta: "A quick guide to money in South Africa." } as GuideHero,
+  hero: { slot: "money-tips-hero", title: "What to Pay & What to Tip", meta: "A quick guide to money in South Africa.", image: moneyTipsImage.url } as GuideHero,
   sections: [
     { id: "cash-cards", pill: "Cash & Cards", title: "Cash & Cards" },
     { id: "tipping", pill: "Tipping", title: "Tipping" },

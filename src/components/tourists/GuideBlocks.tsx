@@ -53,7 +53,7 @@ export const GuidePage = ({
   const navigate = useNavigate();
   const { data: images = {} } = useTouristsCornerImages();
   const [active, setActive] = useState(sections[0].id);
-  const image = hero ? images[hero.slot] : undefined;
+  const image = hero ? images[hero.slot] || hero.image : undefined;
 
   const go = (id: string) => {
     setActive(id);
