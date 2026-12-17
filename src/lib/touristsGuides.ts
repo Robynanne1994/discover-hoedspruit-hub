@@ -182,7 +182,7 @@ export const LOCAL_LINGO = {
     { word: "Rooibos Tea", meaning: "A red bush tea from the Cape, caffeine free." },
     { word: "Dop", meaning: "A drink, usually alcoholic.", example: "\"Come for a dop on Friday.\"" },
     { word: "Chips", meaning: "Crisps in a packet, like Simba or Lays." },
-    { word: "Slap Chips (say \"slup\")", meaning: "Soft, vinegary hot chips from takeaways, grocery stores or restaurants." },
+    { word: "Slap Chips", meaning: "Pronounced 'Slup Chips'. Soft, vinegary hot chips from takeaways, grocery stores or restaurants." },
     { word: "Loop Dop (say \"lu-up dop\")", meaning: "A drink you take with you as you head off. Loop means walk; dop means a drink.", example: "\"Grab a loop dop, we're walking down to the river.\"" },
   ] as GuideWord[],
   bush: [
