@@ -24,10 +24,10 @@ describe("Tourists Corner content", () => {
     expect(new Set(slots).size).toBe(8);
   });
 
-  it("sends only Getting Here to its own page", () => {
+  it("sends only Getting Here and SIM & Data to their own pages", () => {
     expect(TOURISTS_TILES).toHaveLength(8);
     expect(TOURISTS_TILES.filter((t) => t.href !== "/tourists-corner").map((t) => [t.label, t.href]))
-      .toEqual([["Getting Here", "/tourists-corner/getting-here"]]);
+      .toEqual([["Getting Here", "/tourists-corner/getting-here"], ["SIM & Data", "/tourists-corner/sim-data"]]);
   });
 
   it("leaves Blyde River Canyon and Kruger Self-Drive without a second line", () => {

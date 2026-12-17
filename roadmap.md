@@ -188,4 +188,5 @@
 - Done: On another person's profile, the "N Saved X" line under the tabs is removed and each Saves tab pill now shows its own count in brackets.
 - Done: Health & Medical listings gained six fields (practitioners, medical_aid, consultation_options, patients, appointment_policy, services) on the category CSV, in the backend editor and on the listing Details tab.
 - Done: Tourists Corner public page at /tourists-corner with rows on the account and guest profile pages, a Getting Here holding page, and an admin image screen under App Content.
+- Done: Tourists Corner guide pages, Getting Here and SIM & Data, with real listing rows and a hero image slot each in admin.
 - Pending (waits on Robyn's briefs): Tourists Corner inner pages (Getting Here, Kruger Gates, Money & Tips, Health & Safety, Weather, SIM & Data, Open Late, Local Lingo, Top 10, Plan Your Stay and Day Trips destinations) and drive times for Blyde River Canyon and Kruger Self-Drive.

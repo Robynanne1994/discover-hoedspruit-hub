@@ -1,0 +1,240 @@
+import { type CSSProperties, type PointerEvent, type ReactNode, useState } from "react";
+import { Link } from "react-router-dom";
+import { Car, Download, Info, Signal, Wifi, type LucideIcon } from "lucide-react";
+import PageHeader from "@/components/PageHeader";
+import Seo from "@/components/Seo";
+import HomeSectionHead from "@/components/home/HomeSectionHead";
+import { useTouristsCornerImages } from "@/hooks/useTouristsCornerImages";
+import { useGuideListings } from "@/hooks/useGuideListings";
+import { getDisplayTitle, noTitleCaseProps } from "@/lib/displayTitle";
+import { listingImage } from "@/lib/imageFallback";
+import { INK, SECTION_INSET, tab, type } from "@/lib/type";
+import type {
+  GuideHero as Hero, GuideIcon, GuideInfoRow, GuideListingRule, GuideNote, GuideSection, GuideTip,
+} from "@/lib/touristsGuides";
+
+// The shared pieces of the Tourists Corner guide pages (Getting Here, SIM & Data).
+
+const PAGE_BG = "#E6E0CC";
+const FALLBACK = "#F4EFE3";
+export const DARK = "#423324";
+export const PANEL = "#F5F0E8";
+const LINE = "rgba(26,26,26,0.08)";
+const SHADOW = "0 1px 4px rgba(0,0,0,0.04)";
+// The home Upcoming Events cards' gradient.
+const GRADIENT = "linear-gradient(180deg, rgba(0,0,0,0.10) 0%, rgba(0,0,0,0) 38%, rgba(0,0,0,0.72) 100%)";
+
+export const GUIDE_ICONS: Record<GuideIcon, LucideIcon> = { Car, Info, Signal, Wifi, Download };
+
+export const press = (scale: number) => ({
+  onPointerDown: (e: PointerEvent) => ((e.currentTarget as HTMLElement).style.transform = `scale(${scale})`),
+  onPointerUp: (e: PointerEvent) => ((e.currentTarget as HTMLElement).style.transform = "scale(1)"),
+  onPointerLeave: (e: PointerEvent) => ((e.currentTarget as HTMLElement).style.transform = "scale(1)"),
+});
+
+export const whiteCard: CSSProperties = { background: "#FFFFFF", borderRadius: 16, boxShadow: SHADOW };
+const side: CSSProperties = { padding: "0 20px" };
+const sectionId = (id: string) => `guide-${id}`;
+
+/** Page shell: header, the pill row that jumps to each section, hero, sections. */
+export const GuidePage = ({
+  title, description, path, hero, sections, children,
+}: { title: string; description: string; path: string; hero: Hero; sections: GuideSection[]; children: ReactNode }) => {
+  const { data: images = {} } = useTouristsCornerImages();
+  const [active, setActive] = useState(sections[0].id);
+  const image = images[hero.slot];
+
+  const go = (id: string) => {
+    setActive(id);
+    document.getElementById(sectionId(id))?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
+  return (
+    <div style={{ minHeight: "100vh", background: PAGE_BG, paddingBottom: "var(--nav-clearance)" }}>
+      <Seo title={`${title} — Hello Hoedspruit`} description={description} path={path} />
+      <PageHeader title={title} />
+
+      <div className="scrollbar-hide" style={{ overflowX: "auto", paddingTop: 16 }}>
+        <div role="tablist" aria-label="Sections" style={{ display: "flex", gap: 8, padding: "0 20px", width: "max-content" }}>
+          {sections.map((s) => {
+            const on = s.id === active;
+            return (
+              <button
+                key={s.id}
+                type="button"
+                role="tab"
+                aria-selected={on}
+                onClick={() => go(s.id)}
+                style={{
+                  height: 29, padding: "0 14px", borderRadius: 999, flexShrink: 0, cursor: "pointer", whiteSpace: "nowrap",
+                  background: on ? DARK : "#FFFFFF", color: on ? "#FFFFFF" : INK,
+                  border: on ? `1px solid ${DARK}` : `1px solid ${LINE}`, ...tab(on),
+                }}
+              >
+                {s.pill}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      <div style={{ paddingTop: 16, display: "flex", flexDirection: "column", gap: 44 }}>
+        <div style={side}>
+          <div
+            data-testid="guide-hero"
+            style={{ position: "relative", height: 180, borderRadius: 16, overflow: "hidden", background: FALLBACK }}
+          >
+            {image && <img src={image} alt="" style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />}
+            <div style={{ position: "absolute", inset: 0, background: GRADIENT }} />
+            <div style={{ position: "absolute", left: 14, right: 14, bottom: 14 }}>
+              <div style={{ ...type.overlayTitle, color: "#FFFFFF" }}>{hero.title}</div>
+              <div style={{ ...type.meta, marginTop: 4, color: "rgba(255,255,255,0.88)" }}>{hero.meta}</div>
+            </div>
+          </div>
+        </div>
+        {children}
+      </div>
+    </div>
+  );
+};
+
+/** One titled section; the blocks inside sit 16px apart. */
+export const GuideSectionBlock = ({
+  section, viewAllHref, children,
+}: { section: GuideSection; viewAllHref?: string; children: ReactNode }) => (
+  <section id={sectionId(section.id)} style={{ scrollMarginTop: 16 }}>
+    <HomeSectionHead primary={section.title} actionHref={viewAllHref} />
+    <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>{children}</div>
+  </section>
+);
+
+export const GuideText = ({ children }: { children: ReactNode }) => (
+  <p style={{ ...type.body, margin: 0, ...side }}>{children}</p>
+);
+
+/** Eyebrow plus the card it labels, kept together as one block. */
+export const GuideLabelled = ({ label, children }: { label: string; children: ReactNode }) => (
+  <div>
+    <p style={{ ...type.sectionEyebrow, marginTop: 0, padding: `0 ${SECTION_INSET}px` }}>{label}</p>
+    {children}
+  </div>
+);
+
+/** Bold title and meta on the left, value on the right. `minHeight` 56 by default. */
+export const InfoRowsCard = ({ rows, minHeight = 56 }: { rows: GuideInfoRow[]; minHeight?: number }) => (
+  <div style={side}>
+    <div style={{ ...whiteCard, padding: "4px 16px" }}>
+      {rows.map((r, i) => (
+        <div
+          key={r.title}
+          style={{
+            minHeight, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12,
+            padding: "8px 0", borderTop: i === 0 ? "none" : `1px solid ${LINE}`,
+          }}
+        >
+          <div style={{ minWidth: 0 }}>
+            <div style={type.cardTitleM}>{r.title}</div>
+            {r.meta && <div style={{ ...type.meta, marginTop: 2 }}>{r.meta}</div>}
+          </div>
+          {r.value && <div style={{ ...type.body, whiteSpace: "nowrap", flexShrink: 0 }}>{r.value}</div>}
+        </div>
+      ))}
+    </div>
+  </div>
+);
+
+/** Name on the left, short note on the right, 52px rows. */
+export const NetworksCard = ({ rows }: { rows: GuideInfoRow[] }) => (
+  <div style={side}>
+    <div style={{ ...whiteCard, padding: "0 16px" }}>
+      {rows.map((r, i) => (
+        <div
+          key={r.title}
+          style={{
+            height: 52, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12,
+            borderTop: i === 0 ? "none" : `1px solid ${LINE}`,
+          }}
+        >
+          <span style={type.cardTitleM}>{r.title}</span>
+          {r.value && <span style={{ ...type.meta, whiteSpace: "nowrap" }}>{r.value}</span>}
+        </div>
+      ))}
+    </div>
+  </div>
+);
+
+export const NumberedTipsCard = ({ tips }: { tips: GuideTip[] }) => (
+  <div style={side}>
+    <ol style={{ ...whiteCard, padding: 16, margin: 0, listStyle: "none", display: "flex", flexDirection: "column", gap: 14 }}>
+      {tips.map((t, i) => (
+        <li key={t.lead} style={{ display: "flex", gap: 12, alignItems: "flex-start" }}>
+          <span
+            aria-hidden
+            style={{
+              width: 26, height: 26, borderRadius: "50%", background: PANEL, flexShrink: 0, display: "flex",
+              alignItems: "center", justifyContent: "center", ...type.meta, fontWeight: 700, color: INK, lineHeight: 1,
+            }}
+          >
+            {i + 1}
+          </span>
+          <span style={{ ...type.body, paddingTop: 1 }}>
+            <strong style={{ fontWeight: 700, color: INK }}>{t.lead}</strong> {t.text}
+          </span>
+        </li>
+      ))}
+    </ol>
+  </div>
+);
+
+export const NotePanel = ({ note }: { note: GuideNote }) => {
+  const Icon = GUIDE_ICONS[note.icon];
+  return (
+    <div style={side}>
+      <div style={{ background: PANEL, borderRadius: 16, padding: "14px 16px", display: "flex", gap: 12, alignItems: "flex-start" }}>
+        <Icon size={20} strokeWidth={1.75} color={DARK} style={{ flexShrink: 0, marginTop: 1 }} />
+        <div>
+          <div style={type.cardTitleM}>{note.title}</div>
+          <div style={{ ...type.body, marginTop: 2 }}>{note.text}</div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+/** White card of plain text. */
+export const TextCard = ({ children }: { children: ReactNode }) => (
+  <div style={side}>
+    <div style={{ ...whiteCard, padding: 16, ...type.body }}>{children}</div>
+  </div>
+);
+
+const TILE = 138;
+const tileLink: CSSProperties = { width: TILE, flexShrink: 0, textDecoration: "none", transition: "transform 150ms ease-out", display: "block" };
+
+/** The home page's square listing tiles, ending in the brown View All tile. Hidden when nothing matches. */
+export const ListingTileRow = ({ rule, label }: { rule: GuideListingRule; label: string }) => {
+  const { data } = useGuideListings(rule);
+  if (!data?.listings.length) return null;
+  return (
+    <div className="scrollbar-hide" data-testid={`guide-tiles-${rule.key}`} style={{ overflowX: "auto", paddingLeft: 20 }}>
+      <div style={{ display: "flex", gap: 4, paddingRight: 20 }}>
+        {data.listings.map((l: any) => {
+          const image = listingImage(l, "homepage");
+          return (
+            <Link key={l.id} to={`/listing/${l.id}`} {...press(0.98)} style={tileLink}>
+              <div style={{ position: "relative", width: "100%", aspectRatio: "1 / 1", borderRadius: 16, overflow: "hidden", background: FALLBACK, marginBottom: 8 }}>
+                {image && <img src={image} alt={l.title} loading="lazy" style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />}
+              </div>
+              <div {...noTitleCaseProps(l)} style={{ ...type.cardTitleS, marginBottom: 2, wordBreak: "break-word" }}>{getDisplayTitle(l)}</div>
+            </Link>
+          );
+        })}
+        <Link to={data.viewAllHref} aria-label={`View All ${label}`} {...press(0.98)} style={tileLink}>
+          <div style={{ width: "100%", aspectRatio: "1 / 1", borderRadius: 16, background: DARK, marginBottom: 8, display: "flex", alignItems: "center", justifyContent: "center" }}>
+            <span style={{ ...type.cardTitleM, color: "#FFFFFF" }}>View All</span>
+          </div>
+        </Link>
+      </div>
+    </div>
+  );
+};

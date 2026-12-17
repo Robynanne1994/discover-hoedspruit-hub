@@ -52,6 +52,7 @@ import MyProfileGuest from "./pages/MyProfileGuest.tsx";
 import BushTelegraph from "./pages/BushTelegraph.tsx";
 import TouristsCorner from "./pages/TouristsCorner.tsx";
 import TouristsCornerGettingHere from "./pages/TouristsCornerGettingHere.tsx";
+import TouristsCornerSimData from "./pages/TouristsCornerSimData.tsx";
 import LocalChannelDetail from "./pages/LocalChannelDetail.tsx";
 
 import NotFound from "./pages/NotFound.tsx";
@@ -307,6 +308,7 @@ const App = () => (
               <Route path="/local-channels" element={<BushTelegraph />} />
               <Route path="/tourists-corner" element={<TouristsCorner />} />
               <Route path="/tourists-corner/getting-here" element={<TouristsCornerGettingHere />} />
+              <Route path="/tourists-corner/sim-data" element={<TouristsCornerSimData />} />
               <Route path="/local-channels/:slug" element={<LocalChannelDetail />} />
               
               <Route path="/account-settings" element={<Navigate to="/my-account" replace />} />

@@ -9,8 +9,11 @@ import { useTouristsCornerImages } from "@/hooks/useTouristsCornerImages";
 import {
   TOURISTS_CORNER_QUERY_KEY, TOURISTS_CORNER_SECTION, TOURISTS_IMAGE_SLOTS, type TouristsCornerImages,
 } from "@/lib/touristsCorner";
+import { GUIDE_IMAGE_SLOTS } from "@/lib/touristsGuides";
 
-const GROUPS = Array.from(new Set(TOURISTS_IMAGE_SLOTS.map((s) => s.group)));
+// The main page's cards, then each guide page's hero.
+const SLOTS = [...TOURISTS_IMAGE_SLOTS, ...GUIDE_IMAGE_SLOTS];
+const GROUPS = Array.from(new Set(SLOTS.map((s) => s.group)));
 
 const AdminTouristsCorner = () => {
   const queryClient = useQueryClient();
@@ -83,7 +86,7 @@ const AdminTouristsCorner = () => {
             <p className="text-xs text-muted-foreground mt-0.5">Images save as soon as they are uploaded. A card with no image shows the warm plain fill.</p>
           </div>
           <div className="divide-y divide-border">
-            {TOURISTS_IMAGE_SLOTS.filter((s) => s.group === group).map(({ slot, label }) => {
+            {SLOTS.filter((s) => s.group === group).map(({ slot, label }) => {
               const url = images[slot];
               const working = busy === slot;
               return (
