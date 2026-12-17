@@ -265,8 +265,8 @@ export const SIM_DATA = {
     networksLabel: "The networks",
     // Robyn will add the Cell C and Telkom lines.
     networks: [
-      { title: "Vodacom", value: "Wide coverage" },
-      { title: "MTN", value: "Wide coverage" },
+      { title: "Vodacom", value: "Wide Coverage" },
+      { title: "MTN", value: "Wide Coverage" },
       { title: "Cell C" },
       { title: "Telkom" },
     ] as GuideInfoRow[],
