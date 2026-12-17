@@ -165,8 +165,8 @@ export const LOCAL_LINGO = {
     intro: "Three different \"nows\", and none of them means soon.",
     rows: [
       { title: "Now", value: "Later, probably" },
-      { title: "Now-now", value: "A bit sooner than now" },
-      { title: "Just now", value: "At some point. Maybe." },
+      { title: "Now-Now", value: "A bit sooner than now" },
+      { title: "Just Now", value: "At some point. Maybe." },
     ] as GuideInfoRow[],
     note: {
       icon: "Clock",
