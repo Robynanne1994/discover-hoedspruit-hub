@@ -139,7 +139,7 @@ export const GETTING_AROUND = {
     intro: "Hoedspruit is spread out & there's very little public transport, so you'll want your own car or a booked lift.",
     tips: [
       { lead: "Watch for Animals", text: "Antelope, warthogs and cattle cross the roads, especially at dusk and dawn." },
-      { lead: "Fuel Up in Town", text: "Before heading out to the reserves or on a day trip." },
+      { lead: "Fuel Up in Town", text: "Fill your tank before you head out to the reserves or on a day trip. There aren't too many fuel stations once you leave town." },
     ] as GuideTip[],
     note: {
       icon: "MapPin",
