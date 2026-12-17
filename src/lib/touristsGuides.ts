@@ -372,7 +372,7 @@ export const MONEY_TIPS = {
     ] as GuideInfoRow[],
   },
   tipping: {
-    intro: "Tipping is part of life here & many locals working in the tourism industry rely on tips. A rough guide to tipping:",
+    intro: "Tipping is a big part of life here & many locals working in the tourism industry rely on tips. A rough guide to tipping:",
     rows: [
       { title: "Restaurants", meta: "For good service", value: "10% - 15%" },
       { title: "Petrol Attendants", meta: "More if they clean the windscreen", value: "R5 - R10" },
