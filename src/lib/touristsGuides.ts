@@ -3,6 +3,7 @@
 // listings fill their tile rows. Pages only lay this out.
 
 import { TOURISTS_CORNER_PATH } from "./touristsCorner";
+import peacefulSleepImage from "@/assets/peaceful-sleep.png.asset.json";
 
 export type GuideIcon = "Car" | "Info" | "Signal" | "Wifi" | "Download" | "Clock" | "Banknote" | "Receipt" | "Sun" | "Stethoscope" | "Thermometer";
 
@@ -344,7 +345,7 @@ export const HEALTH_SAFETY = {
 
 /* --------------------------------- Malaria -------------------------------- */
 
-export type GuideProduct = { slot: string; name: string; formats: string; badge: string; whereLabel: string; where: string };
+export type GuideProduct = { slot: string; name: string; formats: string; badge: string; whereLabel: string; where: string; image?: string };
 
 export const MALARIA = {
   title: "Malaria",
@@ -366,7 +367,7 @@ export const MALARIA = {
   repellents: {
     intro: "You'll find these in most pharmacies & supermarkets in town.",
     products: [
-      { slot: "malaria-peaceful-sleep", name: "Peaceful Sleep", formats: "Spray, lotion or stick", badge: "Contains DEET", whereLabel: "Where to Buy", where: "Pharmacies & supermarkets in town" },
+      { slot: "malaria-peaceful-sleep", name: "Peaceful Sleep", image: peacefulSleepImage.url, formats: "Spray, lotion or stick", badge: "Contains DEET", whereLabel: "Where to Buy", where: "Pharmacies & supermarkets in town" },
       { slot: "malaria-tabard", name: "Tabard", formats: "Stick or lotion", badge: "Contains DEET", whereLabel: "Where to Buy", where: "Pharmacies & supermarkets in town" },
     ] as GuideProduct[],
     note: {
