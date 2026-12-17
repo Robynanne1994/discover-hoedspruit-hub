@@ -380,8 +380,8 @@ export const MONEY_TIPS = {
       { title: "Housekeeping", meta: "Per day, left at the end", value: "About R50" },
     ] as GuideInfoRow[],
     notes: [
-      { icon: "Banknote", title: "Tip in Cash if You Can", text: "Tips added on a card often only reach staff at the end of the week or month. Cash goes straight to them." },
-      { icon: "Receipt", title: "Check The Bill", text: "Some restaurants add a service charge for bigger tables. If it's there, you don't need to add more." },
+      { icon: "Banknote", title: "Tip in Cash if You Can", text: "Tips added on a card often only reach staff at the end of the week or month. Cash goes straight to them. Either are fine, but locals appreciate cash tips more." },
+      { icon: "Receipt", title: "Check The Bill", text: "Some restaurants add a service charge for bigger tables. If it's there, you probably don't need to add more." },
     ] as GuideNote[],
   },
   safari: {
