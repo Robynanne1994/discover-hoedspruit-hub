@@ -484,7 +484,7 @@ export const HEALTH_SAFETY = {
     { word: "Ticks", meaning: "Check yourself after walks in long grass, especially legs and hairline. Remove them gently with tweezers." },
     { word: "Snakes", meaning: "They'll avoid you if they can. Watch where you step, use a torch at night, and never try to catch or kill one." },
     { word: "Wild Animals", meaning: "Stay in the car in Kruger and on game drives unless your guide says otherwise. Never feed animals." },
-    { word: "Monkeys & Baboons", meaning: "Keep food out of sight and doors and windows closed. They're quick and cheeky." },
+    { word: "Monkeys & Baboons", meaning: "Keep food out of sight and keep doors and windows closed. They're quick and cheeky." },
     { word: "Sun & Heat", meaning: "The sun is strong all year. Drink plenty of water and wear a hat." },
   ] as GuideWord[],
 };
