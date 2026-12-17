@@ -9,6 +9,9 @@ import {
 
 const [SHUTTLES, CAR_HIRE, TAXIS, DRIVING] = G.sections;
 
+/** Car hire labels sit a touch bigger and darker than the default eyebrow. */
+const CAR_HIRE_LABEL = { fontSize: 13, color: "#2B2420" };
+
 const TouristsCornerGettingAround = () => {
   const { data: shuttles } = useGuideListings(SHUTTLE_LISTINGS);
   const { data: carHire } = useGuideListings(CAR_HIRE_LISTINGS);
@@ -31,10 +34,10 @@ const TouristsCornerGettingAround = () => {
 
       <GuideSectionBlock section={CAR_HIRE} viewAllHref={viewAll}>
         <GuideText>{G.carHire.intro}</GuideText>
-        <GuideLabelled label={G.carHire.desksLabel}>
+        <GuideLabelled label={G.carHire.desksLabel} labelStyle={CAR_HIRE_LABEL}>
           <InfoRowsCard rows={linkCarHireRows(G.carHire.desks, carHire?.listings)} />
         </GuideLabelled>
-        <GuideLabelled label={G.carHire.deliveredLabel}>
+        <GuideLabelled label={G.carHire.deliveredLabel} labelStyle={CAR_HIRE_LABEL}>
           <InfoRowsCard rows={linkCarHireRows(G.carHire.delivered, carHire?.listings)} />
         </GuideLabelled>
         <NotePanel note={G.carHire.note} />
