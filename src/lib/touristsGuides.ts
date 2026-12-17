@@ -114,7 +114,7 @@ export const GETTING_AROUND = {
     } as GuideNote,
   },
   carHire: {
-    intro: "Three companies have desks at Eastgate Airport. Others bring the car to the airport or meet you there.",
+    intro: "3 companies have desks at Eastgate Airport. Others bring the car to the airport or meet you there.",
     desksLabel: "Desks at the airport",
     desks: [
       { title: "Avis", meta: "Rental Desk at Eastgate", value: "At the Airport", match: /^avis\b/i },
