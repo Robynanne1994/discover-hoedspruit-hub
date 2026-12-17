@@ -514,7 +514,7 @@ export const MALARIA = {
     intro: "You'll find these in most pharmacies and supermarkets in town.",
     products: [
       { slot: "malaria-peaceful-sleep", name: "Peaceful Sleep", image: peacefulSleepImage.url, formats: "Spray, lotion or stick", badge: "Contains DEET", whereLabel: "Where to Buy", where: "Pharmacies and supermarkets in town" },
-      { slot: "malaria-tabard", name: "Tabard", image: tabardImage.url, formats: "Stick or lotion", badge: "Contains DEET", whereLabel: "Where to Buy", where: "Pharmacies and supermarkets in town" },
+      { slot: "malaria-tabard", name: "Tabard", image: tabardImage.url, formats: "Spray, lotion or stick", badge: "Contains DEET", whereLabel: "Where to Buy", where: "Pharmacies and supermarkets in town" },
     ] as GuideProduct[],
     note: {
       icon: "Info",
