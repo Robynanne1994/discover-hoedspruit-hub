@@ -66,7 +66,7 @@ export const GETTING_HERE = {
     note: {
       icon: "Car",
       title: "Car Hire at the Airport",
-      text: "Avis, Budget & First Car Rental have desks at Eastgate Airport. Europcar, Tempest & Sixt bring the car to you or meet you there. The airport is small, so book ahead in school holidays.",
+      text: "Avis, Budget and First Car Rental have desks at Eastgate Airport. Europcar, Tempest and Sixt bring the car to you or meet you there. The airport is small, so book ahead in school holidays.",
     } as GuideNote,
   },
   road: {
