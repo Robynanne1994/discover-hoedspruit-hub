@@ -170,7 +170,7 @@ export const LOCAL_LINGO = {
     ] as GuideInfoRow[],
     note: {
       icon: "Clock",
-      title: "Slowveld time",
+      title: "Slowveld Time",
       text: "It all keeps timing very vague. Build in a bit of extra time and you'll be fine.",
     } as GuideNote,
   },
