@@ -170,7 +170,7 @@ export const WHO_FLIES_HERE = {
     { id: "tips", pill: "Tips", title: "Before You Fly" },
   ] as GuideSection[],
   airlines: {
-    intro: "Three airlines fly straight into Eastgate. Times and days change, so check the airline before you book.",
+    intro: "Three airlines fly straight into Eastgate Airport. Times and days change, so check the airline before you book.",
     cards: [
       {
         slot: "logo-airlink", name: "Airlink", image: airlinkLogo.url, badge: "Direct",
