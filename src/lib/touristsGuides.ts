@@ -355,7 +355,7 @@ export const LOCAL_LINGO = {
 
 export const MONEY_TIPS = {
   title: "Money & Tips",
-  hero: { slot: "money-tips-hero", title: "What to pay, and what to tip", meta: "A quick guide to money in South Africa." } as GuideHero,
+  hero: { slot: "money-tips-hero", title: "What to Pay & What to Tip", meta: "A quick guide to money in South Africa." } as GuideHero,
   sections: [
     { id: "cash-cards", pill: "Cash & Cards", title: "Cash & Cards" },
     { id: "tipping", pill: "Tipping", title: "Tipping" },
