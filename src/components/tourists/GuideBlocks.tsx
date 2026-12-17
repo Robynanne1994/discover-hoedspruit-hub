@@ -432,7 +432,6 @@ export const AirlineCards = ({ airlines }: { airlines: GuideAirline[] }) => {
             </div>
             <div style={{ minWidth: 0 }}>
               <div style={type.overlayTitle}>{a.name}</div>
-              <div style={{ ...type.meta, marginTop: 2 }}>{a.meta}</div>
             </div>
           </div>
           <div style={{ marginTop: 12 }}>

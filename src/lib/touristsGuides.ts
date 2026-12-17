@@ -154,7 +154,7 @@ export const linkCarHireRows = (rows: CarHireRow[], listings: { id: string; titl
 
 /* ----------------------------- Who Flies Here ----------------------------- */
 
-export type GuideAirline = { slot: string; name: string; meta: string; rows: GuideInfoRow[]; text: string; site: string; href: string; image?: string };
+export type GuideAirline = { slot: string; name: string; rows: GuideInfoRow[]; text: string; site: string; href: string; image?: string };
 
 export const WHO_FLIES_HERE = {
   title: "Who Flies Here",
@@ -167,7 +167,7 @@ export const WHO_FLIES_HERE = {
     intro: "Three airlines fly straight into Eastgate. Times & days change, so check the airline before you book.",
     cards: [
       {
-        slot: "logo-airlink", name: "Airlink", image: airlinkLogo.url, meta: "Daily flights",
+        slot: "logo-airlink", name: "Airlink", image: airlinkLogo.url,
         rows: [
           { title: "From Johannesburg", meta: "O.R. Tambo (JNB)", value: "A Few a Day" },
           { title: "From Cape Town", meta: "Cape Town International (CPT)", value: "Daily" },
@@ -176,13 +176,13 @@ export const WHO_FLIES_HERE = {
         site: "flyairlink.com", href: "https://www.flyairlink.com",
       },
       {
-        slot: "logo-flysafair", name: "FlySafair", image: flysafairLogo.url, meta: "Low-cost",
+        slot: "logo-flysafair", name: "FlySafair", image: flysafairLogo.url,
         rows: [{ title: "From Cape Town", meta: "Cape Town International (CPT)", value: "Tue, Thu & Sat" }],
         text: "Usually the cheapest way in from Cape Town. Checked bags cost extra, so add them when you book.",
         site: "flysafair.co.za", href: "https://www.flysafair.co.za",
       },
       {
-        slot: "logo-cemair", name: "CemAir", image: cemairLogo.url, meta: "Smaller jet",
+        slot: "logo-cemair", name: "CemAir", image: cemairLogo.url,
         rows: [{ title: "From George", meta: "George Airport (GRJ)", value: "Tue, Thu & Sun" }],
         text: "The only direct flight from the Garden Route, so you can do the coast & the bush in one trip.",
         site: "flycemair.co.za", href: "https://www.flycemair.co.za",
@@ -192,7 +192,7 @@ export const WHO_FLIES_HERE = {
   lodge: {
     intro: "Staying at a private lodge? Some fly you straight to their own airstrip in a small plane.",
     card: {
-      slot: "logo-fedair", name: "FedAir", image: fedairLogo.url, meta: "Shuttle & charter flights",
+      slot: "logo-fedair", name: "FedAir", image: fedairLogo.url,
       rows: [
         { title: "Lodge Shuttles", meta: "Eastgate, Skukuza, Nelspruit & lodge airstrips", value: "Daily" },
         { title: "Private Charters", meta: "Your own plane, on your times", value: "On Request" },
