@@ -420,16 +420,17 @@ export const ProductCards = ({ products }: { products: GuideProduct[] }) => {
 };
 
 /** The full-width brown button (See All Words): `to` stays in the app, `href` opens in the browser. */
-export const GuideButton = ({ label, to, href }: { label: string; to?: string; href?: string }) => {
+export const GuideButton = ({ label, to, href, arrow }: { label: string; to?: string; href?: string; arrow?: boolean }) => {
   const style: CSSProperties = {
     height: 48, borderRadius: 999, background: DARK, color: "#FFFFFF", display: "flex", alignItems: "center",
-    justifyContent: "center", textDecoration: "none", transition: "transform 150ms ease-out", ...type.button, fontWeight: 600,
+    justifyContent: "center", gap: 8, textDecoration: "none", transition: "transform 150ms ease-out", ...type.button, fontWeight: 600,
   };
+  const content = arrow ? <>{label}<ArrowUpRight size={16} strokeWidth={2} aria-hidden /></> : label;
   return (
     <div style={side}>
       {to
-        ? <Link to={to} {...press(0.97)} style={style}>{label}</Link>
-        : <a href={href} target="_blank" rel="noopener noreferrer" {...press(0.97)} style={style}>{label}</a>}
+        ? <Link to={to} {...press(0.97)} style={style}>{content}</Link>
+        : <a href={href} target="_blank" rel="noopener noreferrer" {...press(0.97)} style={style}>{content}</a>}
     </div>
   );
 };

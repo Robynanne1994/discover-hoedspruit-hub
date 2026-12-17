@@ -49,7 +49,7 @@ const TouristsCornerGettingAround = () => {
         <GuideText>{G.driving.intro}</GuideText>
         <NumberedTipsCard tips={G.driving.tips} stacked />
         <NotePanel note={G.driving.note} />
-        <GuideButton label="View Fuel Stations" to="/fuel-stations" />
+        <GuideButton label="View Fuel Stations" to="/fuel-stations" arrow />
       </GuideSectionBlock>
     </GuidePage>
   );
