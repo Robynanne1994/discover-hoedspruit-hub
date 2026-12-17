@@ -1,12 +1,12 @@
 # Roadmap
 
 ## Pending
-- ATM bank images: add an image slot per bank above the admin table and show the matching bank image on each ATM row.
 - Listing detail More options sheet: replace the remaining Suggest an Edit cards and gate the claim link with browser-only switch fixtures.
 - Specials gallery import: add the special target, SQL wrapper and log column; verify detail galleries and CSV preservation, then deploy the edge function.
 - Business portal step 5 payments: waiting on the Paystack test secret key and the webhook URL being added in Paystack, then a test payment.
 
 ## Done
+- ATM bank images: one auto-saving image slot per bank above the admin table, with case-insensitive bank matching and a thumbnail on every ATM row. Signed-in upload, four-ATM matching, reload, phone layout and removal checks passed; temporary image and storage file removed.
 - ATM admin section: sidebar link, searchable table, add/edit/delete, Active switches and CSV template/import/export. 23 tests and signed-in desktop/phone checks passed; temporary ATM removed and original 10 inactive ATMs unchanged.
 - Public profile empty Saves tabs now name the selected tab: "No Listings saved yet", "No Deals saved yet", "No Events saved yet" or "No Resources saved yet".
 - Public profile saves: Deals lists active deals only and Events lists upcoming or happening events and occasions only, with the status pills removed and the Saved total and tab counts using those same visible items.
