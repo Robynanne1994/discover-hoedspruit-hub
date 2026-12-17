@@ -15,6 +15,7 @@ import healthSafetyImage from "@/assets/health-safety-first-aid.png.asset.json";
 import simDataImage from "@/assets/sim-data-veranda.png.asset.json";
 import weatherImage from "@/assets/weather-lowveld-stormlight.png.asset.json";
 import gettingHereImage from "@/assets/getting-here-road-jet.png.asset.json";
+import gettingAroundImage from "@/assets/getting-around-shuttle.png.asset.json";
 
 export type GuideIcon = "Car" | "Calendar" | "MapPin" | "Info" | "Signal" | "Wifi" | "Download" | "Clock" | "Banknote" | "Receipt" | "Sun" | "Stethoscope" | "Thermometer";
 
@@ -95,7 +96,7 @@ export type CarHireRow = GuideInfoRow & { match: RegExp };
 
 export const GETTING_AROUND = {
   title: "Getting Around",
-  hero: { slot: "getting-around-hero", title: "Getting Around", meta: "Shuttles, car hire & getting from A to B once you're here." } as GuideHero,
+  hero: { slot: "getting-around-hero", title: "Getting Around", meta: "Shuttles, car hire & getting from A to B once you're here.", image: gettingAroundImage.url } as GuideHero,
   sections: [
     { id: "shuttles", pill: "Shuttles", title: "Shuttles & Transfers" },
     { id: "car-hire", pill: "Car Hire", title: "Car Hire" },
