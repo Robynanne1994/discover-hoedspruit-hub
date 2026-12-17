@@ -458,7 +458,7 @@ export type GuideCallRow = { title: string; meta?: string; number: string };
 
 // Shared word for word by the Health & Safety and Malaria pages.
 const MALARIA_INTRO =
-  "Hoedspruit is in a malaria area. The risk is low most of the year, and highest in the hot, wet months from about September to May.";
+  "Hoedspruit is in a malaria area. The risk is low most of the year, & highest in the hot, wet months from about September to May.";
 const MALARIA_DOCTOR_NOTE: GuideNote = {
   icon: "Stethoscope",
   title: "Speak to Your Doctor First",
