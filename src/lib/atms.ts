@@ -30,7 +30,8 @@ export const groupAtmsByArea = (atms: PublicAtm[]): AtmAreaGroup[] => {
   const groups = new Map<string, AtmAreaGroup>();
 
   for (const atm of atms) {
-    const area = text(atm.area) || "Other";
+    const rawArea = text(atm.area) || "Other";
+    const area = rawArea.toLocaleLowerCase() === "hoedspruit" ? "HOEDSPRUIT TOWN" : rawArea;
     const key = area.toLocaleLowerCase();
     if (!groups.has(key)) groups.set(key, { area, rows: [] });
     groups.get(key)!.rows.push({
