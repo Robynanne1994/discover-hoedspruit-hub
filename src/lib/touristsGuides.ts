@@ -363,7 +363,7 @@ export const MONEY_TIPS = {
     { id: "atms", pill: "ATMs", title: "ATMs" },
   ] as GuideSection[],
   cash: {
-    intro: "South Africa uses the rand (R). Cards & tap to pay work almost everywhere in town, but you'll want to carry some cash on you too.",
+    intro: "South Africa uses the rand (R). Cards and tap to pay work almost everywhere in town, but you'll want to carry some cash on you too.",
     rows: [
       { title: "Cards", meta: "Visa & Mastercard", value: "Widely Accepted" },
       { title: "Tap to Pay", meta: "Apple Pay, Google Pay", value: "Most Tills" },
@@ -372,7 +372,7 @@ export const MONEY_TIPS = {
     ] as GuideInfoRow[],
   },
   tipping: {
-    intro: "Tipping is a big part of life here & many locals working in the tourism industry rely on tips. A rough guide to tipping:",
+    intro: "Tipping is a big part of life here and many locals working in the tourism industry rely on tips. A rough guide to tipping:",
     rows: [
       { title: "Restaurants", meta: "For good service", value: "10% - 15%" },
       { title: "Petrol Attendants", meta: "More if they clean the windscreen", value: "R5 - R10" },
@@ -385,7 +385,7 @@ export const MONEY_TIPS = {
     ] as GuideNote[],
   },
   safari: {
-    intro: "Not compulsory, but if your ranger & tracker did a good job, it's how you say thanks.",
+    intro: "Not compulsory, but if your ranger and tracker did a good job, it's how you say thanks.",
     rows: [
       { title: "Ranger", meta: "Per couple or family, per day", value: "R200 - R300" },
       { title: "Tracker", meta: "Per couple or family, per day", value: "R100 - R200" },
@@ -394,7 +394,7 @@ export const MONEY_TIPS = {
     tipsLabel: "Good to know",
     tips: [
       { lead: "Tip At The End", text: "Give it on your last game drive or when you check out." },
-      { lead: "Tip Them Separately", text: "Your ranger & tracker each get their own envelope." },
+      { lead: "Tip Them Separately", text: "Your ranger and tracker each get their own envelope." },
       { lead: "Ask Your Lodge", text: "Most have their own guide, especially the high-end ones." },
     ] as GuideTip[],
   },
