@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isListingVerified, verifiedAnswer, type VerifiedInput } from "./listingVerified";
+import { isListingVerified, verifiedAnswer, verifiedAskIds, verifiedIdSet, type VerifiedInput } from "./listingVerified";
 
 const today = "2026-12-17";
 const base: VerifiedInput = { featuresEnabled: true, hasManager: true, status: "active", periodEnd: "2027-01-13", today };
@@ -34,5 +34,28 @@ describe("Verified badge rule", () => {
     expect(verifiedAnswer(false, null)).toBe(false);
     expect(verifiedAnswer(null, null)).toBe(false);
     expect(verifiedAnswer(true, { message: "failed" })).toBe(false);
+  });
+});
+
+describe("the batched card check", () => {
+  const A = "11111111-1111-4111-8111-111111111111";
+  const B = "22222222-2222-4222-8222-222222222222";
+
+  it("marks only the listings the backend returned", () => {
+    expect([...verifiedIdSet([A], null, [A, B])]).toEqual([A]);
+  });
+  it("marks nothing on an error, an empty answer or a malformed answer", () => {
+    expect(verifiedIdSet([A], { message: "boom" }, [A]).size).toBe(0);
+    expect(verifiedIdSet([], null, [A]).size).toBe(0);
+    expect(verifiedIdSet(null, null, [A]).size).toBe(0);
+    expect(verifiedIdSet(true, null, [A]).size).toBe(0);
+    expect(verifiedIdSet([{ id: A }, 7], null, [A]).size).toBe(0);
+  });
+  it("ignores a returned listing that was never asked about", () => {
+    expect(verifiedIdSet([B], null, [A]).size).toBe(0);
+  });
+  it("asks once per listing, in a stable order, and skips anything that is not a listing id", () => {
+    expect(verifiedAskIds([B, A, B, undefined, "", "atm-1"])).toEqual([A, B]);
+    expect(verifiedAskIds(null)).toEqual([]);
   });
 });

@@ -477,6 +477,13 @@
       "when": 1797512863622,
       "tag": "0067_listing_verified_check",
       "breakpoints": true
+    },
+    {
+      "idx": 68,
+      "version": "7",
+      "when": 1797514550175,
+      "tag": "0068_verified_listing_ids",
+      "breakpoints": true
     }
   ]
 }

@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from "react";
+import { VerifiedCardMark } from "@/components/VerifiedBadge";
+import { VERIFIED_MARK, VERIFIED_MARK_GAP } from "@/lib/cardChrome";
 import { isOccasionOver, occasionEndIso, savedOccasionBar } from "@/lib/savedOccasions";
 import { specialEndedAt } from "@/lib/savedPastWindow";
 import { Link } from "react-router-dom";
@@ -327,6 +329,7 @@ const SavedCard = ({
   type,
   href,
   onUnsave,
+  verified,
 }: {
   it: any;
   type: CardType;
@@ -334,6 +337,8 @@ const SavedCard = ({
   /** Legacy prop, no longer rendered: meta lines are derived from `it`. */
   subtitle?: React.ReactNode;
   onUnsave?: (e: React.MouseEvent) => void;
+  /** Listing cards only: shows the Verified mark beside the heart. */
+  verified?: boolean;
 }) => {
   const [pressed, setPressed] = useState(false);
   const [isLogo, setIsLogo] = useState(false);
@@ -506,6 +511,16 @@ const SavedCard = ({
               </span>
             </Chip>
           </div>
+        )}
+
+        {verified && (
+          <VerifiedCardMark
+            size="tile"
+            style={onUnsave ? {
+              top: CHROME.heart.top + (CHROME.heart.size - VERIFIED_MARK.tile.size) / 2,
+              right: CHROME.heart.right + CHROME.heart.size + VERIFIED_MARK_GAP,
+            } : undefined}
+          />
         )}
 
         {onUnsave && (

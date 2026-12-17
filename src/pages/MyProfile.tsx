@@ -16,6 +16,7 @@ import { ChevronRight, Pencil, Search, Settings, User, UserPlus } from "lucide-r
 import { Skeleton } from "@/components/ui/skeleton";
 import PageHeader from "@/components/PageHeader";
 import SavedCard from "@/components/profile/SavedCard";
+import { useVerifiedListingIds } from "@/lib/listingVerified";
 import Seo from "@/components/Seo";
 import { toast } from "sonner";
 import { residencyBadge } from "@/lib/residencyBadge";
@@ -568,6 +569,7 @@ const MyProfile = () => {
       });
     return [...upcoming, ...list.filter((it) => it.isPast).sort(byDate(true))];
   }, [tabItems, search, activeCategory, tab, eventsSub, dealsSub, pastCount]);
+  const verifiedIds = useVerifiedListingIds(current.filter((it) => it.type === "listing").map((it) => it.id));
 
   const badge = residencyBadge(profile?.location);
 
@@ -989,6 +991,7 @@ const MyProfile = () => {
                 href={it.href}
                 subtitle={it.subtitle}
                 onUnsave={(e) => handleUnsave(e, it.id, it.type)}
+                verified={it.type === "listing" && verifiedIds.has(it.id)}
               />
             ))}
           </div>

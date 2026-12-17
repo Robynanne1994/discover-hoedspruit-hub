@@ -115,10 +115,10 @@ describe("boxes that follow the viewport", () => {
 });
 
 describe("guides drawn from the live chrome", () => {
-  it("puts the category card's rating and heart where CategoryPage does", () => {
+  it("puts the category card's rating and Verified mark where CategoryPage does", () => {
     const guides = slotGuides(listingImageSlot("card"));
     const rating = guides.find((g) => g.key === "rating")!;
-    const heart = guides.find((g) => g.key === "heart")!;
+    const mark = guides.find((g) => g.key === "verified")!;
 
     expect(rating.anchor).toBe("top-left");
     expect(rating.x).toBe(CATEGORY_CARD_CHROME.rating.left);
@@ -126,23 +126,15 @@ describe("guides drawn from the live chrome", () => {
     // `padding: "3px 8px"` at 11px on a lineHeight of 1 stands 17px tall.
     expect(guideHeight(rating.shape)).toBeCloseTo(17, 5);
 
-    expect(heart.anchor).toBe("top-right");
-    expect(heart.x).toBe(CATEGORY_CARD_CHROME.heart.right);
-    expect(heart.y).toBe(CATEGORY_CARD_CHROME.heart.top);
-    expect(guideHeight(heart.shape)).toBe(CATEGORY_CARD_CHROME.heart.size);
+    expect(mark.anchor).toBe("top-right");
+    expect(mark.x).toBe(8);
+    expect(mark.y).toBe(8);
+    expect(guideHeight(mark.shape)).toBe(26);
+    expect(mark.shape).toMatchObject({ kind: "circle", content: { kind: "icon", icon: "verified", size: 18 } });
   });
 
-  it("draws the heart as CategoryPage draws it before it is saved", () => {
-    const heart = slotGuides(listingImageSlot("card")).find((g) => g.key === "heart")!;
-    expect(heart.shape).toMatchObject({
-      kind: "circle",
-      content: {
-        kind: "icon",
-        icon: "heart-idle",
-        size: CATEGORY_CARD_CHROME.heart.iconSize,
-        strokeWidth: CATEGORY_CARD_CHROME.heart.strokeWidth,
-      },
-    });
+  it("no longer draws a save heart on the category card", () => {
+    expect(slotGuides(listingImageSlot("card")).some((g) => g.key === "heart")).toBe(false);
   });
 
   it("lines the saved tile's heart up with its type capsule", () => {

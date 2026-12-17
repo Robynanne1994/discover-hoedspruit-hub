@@ -10,6 +10,8 @@ import PageHeader from "@/components/PageHeader";
 import { getDisplayTitle, noTitleCaseProps } from "@/lib/displayTitle";
 import { pinFeatured } from "@/lib/featuredFirst";
 import { listingImage, LISTING_IMAGE_COLUMNS } from "@/lib/imageFallback";
+import { VerifiedCardMark } from "@/components/VerifiedBadge";
+import { useVerifiedListingIds } from "@/lib/listingVerified";
 import { isAnyOpenNow, withHoursColumns } from "@/lib/openHours";
 import { countUniqueBusinesses } from "@/lib/listingTotals";
 import { useAuth } from "@/hooks/useAuth";
@@ -63,9 +65,11 @@ type SortMode = "default" | "count" | "az";
 const QuickResultCard = ({
   listing,
   cardCategories,
+  verified,
 }: {
   listing: any;
   cardCategories: string[];
+  verified: boolean;
 }) => {
   const titleRef = useRef<HTMLParagraphElement>(null);
   const locationRef = useRef<HTMLParagraphElement>(null);
@@ -115,7 +119,7 @@ const QuickResultCard = ({
       onPointerUp={(e) => (e.currentTarget.style.transform = "scale(1)")}
       onPointerLeave={(e) => (e.currentTarget.style.transform = "scale(1)")}
     >
-      <div className="aspect-square w-28 shrink-0 self-start overflow-hidden bg-muted">
+      <div className="relative aspect-square w-28 shrink-0 self-start overflow-hidden bg-muted">
         {image && (
           <img
             src={image}
@@ -123,6 +127,7 @@ const QuickResultCard = ({
             className="block h-full w-full object-cover"
           />
         )}
+        {verified && <VerifiedCardMark size="tile" />}
       </div>
       <div style={{ flex: 1, minWidth: 0, display: "flex", alignItems: "flex-start", gap: 12, padding: "11px 14px 12px 14px" }}>
         <div
@@ -550,6 +555,8 @@ const Categories = () => {
 
   const hasSearch = debouncedSearch.length >= 2;
   const listingResults = hasSearch ? (searchedListings || []) : [];
+  // One request covers whichever rows are on screen, never one per card.
+  const verifiedIds = useVerifiedListingIds([...listingResults, ...quickResults].map((l: any) => l.id));
 
   const visibleCategories = useMemo(
     () => filteredCategories.filter((c) => (listingCounts?.[c.id] || 0) > 0),
@@ -672,7 +679,7 @@ const Categories = () => {
                 textDecoration: "none",
               }}
             >
-              <div style={{ width: 88, alignSelf: "stretch", background: "#e6e0d2", flexShrink: 0 }}>
+              <div style={{ position: "relative", width: 88, alignSelf: "stretch", background: "#e6e0d2", flexShrink: 0 }}>
                 {listing.image_url && (
                   <img
                     src={listing.image_url}
@@ -680,6 +687,7 @@ const Categories = () => {
                     style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
                   />
                 )}
+                {verifiedIds.has(listing.id) && <VerifiedCardMark size="row" />}
               </div>
               <div style={{ flex: 1, minWidth: 0, display: "flex", alignItems: "center", gap: 12, padding: "12px 14px 12px 14px" }}>
                 <div style={{ flex: 1, minWidth: 0 }}>
@@ -892,6 +900,7 @@ const Categories = () => {
                   key={listing.id}
                   listing={listing}
                   cardCategories={categoryTitlesFor(listing)}
+                  verified={verifiedIds.has(listing.id)}
                 />
               ))}
             </div>

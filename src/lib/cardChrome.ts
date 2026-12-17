@@ -1,8 +1,8 @@
 /**
  * The chrome the app paints *on top of* a picture, measured once.
  *
- * A category card lays a rating chip over the top-left corner and a save heart
- * over the top-right; a saved tile adds a type capsule and a deal badge; a
+ * A category card lays a rating chip over the top-left corner and the Verified
+ * mark over the top-right; a saved tile adds a type capsule and a deal badge; a
  * specials card carries its discount badge; an event poster a date roundel; a
  * detail hero loses its top corners to floating buttons and its bottom 28px to
  * the white title card.
@@ -34,17 +34,39 @@ export const CHIP_BLUR = "blur(4px)";
 
 export const STAR = "#E9B417";
 export const HEART_INK = "#5b4632";
-/** The heart before it is saved — CategoryPage's `CardHeart`. */
-export const HEART_IDLE = "rgba(18, 18, 20, 0.55)";
 export const DEAL_RED = "#C0392B";
 export const DEAL_OLIVE = "#4F4A38";
 export const BODY = "#2b2420";
 
 /**
+ * The Verified mark on listing cards: a white circle holding a filled badge.
+ * One size per picture: `card` for the category grid, `tile` for the square
+ * rails and rows, `row` for the narrow search-result picture. `inset` is the
+ * distance in from the picture's top and right edges.
+ */
+export const VERIFIED_MARK = {
+  card: { size: 26, iconSize: 18, top: 8, right: 8 },
+  tile: { size: 22, iconSize: 15, top: 6, right: 6 },
+  row: { size: 20, iconSize: 14, top: 5, right: 5 },
+} as const;
+export type VerifiedMarkSize = keyof typeof VERIFIED_MARK;
+export const VERIFIED_MARK_LOOK = {
+  background: "#FFFFFF",
+  shadow: CHIP_SHADOW,
+  /** The badge shape. */
+  fill: "#423324",
+  /** The tick, and the badge's outline, which disappears into the circle. */
+  tick: "#FFFFFF",
+  strokeWidth: 2,
+} as const;
+/** Gap between the mark and a chip pushed left to make room for it. */
+export const VERIFIED_MARK_GAP = 4;
+
+/**
  * The category page card — CategoryPage.tsx.
  *
- * A 4:3 picture with the Google rating pinned top-left and the save heart
- * top-right. Both are fixed sizes, so how much of the picture they cover
+ * A 4:3 picture with the Google rating pinned top-left and the Verified mark
+ * top-right (only on verified listings). Both are fixed sizes, so how much of the picture they cover
  * depends entirely on how wide the card is.
  */
 export const CATEGORY_CARD_CHROME = {
@@ -65,18 +87,8 @@ export const CATEGORY_CARD_CHROME = {
     countWeight: 400,
     starColor: STAR,
   },
-  heart: {
-    top: 8,
-    right: 8,
-    size: 26,
-    iconSize: 16,
-    strokeWidth: 2,
-    background: CHIP_BG,
-    shadow: CHIP_SHADOW,
-    blur: CHIP_BLUR,
-    idleColor: HEART_IDLE,
-    savedColor: HEART_INK,
-  },
+  /** The Verified mark, where the save heart used to sit. */
+  verified: { ...VERIFIED_MARK.card, ...VERIFIED_MARK_LOOK },
 } as const;
 
 /**

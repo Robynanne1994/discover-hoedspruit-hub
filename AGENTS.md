@@ -90,4 +90,4 @@
 - Billing rules: supabase/functions/_shared/billingRules.ts (src/lib/billing.ts re-exports). Payments only via the paystack-* functions; confirmReference alone marks paid; card tokens only in billing_authorizations.
 - Health & Medical options, practitioners cell and CSV checks: healthMedical.
 - Tourists Corner content, dial links, image slots: touristsCorner; guide pages: touristsGuides, GuideBlocks.
-- Verified rule: listingVerified (mirrors listing_is_verified, follows the switch only); VerifiedBadge on ListingDetail only, never a link.
+- Verified rule: listingVerified (mirrors listing_is_verified/verified_listing_ids); lists ask once: useVerifiedListingIds; mark sizes: cardChrome; never a link.

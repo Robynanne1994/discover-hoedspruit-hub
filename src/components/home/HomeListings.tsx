@@ -3,6 +3,9 @@ import { Link } from "react-router-dom";
 import { useHomepageSection, useHomepageSectionTitle } from "@/hooks/useHomepageSection";
 import HomeSectionHead from "./HomeSectionHead";
 import FeaturedLabel from "@/components/FeaturedLabel";
+import { VerifiedCardMark } from "@/components/VerifiedBadge";
+import { useVerifiedListingIds } from "@/lib/listingVerified";
+import { VERIFIED_MARK, VERIFIED_MARK_GAP } from "@/lib/cardChrome";
 
 import { getDisplayTitle, noTitleCaseProps } from "@/lib/displayTitle";
 import { listingImage } from "@/lib/imageFallback";
@@ -77,6 +80,9 @@ const HomeListings = ({ sectionKey, categorySearch, defaultTitle, seeAllHref }: 
   const { data: listings } = useHomepageSection(sectionKey, categorySearch);
   const { data: title } = useHomepageSectionTitle(sectionKey, defaultTitle);
 
+  const shown = (listings || []).slice(0, 8);
+  const verifiedIds = useVerifiedListingIds(shown.map((l: any) => l.id));
+
   if (!listings || listings.length === 0) return null;
 
   return (
@@ -84,7 +90,7 @@ const HomeListings = ({ sectionKey, categorySearch, defaultTitle, seeAllHref }: 
       <HomeSectionHead primary={title || defaultTitle} actionHref={seeAllHref} />
       <div className="scrollbar-hide" style={{ overflowX: "auto", paddingLeft: 20 }}>
         <div style={{ display: "flex", gap: 4, paddingRight: 20 }}>
-          {listings.slice(0, 8).map((l: any) => {
+          {shown.map((l: any) => {
             // The square tile has its own crop; anything without one borrows
             // another of the listing's pictures, which `cover` centre-trims.
             const image = listingImage(l, "homepage");
@@ -122,7 +128,8 @@ const HomeListings = ({ sectionKey, categorySearch, defaultTitle, seeAllHref }: 
                     style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
                   />
                 )}
-                {l._paidFeatured && <FeaturedLabel style={{ position: "absolute", top: 8, right: 8 }} />}
+                {l._paidFeatured && <FeaturedLabel style={verifiedIds.has(l.id) ? { position: "absolute", top: 7, right: VERIFIED_MARK.tile.right + VERIFIED_MARK.tile.size + VERIFIED_MARK_GAP } : { position: "absolute", top: 8, right: 8 }} />}
+                {verifiedIds.has(l.id) && <VerifiedCardMark size="tile" />}
               </div>
               <div
                 {...noTitleCaseProps(l)}

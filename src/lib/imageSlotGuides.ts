@@ -36,7 +36,7 @@ export type PillRun = {
 
 /** What sits inside a round button or badge. */
 export type CircleContent =
-  | { kind: "icon"; icon: "heart" | "heart-idle" | "back" | "share"; size: number; strokeWidth: number; color: string }
+  | { kind: "icon"; icon: "heart" | "heart-idle" | "back" | "share" | "verified"; size: number; strokeWidth: number; color: string }
   | { kind: "date"; month: string; day: string };
 
 export type GuideShape =
@@ -191,7 +191,7 @@ export const detailHeroGuides = (safeTop = 0): SlotGuide[] => {
  * ------------------------------------------------------------------ */
 
 /**
- * The rating chip and the save heart, exactly as CategoryPage paints them.
+ * The rating chip and the Verified mark, exactly as CategoryPage paints them.
  *
  * The sample rating and review count are representative: the chip's width
  * follows its wording, so a four-figure review count runs a few px wider.
@@ -201,7 +201,7 @@ export const categoryCardGuides = ({
   reviews = "294",
 }: { rating?: string; reviews?: string } = {}): SlotGuide[] => {
   const chip = CATEGORY_CARD_CHROME.rating;
-  const heart = CATEGORY_CARD_CHROME.heart;
+  const mark = CATEGORY_CARD_CHROME.verified;
   return [
     {
       key: "rating",
@@ -228,22 +228,22 @@ export const categoryCardGuides = ({
       },
     },
     {
-      key: "heart",
-      legend: "The save (heart) button sits in the top-right corner.",
+      key: "verified",
+      legend: "The Verified mark sits in the top-right corner on verified listings.",
       anchor: "top-right",
-      x: heart.right,
-      y: heart.top,
+      x: mark.right,
+      y: mark.top,
       shape: {
         kind: "circle",
-        size: heart.size,
-        background: heart.background,
-        shadow: heart.shadow,
+        size: mark.size,
+        background: mark.background,
+        shadow: mark.shadow,
         content: {
           kind: "icon",
-          icon: "heart-idle",
-          size: heart.iconSize,
-          strokeWidth: heart.strokeWidth,
-          color: heart.idleColor,
+          icon: "verified",
+          size: mark.iconSize,
+          strokeWidth: mark.strokeWidth,
+          color: mark.fill,
         },
       },
     },

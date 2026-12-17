@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { ArrowLeft, Heart, Share2 } from "lucide-react";
+import { ArrowLeft, BadgeCheck, Heart, Share2 } from "lucide-react";
 import {
   pillHeight,
   type CircleContent,
@@ -91,6 +91,9 @@ const CircleGlyph = ({ content }: { content: CircleContent }) => {
     );
   }
 
+  if (content.icon === "verified") {
+    return <BadgeCheck size={content.size} strokeWidth={content.strokeWidth} color="#FFFFFF" fill={content.color} />;
+  }
   const Icon = content.icon === "back" ? ArrowLeft : content.icon === "share" ? Share2 : Heart;
   const filled = content.icon === "heart";
   return (

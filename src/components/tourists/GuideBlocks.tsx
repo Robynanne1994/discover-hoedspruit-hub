@@ -10,6 +10,8 @@ import { useTouristsCornerImages } from "@/hooks/useTouristsCornerImages";
 import { useGuideListings } from "@/hooks/useGuideListings";
 import { getDisplayTitle, noTitleCaseProps } from "@/lib/displayTitle";
 import { listingImage } from "@/lib/imageFallback";
+import { VerifiedCardMark } from "@/components/VerifiedBadge";
+import { useVerifiedListingIds } from "@/lib/listingVerified";
 import { dialHref } from "@/lib/touristsCorner";
 import { INK, SECTION_INSET, tab, type } from "@/lib/type";
 import type {
@@ -291,6 +293,7 @@ const tileLink: CSSProperties = { width: TILE, flexShrink: 0, textDecoration: "n
 /** The home page's square listing tiles, ending in the brown View All tile. Hidden when nothing matches. */
 export const ListingTileRow = ({ rule, label }: { rule: GuideListingRule; label: string }) => {
   const { data } = useGuideListings(rule);
+  const verifiedIds = useVerifiedListingIds(data?.listings.map((l: any) => l.id));
   if (!data?.listings.length) return null;
   return (
     <div className="scrollbar-hide" data-testid={`guide-tiles-${rule.key}`} style={{ overflowX: "auto", paddingLeft: 20 }}>
@@ -301,6 +304,7 @@ export const ListingTileRow = ({ rule, label }: { rule: GuideListingRule; label:
             <Link key={l.id} to={`/listing/${l.id}`} {...press(0.98)} style={tileLink}>
               <div style={{ position: "relative", width: "100%", aspectRatio: "1 / 1", borderRadius: 16, overflow: "hidden", background: FALLBACK, marginBottom: 8 }}>
                 {image && <img src={image} alt={l.title} loading="lazy" style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />}
+                {verifiedIds.has(l.id) && <VerifiedCardMark size="tile" />}
               </div>
               <div {...noTitleCaseProps(l)} style={{ ...type.cardTitleS, marginBottom: 2, wordBreak: "break-word" }}>{getDisplayTitle(l)}</div>
             </Link>

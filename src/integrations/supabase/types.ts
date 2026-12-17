@@ -4313,6 +4313,7 @@ export type Database = {
         }
         Returns: string
       }
+      verified_listing_ids: { Args: { _listings: string[] }; Returns: string[] }
       verify_push_webhook_secret: {
         Args: { _secret: string }
         Returns: boolean

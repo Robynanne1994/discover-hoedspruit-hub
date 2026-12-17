@@ -5,17 +5,15 @@ import { TRADES_AFTER_HOURS_OPTIONS, matchesTradesAfterHours, tradesAfterHoursCo
 import { useParams, useNavigate, useSearchParams, useLocation } from "react-router-dom";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useQuery, useQueryClient, useMutation } from "@tanstack/react-query";
-import { useIsFavourited, useToggleFavourite } from "@/hooks/useFavourites";
 import { supabase } from "@/integrations/supabase/client";
 import { listingImage } from "@/lib/imageFallback";
-import { SlidersHorizontal, MapPin, Search, X, Heart, Loader2 } from "lucide-react";
+import { SlidersHorizontal, MapPin, Search, X, Loader2 } from "lucide-react";
 import SearchBar from "@/components/ui/SearchBar";
 import BackArrowIcon from "@/components/ui/BackArrowIcon";
 import PageHeader from "@/components/PageHeader";
 import StickyHeader from "@/components/StickyHeader";
 
 import { useAuth } from "@/hooks/useAuth";
-import { useRequireAuth } from "@/hooks/useGuestAuth";
 import { isRestaurantCategory, isAccommodationCategory, isShoppingCategory, isTradesCategory, isWellnessBeautyCategory } from "@/lib/categoryFields";
 import { buildSubOptions, subIdsForKey, type SubOption } from "@/lib/subcategoryGroups";
 import { sanitizeDashesList } from "@/lib/sanitizeListing";
@@ -26,6 +24,9 @@ import { pinFeatured } from "@/lib/featuredFirst";
 import { applyPaidFeatures } from "@/lib/featuring";
 import { usePaidFeatures } from "@/hooks/usePaidFeatures";
 import FeaturedLabel from "@/components/FeaturedLabel";
+import { VerifiedCardMark } from "@/components/VerifiedBadge";
+import { useVerifiedListingIds } from "@/lib/listingVerified";
+import { VERIFIED_MARK, VERIFIED_MARK_GAP } from "@/lib/cardChrome";
 import { bayesianRating, RATING_FALLBACK_MEAN } from "@/lib/rating";
 import { getHoursSchedules, isMissingHoursColumn, withHoursColumns } from "@/lib/openHours";
 import { listingMatchesHours, type ListingHoursFilter } from "@/lib/listingCardHours";
@@ -178,61 +179,13 @@ const FilterChip = ({ label, active, onClick }: { label: string; active: boolean
   </button>
 );
 
-// Card-internal save heart (matches the events card heart).
-// Reads from the shared favourites cache so a category page with 50 listings
-// only does ONE favourites query instead of 50.
-//
-// Its size and inset come from `cardChrome.ts`, which is also what the admin
-// crop tool draws its guide from — so the heart you position a photo around in
-// the editor is the heart that lands on it here.
-const HEART = CATEGORY_CARD_CHROME.heart;
+// The Verified mark's size and inset come from `cardChrome.ts`, which is also
+// what the admin crop tool draws its guide from.
 const RATING_CHIP = CATEGORY_CARD_CHROME.rating;
 // The two-column grid these cards sit in. `appLayout.ts` works the card's width
 // out from exactly these numbers, which is what makes the crop guides land
 // where the chrome above really lands.
 const GRID = CATEGORY_CARD_GRID;
-
-const CardHeart = ({ listingId }: { listingId: string }) => {
-  const saved = useIsFavourited(listingId, "listing");
-  const toggle = useToggleFavourite();
-  const requireAuth = useRequireAuth();
-
-  return (
-    <button
-      onClick={(e) => {
-        e.stopPropagation();
-        e.preventDefault();
-        if (!requireAuth("save favourites")) return;
-        toggle.mutate({ itemId: listingId, itemType: "listing", currentlyFavourited: saved });
-      }}
-      aria-label={saved ? "Remove from favourites" : "Add to favourites"}
-      style={{
-        position: "absolute",
-        top: HEART.top,
-        right: HEART.right,
-        width: HEART.size,
-        height: HEART.size,
-        borderRadius: 9999,
-        background: HEART.background,
-        border: "none",
-        display: "inline-flex",
-        alignItems: "center",
-        justifyContent: "center",
-        cursor: "pointer",
-        boxShadow: HEART.shadow,
-        backdropFilter: HEART.blur,
-      }}
-    >
-      <Heart
-        size={HEART.iconSize}
-        strokeWidth={HEART.strokeWidth}
-        color={saved ? HEART.savedColor : HEART.idleColor}
-        fill={saved ? HEART.savedColor : "none"}
-      />
-    </button>
-  );
-};
-
 
 const CategoryPage = () => {
   const { id } = useParams<{ id: string }>();
@@ -564,6 +517,8 @@ const CategoryPage = () => {
 
   // Aggregate internal reviews per listing — only used for "Top Rated" sort.
   const listingIds = useMemo(() => (listings || []).map((l: any) => l.id), [listings]);
+  // One request for the whole page, never one per card.
+  const verifiedIds = useVerifiedListingIds(listingIds);
   const { data: reviewAggregates } = useQuery({
     queryKey: ["review-aggregates", listingIds],
     enabled: listingIds.length > 0,
@@ -2026,7 +1981,7 @@ const CategoryPage = () => {
                       loading="lazy"
                     />
                   ) : null}
-                  {sortBy === "default" && !search.trim() && paidIds.includes(l.id) && <FeaturedLabel style={{ position: "absolute", top: 8, right: 8 }} />}
+                  {sortBy === "default" && !search.trim() && paidIds.includes(l.id) && <FeaturedLabel style={verifiedIds.has(l.id) ? { position: "absolute", top: 11, right: VERIFIED_MARK.card.right + VERIFIED_MARK.card.size + VERIFIED_MARK_GAP } : { position: "absolute", top: 8, right: 8 }} />}
 
                   {l.google_rating ? (
                     <div
@@ -2057,7 +2012,7 @@ const CategoryPage = () => {
                     </div>
                   ) : null}
 
-                  <CardHeart listingId={l.id} />
+                  {verifiedIds.has(l.id) && <VerifiedCardMark size="card" />}
                 </div>
 
                 <ListingCardMeta
