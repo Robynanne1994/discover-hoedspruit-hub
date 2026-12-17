@@ -507,7 +507,7 @@ export const MALARIA = {
     tips: [
       { lead: "Cover Up At Dusk", text: "Long sleeves and trousers from sunset, when mosquitoes are out." },
       { lead: "Use Repellent", text: "One with DEET, on any skin that's showing." },
-      { lead: "Sleep Under a Net", text: "or in a room with screens or a fan." },
+      { lead: "Sleep Under a Net", text: "Or in a room with screens or a fan." },
     ] as GuideTip[],
   },
   repellents: {
