@@ -30,7 +30,7 @@ const Atms = () => {
             background: bank === value ? "#423324" : "#FFFFFF", color: bank === value ? "#FFFFFF" : "#1A1A1A",
             border: "1px solid rgba(26,26,26,0.10)", fontFamily: "'Helvetica Neue', Helvetica, Arial, sans-serif",
             fontSize: 12, fontWeight: 700, cursor: "pointer",
-          }}>{label} ({count})</button>
+          }}>{label} <span style={{ fontWeight: bank === value ? 700 : 400, color: bank === value ? "#FFFFFF" : "#6B6A5E" }}>({count})</span></button>
         ))}
       </div>
       <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
