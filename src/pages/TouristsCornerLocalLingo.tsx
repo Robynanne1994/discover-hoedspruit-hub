@@ -7,17 +7,17 @@ const [HOEDSPRUIT, EVERYDAY, TIME, FOOD, BUSH] = L.sections;
 
 const TouristsCornerLocalLingo = () => (
   <GuidePage title={L.title} description="The words you'll hear in Hoedspruit, and what they mean." path={LOCAL_LINGO_PATH} hero={L.hero} sections={L.sections}>
-    <GuideSectionBlock section={HOEDSPRUIT}>
+    <GuideSectionBlock section={HOEDSPRUIT} headingGap={6}>
       <GuideText>{L.hoedspruit.intro}</GuideText>
       <WordListCard words={L.hoedspruit.words} />
     </GuideSectionBlock>
 
-    <GuideSectionBlock section={EVERYDAY}>
+    <GuideSectionBlock section={EVERYDAY} headingGap={6}>
       <GuideText>{L.everyday.intro}</GuideText>
       <WordListCard words={L.everyday.words} />
     </GuideSectionBlock>
 
-    <GuideSectionBlock section={TIME}>
+    <GuideSectionBlock section={TIME} headingGap={6}>
       <GuideText>{L.time.intro}</GuideText>
       <InfoRowsCard rows={L.time.rows} />
       <NotePanel note={L.time.note} />

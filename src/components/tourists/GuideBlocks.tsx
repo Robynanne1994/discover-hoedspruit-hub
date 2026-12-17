@@ -100,11 +100,11 @@ export const GuidePage = ({
 
 /** One titled section; the blocks inside sit 16px apart. */
 export const GuideSectionBlock = ({
-  section, viewAllHref, children,
-}: { section: GuideSection; viewAllHref?: string; children: ReactNode }) => (
+  section, viewAllHref, headingGap = 14, children,
+}: { section: GuideSection; viewAllHref?: string; headingGap?: number; children: ReactNode }) => (
   <section id={sectionId(section.id)} style={{ scrollMarginTop: 16 }}>
     <HomeSectionHead primary={section.title} actionHref={viewAllHref} />
-    <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>{children}</div>
+    <div style={{ display: "flex", flexDirection: "column", gap: 16, marginTop: headingGap - 14 }}>{children}</div>
   </section>
 );
 
