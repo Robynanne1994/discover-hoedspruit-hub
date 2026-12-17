@@ -5,6 +5,7 @@
 import { TOURISTS_CORNER_PATH } from "./touristsCorner";
 import peacefulSleepImage from "@/assets/peaceful-sleep.png.asset.json";
 import tabardImage from "@/assets/tabard.png.asset.json";
+import airlinkLogo from "@/assets/airlink-logo.png.asset.json";
 
 export type GuideIcon = "Car" | "Calendar" | "MapPin" | "Info" | "Signal" | "Wifi" | "Download" | "Clock" | "Banknote" | "Receipt" | "Sun" | "Stethoscope" | "Thermometer";
 
@@ -150,7 +151,7 @@ export const linkCarHireRows = (rows: CarHireRow[], listings: { id: string; titl
 
 /* ----------------------------- Who Flies Here ----------------------------- */
 
-export type GuideAirline = { slot: string; name: string; meta: string; rows: GuideInfoRow[]; text: string; site: string; href: string };
+export type GuideAirline = { slot: string; name: string; meta: string; rows: GuideInfoRow[]; text: string; site: string; href: string; image?: string };
 
 export const WHO_FLIES_HERE = {
   title: "Who Flies Here",
@@ -163,7 +164,7 @@ export const WHO_FLIES_HERE = {
     intro: "Three airlines fly straight into Eastgate. Times & days change, so check the airline before you book.",
     cards: [
       {
-        slot: "logo-airlink", name: "Airlink", meta: "Daily flights",
+        slot: "logo-airlink", name: "Airlink", image: airlinkLogo.url, meta: "Daily flights",
         rows: [
           { title: "From Johannesburg", meta: "O.R. Tambo (JNB)", value: "A Few a Day" },
           { title: "From Cape Town", meta: "Cape Town International (CPT)", value: "Daily" },

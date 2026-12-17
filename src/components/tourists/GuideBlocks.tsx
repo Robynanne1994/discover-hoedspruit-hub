@@ -420,11 +420,15 @@ export const AirlineCards = ({ airlines }: { airlines: GuideAirline[] }) => {
   const { data: images = {} } = useTouristsCornerImages();
   return (
     <div style={{ ...side, display: "flex", flexDirection: "column", gap: 16 }}>
-      {airlines.map((a) => (
+      {airlines.map((a) => {
+        // An admin upload wins; otherwise the logo that ships with the page, shown whole on white.
+        const logo = images[a.slot] ?? a.image;
+        const bundled = !images[a.slot] && !!a.image;
+        return (
         <div key={a.slot} data-testid="guide-airline" style={{ ...whiteCard, padding: 16 }}>
           <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-            <div style={{ width: 48, height: 48, borderRadius: 12, overflow: "hidden", background: FALLBACK, flexShrink: 0 }}>
-              {images[a.slot] && <img src={images[a.slot]} alt={`${a.name} logo`} style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />}
+            <div style={{ width: 48, height: 48, borderRadius: 12, overflow: "hidden", background: bundled ? "#FFFFFF" : FALLBACK, border: bundled ? `1px solid ${LINE}` : undefined, boxSizing: "border-box", flexShrink: 0 }}>
+              {logo && <img src={logo} alt={`${a.name} logo`} style={{ width: "100%", height: "100%", objectFit: bundled ? "contain" : "cover", display: "block" }} />}
             </div>
             <div style={{ minWidth: 0 }}>
               <div style={type.overlayTitle}>{a.name}</div>
@@ -452,7 +456,8 @@ export const AirlineCards = ({ airlines }: { airlines: GuideAirline[] }) => {
             {a.site} <ArrowUpRight aria-hidden size={15} strokeWidth={2} />
           </a>
         </div>
-      ))}
+        );
+      })}
     </div>
   );
 };
