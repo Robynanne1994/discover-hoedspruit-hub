@@ -375,7 +375,7 @@ export const MONEY_TIPS = {
     intro: "Tipping is part of life here & many people rely on it. A rough guide:",
     rows: [
       { title: "Restaurants", meta: "For good service", value: "10% - 15%" },
-      { title: "Petrol Attendants", meta: "More if they clean the windscreen", value: "R5 - R20" },
+      { title: "Petrol Attendants", meta: "More if they clean the windscreen", value: "R5 - R10" },
       { title: "Car Guards", meta: "When you get back to your car", value: "R5 - R20" },
       { title: "Housekeeping", meta: "Per day, left at the end", value: "About R50" },
     ] as GuideInfoRow[],
