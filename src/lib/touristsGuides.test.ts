@@ -1,46 +1,98 @@
 import { describe, it, expect } from "vitest";
 import { dialHref } from "./touristsCorner";
 import {
-  BANK_LISTINGS, GETTING_HERE, GUIDE_IMAGE_SLOTS, HEALTH_SAFETY, LOCAL_LINGO, MALARIA, MEDICAL_LISTINGS, MONEY_TIPS, SIM_DATA,
-  SIM_LISTINGS, TRANSFER_LISTINGS, WEATHER,
-  guideViewAllHref, matchingIds, pickGuideListings,
+  BANK_LISTINGS, CAR_HIRE_LISTINGS, CHARTER_LISTINGS, GETTING_AROUND, GETTING_HERE, GUIDE_IMAGE_SLOTS, HEALTH_SAFETY, LOCAL_LINGO,
+  MALARIA, MEDICAL_LISTINGS, MONEY_TIPS, SHUTTLE_LISTINGS, SIM_DATA, SIM_LISTINGS, TAXI_LISTINGS, WEATHER, WHO_FLIES_HERE,
+  guideViewAllHref, linkCarHireRows, matchingIds, pickGuideListings, type GuideListingRule,
 } from "./touristsGuides";
 
 const none = { categoryIds: [], inCategory: [], inSubcategory: [] };
 
 describe("Tourists Corner guide pages", () => {
-  it("has the four pills on each page, in order", () => {
-    expect(GETTING_HERE.sections.map((s) => s.pill)).toEqual(["By Air", "By Road", "Transfers", "Getting Around"]);
+  it("has each page's pills in order", () => {
+    expect(GETTING_HERE.sections.map((s) => s.pill)).toEqual(["By Air", "By Road"]);
+    expect(GETTING_AROUND.sections.map((s) => s.pill)).toEqual(["Shuttles", "Car Hire", "Taxis & Drivers", "Driving"]);
+    expect(WHO_FLIES_HERE.sections.map((s) => s.pill)).toEqual(["Airlines", "Lodge Flights", "Tips"]);
     expect(SIM_DATA.sections.map((s) => s.pill)).toEqual(["Your Options", "Local SIM", "Where to Buy", "Signal"]);
   });
 
-  it("leaves the values Robyn has not given empty", () => {
-    expect(GETTING_HERE.road.rows.map((r) => r.value ?? null)).toEqual(["5 to 6 hours", "About 5 hours", null]);
+  it("uses Robyn's drive times and leaves the network notes she has not given empty", () => {
+    expect(GETTING_HERE.road.rows.map((r) => [r.title, r.meta, r.value])).toEqual([
+      ["From Johannesburg", "About 450km", "± 6 Hours"], ["From Pretoria", "About 430km", "± 5 Hours"],
+      ["From Nelspruit", "About 160km", "± 3 Hours"], ["From Polokwane", "About 200km", "± 3 Hours"],
+      ["From Durban", "About 830km", "± 11 Hours"], ["From Bloemfontein", "About 850km", "± 10 Hours"],
+      ["From Cape Town", "About 1850km", "± 22 Hours"],
+    ]);
     expect(SIM_DATA.localSim.networks.map((r) => [r.title, r.value ?? null])).toEqual([
       ["Vodacom", "Wide coverage"], ["MTN", "Wide coverage"], ["Cell C", null], ["Telkom", null],
     ]);
   });
 
-  it("gives each page's hero and both Malaria products their own image slot", () => {
+  it("gives each page's hero, both Malaria products and the four airline logos their own image slot", () => {
     expect(GUIDE_IMAGE_SLOTS.map((s) => s.slot)).toEqual([
       "getting-here-hero", "sim-data-hero", "local-lingo-hero", "money-tips-hero", "weather-hero", "health-safety-hero",
       "malaria-peaceful-sleep", "malaria-tabard",
+      "getting-around-hero", "who-flies-here-hero", "logo-airlink", "logo-flysafair", "logo-cemair", "logo-fedair",
     ]);
   });
 
-  it("matches transport, shuttle, transfer and car hire names but not medical transport", () => {
+  it("matches shuttle and transfer subcategories but not medical transport, car hire or airports", () => {
     const subs = [
       { id: "a", title: "Shuttles & Transfers" }, { id: "b", title: "Car Hire" }, { id: "c", title: "Airport Transfers" },
       { id: "d", title: "Medical Transport" }, { id: "e", title: "Airports" },
     ];
-    expect(matchingIds(subs, TRANSFER_LISTINGS.subcategory)).toEqual(["a", "b", "c"]);
-    expect(matchingIds([{ id: "t", title: "Transport" }, { id: "s", title: "Shopping" }], TRANSFER_LISTINGS.category)).toEqual(["t"]);
+    expect(matchingIds(subs, SHUTTLE_LISTINGS.subcategory)).toEqual(["a", "c"]);
+    expect(matchingIds([{ id: "t", title: "Transport" }], SHUTTLE_LISTINGS.category)).toEqual([]);
   });
 
   it("sends View All to the matching category, otherwise the category list", () => {
     const cats = [{ id: "s", title: "Shopping" }, { id: "t", title: "Transport" }];
-    expect(guideViewAllHref(TRANSFER_LISTINGS, cats)).toBe("/category/t");
+    for (const rule of [SHUTTLE_LISTINGS, TAXI_LISTINGS, CAR_HIRE_LISTINGS, CHARTER_LISTINGS]) expect(guideViewAllHref(rule, cats)).toBe("/category/t");
     expect(guideViewAllHref(SIM_LISTINGS, cats)).toBe("/categories");
+  });
+
+  it("keeps charter and helicopter operators out of the shuttles rail and puts them in the charters rail", () => {
+    const listings = [
+      { id: "1", title: "Bastion Aviation Hoedspruit" }, { id: "2", title: "Big Game Heli - Helicopter Services" }, { id: "3", title: "BRELL" },
+      { id: "4", title: "ZRRR Shuttle" }, { id: "5", title: "Avis Car Hire Eastgate Airport", category_id: "t" },
+    ];
+    // All but Avis are tagged Shuttles & Transfers; the first two are also tagged Helicopter Charters.
+    const shuttleLinks = { categoryIds: [], inCategory: [], inSubcategory: ["1", "2", "3", "4"], excluded: ["1", "2"] };
+    expect(pickGuideListings(SHUTTLE_LISTINGS, listings, shuttleLinks).map((l) => l.title)).toEqual(["ZRRR Shuttle"]);
+    expect(pickGuideListings(CHARTER_LISTINGS, listings, { categoryIds: [], inCategory: [], inSubcategory: ["1", "2"] }).map((l) => l.title))
+      .toEqual(["Bastion Aviation Hoedspruit", "Big Game Heli - Helicopter Services", "BRELL"]);
+    expect(matchingIds(
+      [{ id: "h", title: "Helicopter Charters" }, { id: "s", title: "Scenic Flights" }, { id: "c", title: "Charter Flights" }, { id: "x", title: "Shuttles & Transfers" }, { id: "f", title: "Flight Schools" }],
+      CHARTER_LISTINGS.subcategory,
+    )).toEqual(["h", "s", "c"]);
+  });
+
+  it("picks taxis and private drivers by name", () => {
+    const listings = [
+      { id: "1", title: "Hoedspruit Cab Co." }, { id: "2", title: "TT’s Bush Taxi" }, { id: "3", title: "Hoedspruit Private Rides" },
+      { id: "4", title: "Safari Link" }, { id: "5", title: "Cabin Fever Lodge" },
+    ];
+    expect(pickGuideListings(TAXI_LISTINGS, listings, none).map((l) => l.title))
+      .toEqual(["Hoedspruit Cab Co.", "Hoedspruit Private Rides", "TT’s Bush Taxi"]);
+  });
+
+  it("links a car hire row to the company's own listing and leaves the rest plain", () => {
+    const listings = [
+      { id: "e2", title: "Europcar Hoedspruit" }, { id: "e1", title: "Europcar Eastgate Airport" },
+      { id: "a", title: "Avis Car Hire Eastgate Airport" }, { id: "b", title: "Bluu Car Rental" },
+    ];
+    const rows = linkCarHireRows([...GETTING_AROUND.carHire.desks, ...GETTING_AROUND.carHire.delivered], listings);
+    expect(rows.map((r) => [r.title, r.to ?? null])).toEqual([
+      ["Avis", "/listing/a"], ["Budget", null], ["First Car Rental", null], ["Europcar", "/listing/e1"], ["Tempest", null], ["Sixt", null],
+    ]);
+    expect(linkCarHireRows(GETTING_AROUND.carHire.desks, undefined).every((r) => !r.to)).toBe(true);
+  });
+
+  it("sends each airline card to its own website", () => {
+    expect([...WHO_FLIES_HERE.airlines.cards, WHO_FLIES_HERE.lodge.card].map((a) => [a.name, a.site, a.href])).toEqual([
+      ["Airlink", "flyairlink.com", "https://www.flyairlink.com"], ["FlySafair", "flysafair.co.za", "https://www.flysafair.co.za"],
+      ["CemAir", "flycemair.co.za", "https://www.flycemair.co.za"], ["FedAir", "fedair.com", "https://www.fedair.com"],
+    ]);
   });
 
   it("picks network and phone shops by name and leaves other shops out", () => {
@@ -52,15 +104,16 @@ describe("Tourists Corner guide pages", () => {
       .toEqual(["King Cellular", "MTN", "Vodacom Shop Hoedspruit"]);
   });
 
-  it("shows transfer and car hire listings before the rest of the category, at most eight", () => {
+  it("shows the closest matches before the rest of the category, at most eight", () => {
+    const rule: GuideListingRule = { key: "x", categoryTerms: [], titleTerms: [], category: /^transport$/i, subcategory: /shuttle/i };
     const listings = Array.from({ length: 10 }, (_, i) => ({ id: `l${i}`, title: `Listing ${i}`, category_id: "t" }));
-    const picked = pickGuideListings(TRANSFER_LISTINGS, listings, { categoryIds: ["t"], inCategory: [], inSubcategory: ["l9", "l7"] });
+    const picked = pickGuideListings(rule, listings, { categoryIds: ["t"], inCategory: [], inSubcategory: ["l9", "l7"] });
     expect(picked).toHaveLength(8);
     expect(picked.slice(0, 3).map((l) => l.id)).toEqual(["l7", "l9", "l0"]);
   });
 
   it("returns nothing when no listing matches, so the row hides", () => {
-    expect(pickGuideListings(TRANSFER_LISTINGS, [{ id: "x", title: "Bakery", category_id: "food" }], none)).toEqual([]);
+    expect(pickGuideListings(SHUTTLE_LISTINGS, [{ id: "x", title: "Bakery", category_id: "food" }], none)).toEqual([]);
   });
 
   it("has the Local Lingo and Money & Tips pills in order", () => {

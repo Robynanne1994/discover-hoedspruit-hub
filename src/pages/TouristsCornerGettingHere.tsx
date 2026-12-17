@@ -1,56 +1,32 @@
 import {
-  DARK, GuideLabelled, GuidePage, GuideSectionBlock, GuideText, InfoRowsCard, ListingTileRow, NotePanel,
-  NumberedTipsCard, TextCard, press,
+  GuideButton, GuideLabelled, GuideLinkCard, GuidePage, GuideSectionBlock, GuideText, InfoRowsCard, NotePanel, NumberedTipsCard,
 } from "@/components/tourists/GuideBlocks";
-import { useGuideListings } from "@/hooks/useGuideListings";
-import { type } from "@/lib/type";
-import { GETTING_HERE as G, GETTING_HERE_PATH, TRANSFER_LISTINGS } from "@/lib/touristsGuides";
+import { INK } from "@/lib/type";
+import { GETTING_AROUND_PATH, GETTING_HERE as G, GETTING_HERE_PATH } from "@/lib/touristsGuides";
 
-const [AIR, ROAD, TRANSFERS, AROUND] = G.sections;
+const [AIR, ROAD] = G.sections;
+const [BEFORE, BOLD, AFTER] = G.air.intro;
 
-const TouristsCornerGettingHere = () => {
-  const { data: transfers } = useGuideListings(TRANSFER_LISTINGS);
-
-  return (
-    <GuidePage title={G.title} description="How to get to Hoedspruit by air or road, and how to get around once you're here." path={GETTING_HERE_PATH} hero={G.hero} sections={G.sections}>
-      <GuideSectionBlock section={AIR}>
-        <GuideText>{G.air.intro}</GuideText>
+const TouristsCornerGettingHere = () => (
+  <GuidePage title={G.title} description="How to get to Hoedspruit by air or by road." path={GETTING_HERE_PATH} hero={G.hero} sections={G.sections}>
+    <GuideSectionBlock section={AIR}>
+      <GuideText>{BEFORE}<strong style={{ fontWeight: 700, color: INK }}>{BOLD}</strong>{AFTER}</GuideText>
+      <GuideLabelled label={G.air.rowsLabel}>
         <InfoRowsCard rows={G.air.rows} />
-        <NotePanel note={G.air.note} />
-      </GuideSectionBlock>
+      </GuideLabelled>
+      <GuideLinkCard link={G.air.link} />
+      <NotePanel note={G.air.note} />
+    </GuideSectionBlock>
 
-      <GuideSectionBlock section={ROAD}>
-        <GuideText>{G.road.intro}</GuideText>
-        <InfoRowsCard rows={G.road.rows} />
-        <GuideLabelled label={G.road.tipsLabel}>
-          <NumberedTipsCard tips={G.road.tips} />
-        </GuideLabelled>
-      </GuideSectionBlock>
-
-      <GuideSectionBlock section={TRANSFERS} viewAllHref={transfers?.viewAllHref ?? "/categories"}>
-        <GuideText>{G.transfers.intro}</GuideText>
-        <ListingTileRow rule={TRANSFER_LISTINGS} label="Transfers" />
-      </GuideSectionBlock>
-
-      <GuideSectionBlock section={AROUND}>
-        <TextCard>{G.around.text}</TextCard>
-        <div style={{ padding: "0 20px" }}>
-          <a
-            href={G.around.mapsHref}
-            target="_blank"
-            rel="noopener noreferrer"
-            {...press(0.97)}
-            style={{
-              height: 48, borderRadius: 999, background: DARK, color: "#FFFFFF", display: "flex", alignItems: "center",
-              justifyContent: "center", textDecoration: "none", transition: "transform 150ms ease-out", ...type.button,
-            }}
-          >
-            {G.around.button}
-          </a>
-        </div>
-      </GuideSectionBlock>
-    </GuidePage>
-  );
-};
+    <GuideSectionBlock section={ROAD}>
+      <GuideText>{G.road.intro}</GuideText>
+      <InfoRowsCard rows={G.road.rows} />
+      <GuideLabelled label={G.road.tipsLabel}>
+        <NumberedTipsCard tips={G.road.tips} stacked />
+      </GuideLabelled>
+      <GuideButton label={G.road.button} to={GETTING_AROUND_PATH} />
+    </GuideSectionBlock>
+  </GuidePage>
+);
 
 export default TouristsCornerGettingHere;

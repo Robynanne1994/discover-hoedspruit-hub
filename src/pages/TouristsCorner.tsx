@@ -1,6 +1,6 @@
 import { type CSSProperties, type PointerEvent } from "react";
 import { Link } from "react-router-dom";
-import { Car, Map, Wallet, HeartPulse, Sun, Smartphone, Clock, MessageCircle, Phone, type LucideIcon } from "lucide-react";
+import { Car, Map, Wallet, HeartPulse, Sun, Smartphone, Bus, MessageCircle, Phone, type LucideIcon } from "lucide-react";
 import PageHeader from "@/components/PageHeader";
 import Seo from "@/components/Seo";
 import HomeSectionHead from "@/components/home/HomeSectionHead";
@@ -20,7 +20,7 @@ const SECTION_GAP = 44;
 // The home Upcoming Events cards' gradient.
 const GRADIENT = "linear-gradient(180deg, rgba(0,0,0,0.10) 0%, rgba(0,0,0,0) 38%, rgba(0,0,0,0.72) 100%)";
 
-const ICONS: Record<TouristTileIcon, LucideIcon> = { Car, Map, Wallet, HeartPulse, Sun, Smartphone, Clock, MessageCircle };
+const ICONS: Record<TouristTileIcon, LucideIcon> = { Car, Map, Wallet, HeartPulse, Sun, Smartphone, Bus, MessageCircle };
 
 const press = (scale: number) => ({
   onPointerDown: (e: PointerEvent) => ((e.currentTarget as HTMLElement).style.transform = `scale(${scale})`),

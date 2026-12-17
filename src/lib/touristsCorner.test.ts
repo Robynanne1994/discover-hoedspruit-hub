@@ -24,7 +24,7 @@ describe("Tourists Corner content", () => {
     expect(new Set(slots).size).toBe(8);
   });
 
-  it("sends the six built tiles to their own pages and leaves the rest on Tourists Corner", () => {
+  it("sends the seven built tiles to their own pages and leaves the rest on Tourists Corner", () => {
     expect(TOURISTS_TILES).toHaveLength(8);
     expect(TOURISTS_TILES.filter((t) => t.href !== "/tourists-corner").map((t) => [t.label, t.href])).toEqual([
       ["Getting Here", "/tourists-corner/getting-here"],
@@ -32,8 +32,13 @@ describe("Tourists Corner content", () => {
       ["Health & Safety", "/tourists-corner/health-safety"],
       ["Weather", "/tourists-corner/weather"],
       ["SIM & Data", "/tourists-corner/sim-data"],
+      ["Getting Around", "/tourists-corner/getting-around"],
       ["Local Lingo", "/tourists-corner/local-lingo"],
     ]);
+    expect(TOURISTS_TILES.map((t) => t.label)).toEqual([
+      "Getting Here", "Kruger Gates", "Money & Tips", "Health & Safety", "Weather", "SIM & Data", "Getting Around", "Local Lingo",
+    ]);
+    expect(TOURISTS_TILES[6].icon).toBe("Bus");
     expect(TOURISTS_LINGO_HREF).toBe("/tourists-corner/local-lingo");
   });
 

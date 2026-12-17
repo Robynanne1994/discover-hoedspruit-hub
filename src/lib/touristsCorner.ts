@@ -20,7 +20,7 @@ export const TOURISTS_HERO = {
   href: TOURISTS_CORNER_PATH,
 };
 
-export type TouristTileIcon = "Car" | "Map" | "Wallet" | "HeartPulse" | "Sun" | "Smartphone" | "Clock" | "MessageCircle";
+export type TouristTileIcon = "Car" | "Map" | "Wallet" | "HeartPulse" | "Sun" | "Smartphone" | "Bus" | "MessageCircle";
 
 export const TOURISTS_TILES: { label: string; icon: TouristTileIcon; href: string }[] = [
   { label: "Getting Here", icon: "Car", href: `${TOURISTS_CORNER_PATH}/getting-here` },
@@ -29,7 +29,7 @@ export const TOURISTS_TILES: { label: string; icon: TouristTileIcon; href: strin
   { label: "Health & Safety", icon: "HeartPulse", href: `${TOURISTS_CORNER_PATH}/health-safety` },
   { label: "Weather", icon: "Sun", href: `${TOURISTS_CORNER_PATH}/weather` },
   { label: "SIM & Data", icon: "Smartphone", href: `${TOURISTS_CORNER_PATH}/sim-data` },
-  { label: "Open Late", icon: "Clock", href: TOURISTS_CORNER_PATH },
+  { label: "Getting Around", icon: "Bus", href: `${TOURISTS_CORNER_PATH}/getting-around` },
   { label: "Local Lingo", icon: "MessageCircle", href: `${TOURISTS_CORNER_PATH}/local-lingo` },
 ];
 

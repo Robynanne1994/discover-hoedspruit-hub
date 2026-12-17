@@ -6,10 +6,12 @@ import { TOURISTS_CORNER_PATH } from "./touristsCorner";
 import peacefulSleepImage from "@/assets/peaceful-sleep.png.asset.json";
 import tabardImage from "@/assets/tabard.png.asset.json";
 
-export type GuideIcon = "Car" | "Info" | "Signal" | "Wifi" | "Download" | "Clock" | "Banknote" | "Receipt" | "Sun" | "Stethoscope" | "Thermometer";
+export type GuideIcon = "Car" | "Calendar" | "MapPin" | "Info" | "Signal" | "Wifi" | "Download" | "Clock" | "Banknote" | "Receipt" | "Sun" | "Stethoscope" | "Thermometer";
 
-/** A row with no `value` simply shows nothing on the right. */
-export type GuideInfoRow = { title: string; meta?: string; value?: string };
+/** A row with no `value` simply shows nothing on the right; a row with `to` opens that page when tapped. */
+export type GuideInfoRow = { title: string; meta?: string; value?: string; to?: string };
+/** The brown tappable card that opens another guide page. */
+export type GuideLink = { title: string; meta: string; to: string };
 export type GuideTip = { lead: string; text: string };
 export type GuideNote = { icon: GuideIcon; title: string; text: string };
 export type GuideHero = { slot: string; title: string; meta: string };
@@ -22,54 +24,199 @@ export const MONEY_TIPS_PATH = `${TOURISTS_CORNER_PATH}/money-tips`;
 export const WEATHER_PATH = `${TOURISTS_CORNER_PATH}/weather`;
 export const HEALTH_SAFETY_PATH = `${TOURISTS_CORNER_PATH}/health-safety`;
 export const MALARIA_PATH = `${TOURISTS_CORNER_PATH}/malaria`;
+export const GETTING_AROUND_PATH = `${TOURISTS_CORNER_PATH}/getting-around`;
+export const WHO_FLIES_HERE_PATH = `${TOURISTS_CORNER_PATH}/who-flies-here`;
+
+const MAPS_HREF = "https://www.google.com/maps/search/?api=1&query=Hoedspruit%2C%20Limpopo%2C%20South%20Africa";
+const AROUND_BUTTON = "Getting Around Once You're Here";
 
 /* ------------------------------ Getting Here ------------------------------ */
 
+// Arriving only: what happens once you're here lives on Getting Around.
 export const GETTING_HERE = {
   title: "Getting Here",
-  hero: { slot: "getting-here-hero", title: "Fly in, drive in, or get a lift", meta: "Hoedspruit is easy to reach. Here's how." } as GuideHero,
+  hero: { slot: "getting-here-hero", title: "Fly-In or Drive-In", meta: "Hoedspruit is easy to reach. Here's how." } as GuideHero,
   sections: [
     { id: "by-air", pill: "By Air", title: "By Air" },
     { id: "by-road", pill: "By Road", title: "By Road" },
-    { id: "transfers", pill: "Transfers", title: "Transfers" },
-    { id: "getting-around", pill: "Getting Around", title: "Getting Around" },
   ] as GuideSection[],
   air: {
-    intro: "Hoedspruit has its own airport, Eastgate, just outside town. It's small, quick & friendly, & the closest airport to the private reserves on Kruger's western edge.",
+    // The middle part is the one bold word.
+    intro: ["Hoedspruit has its own airport, ", "Eastgate", " (HDS), just outside town. It's small, quick and friendly, and the closest airport to the private reserves on Kruger's western edge."] as [string, string, string],
+    rowsLabel: "Direct Flights",
     rows: [
-      { title: "From Johannesburg", meta: "O.R. Tambo (JNB)", value: "About 1 Hour" },
-      { title: "From Cape Town", meta: "No need to change in Joburg", value: "Direct Flights" },
-      { title: "Who flies here", meta: "Times change, so check the airline", value: "Airlink & Others" },
+      { title: "From Johannesburg", meta: "O.R. Tambo International Airport (JNB)", value: "1 Hour" },
+      { title: "From Cape Town", meta: "Cape Town International Airport (CPT)", value: "2.5 Hours" },
+      { title: "From George", meta: "George Airport (GRJ)", value: "2.5 Hours" },
     ] as GuideInfoRow[],
+    link: { title: "Who Flies Here", meta: "Airlines, flight days & lodge flights", to: WHO_FLIES_HERE_PATH } as GuideLink,
     note: {
       icon: "Car",
       title: "Car Hire at the Airport",
-      text: "Avis & Europcar have desks at Eastgate Airport, and there are more in town. The airport is small, so book ahead in school holidays.",
+      text: "Avis, Budget & First Car Rental have desks at Eastgate Airport. Europcar, Tempest & Sixt bring the car to you or meet you there. The airport is small, so book ahead in school holidays.",
     } as GuideNote,
   },
   road: {
     intro: "Driving up from Gauteng is a long but pretty trip, dropping off the escarpment into the lowveld.",
     rows: [
-      { title: "From Johannesburg", meta: "About 450 km", value: "5 - 6 hours" },
-      { title: "From Pretoria", meta: "About 430 km", value: "About 5 hours" },
-      // Robyn will add this drive time.
-      { title: "From Nelspruit", meta: "Or Kruger Mpumalanga Airport" },
+      { title: "From Johannesburg", meta: "About 450km", value: "± 6 Hours" },
+      { title: "From Pretoria", meta: "About 430km", value: "± 5 Hours" },
+      { title: "From Nelspruit", meta: "About 160km", value: "± 3 Hours" },
+      { title: "From Polokwane", meta: "About 200km", value: "± 3 Hours" },
+      { title: "From Durban", meta: "About 830km", value: "± 11 Hours" },
+      { title: "From Bloemfontein", meta: "About 850km", value: "± 10 Hours" },
+      { title: "From Cape Town", meta: "About 1850km", value: "± 22 Hours" },
     ] as GuideInfoRow[],
     tipsLabel: "Before you drive",
     tips: [
-      { lead: "Arrive Before Dark", text: "Animals, cattle and people walk on the roads at night, and potholes are harder to see." },
+      { lead: "Try Arrive Before Dark", text: "Animals, cattle and people walk on the roads at night, and potholes are harder to see." },
       { lead: "Fill Up When You Can", text: "There are long stretches with no fuel. Petrol attendants fill up for you, and a small tip is normal." },
-      { lead: "Break Up the Drive", text: "Dullstroom makes a good stop for lunch, or an overnight if you're not rushing." },
+      { lead: "Break the Drive Up", text: "Dullstroom makes a good stop for lunch, or an overnight if you're not rushing." },
       { lead: "Download Maps Offline", text: "Signal drops out in places, especially near the reserves." },
     ] as GuideTip[],
+    button: AROUND_BUTTON,
   },
-  transfers: {
-    intro: "Not driving? Most lodges can arrange a pick-up from the airport. Ask when you book, or use a local shuttle.",
+};
+
+/* ----------------------------- Getting Around ----------------------------- */
+
+/** `match` finds the company's own listing by the start of its name, when it has one. */
+export type CarHireRow = GuideInfoRow & { match: RegExp };
+
+export const GETTING_AROUND = {
+  title: "Getting Around",
+  hero: { slot: "getting-around-hero", title: "Getting Around", meta: "Shuttles, car hire & getting from A to B once you're here." } as GuideHero,
+  sections: [
+    { id: "shuttles", pill: "Shuttles", title: "Shuttles & Transfers" },
+    { id: "car-hire", pill: "Car Hire", title: "Car Hire" },
+    { id: "taxis", pill: "Taxis & Drivers", title: "Taxis & Drivers" },
+    { id: "driving", pill: "Driving", title: "Driving Around" },
+  ] as GuideSection[],
+  shuttles: {
+    intro: "Most lodges can arrange a pick-up from the airport. Ask when you book, or use a local shuttle.",
+    note: {
+      icon: "Calendar",
+      title: "Book Ahead",
+      text: "Shuttles get busy in school holidays & over long weekends. Book your airport pick-up before you travel.",
+    } as GuideNote,
   },
-  around: {
-    text: "Hoedspruit is spread out and there's very little public transport, so you'll want your own car or a booked lift. Most restaurants and shops are a short drive from each other, and parking is easy.",
-    button: "Open In Maps",
-    mapsHref: "https://www.google.com/maps/search/?api=1&query=Hoedspruit%2C%20Limpopo%2C%20South%20Africa",
+  carHire: {
+    intro: "Three companies have desks at Eastgate Airport. Others bring the car to the airport or meet you there.",
+    desksLabel: "Desks at the airport",
+    desks: [
+      { title: "Avis", meta: "Rental Desk at Eastgate", value: "At the Airport", match: /^avis\b/i },
+      { title: "Budget", meta: "Rental Counter in the Terminal", value: "At the Airport", match: /^budget\b/i },
+      { title: "First Car Rental", meta: "Desk in the Reservations Centre", value: "At the Airport", match: /^first car\b/i },
+    ] as CarHireRow[],
+    deliveredLabel: "Delivered to you",
+    delivered: [
+      { title: "Europcar", meta: "Delivery & Collection", value: "Airport Drop-Off", match: /^europcar\b/i },
+      { title: "Tempest", meta: "Delivery & Collection", value: "Airport Drop-Off", match: /^tempest\b/i },
+      { title: "Sixt", meta: "Meets you, then shuttles you to town", value: "Meet & Greet", match: /^sixt\b/i },
+    ] as CarHireRow[],
+    note: {
+      icon: "Car",
+      title: "Pick the Right Car",
+      text: "A normal car is fine for town & tarred roads. If you're heading onto gravel roads or reserves, ask about something with more clearance.",
+    } as GuideNote,
+  },
+  taxis: {
+    intro: "Don't count on ride-hailing apps out here. Book a private driver or shuttle ahead, especially at night.",
+  },
+  driving: {
+    intro: "Hoedspruit is spread out & there's very little public transport, so you'll want your own car or a booked lift.",
+    tips: [
+      { lead: "Use the R40 Road", text: "It's the main road through town, & everyone gives directions from it." },
+      { lead: "Watch for Animals", text: "Antelope, warthogs & cattle cross the roads, especially at dawn & dusk." },
+      { lead: "Avoid Driving at Night", text: "It's harder to see animals, people & potholes." },
+      { lead: "Fill Up in Town", text: "Before heading out to the reserves or on a day trip." },
+    ] as GuideTip[],
+    note: {
+      icon: "MapPin",
+      title: "Parking is Easy",
+      text: "Most restaurants & shops are a short drive from each other, with plenty of parking.",
+    } as GuideNote,
+    button: "Open in Maps",
+    mapsHref: MAPS_HREF,
+  },
+};
+
+/** A car hire row opens the company's listing when the app has one (first by name), otherwise it stays plain. */
+export const linkCarHireRows = (rows: CarHireRow[], listings: { id: string; title: string }[] | null | undefined): GuideInfoRow[] =>
+  rows.map(({ match, ...row }) => {
+    const hit = [...(listings ?? [])].sort((a, b) => a.title.localeCompare(b.title)).find((l) => match.test((l.title ?? "").trim()));
+    return hit ? { ...row, to: `/listing/${hit.id}` } : row;
+  });
+
+/* ----------------------------- Who Flies Here ----------------------------- */
+
+export type GuideAirline = { slot: string; name: string; meta: string; rows: GuideInfoRow[]; text: string; site: string; href: string };
+
+export const WHO_FLIES_HERE = {
+  title: "Who Flies Here",
+  hero: { slot: "who-flies-here-hero", title: "Who Flies Here", meta: "The airlines that land at Eastgate, and when." } as GuideHero,
+  sections: [
+    { id: "airlines", pill: "Airlines", title: "Airlines" },
+    { id: "lodge-flights", pill: "Lodge Flights", title: "Lodge Flights" },
+    { id: "tips", pill: "Tips", title: "Before You Fly" },
+  ] as GuideSection[],
+  airlines: {
+    intro: "Three airlines fly straight into Eastgate. Times & days change, so check the airline before you book.",
+    cards: [
+      {
+        slot: "logo-airlink", name: "Airlink", meta: "Daily flights",
+        rows: [
+          { title: "From Johannesburg", meta: "O.R. Tambo (JNB)", value: "A Few a Day" },
+          { title: "From Cape Town", meta: "Cape Town International (CPT)", value: "Daily" },
+        ],
+        text: "The main airline into Hoedspruit. Handy if you're flying in from overseas, as it links up with most big airlines at O.R. Tambo.",
+        site: "flyairlink.com", href: "https://www.flyairlink.com",
+      },
+      {
+        slot: "logo-flysafair", name: "FlySafair", meta: "Low-cost",
+        rows: [{ title: "From Cape Town", meta: "Cape Town International (CPT)", value: "Tue, Thu & Sat" }],
+        text: "Usually the cheapest way in from Cape Town. Checked bags cost extra, so add them when you book.",
+        site: "flysafair.co.za", href: "https://www.flysafair.co.za",
+      },
+      {
+        slot: "logo-cemair", name: "CemAir", meta: "Smaller jet",
+        rows: [{ title: "From George", meta: "George Airport (GRJ)", value: "Tue, Thu & Sun" }],
+        text: "The only direct flight from the Garden Route, so you can do the coast & the bush in one trip.",
+        site: "flycemair.co.za", href: "https://www.flycemair.co.za",
+      },
+    ] as GuideAirline[],
+  },
+  lodge: {
+    intro: "Staying at a private lodge? Some fly you straight to their own airstrip in a small plane.",
+    card: {
+      slot: "logo-fedair", name: "FedAir", meta: "Shuttle & charter flights",
+      rows: [
+        { title: "Lodge Shuttles", meta: "Eastgate, Skukuza, Nelspruit & lodge airstrips", value: "Daily" },
+        { title: "Private Charters", meta: "Your own plane, on your times", value: "On Request" },
+      ],
+      text: "Your lodge will usually book this for you. FedAir also has a lounge at Eastgate if you're waiting for a connection.",
+      site: "fedair.com", href: "https://www.fedair.com",
+    } as GuideAirline,
+    listingsLabel: "Charters & Scenic Flights",
+    note: {
+      icon: "Info",
+      title: "Pack Soft Bags",
+      text: "Small planes have tight space & lower weight limits. Use a soft bag, not a hard suitcase, and ask your lodge what the limit is.",
+    } as GuideNote,
+  },
+  tips: {
+    tips: [
+      { lead: "Book Early in the Holidays", text: "Flights fill up fast over school holidays, Easter & December, and prices go up." },
+      { lead: "Book Through to Hoedspruit", text: "Flying in from overseas? Book one ticket all the way to Hoedspruit so your bags go straight through." },
+      { lead: "Allow Time in Johannesburg", text: "Leave at least 2 hours to change flights at O.R. Tambo, more if you're clearing customs." },
+      { lead: "Watch the Summer Storms", text: "Big storms between November & March can delay or cancel flights. Keep your phone on for updates." },
+    ] as GuideTip[],
+    note: {
+      icon: "Clock",
+      title: "The Airport is Tiny",
+      text: "There's one small terminal, so check-in is quick. Get there about an hour before your flight.",
+    } as GuideNote,
+    button: AROUND_BUTTON,
   },
 };
 
@@ -397,7 +544,7 @@ export const MALARIA = {
   },
 };
 
-/** Each guide page's picture slots (heroes, then the Malaria product photos), for the admin image screen. */
+/** Each guide page's picture slots (heroes, the Malaria product photos, the airline logos), for the admin image screen. */
 export const GUIDE_IMAGE_SLOTS: { slot: string; label: string; group: string }[] = [
   { slot: GETTING_HERE.hero.slot, label: GETTING_HERE.hero.title, group: "Getting Here" },
   { slot: SIM_DATA.hero.slot, label: SIM_DATA.hero.title, group: "SIM & Data" },
@@ -406,6 +553,9 @@ export const GUIDE_IMAGE_SLOTS: { slot: string; label: string; group: string }[]
   { slot: WEATHER.hero.slot, label: WEATHER.hero.title, group: "Weather" },
   { slot: HEALTH_SAFETY.hero.slot, label: HEALTH_SAFETY.hero.title, group: "Health & Safety" },
   ...MALARIA.repellents.products.map((p) => ({ slot: p.slot, label: p.name, group: "Malaria" })),
+  { slot: GETTING_AROUND.hero.slot, label: GETTING_AROUND.hero.title, group: "Getting Around" },
+  { slot: WHO_FLIES_HERE.hero.slot, label: WHO_FLIES_HERE.hero.title, group: "Who Flies Here" },
+  ...[...WHO_FLIES_HERE.airlines.cards, WHO_FLIES_HERE.lodge.card].map((a) => ({ slot: a.slot, label: `${a.name} Logo`, group: "Who Flies Here" })),
 ];
 
 /* ------------------------- Which listings fill a row ------------------------- */
@@ -421,14 +571,66 @@ export type GuideListingRule = {
   title?: RegExp;
   /** A wider category View All may open without its other listings joining the row. */
   viewAll?: RegExp;
+  /** Listings tagged with these subcategories, or named like this, never join the row. */
+  excludeTerms?: string[];
+  excludeSubcategory?: RegExp;
+  excludeTitle?: RegExp;
 };
 
-export const TRANSFER_LISTINGS: GuideListingRule = {
-  key: "transfers",
-  categoryTerms: ["transport", "shuttle", "transfer", "car hire"],
+const NO_CATEGORY = /$^/;
+// Charter and helicopter operators, some of them also tagged as shuttles.
+const AVIATION = /helicopter|charter flights?|scenic flights?|aviation|aerial/i;
+// BRELL flies, but its tags only say shuttles and tours.
+const AVIATION_NAMES = /^brell$/i;
+
+// Shuttle and transfer businesses only; the rest of Transport (car hire, movers,
+// couriers, airports) stays out, and so do the flying businesses.
+export const SHUTTLE_LISTINGS: GuideListingRule = {
+  key: "shuttles",
+  categoryTerms: ["transport", "shuttle", "transfer"],
   titleTerms: [],
-  category: /^transport$|shuttle|transfer|car hire/i,
-  subcategory: /^transport$|shuttle|transfer|car hire/i,
+  category: NO_CATEGORY,
+  subcategory: /shuttle|transfer/i,
+  viewAll: /^transport$/i,
+  excludeTerms: ["helicopter", "charter", "scenic", "aviation", "aerial"],
+  excludeSubcategory: AVIATION,
+  excludeTitle: AVIATION_NAMES,
+};
+
+// Taxis and private drivers, by a taxi subcategory or by name.
+export const TAXI_LISTINGS: GuideListingRule = {
+  key: "taxis",
+  categoryTerms: ["transport", "taxi", "driver", "chauffeur"],
+  titleTerms: ["taxi", "cab co", "private rides", "private driver", "chauffeur"],
+  category: NO_CATEGORY,
+  subcategory: /\btaxis?\b|private drivers?|chauffeur/i,
+  title: /\b(taxis?|cabs?|chauffeurs?|private (rides?|drivers?))\b/i,
+  viewAll: /^transport$/i,
+  excludeTerms: ["helicopter", "charter", "scenic", "aviation", "aerial"],
+  excludeSubcategory: AVIATION,
+  excludeTitle: AVIATION_NAMES,
+};
+
+// Only there to find the six car hire companies' own listings.
+export const CAR_HIRE_LISTINGS: GuideListingRule = {
+  key: "car-hire",
+  categoryTerms: ["transport", "car hire", "car rental"],
+  titleTerms: ["avis", "budget", "first car", "europcar", "tempest", "sixt"],
+  category: NO_CATEGORY,
+  subcategory: /car (hire|rental)/i,
+  title: /^(avis|budget|first car|europcar|tempest|sixt)\b/i,
+  viewAll: /^transport$/i,
+};
+
+// Charter, helicopter and scenic flight businesses.
+export const CHARTER_LISTINGS: GuideListingRule = {
+  key: "charters",
+  categoryTerms: ["transport", "helicopter", "charter", "scenic"],
+  titleTerms: ["brell"],
+  category: NO_CATEGORY,
+  subcategory: /helicopter|charter flights?|scenic flights?/i,
+  title: AVIATION_NAMES,
+  viewAll: /^transport$/i,
 };
 
 // Dedicated phone shops only: "Computers, Phones & TV" also holds IT and
@@ -488,16 +690,18 @@ type GuideListing = { id: string; title: string; category_id?: string | null; is
 export const pickGuideListings = <T extends GuideListing>(
   rule: GuideListingRule,
   listings: T[],
-  links: { categoryIds: string[]; inCategory: string[]; inSubcategory: string[] },
+  links: { categoryIds: string[]; inCategory: string[]; inSubcategory: string[]; excluded?: string[] },
   limit = GUIDE_LISTING_LIMIT,
 ): T[] => {
   const cats = new Set(links.categoryIds);
   const inCat = new Set(links.inCategory);
   const inSub = new Set(links.inSubcategory);
+  const out = new Set(links.excluded ?? []);
   const seen = new Set<string>();
   const ranked: { l: T; rank: number }[] = [];
   for (const l of listings) {
     if (l.is_active === false || seen.has(l.id)) continue;
+    if (out.has(l.id) || rule.excludeTitle?.test((l.title ?? "").trim())) continue;
     const close = inSub.has(l.id) || !!rule.title?.test(l.title ?? "");
     const wide = inCat.has(l.id) || (!!l.category_id && cats.has(l.category_id));
     if (!close && !wide) continue;

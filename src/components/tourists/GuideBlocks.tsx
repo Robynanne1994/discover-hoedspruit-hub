@@ -1,7 +1,7 @@
 import { type CSSProperties, type PointerEvent, type ReactNode, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import {
-  Banknote, Car, Check, Clock, Download, Info, Phone, Receipt, Signal, Stethoscope, Sun, Thermometer, Wifi, type LucideIcon,
+  ArrowUpRight, Banknote, Calendar, Car, Check, ChevronRight, Clock, Download, Info, MapPin, Phone, Plane, Receipt, Signal, Stethoscope, Sun, Thermometer, Wifi, type LucideIcon,
 } from "lucide-react";
 import PageHeader from "@/components/PageHeader";
 import Seo from "@/components/Seo";
@@ -13,7 +13,7 @@ import { listingImage } from "@/lib/imageFallback";
 import { dialHref } from "@/lib/touristsCorner";
 import { INK, SECTION_INSET, tab, type } from "@/lib/type";
 import type {
-  GuideCallRow, GuideHero as Hero, GuideIcon, GuideInfoRow, GuideListingRule, GuideNote, GuideProduct, GuideSeason, GuideSection,
+  GuideAirline, GuideCallRow, GuideHero as Hero, GuideIcon, GuideInfoRow, GuideLink, GuideListingRule, GuideNote, GuideProduct, GuideSeason, GuideSection,
   GuideTip, GuideWord,
 } from "@/lib/touristsGuides";
 
@@ -29,7 +29,7 @@ const SHADOW = "0 1px 4px rgba(0,0,0,0.04)";
 const GRADIENT = "linear-gradient(180deg, rgba(0,0,0,0.10) 0%, rgba(0,0,0,0) 38%, rgba(0,0,0,0.72) 100%)";
 
 export const GUIDE_ICONS: Record<GuideIcon, LucideIcon> = {
-  Car, Info, Signal, Wifi, Download, Clock, Banknote, Receipt, Sun, Stethoscope, Thermometer,
+  Car, Calendar, MapPin, Info, Signal, Wifi, Download, Clock, Banknote, Receipt, Sun, Stethoscope, Thermometer,
 };
 
 export const press = (scale: number) => ({
@@ -44,8 +44,13 @@ const sectionId = (id: string) => `guide-${id}`;
 
 /** Page shell: header, the pill row that jumps to each section, hero (when the page has one), sections. */
 export const GuidePage = ({
-  title, description, path, hero, sections, children,
-}: { title: string; description: string; path: string; hero?: Hero; sections: GuideSection[]; children: ReactNode }) => {
+  title, description, path, hero, sections, backTo, children,
+}: {
+  title: string; description: string; path: string; hero?: Hero; sections: GuideSection[];
+  /** Where Back goes when it is a fixed page; the previous page otherwise. */
+  backTo?: string; children: ReactNode;
+}) => {
+  const navigate = useNavigate();
   const { data: images = {} } = useTouristsCornerImages();
   const [active, setActive] = useState(sections[0].id);
   const image = hero ? images[hero.slot] : undefined;
@@ -58,7 +63,7 @@ export const GuidePage = ({
   return (
     <div style={{ minHeight: "100vh", background: PAGE_BG, paddingBottom: "var(--nav-clearance)" }}>
       <Seo title={`${title} — Hello Hoedspruit`} description={description} path={path} />
-      <PageHeader title={title} />
+      <PageHeader title={title} onBack={backTo ? () => navigate(backTo) : undefined} />
 
       <div className="scrollbar-hide" style={{ overflowX: "auto", paddingTop: 16 }}>
         <div role="tablist" aria-label="Sections" style={{ display: "flex", gap: 8, padding: "0 20px", width: "max-content" }}>
@@ -126,25 +131,33 @@ export const GuideLabelled = ({ label, children }: { label: string; children: Re
   </div>
 );
 
-/** Bold title and meta on the left, value on the right. `minHeight` 56 by default. */
+/** Bold title and meta on the left, value on the right. `minHeight` 56 by default. A row with `to` is a link. */
 export const InfoRowsCard = ({ rows, minHeight = 56 }: { rows: GuideInfoRow[]; minHeight?: number }) => (
   <div style={side}>
     <div style={{ ...whiteCard, padding: "4px 16px" }}>
-      {rows.map((r, i) => (
-        <div
-          key={r.title}
-          style={{
-            minHeight, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12,
-            padding: "8px 0", borderTop: i === 0 ? "none" : `1px solid ${LINE}`,
-          }}
-        >
-          <div style={{ minWidth: 0 }}>
-            <div style={type.cardTitleM}>{r.title}</div>
-            {r.meta && <div style={{ ...type.meta, marginTop: 2 }}>{r.meta}</div>}
-          </div>
-          {r.value && <div style={{ ...type.body, whiteSpace: "nowrap", flexShrink: 0 }}>{r.value}</div>}
-        </div>
-      ))}
+      {rows.map((r, i) => {
+        const style: CSSProperties = {
+          minHeight, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12,
+          padding: "8px 0", borderTop: i === 0 ? "none" : `1px solid ${LINE}`, textDecoration: "none",
+        };
+        const inner = (
+          <>
+            <div style={{ minWidth: 0 }}>
+              <div style={type.cardTitleM}>{r.title}</div>
+              {r.meta && <div style={{ ...type.meta, marginTop: 2 }}>{r.meta}</div>}
+            </div>
+            {(r.value || r.to) && (
+              <div style={{ display: "flex", alignItems: "center", gap: 4, flexShrink: 0 }}>
+                {r.value && <span style={{ ...type.body, whiteSpace: "nowrap" }}>{r.value}</span>}
+                {r.to && <ChevronRight aria-hidden size={16} strokeWidth={2} color={DARK} />}
+              </div>
+            )}
+          </>
+        );
+        return r.to
+          ? <Link key={r.title} to={r.to} data-testid="guide-row-link" style={style}>{inner}</Link>
+          : <div key={r.title} style={style}>{inner}</div>;
+      })}
     </div>
   </div>
 );
@@ -169,7 +182,8 @@ export const NetworksCard = ({ rows }: { rows: GuideInfoRow[] }) => (
   </div>
 );
 
-export const NumberedTipsCard = ({ tips }: { tips: GuideTip[] }) => (
+/** `stacked` puts each bold title on its own line with the text below it. */
+export const NumberedTipsCard = ({ tips, stacked }: { tips: GuideTip[]; stacked?: boolean }) => (
   <div style={side}>
     <ol style={{ ...whiteCard, padding: 16, margin: 0, listStyle: "none", display: "flex", flexDirection: "column", gap: 14 }}>
       {tips.map((t, i) => (
@@ -184,7 +198,8 @@ export const NumberedTipsCard = ({ tips }: { tips: GuideTip[] }) => (
             {i + 1}
           </span>
           <span style={{ ...type.body, paddingTop: 1 }}>
-            <strong style={{ fontWeight: 700, color: INK }}>{t.lead}</strong>{"\u00a0"}{t.text}
+            <strong style={{ fontWeight: 700, color: INK, display: stacked ? "block" : undefined }}>{t.lead}</strong>
+            {stacked ? t.text : <>{"\u00a0"}{t.text}</>}
           </span>
         </li>
       ))}
@@ -370,6 +385,74 @@ export const GuideButton = ({ label, to, href }: { label: string; to?: string; h
       {to
         ? <Link to={to} {...press(0.97)} style={style}>{label}</Link>
         : <a href={href} target="_blank" rel="noopener noreferrer" {...press(0.97)} style={style}>{label}</a>}
+    </div>
+  );
+};
+
+/** The brown card that opens another guide page: plane on the left, chevron on the right. */
+export const GuideLinkCard = ({ link }: { link: GuideLink }) => (
+  <div style={side}>
+    <Link
+      to={link.to}
+      data-testid="guide-link-card"
+      {...press(0.98)}
+      style={{
+        display: "flex", alignItems: "center", gap: 12, padding: "14px 16px", borderRadius: 16, background: DARK,
+        boxShadow: "0 6px 16px rgba(66,51,36,0.18)", textDecoration: "none", transition: "transform 150ms ease-out",
+      }}
+    >
+      <span aria-hidden style={{ width: 40, height: 40, borderRadius: "50%", background: "rgba(255,255,255,0.14)", flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center" }}>
+        <Plane size={20} strokeWidth={1.75} color="#FFFFFF" />
+      </span>
+      <span style={{ flex: 1, minWidth: 0 }}>
+        <span style={{ ...type.cardTitleM, color: "#FFFFFF", display: "block" }}>{link.title}</span>
+        <span style={{ ...type.meta, color: "rgba(255,255,255,0.75)", display: "block", marginTop: 2 }}>{link.meta}</span>
+      </span>
+      <span aria-hidden style={{ width: 32, height: 32, borderRadius: "50%", background: "#FFFFFF", flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center" }}>
+        <ChevronRight size={18} strokeWidth={2} color={DARK} />
+      </span>
+    </Link>
+  </div>
+);
+
+/** One white card per airline: logo (admin image slot), name, routes, a short note and its website. */
+export const AirlineCards = ({ airlines }: { airlines: GuideAirline[] }) => {
+  const { data: images = {} } = useTouristsCornerImages();
+  return (
+    <div style={{ ...side, display: "flex", flexDirection: "column", gap: 16 }}>
+      {airlines.map((a) => (
+        <div key={a.slot} data-testid="guide-airline" style={{ ...whiteCard, padding: 16 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+            <div style={{ width: 48, height: 48, borderRadius: 12, overflow: "hidden", background: FALLBACK, flexShrink: 0 }}>
+              {images[a.slot] && <img src={images[a.slot]} alt={`${a.name} logo`} style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />}
+            </div>
+            <div style={{ minWidth: 0 }}>
+              <div style={type.overlayTitle}>{a.name}</div>
+              <div style={{ ...type.meta, marginTop: 2 }}>{a.meta}</div>
+            </div>
+          </div>
+          <div style={{ marginTop: 12 }}>
+            {a.rows.map((r) => (
+              <div key={r.title} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, padding: "10px 0", borderTop: `1px solid ${LINE}` }}>
+                <div style={{ minWidth: 0 }}>
+                  <div style={type.cardTitleM}>{r.title}</div>
+                  {r.meta && <div style={{ ...type.meta, marginTop: 2 }}>{r.meta}</div>}
+                </div>
+                {r.value && <div style={{ ...type.body, whiteSpace: "nowrap", flexShrink: 0 }}>{r.value}</div>}
+              </div>
+            ))}
+          </div>
+          <p style={{ ...type.body, margin: 0, paddingTop: 12, borderTop: `1px solid ${LINE}` }}>{a.text}</p>
+          <a
+            href={a.href}
+            target="_blank"
+            rel="noopener noreferrer"
+            style={{ ...type.body, fontSize: 13, fontWeight: 600, color: DARK, textDecoration: "none", display: "inline-flex", alignItems: "center", gap: 4, marginTop: 12 }}
+          >
+            {a.site} <ArrowUpRight aria-hidden size={15} strokeWidth={2} />
+          </a>
+        </div>
+      ))}
     </div>
   );
 };

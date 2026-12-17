@@ -13,23 +13,29 @@ export const useGuideListings = (rule: GuideListingRule) =>
     queryFn: async () => {
       const [cats, subs] = await Promise.all([
         supabase.from("categories").select("id, title").or(ilikeAny(rule.categoryTerms)),
-        supabase.from("subcategories").select("id, title").or(ilikeAny(rule.categoryTerms)),
+        supabase.from("subcategories").select("id, title").or(ilikeAny([...rule.categoryTerms, ...(rule.excludeTerms ?? [])])),
       ]);
       if (cats.error) throw cats.error;
       if (subs.error) throw subs.error;
       const categoryIds = matchingIds(cats.data, rule.category);
       const subIds = matchingIds(subs.data, rule.subcategory);
+      const outIds = rule.excludeSubcategory ? matchingIds(subs.data, rule.excludeSubcategory) : [];
 
-      const [catLinks, subLinks] = await Promise.all([
+      const [catLinks, subLinks, outLinks] = await Promise.all([
         categoryIds.length
           ? supabase.from("listing_categories").select("listing_id").in("category_id", categoryIds).order("listing_id").limit(300)
           : Promise.resolve({ data: [], error: null }),
         subIds.length
           ? supabase.from("listing_subcategories").select("listing_id").in("subcategory_id", subIds).order("listing_id").limit(300)
           : Promise.resolve({ data: [], error: null }),
+        outIds.length
+          ? supabase.from("listing_subcategories").select("listing_id").in("subcategory_id", outIds).order("listing_id").limit(300)
+          : Promise.resolve({ data: [], error: null }),
       ]);
       if (catLinks.error) throw catLinks.error;
       if (subLinks.error) throw subLinks.error;
+      if (outLinks.error) throw outLinks.error;
+      const excluded = (outLinks.data ?? []).map((r: any) => r.listing_id as string);
       const inCategory = (catLinks.data ?? []).map((r: any) => r.listing_id as string);
       const inSubcategory = (subLinks.data ?? []).map((r: any) => r.listing_id as string);
 
@@ -52,7 +58,7 @@ export const useGuideListings = (rule: GuideListingRule) =>
       const [close, wide] = await Promise.all([read(closeFilter), read(wideFilter)]);
 
       return {
-        listings: pickGuideListings(rule, [...close, ...wide] as any[], { categoryIds, inCategory, inSubcategory }),
+        listings: pickGuideListings(rule, [...close, ...wide] as any[], { categoryIds, inCategory, inSubcategory, excluded }),
         viewAllHref: guideViewAllHref(rule, cats.data),
       };
     },

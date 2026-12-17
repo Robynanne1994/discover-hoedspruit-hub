@@ -58,6 +58,8 @@ import TouristsCornerMoneyTips from "./pages/TouristsCornerMoneyTips.tsx";
 import TouristsCornerWeather from "./pages/TouristsCornerWeather.tsx";
 import TouristsCornerHealthSafety from "./pages/TouristsCornerHealthSafety.tsx";
 import TouristsCornerMalaria from "./pages/TouristsCornerMalaria.tsx";
+import TouristsCornerGettingAround from "./pages/TouristsCornerGettingAround.tsx";
+import TouristsCornerWhoFliesHere from "./pages/TouristsCornerWhoFliesHere.tsx";
 import LocalChannelDetail from "./pages/LocalChannelDetail.tsx";
 
 import NotFound from "./pages/NotFound.tsx";
@@ -319,6 +321,8 @@ const App = () => (
               <Route path="/tourists-corner/weather" element={<TouristsCornerWeather />} />
               <Route path="/tourists-corner/health-safety" element={<TouristsCornerHealthSafety />} />
               <Route path="/tourists-corner/malaria" element={<TouristsCornerMalaria />} />
+              <Route path="/tourists-corner/getting-around" element={<TouristsCornerGettingAround />} />
+              <Route path="/tourists-corner/who-flies-here" element={<TouristsCornerWhoFliesHere />} />
               <Route path="/local-channels/:slug" element={<LocalChannelDetail />} />
               
               <Route path="/account-settings" element={<Navigate to="/my-account" replace />} />
