@@ -184,7 +184,7 @@ export const LOCAL_LINGO = {
   ] as GuideWord[],
   bush: [
     { word: "Game Drive", meaning: "The usual South African name for a safari drive." },
-    { word: "Sundowners", meaning: "A drink and a snack while you watch the sunset on a game drive." },
+    { word: "Sundowners", meaning: "A drink while you watch the sunset." },
     { word: "Boma", meaning: "An outdoor dining area set around a fire." },
     { word: "Koppie", meaning: "A small rocky hill." },
     { word: "Big Five", meaning: "Lion, leopard, elephant, buffalo and rhino." },
