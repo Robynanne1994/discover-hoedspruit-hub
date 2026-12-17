@@ -16,7 +16,7 @@ describe("Tourists Corner guide pages", () => {
     expect(SIM_DATA.sections.map((s) => s.pill)).toEqual(["Your Options", "Local SIM", "Where to Buy", "Signal"]);
   });
 
-  it("uses Robyn's drive times and leaves the network notes she has not given empty", () => {
+  it("uses Robyn's drive times and the network notes she has given", () => {
     expect(GETTING_HERE.road.rows.map((r) => [r.title, r.meta, r.value])).toEqual([
       ["From Johannesburg", "About 450km", "± 6 Hours"], ["From Pretoria", "About 430km", "± 5 Hours"],
       ["From Nelspruit", "About 160km", "± 3 Hours"], ["From Polokwane", "About 200km", "± 3 Hours"],
@@ -24,7 +24,7 @@ describe("Tourists Corner guide pages", () => {
       ["From Cape Town", "About 1850km", "± 22 Hours"],
     ]);
     expect(SIM_DATA.localSim.networks.map((r) => [r.title, r.value ?? null])).toEqual([
-      ["Vodacom", "Wide coverage"], ["MTN", "Wide coverage"], ["Cell C", null], ["Telkom", null],
+      ["Vodacom", "Wide Coverage"], ["MTN", "Wide Coverage"], ["Cell C", "Via MTN"], ["Telkom", "Via Vodacom"],
     ]);
   });
 

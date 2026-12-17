@@ -263,12 +263,11 @@ export const SIM_DATA = {
       { lead: "An Unlocked Phone", text: "Check with your home network before you travel." },
     ] as GuideTip[],
     networksLabel: "The networks",
-    // Robyn will add the Cell C and Telkom lines.
     networks: [
       { title: "Vodacom", value: "Wide Coverage" },
       { title: "MTN", value: "Wide Coverage" },
-      { title: "Cell C" },
-      { title: "Telkom" },
+      { title: "Cell C", value: "Via MTN" },
+      { title: "Telkom", value: "Via Vodacom" },
     ] as GuideInfoRow[],
   },
   whereToBuy: {
