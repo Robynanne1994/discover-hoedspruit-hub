@@ -37,7 +37,7 @@ const TouristsCornerGettingAround = () => {
         <GuideLabelled label={G.carHire.desksLabel} labelStyle={CAR_HIRE_LABEL}>
           <InfoRowsCard rows={linkCarHireRows(G.carHire.desks, carHire?.listings)} />
         </GuideLabelled>
-        <GuideLabelled label={G.carHire.deliveredLabel} labelStyle={CAR_HIRE_LABEL}>
+        <GuideLabelled label={G.carHire.deliveredLabel} labelStyle={CAR_HIRE_LABEL} style={{ marginTop: 8 }}>
           <InfoRowsCard rows={linkCarHireRows(G.carHire.delivered, carHire?.listings)} />
         </GuideLabelled>
         <NotePanel note={G.carHire.note} />
