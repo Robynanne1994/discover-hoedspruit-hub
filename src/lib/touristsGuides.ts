@@ -105,7 +105,7 @@ export const GETTING_AROUND = {
     { id: "driving", pill: "Driving", title: "Driving Around" },
   ] as GuideSection[],
   shuttles: {
-    intro: "Most lodges can arrange a pick-up from the airport. Ask when you book, or use a local shuttle.",
+    intro: "Most lodges can arrange an airport pick-up, so ask when you book. If not, book one of the local shuttle companies below.",
     note: {
       icon: "Calendar",
       title: "Book Ahead",
