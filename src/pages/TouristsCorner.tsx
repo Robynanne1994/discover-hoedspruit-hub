@@ -7,14 +7,13 @@ import HomeSectionHead from "@/components/home/HomeSectionHead";
 import { BODY_INK, INK, SECTION_INSET, type } from "@/lib/type";
 import { useTouristsCornerImages } from "@/hooks/useTouristsCornerImages";
 import {
-  DAY_TRIPS, PLAN_YOUR_STAY, TOURISTS_CORNER_PATH, TOURISTS_HERO, TOURISTS_LINGO, TOURISTS_LINGO_HREF,
+  DAY_TRIPS, PLAN_YOUR_STAY, TOURISTS_CORNER_PATH, TOURISTS_HERO,
   TOURISTS_NUMBERS, TOURISTS_TILES, dialHref, type TouristTileIcon,
 } from "@/lib/touristsCorner";
 
 const PAGE_BG = "#E6E0CC";
 const FALLBACK = "#F4EFE3";
 const DARK = "#423324";
-const PANEL = "#F5F0E8";
 const LINE = "rgba(26,26,26,0.10)";
 const SECTION_GAP = 44;
 // The home Upcoming Events cards' gradient.
@@ -182,29 +181,6 @@ const TouristsCorner = () => {
                 <div key={row.label} style={rowStyle}>{inner}</div>
               );
             })}
-          </div>
-        </section>
-
-        <section style={{ padding: `0 ${SECTION_INSET}px` }}>
-          <p style={{ ...type.sectionEyebrow, marginTop: 0 }}>Talk like a local</p>
-          <div style={{ ...whiteCard, padding: 12, display: "flex", flexDirection: "column", gap: 8 }}>
-            {TOURISTS_LINGO.map((l) => (
-              <div key={l.word} style={{ background: PANEL, borderRadius: 12, padding: "12px 14px", ...type.body }}>
-                <span style={{ fontWeight: 700, color: INK }}>{l.word}</span>
-                <span> · {l.meaning}</span>
-              </div>
-            ))}
-            <Link
-              to={TOURISTS_LINGO_HREF}
-              {...press(0.97)}
-              style={{
-                marginTop: 4, height: 48, borderRadius: 999, background: DARK, color: "#FFFFFF",
-                display: "flex", alignItems: "center", justifyContent: "center", textDecoration: "none",
-                transition: "transform 150ms ease-out", ...type.button, fontWeight: 600,
-              }}
-            >
-              See All Words
-            </Link>
           </div>
         </section>
       </div>
