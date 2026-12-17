@@ -179,7 +179,7 @@ export const LOCAL_LINGO = {
     { word: "Biltong", meaning: "Dried, spiced meat, a bit like jerky but made from beef or game." },
     { word: "Boerewors", meaning: "A thick, spiced farm sausage, usually on the braai." },
     { word: "Padkos", meaning: "Snacks for a road trip. Literally \"road food\"." },
-    { word: "Rooibos", meaning: "A red bush tea from the Cape, caffeine free." },
+    { word: "Rooibos Tea", meaning: "A red bush tea from the Cape, caffeine free." },
     { word: "Dop", meaning: "A drink, usually alcoholic.", example: "\"Come for a dop on Friday.\"" },
   ] as GuideWord[],
   bush: [
