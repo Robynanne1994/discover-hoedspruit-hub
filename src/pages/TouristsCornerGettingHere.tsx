@@ -19,7 +19,6 @@ const TouristsCornerGettingHere = () => (
     </GuideSectionBlock>
 
     <GuideSectionBlock section={ROAD}>
-      <GuideText>{G.road.intro}</GuideText>
       <InfoRowsCard rows={G.road.rows} />
       <GuideLabelled label={G.road.tipsLabel}>
         <NumberedTipsCard tips={G.road.tips} stacked />

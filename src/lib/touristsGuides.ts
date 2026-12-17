@@ -70,7 +70,6 @@ export const GETTING_HERE = {
     } as GuideNote,
   },
   road: {
-    intro: "Driving up from Gauteng is a long but pretty trip, dropping off the escarpment into the lowveld.",
     rows: [
       { title: "From Johannesburg", meta: "About 450km", value: "± 6 Hours" },
       { title: "From Pretoria", meta: "About 430km", value: "± 5 Hours" },
