@@ -26,7 +26,7 @@ export const atmMapsHref = (atm: Pick<PublicAtm, "google_maps_link" | "google_pl
 };
 
 /** Hoedspruit Town leads, Driehoek follows, then other areas and each card's rows sort alphabetically. */
-export const groupAtmsByArea = (atms: PublicAtm[]): AtmAreaGroup[] => {
+export const groupAtmsByArea = (atms: PublicAtm[], order: "guide" | "alphabetical" = "guide"): AtmAreaGroup[] => {
   const groups = new Map<string, AtmAreaGroup>();
 
   for (const atm of atms) {
@@ -47,7 +47,7 @@ export const groupAtmsByArea = (atms: PublicAtm[]): AtmAreaGroup[] => {
       const priority = (area: string) => {
         const normalised = area.toLocaleLowerCase();
         if (normalised === "hoedspruit" || normalised === "hoedspruit town") return 0;
-        if (normalised === "driehoek") return 1;
+        if (order === "guide" && normalised === "driehoek") return 1;
         return 2;
       };
       const priorityDifference = priority(a.area) - priority(b.area);
@@ -62,3 +62,10 @@ export const groupAtmsByArea = (atms: PublicAtm[]): AtmAreaGroup[] => {
       ),
     }));
 };
+
+export const atmBanks = (atms: PublicAtm[]): string[] =>
+  [...new Set(atms.map((atm) => text(atm.bank)).filter(Boolean))]
+    .sort((a, b) => a.localeCompare(b, undefined, { sensitivity: "base" }));
+
+export const filterAtmsByBank = (atms: PublicAtm[], bank: string): PublicAtm[] =>
+  bank ? atms.filter((atm) => text(atm.bank) === bank) : atms;

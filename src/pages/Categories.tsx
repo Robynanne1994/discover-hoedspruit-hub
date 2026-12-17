@@ -1,7 +1,8 @@
 import { categoryMatchesTerm, rankSmartResults, titleSearchRegex } from "@/lib/smartSearch";
 import { useState, useMemo, useLayoutEffect, useRef } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { Search, MapPin, AlertTriangle, Phone, Siren, ChevronRight, ArrowUpRight, ArrowLeft, LayoutGrid, List, X, Tag } from "lucide-react";
+import { Search, MapPin, AlertTriangle, Phone, Siren, ChevronRight, ArrowUpRight, ArrowLeft, LayoutGrid, List, X, Tag, Banknote, Fuel } from "lucide-react";
+import { useActiveAtmCount } from "@/hooks/useActiveAtms";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -236,6 +237,7 @@ const QuickResultCard = ({
 
 
 const Categories = () => {
+  const { data: activeAtmCount, isError: atmCountError } = useActiveAtmCount();
   const [search, setSearch] = useState("");
   const [viewMode, setViewMode] = useState<ViewMode>("grid");
   const [sortMode, setSortMode] = useState<SortMode>("default");
@@ -745,6 +747,25 @@ const Categories = () => {
               <ArrowUpRight size={18} color="#1A1A1A" strokeWidth={1.5} style={{ flexShrink: 0 }} />
             </Link>
           ))}
+          <div data-testid="explore-atm-fuel-cards" style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 12 }}>
+            <Link to="/atms" style={{ display: "flex", flexDirection: "column", gap: 14, padding: 14, background: COLORS.card, borderRadius: 16, textDecoration: "none" }}>
+              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+                <span style={{ width: 44, height: 44, borderRadius: "50%", background: COLORS.dark, display: "flex", alignItems: "center", justifyContent: "center" }}><Banknote size={22} color="#FFFFFF" strokeWidth={1.8} /></span>
+                <ArrowUpRight size={18} color={COLORS.ink} strokeWidth={1.5} />
+              </div>
+              <div>
+                <p style={{ margin: 0, fontSize: 16, fontWeight: 700, color: COLORS.ink }}>ATMs</p>
+                <p style={{ ...type.meta, margin: "3px 0 0" }}>{activeAtmCount === undefined ? (atmCountError ? "Count unavailable" : "Loading…") : `${activeAtmCount} ${activeAtmCount === 1 ? "Listing" : "Listings"}`}</p>
+              </div>
+            </Link>
+            <div style={{ display: "flex", flexDirection: "column", gap: 14, padding: 14, background: COLORS.card, borderRadius: 16 }}>
+              <span style={{ width: 44, height: 44, borderRadius: "50%", background: COLORS.dark, display: "flex", alignItems: "center", justifyContent: "center" }}><Fuel size={22} color="#FFFFFF" strokeWidth={1.8} /></span>
+              <div>
+                <p style={{ margin: 0, fontSize: 16, fontWeight: 700, color: COLORS.ink }}>Fuel Stations</p>
+                <p style={{ ...type.meta, margin: "3px 0 0" }}>Coming Soon</p>
+              </div>
+            </div>
+          </div>
         </div>
       )}
 

@@ -81,6 +81,7 @@ import AdminListingEdits from "./pages/admin/AdminListingEdits.tsx";
 import AdminSubmissions from "./pages/admin/AdminSubmissions.tsx";
 import AdminClaims from "./pages/admin/AdminClaims.tsx";
 import Categories from "./pages/Categories.tsx";
+import Atms from "./pages/Atms.tsx";
 
 
 import UserProfile from "./pages/UserProfile.tsx";
@@ -297,6 +298,7 @@ const App = () => (
                 <Route path="/reset-password" element={<ResetPassword />} />
                 <Route path="/complete-profile" element={<CompleteProfile />} />
               <Route path="/categories" element={<Categories />} />
+              <Route path="/atms" element={<Atms />} />
               <Route path="/search" element={<SearchPage />} />
               <Route path="/category/:id" element={<CategoryPage />} />
               <Route path="/listing/:id" element={<ListingDetail />} />

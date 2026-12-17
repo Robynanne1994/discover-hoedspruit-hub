@@ -5,6 +5,17 @@ import type { PublicAtm } from "@/lib/atms";
 const PAGE_SIZE = 200;
 const COLUMNS = "id, bank, address, area, google_place_id, google_maps_link";
 
+/** Exact public count without downloading the ATM records on Explore. */
+export const useActiveAtmCount = () => useQuery({
+  queryKey: ["active-atm-count"],
+  queryFn: async () => {
+    const { count, error } = await supabase.from("atms")
+      .select("id", { count: "exact", head: true }).eq("is_active", true);
+    if (error) throw error;
+    return count ?? 0;
+  },
+});
+
 /** Every active ATM for the public guide, read in deterministic pages. */
 export const useActiveAtms = () =>
   useQuery({

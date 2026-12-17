@@ -57,7 +57,7 @@ const BottomNav = () => {
           let activeHref: string;
           if (path === "/" || starts("/search", "/local-channels", "/lowdown", "/lowveld-lowdown", "/directories", "/quiz", "/quizzes", "/about", "/advertise")) {
             activeHref = "/";
-          } else if (starts("/categories", "/category", "/listing", "/explore")) {
+          } else if (starts("/categories", "/category", "/listing", "/explore", "/atms")) {
             activeHref = "/categories";
           } else if (starts("/specials")) {
             activeHref = "/specials";

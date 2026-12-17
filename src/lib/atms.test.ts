@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { atmMapsHref, groupAtmsByArea, type PublicAtm } from "./atms";
+import { atmBanks, atmMapsHref, filterAtmsByBank, groupAtmsByArea, type PublicAtm } from "./atms";
 
 const atm = (overrides: Partial<PublicAtm>): PublicAtm => ({
   id: "1",
@@ -12,6 +12,21 @@ const atm = (overrides: Partial<PublicAtm>): PublicAtm => ({
 });
 
 describe("public ATM guide", () => {
+  it("offers unique banks A to Z and All keeps every active-query row", () => {
+    const rows = [atm({ bank: "FNB" }), atm({ bank: "Absa" }), atm({ bank: "FNB" })];
+    expect(atmBanks(rows)).toEqual(["Absa", "FNB"]);
+    expect(filterAtmsByBank(rows, "")).toEqual(rows);
+    expect(filterAtmsByBank(rows, "Absa")).toEqual([rows[1]]);
+  });
+
+  it("uses Hoedspruit then A to Z on the ATM page and hides areas empty after bank filtering", () => {
+    const rows = [atm({ area: "Driehoek", bank: "FNB" }), atm({ area: "Acornhoek" }), atm({})];
+    expect(groupAtmsByArea(rows, "alphabetical").map((g) => g.area))
+      .toEqual(["HOEDSPRUIT TOWN", "Acornhoek", "Driehoek"]);
+    expect(groupAtmsByArea(filterAtmsByBank(rows, "Capitec"), "alphabetical").map((g) => g.area))
+      .toEqual(["HOEDSPRUIT TOWN", "Acornhoek"]);
+  });
+
   it("puts Hoedspruit Town first, Driehoek second, other areas A to Z, and rows in address then bank order", () => {
     const groups = groupAtmsByArea([
       atm({ id: "k", area: "Kampersrus", bank: "Capitec", address: "Fuel Station" }),
