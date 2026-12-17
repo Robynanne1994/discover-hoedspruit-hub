@@ -270,7 +270,7 @@ export const SIM_DATA = {
     note: {
       icon: "Info",
       title: "Topping Up",
-      text: "Buy a data bundle rather than paying as you go, it's much cheaper. Airtime and data are sold at most tills in town.",
+      text: "Buy a data bundle rather than paying as you go, it's much cheaper. Airtime & data are sold at most tills in town.",
     } as GuideNote,
   },
   signal: [
