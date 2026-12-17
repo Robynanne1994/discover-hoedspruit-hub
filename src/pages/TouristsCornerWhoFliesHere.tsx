@@ -16,7 +16,6 @@ const TouristsCornerWhoFliesHere = () => {
       title={W.title}
       description="The airlines and lodge flights that land at Hoedspruit's Eastgate Airport."
       path={WHO_FLIES_HERE_PATH}
-      hero={W.hero}
       sections={W.sections}
       backTo={GETTING_HERE_PATH}
     >

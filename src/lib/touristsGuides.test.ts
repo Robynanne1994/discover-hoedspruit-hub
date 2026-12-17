@@ -32,7 +32,7 @@ describe("Tourists Corner guide pages", () => {
     expect(GUIDE_IMAGE_SLOTS.map((s) => s.slot)).toEqual([
       "getting-here-hero", "sim-data-hero", "local-lingo-hero", "money-tips-hero", "weather-hero", "health-safety-hero",
       "malaria-peaceful-sleep", "malaria-tabard",
-      "getting-around-hero", "who-flies-here-hero", "logo-airlink", "logo-flysafair", "logo-cemair", "logo-fedair",
+      "getting-around-hero", "logo-airlink", "logo-flysafair", "logo-cemair", "logo-fedair",
     ]);
   });
 

@@ -154,7 +154,6 @@ export type GuideAirline = { slot: string; name: string; meta: string; rows: Gui
 
 export const WHO_FLIES_HERE = {
   title: "Who Flies Here",
-  hero: { slot: "who-flies-here-hero", title: "Who Flies Here", meta: "The airlines that land at Eastgate, and when." } as GuideHero,
   sections: [
     { id: "airlines", pill: "Airlines", title: "Airlines" },
     { id: "lodge-flights", pill: "Lodge Flights", title: "Lodge Flights" },
@@ -554,7 +553,6 @@ export const GUIDE_IMAGE_SLOTS: { slot: string; label: string; group: string }[]
   { slot: HEALTH_SAFETY.hero.slot, label: HEALTH_SAFETY.hero.title, group: "Health & Safety" },
   ...MALARIA.repellents.products.map((p) => ({ slot: p.slot, label: p.name, group: "Malaria" })),
   { slot: GETTING_AROUND.hero.slot, label: GETTING_AROUND.hero.title, group: "Getting Around" },
-  { slot: WHO_FLIES_HERE.hero.slot, label: WHO_FLIES_HERE.hero.title, group: "Who Flies Here" },
   ...[...WHO_FLIES_HERE.airlines.cards, WHO_FLIES_HERE.lodge.card].map((a) => ({ slot: a.slot, label: `${a.name} Logo`, group: "Who Flies Here" })),
 ];
 
