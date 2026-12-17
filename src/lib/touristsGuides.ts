@@ -48,7 +48,7 @@ export const GETTING_HERE = {
   road: {
     intro: "Driving up from Gauteng is a long but pretty trip, dropping off the escarpment into the lowveld.",
     rows: [
-      { title: "From Johannesburg", meta: "About 450 km", value: "5 to 6 hours" },
+      { title: "From Johannesburg", meta: "About 450 km", value: "5 - 6 hours" },
       { title: "From Pretoria", meta: "About 430 km", value: "About 5 hours" },
       // Robyn will add this drive time.
       { title: "From Nelspruit", meta: "Or Kruger Mpumalanga Airport" },
