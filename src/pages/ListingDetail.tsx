@@ -28,6 +28,8 @@ import { copyToClipboard } from "@/lib/share";
 import { useIsFavourited, useToggleFavourite, useListingFavouriteCount } from "@/hooks/useFavourites";
 import { isRestaurantCategory, isShoppingCategory, isAccommodationCategory, isNGOCategory, isTradesCategory, isHomeGardenCategory, isWeddingsEventsCategory, isWellnessBeautyCategory, isHealthMedicalCategory } from "@/lib/categoryFields";
 import BottomNav from "@/components/BottomNav";
+import VerifiedBadge from "@/components/VerifiedBadge";
+import { useListingVerified } from "@/lib/listingVerified";
 import ImageLightbox from "@/components/ImageLightbox";
 import { toast } from "sonner";
 import { getWeekPublicHolidays, getSADate } from "@/lib/southAfricaHolidays";
@@ -145,6 +147,7 @@ const ListingDetail = () => {
   const [suggestEditOpen, setSuggestEditOpen] = useState(false);
   const [moreOptionsOpen, setMoreOptionsOpen] = useState(false);
   const businessFeaturesEnabled = useBusinessFeaturesEnabled();
+  const verified = useListingVerified(id);
   const [mapPlace, setMapPlace] = useState<ResolvedLocation | null>(null);
   const [heroImgError, setHeroImgError] = useState(false);
   const [descExpanded, setDescExpanded] = useState(false);
@@ -2124,6 +2127,7 @@ const ListingDetail = () => {
             ? <span data-no-title-case="true">{(listing as any).title_override}</span>
             : listing.title}
         </h1>
+        {verified && <div><VerifiedBadge /></div>}
 
 
         {/* 16px from each screen edge: the sheet's own padding is 20px. */}

@@ -470,6 +470,13 @@
       "when": 1797509344967,
       "tag": "0066_public_atm_bank_images",
       "breakpoints": true
+    },
+    {
+      "idx": 67,
+      "version": "7",
+      "when": 1797512863622,
+      "tag": "0067_listing_verified_check",
+      "breakpoints": true
     }
   ]
 }

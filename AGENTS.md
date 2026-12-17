@@ -12,16 +12,16 @@
 - Keep listing details display mode in the backend editor only; it is not a CSV column, so an upload can never overwrite an editor choice.
 - Keep specials category collection, matching and per-special counting in the shared specialTags library so pills and drawer filters use identical rules.
 - Use the shared InstagramIcon for every Instagram symbol so its outline stays consistent in the placement's brand colour.
-- Keep restaurant meal choices and option exclusions in restaurantOptions so the editor, CSV references and filters agree.
+- Restaurant meal choices and option exclusions: restaurantOptions.
 - Keep event category collection, matching and per-event counting in eventTags so all three tags use consistent filter rules.
 - Keep events list heading grouping in eventGroups; a lone time-frame pill heads the list with its dates from eventTimeFrames, more filters say "Events".
 - Keep event duration bucketing and booking-required judgement, plus their per-option counts, in eventDuration so filter pills and the filtered list agree; an event with no booking link is booking not required.
-- Keep event price matching and free/paid counts in eventPrice so the drawer counts and filtered results agree; an unpriced event counts only under Any.
+- Event price matching and free/paid counts: eventPrice; an unpriced event counts only under Any.
 
 - Resolve specials social links through specialSocialLink so only labelled web destinations are displayed.
 - Keep specials list visibility and upcoming classification in specialVisibility using Johannesburg calendar dates so filters and counts agree.- Keep event host name matching and fallbacks in eventHosts.
 - Keep detail-page tab bars on flex:1 nowrap labels inside an overflow-x auto nav so they always fill the row and only slide sideways when they cannot fit; never cap the spread at a fixed tab count.
-- Keep specials booking and discount-type matching and counts in specialFilters so the drawer counts and displayed results use identical rules.
+- Specials booking and discount-type matching and counts: specialFilters.
 - Keep specials validity states (upcoming, ending soon, ongoing) in specialValue and specialVisibility so the top pill row and the drawer's Validity filter always count the same specials.
 - Keep event recurrence matching and start-time buckets and counts in eventRefinements, reusing the schedule parser for legacy patterns.
 - Keep event contact CSV parsing, serialisation and labelled frontend pairs in eventContacts; combined cells map to primary/extras storage and actions use the first populated contact.
@@ -90,3 +90,4 @@
 - Billing rules: supabase/functions/_shared/billingRules.ts (src/lib/billing.ts re-exports). Payments only via the paystack-* functions; confirmReference alone marks paid; card tokens only in billing_authorizations.
 - Health & Medical options, practitioners cell and CSV checks: healthMedical.
 - Tourists Corner content, dial links, image slots: touristsCorner; guide pages: touristsGuides, GuideBlocks.
+- Verified rule: listingVerified (mirrors listing_is_verified, follows the switch only); VerifiedBadge on ListingDetail only, never a link.

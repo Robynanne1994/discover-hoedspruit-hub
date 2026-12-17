@@ -4031,6 +4031,8 @@ export type Database = {
         Args: { _exclude_id?: string; _username: string }
         Returns: boolean
       }
+      listing_is_verified: { Args: { _listing: string }; Returns: boolean }
+      listing_paid_up: { Args: { _listing: string }; Returns: boolean }
       mark_claim_proof_deleted: {
         Args: { _claim_id: string }
         Returns: undefined
