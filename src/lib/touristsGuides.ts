@@ -180,7 +180,7 @@ export const LOCAL_LINGO = {
     { word: "Boerewors", meaning: "A thick, spiced farm sausage, usually on the braai." },
     { word: "Padkos", meaning: "Snacks for a road trip. Literally \"road food\"." },
     { word: "Rooibos Tea", meaning: "A red bush tea from the Cape, caffeine free." },
-    { word: "Dop", meaning: "A drink, usually alcoholic.", example: "\"Come for a dop on Friday.\"" },
+    { word: "Dop", meaning: "A drink, usually alcoholic." },
     { word: "Chips", meaning: "Crisps in a packet, like Simba or Lays." },
     { word: "Slap Chips", meaning: "Pronounced 'Slup Chips'. Soft, vinegary hot chips from takeaways, grocery stores or restaurants." },
     { word: "Loop Dop", meaning: "A drink you take with you as you head off. Loop means walk; dop means a drink." },
