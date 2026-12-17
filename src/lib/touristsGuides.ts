@@ -212,8 +212,8 @@ export const MONEY_TIPS = {
   cash: {
     intro: "South Africa uses the rand (R). Cards and tap to pay work almost everywhere in town, but you'll want some cash too.",
     rows: [
-      { title: "Cards", meta: "Visa and Mastercard", value: "Widely accepted" },
-      { title: "Tap to pay", meta: "Apple Pay, Google Pay", value: "Most tills" },
+      { title: "Cards", meta: "Visa & Mastercard", value: "Widely accepted" },
+      { title: "Tap to Pay", meta: "Apple Pay, Google Pay", value: "Most tills" },
       { title: "Cash", meta: "For tips, markets, car guards", value: "Keep some on you" },
       { title: "Notes", meta: "R10, R20, R50, R100, R200", value: "Carry R10s and R20s" },
     ] as GuideInfoRow[],
