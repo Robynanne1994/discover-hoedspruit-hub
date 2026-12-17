@@ -33,9 +33,6 @@ const TouristsCornerMoneyTips = () => {
       <GuideSectionBlock section={ATMS} viewAllHref={banks?.viewAllHref ?? "/categories"}>
         <GuideText>{M.atms.intro}</GuideText>
         <ListingTileRow rule={BANK_LISTINGS} label="ATMs" />
-        <GuideLabelled label={M.atms.tipsLabel}>
-          <NumberedTipsCard tips={M.atms.tips} />
-        </GuideLabelled>
       </GuideSectionBlock>
     </GuidePage>
   );

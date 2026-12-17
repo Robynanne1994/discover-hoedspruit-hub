@@ -144,6 +144,7 @@ export const LOCAL_LINGO = {
     intro: "A few you'll only hear round here.",
     words: [
       { word: "The Hoed", meaning: "What locals call Hoedspruit.", example: "\"Back in the Hoed for lunch.\"" },
+      { word: "Lowveld", meaning: "The warm, low-lying region around Hoedspruit. Veld means open countryside." },
       { word: "Slowveld", meaning: "A joke on \"lowveld\" for the sleepy, hot pace of life. It definitely gets hot." },
       { word: "K2C", meaning: "Short for Kruger to Canyons, the area between Kruger and the Blyde. The land between the two is known as the Kruger to Canyons Biosphere." },
       { word: "The R40", meaning: "The main road through town. Everyone gives directions from it.", example: "\"Just off the R40, past the airport.\"" },
@@ -247,12 +248,6 @@ export const MONEY_TIPS = {
   },
   atms: {
     intro: "There are ATMs in the main shopping centres in town.",
-    tipsLabel: "Stay safe",
-    tips: [
-      { lead: "Use ATMs inside centres.", text: "And during the day if you can." },
-      { lead: "Don't accept help.", text: "If someone offers to help at the machine, cancel and walk away." },
-      { lead: "Choose rand.", text: "If the ATM asks, pay in rand, not your home currency. It's usually cheaper." },
-    ] as GuideTip[],
   },
 };
 
