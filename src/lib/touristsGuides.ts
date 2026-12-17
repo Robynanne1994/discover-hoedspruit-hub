@@ -133,7 +133,7 @@ export const GETTING_AROUND = {
     } as GuideNote,
   },
   taxis: {
-    intro: "Don't count on ride-hailing apps out here. Book a private driver or shuttle ahead, especially at night.",
+    intro: "Uber and Bolt don't operate here. Make sure to book a local taxi or shuttle in advance, especially for evenings.",
   },
   driving: {
     intro: "Hoedspruit is spread out & there's very little public transport, so you'll want your own car or a booked lift.",
