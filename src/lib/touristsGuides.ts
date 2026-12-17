@@ -387,8 +387,8 @@ export const MONEY_TIPS = {
   safari: {
     intro: "Not compulsory, but if your ranger & tracker did a good job, it's how you say thanks.",
     rows: [
-      { title: "Ranger", meta: "Per couple or family, per day", value: "R200 to R300" },
-      { title: "Tracker", meta: "Per couple or family, per day", value: "R100 to R200" },
+      { title: "Ranger", meta: "Per couple or family, per day", value: "R200 - R300" },
+      { title: "Tracker", meta: "Per couple or family, per day", value: "R100 - R200" },
       { title: "Lodge Staff", meta: "Usually a shared tip box", value: "Ask at Reception" },
     ] as GuideInfoRow[],
     tipsLabel: "Good to know",
