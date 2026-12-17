@@ -1,6 +1,6 @@
 import { type CSSProperties, type PointerEvent, type ReactNode, useState } from "react";
 import { Link } from "react-router-dom";
-import { Car, Download, Info, Signal, Wifi, type LucideIcon } from "lucide-react";
+import { Banknote, Car, Clock, Download, Info, Receipt, Signal, Wifi, type LucideIcon } from "lucide-react";
 import PageHeader from "@/components/PageHeader";
 import Seo from "@/components/Seo";
 import HomeSectionHead from "@/components/home/HomeSectionHead";
@@ -10,10 +10,10 @@ import { getDisplayTitle, noTitleCaseProps } from "@/lib/displayTitle";
 import { listingImage } from "@/lib/imageFallback";
 import { INK, SECTION_INSET, tab, type } from "@/lib/type";
 import type {
-  GuideHero as Hero, GuideIcon, GuideInfoRow, GuideListingRule, GuideNote, GuideSection, GuideTip,
+  GuideHero as Hero, GuideIcon, GuideInfoRow, GuideListingRule, GuideNote, GuideSection, GuideTip, GuideWord,
 } from "@/lib/touristsGuides";
 
-// The shared pieces of the Tourists Corner guide pages (Getting Here, SIM & Data).
+// The shared pieces of every Tourists Corner guide page.
 
 const PAGE_BG = "#E6E0CC";
 const FALLBACK = "#F4EFE3";
@@ -24,7 +24,7 @@ const SHADOW = "0 1px 4px rgba(0,0,0,0.04)";
 // The home Upcoming Events cards' gradient.
 const GRADIENT = "linear-gradient(180deg, rgba(0,0,0,0.10) 0%, rgba(0,0,0,0) 38%, rgba(0,0,0,0.72) 100%)";
 
-export const GUIDE_ICONS: Record<GuideIcon, LucideIcon> = { Car, Info, Signal, Wifi, Download };
+export const GUIDE_ICONS: Record<GuideIcon, LucideIcon> = { Car, Info, Signal, Wifi, Download, Clock, Banknote, Receipt };
 
 export const press = (scale: number) => ({
   onPointerDown: (e: PointerEvent) => ((e.currentTarget as HTMLElement).style.transform = `scale(${scale})`),
@@ -183,6 +183,21 @@ export const NumberedTipsCard = ({ tips }: { tips: GuideTip[] }) => (
         </li>
       ))}
     </ol>
+  </div>
+);
+
+/** One row per word: the word, its meaning, and an example line when there is one. */
+export const WordListCard = ({ words }: { words: GuideWord[] }) => (
+  <div style={side}>
+    <div style={{ ...whiteCard, padding: "4px 16px" }}>
+      {words.map((w, i) => (
+        <div key={w.word} data-testid="guide-word" style={{ padding: "12px 0", borderTop: i === 0 ? "none" : `1px solid ${LINE}` }}>
+          <div style={type.overlayTitle}>{w.word}</div>
+          <div style={{ ...type.body, marginTop: 2 }}>{w.meaning}</div>
+          {w.example && <div style={{ ...type.meta, fontStyle: "italic", marginTop: 4 }}>{w.example}</div>}
+        </div>
+      ))}
+    </div>
   </div>
 );
 

@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import {
-  GETTING_HERE, GUIDE_IMAGE_SLOTS, SIM_DATA, SIM_LISTINGS, TRANSFER_LISTINGS,
+  BANK_LISTINGS, GETTING_HERE, GUIDE_IMAGE_SLOTS, LOCAL_LINGO, MONEY_TIPS, SIM_DATA, SIM_LISTINGS, TRANSFER_LISTINGS,
   guideViewAllHref, matchingIds, pickGuideListings,
 } from "./touristsGuides";
 
@@ -20,7 +20,7 @@ describe("Tourists Corner guide pages", () => {
   });
 
   it("gives each page's hero its own image slot", () => {
-    expect(GUIDE_IMAGE_SLOTS.map((s) => s.slot)).toEqual(["getting-here-hero", "sim-data-hero"]);
+    expect(GUIDE_IMAGE_SLOTS.map((s) => s.slot)).toEqual(["getting-here-hero", "sim-data-hero", "local-lingo-hero", "money-tips-hero"]);
   });
 
   it("matches transport, shuttle, transfer and car hire names but not medical transport", () => {
@@ -56,5 +56,32 @@ describe("Tourists Corner guide pages", () => {
 
   it("returns nothing when no listing matches, so the row hides", () => {
     expect(pickGuideListings(TRANSFER_LISTINGS, [{ id: "x", title: "Bakery", category_id: "food" }], none)).toEqual([]);
+  });
+
+  it("has the Local Lingo and Money & Tips pills in order", () => {
+    expect(LOCAL_LINGO.sections.map((s) => s.pill)).toEqual(["Hoedspruit", "Everyday", "Time", "Food & Drink", "In the Bush"]);
+    expect(MONEY_TIPS.sections.map((s) => s.pill)).toEqual(["Cash & Cards", "Tipping", "On Safari", "ATMs"]);
+  });
+
+  it("gives a word an example line only where Robyn wrote one", () => {
+    const withExample = (words: { word: string; example?: string }[]) => words.filter((w) => w.example).map((w) => w.word);
+    expect(withExample(LOCAL_LINGO.hoedspruit.words)).toEqual(["The Hoed", "The R40"]);
+    expect(withExample(LOCAL_LINGO.everyday.words)).toEqual(["Howzit", "Lekker", "Eish", "Shame", "Sharp", "Gees", "Babelaas", "Robot"]);
+    expect(withExample(LOCAL_LINGO.food)).toEqual(["Dop"]);
+    expect(withExample(LOCAL_LINGO.bush)).toEqual([]);
+  });
+
+  it("picks banks by subcategory or name and leaves the rest of Financial & Legal out", () => {
+    const cats = [{ id: "f", title: "Financial & Legal" }];
+    expect(matchingIds(cats, BANK_LISTINGS.category)).toEqual([]);
+    expect(matchingIds([{ id: "b", title: "Banks" }, { id: "c", title: "Currency Exchange" }], BANK_LISTINGS.subcategory)).toEqual(["b"]);
+    const listings = [
+      { id: "1", title: "Capitec Hoedspruit", category_id: "f" }, { id: "2", title: "Absa Hoedspruit", category_id: "f" },
+      { id: "3", title: "Lowveld Attorneys", category_id: "f" }, { id: "4", title: "Riverbank Lodge" }, { id: "5", title: "Town Bank", category_id: "f" },
+    ];
+    expect(pickGuideListings(BANK_LISTINGS, listings, { categoryIds: [], inCategory: [], inSubcategory: ["5"] }).map((l) => l.title))
+      .toEqual(["Absa Hoedspruit", "Capitec Hoedspruit", "Town Bank"]);
+    expect(guideViewAllHref(BANK_LISTINGS, cats)).toBe("/category/f");
+    expect(guideViewAllHref(BANK_LISTINGS, [{ id: "s", title: "Shopping" }])).toBe("/categories");
   });
 });

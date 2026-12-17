@@ -7,7 +7,7 @@ import HomeSectionHead from "@/components/home/HomeSectionHead";
 import { BODY_INK, INK, SECTION_INSET, type } from "@/lib/type";
 import { useTouristsCornerImages } from "@/hooks/useTouristsCornerImages";
 import {
-  DAY_TRIPS, PLAN_YOUR_STAY, TOURISTS_CORNER_PATH, TOURISTS_HERO, TOURISTS_INTRO, TOURISTS_LINGO,
+  DAY_TRIPS, PLAN_YOUR_STAY, TOURISTS_CORNER_PATH, TOURISTS_HERO, TOURISTS_INTRO, TOURISTS_LINGO, TOURISTS_LINGO_HREF,
   TOURISTS_NUMBERS, TOURISTS_TILES, dialHref, type TouristTileIcon,
 } from "@/lib/touristsCorner";
 
@@ -197,7 +197,7 @@ const TouristsCorner = () => {
               </div>
             ))}
             <Link
-              to={TOURISTS_CORNER_PATH}
+              to={TOURISTS_LINGO_HREF}
               {...press(0.97)}
               style={{
                 marginTop: 4, height: 48, borderRadius: 999, background: DARK, color: "#FFFFFF",

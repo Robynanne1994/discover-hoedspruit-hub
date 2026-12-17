@@ -25,12 +25,12 @@ export type TouristTileIcon = "Car" | "Map" | "Wallet" | "HeartPulse" | "Sun" | 
 export const TOURISTS_TILES: { label: string; icon: TouristTileIcon; href: string }[] = [
   { label: "Getting Here", icon: "Car", href: `${TOURISTS_CORNER_PATH}/getting-here` },
   { label: "Kruger Gates", icon: "Map", href: TOURISTS_CORNER_PATH },
-  { label: "Money & Tips", icon: "Wallet", href: TOURISTS_CORNER_PATH },
+  { label: "Money & Tips", icon: "Wallet", href: `${TOURISTS_CORNER_PATH}/money-tips` },
   { label: "Health & Safety", icon: "HeartPulse", href: TOURISTS_CORNER_PATH },
   { label: "Weather", icon: "Sun", href: TOURISTS_CORNER_PATH },
   { label: "SIM & Data", icon: "Smartphone", href: `${TOURISTS_CORNER_PATH}/sim-data` },
   { label: "Open Late", icon: "Clock", href: TOURISTS_CORNER_PATH },
-  { label: "Local Lingo", icon: "MessageCircle", href: TOURISTS_CORNER_PATH },
+  { label: "Local Lingo", icon: "MessageCircle", href: `${TOURISTS_CORNER_PATH}/local-lingo` },
 ];
 
 export type TouristCard = { slot: string; pill?: string; title: string; meta?: string; href: string };
@@ -62,6 +62,9 @@ export const dialHref = (number?: string | null): string | null => {
   const digits = (number ?? "").replace(/[^\d+]/g, "");
   return digits ? `tel:${digits}` : null;
 };
+
+/** Where "See All Words" goes. */
+export const TOURISTS_LINGO_HREF = `${TOURISTS_CORNER_PATH}/local-lingo`;
 
 export const TOURISTS_LINGO: { word: string; meaning: string }[] = [
   { word: "Robot", meaning: "traffic light" },

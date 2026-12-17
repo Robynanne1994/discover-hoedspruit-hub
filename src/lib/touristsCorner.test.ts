@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import {
-  DAY_TRIPS, PLAN_YOUR_STAY, TOURISTS_HERO, TOURISTS_IMAGE_SLOTS, TOURISTS_NUMBERS, TOURISTS_TILES,
+  DAY_TRIPS, PLAN_YOUR_STAY, TOURISTS_HERO, TOURISTS_IMAGE_SLOTS, TOURISTS_LINGO_HREF, TOURISTS_NUMBERS, TOURISTS_TILES,
   dialHref, readTouristsImages,
 } from "./touristsCorner";
 
@@ -24,10 +24,15 @@ describe("Tourists Corner content", () => {
     expect(new Set(slots).size).toBe(8);
   });
 
-  it("sends only Getting Here and SIM & Data to their own pages", () => {
+  it("sends the four built tiles to their own pages and leaves the rest on Tourists Corner", () => {
     expect(TOURISTS_TILES).toHaveLength(8);
-    expect(TOURISTS_TILES.filter((t) => t.href !== "/tourists-corner").map((t) => [t.label, t.href]))
-      .toEqual([["Getting Here", "/tourists-corner/getting-here"], ["SIM & Data", "/tourists-corner/sim-data"]]);
+    expect(TOURISTS_TILES.filter((t) => t.href !== "/tourists-corner").map((t) => [t.label, t.href])).toEqual([
+      ["Getting Here", "/tourists-corner/getting-here"],
+      ["Money & Tips", "/tourists-corner/money-tips"],
+      ["SIM & Data", "/tourists-corner/sim-data"],
+      ["Local Lingo", "/tourists-corner/local-lingo"],
+    ]);
+    expect(TOURISTS_LINGO_HREF).toBe("/tourists-corner/local-lingo");
   });
 
   it("leaves Blyde River Canyon and Kruger Self-Drive without a second line", () => {
