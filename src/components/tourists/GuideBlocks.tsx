@@ -479,6 +479,7 @@ export const AirlineCards = ({ airlines }: { airlines: GuideAirline[] }) => {
             <div style={{ minWidth: 0 }}>
               <div style={type.overlayTitle}>{a.name}</div>
             </div>
+            {a.badge && <Badge style={{ marginLeft: "auto" }}>{a.badge}</Badge>}
           </div>
           <div style={{ marginTop: 12 }}>
             {a.rows.map((r) => (

@@ -160,7 +160,7 @@ export const linkCarHireRows = (rows: CarHireRow[], listings: { id: string; titl
 
 /* ----------------------------- Who Flies Here ----------------------------- */
 
-export type GuideAirline = { slot: string; name: string; rows: GuideInfoRow[]; text: string; site: string; href: string; image?: string };
+export type GuideAirline = { slot: string; name: string; rows: GuideInfoRow[]; text: string; site: string; href: string; image?: string; badge?: string };
 
 export const WHO_FLIES_HERE = {
   title: "Who Flies Here",
@@ -182,9 +182,9 @@ export const WHO_FLIES_HERE = {
         site: "flyairlink.com", href: "https://www.flyairlink.com",
       },
       {
-        slot: "logo-flysafair", name: "FlySafair", image: flysafairLogo.url,
-        rows: [{ title: "From Cape Town", meta: "Cape Town International (CPT)", value: "Tue, Thu & Sat" }],
-        text: "Usually the cheapest way in from Cape Town. Checked bags cost extra, so add them when you book.",
+        slot: "logo-flysafair", name: "FlySafair", image: flysafairLogo.url, badge: "Direct",
+        rows: [{ title: "Cape Town ↔ Hoedspruit", meta: "Cape Town International (CPT)", value: "Tue, Thu & Sat" }],
+        text: "Usually the cheapest option. Checked bags cost extra, so add them when you book.",
         site: "flysafair.co.za", href: "https://www.flysafair.co.za",
       },
       {
