@@ -1,6 +1,7 @@
 # Roadmap
 
 ## Pending
+- ATM bank images: add an image slot per bank above the admin table and show the matching bank image on each ATM row.
 - Listing detail More options sheet: replace the remaining Suggest an Edit cards and gate the claim link with browser-only switch fixtures.
 - Specials gallery import: add the special target, SQL wrapper and log column; verify detail galleries and CSV preservation, then deploy the edge function.
 - Business portal step 5 payments: waiting on the Paystack test secret key and the webhook URL being added in Paystack, then a test payment.

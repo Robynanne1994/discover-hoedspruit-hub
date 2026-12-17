@@ -150,6 +150,25 @@ export type Database = {
         }
         Relationships: []
       }
+      atm_bank_images: {
+        Row: {
+          bank: string
+          created_at: string
+          image_url: string
+        }
+        ComputedFields: never
+        Insert: {
+          bank: string
+          created_at?: string
+          image_url: string
+        }
+        Update: {
+          bank?: string
+          created_at?: string
+          image_url?: string
+        }
+        Relationships: []
+      }
       atms: {
         Row: {
           address: string | null

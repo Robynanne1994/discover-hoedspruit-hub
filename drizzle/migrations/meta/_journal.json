@@ -442,6 +442,13 @@
       "when": 1797506458782,
       "tag": "0062_create_atms",
       "breakpoints": true
+    },
+    {
+      "idx": 63,
+      "version": "7",
+      "when": 1797506987596,
+      "tag": "0063_create_atm_bank_images",
+      "breakpoints": true
     }
   ]
 }
