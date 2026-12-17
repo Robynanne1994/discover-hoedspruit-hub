@@ -377,7 +377,7 @@ export const MONEY_TIPS = {
       { title: "Restaurants", meta: "For good service", value: "10% - 15%" },
       { title: "Petrol Attendants", meta: "More if they clean the windscreen", value: "R5 - R10" },
       { title: "Car Guards", meta: "When you get back to your car", value: "R5 - R20" },
-      { title: "Housekeeping", meta: "Per day, left at the end", value: "About R50" },
+      { title: "Housekeeping", meta: "Per day, left at the end", value: "± R50" },
     ] as GuideInfoRow[],
     notes: [
       { icon: "Banknote", title: "Tip in Cash if You Can", text: "Tips added on a card often only reach staff at the end of the week or month. Cash goes straight to them. Either are fine, but locals appreciate cash tips more." },
