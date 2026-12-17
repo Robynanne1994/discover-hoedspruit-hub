@@ -206,24 +206,24 @@ export const MONEY_TIPS = {
   sections: [
     { id: "cash-cards", pill: "Cash & Cards", title: "Cash & Cards" },
     { id: "tipping", pill: "Tipping", title: "Tipping" },
-    { id: "on-safari", pill: "On Safari", title: "Tipping On Safari" },
+    { id: "on-safari", pill: "On Safari", title: "Tipping on Safari" },
     { id: "atms", pill: "ATMs", title: "ATMs" },
   ] as GuideSection[],
   cash: {
-    intro: "South Africa uses the rand (R). Cards and tap to pay work almost everywhere in town, but you'll want some cash too.",
+    intro: "South Africa uses the rand (R). Cards & tap to pay work almost everywhere in town, but you'll want some cash too.",
     rows: [
-      { title: "Cards", meta: "Visa & Mastercard", value: "Widely accepted" },
-      { title: "Tap to Pay", meta: "Apple Pay, Google Pay", value: "Most tills" },
-      { title: "Cash", meta: "For tips, markets, car guards", value: "Keep some on you" },
+      { title: "Cards", meta: "Visa & Mastercard", value: "Widely Accepted" },
+      { title: "Tap to Pay", meta: "Apple Pay, Google Pay", value: "Most Tills" },
+      { title: "Cash", meta: "For tips, markets, car guards", value: "Keep Some on You" },
       { title: "Notes", meta: "R10, R20, R50, R100, R200", value: "Carry R10s & R20s" },
     ] as GuideInfoRow[],
   },
   tipping: {
-    intro: "Tipping is part of life here, and many people rely on it. A rough guide:",
+    intro: "Tipping is part of life here & many people rely on it. A rough guide:",
     rows: [
-      { title: "Restaurants", meta: "For good service", value: "10 to 15%" },
-      { title: "Petrol Attendants", meta: "More if they clean the windscreen", value: "R5 to R20" },
-      { title: "Car Guards", meta: "When you get back to your car", value: "R5 to R20" },
+      { title: "Restaurants", meta: "For good service", value: "10% - 15%" },
+      { title: "Petrol Attendants", meta: "More if they clean the windscreen", value: "R5 - R20" },
+      { title: "Car Guards", meta: "When you get back to your car", value: "R5 - R20" },
       { title: "Housekeeping", meta: "Per day, left at the end", value: "About R50" },
     ] as GuideInfoRow[],
     notes: [
