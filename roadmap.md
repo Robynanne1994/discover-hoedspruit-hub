@@ -6,6 +6,7 @@
 - Business portal step 5 payments: waiting on the Paystack test secret key and the webhook URL being added in Paystack, then a test payment.
 
 ## Done
+- ATM admin section: sidebar link, searchable table, add/edit/delete, Active switches and CSV template/import/export. 23 tests and signed-in desktop/phone checks passed; temporary ATM removed and original 10 inactive ATMs unchanged.
 - Public profile empty Saves tabs now name the selected tab: "No Listings saved yet", "No Deals saved yet", "No Events saved yet" or "No Resources saved yet".
 - Public profile saves: Deals lists active deals only and Events lists upcoming or happening events and occasions only, with the status pills removed and the Saved total and tab counts using those same visible items.
 - Profile residency badge: another person's profile reads just "LOCAL" or "VISITOR"; your own profile keeps the longer "HOEDSPRUIT LOCAL". Signed-in preview check on both pages.

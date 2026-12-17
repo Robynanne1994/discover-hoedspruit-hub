@@ -32,6 +32,7 @@ import AdminEventsImport from "./pages/admin/AdminEventsImport.tsx";
 import AdminOccasions from "./pages/admin/AdminOccasions.tsx";
 import AdminFeaturedEventsOrder from "./pages/admin/AdminFeaturedEventsOrder.tsx";
 import AdminEventHosts from "./pages/admin/AdminEventHosts.tsx";
+import AdminAtms from "./pages/admin/AdminAtms.tsx";
 import AdminHomepage from "./pages/admin/AdminHomepage.tsx";
 import AdminSearchSuggested from "./pages/admin/AdminSearchSuggested.tsx";
 import AdminAppStore from "./pages/admin/AdminAppStore.tsx";
@@ -366,6 +367,7 @@ const App = () => (
                 <Route path="categories/:id/order" element={<AdminCategoryOrder />} />
 
                 <Route path="listings" element={<AdminListings />} />
+                <Route path="atms" element={<AdminAtms />} />
                 <Route path="claims" element={isNativeApp() ? <NotFound /> : <AdminClaims />} />
                 <Route path="listing-edits" element={isNativeApp() ? <NotFound /> : <AdminListingEdits />} />
                 <Route path="submissions" element={isNativeApp() ? <NotFound /> : <AdminSubmissions />} />
