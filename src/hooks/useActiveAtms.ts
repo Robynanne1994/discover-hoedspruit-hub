@@ -19,7 +19,9 @@ export const useActiveAtmCount = () => useQuery({
 /** Every active ATM for the public guide, read in deterministic pages. */
 export const useActiveAtms = () =>
   useQuery({
-    queryKey: ["tourists-corner-active-atms"],
+    // The selected fields identify the cache shape, so older bank-only rows
+    // cannot be reused after adding ATM names to the public display.
+    queryKey: ["tourists-corner-active-atms", COLUMNS],
     queryFn: async (): Promise<PublicAtm[]> => {
       const rows: PublicAtm[] = [];
       for (let from = 0; ; from += PAGE_SIZE) {
