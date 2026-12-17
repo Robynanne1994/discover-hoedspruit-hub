@@ -271,7 +271,7 @@ export const SIM_DATA = {
     ] as GuideInfoRow[],
   },
   whereToBuy: {
-    intro: "Missed the network shops at the airport? No stress. Try one of these local shops in Hoedspruit.",
+    intro: "Missed the network shops at the airport? No stress. Try one of these local shops in town to get connected.",
     note: {
       icon: "Info",
       title: "Topping Up",
