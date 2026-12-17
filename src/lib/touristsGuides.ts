@@ -129,7 +129,7 @@ export type GuideWord = { word: string; meaning: string; example?: string };
 
 export const LOCAL_LINGO = {
   title: "Local Lingo",
-  hero: { slot: "local-lingo-hero", title: "Talk like a local", meta: "The words you'll hear in Hoedspruit, and what they mean." } as GuideHero,
+  hero: { slot: "local-lingo-hero", title: "Talk Like a Local", meta: "The words you'll hear in Hoedspruit, and what they mean." } as GuideHero,
   sections: [
     { id: "hoedspruit", pill: "Hoedspruit", title: "Hoedspruit Words" },
     { id: "everyday", pill: "Everyday", title: "Everyday Words" },
