@@ -113,17 +113,17 @@ export const GETTING_AROUND = {
     } as GuideNote,
   },
   carHire: {
-    intro: "Three car hire companies have desks at Eastgate Airport. Others can deliver your car to the airport or to where you're staying.",
+    intro: "A few car hire companies have desks at Eastgate Airport. Others can deliver your car to the airport or to where you're staying, by prior arrangement.",
     desksLabel: "Desks at the airport",
     desks: [
-      { title: "Avis", meta: "Rental Desk at Eastgate", value: "At the Airport", match: /^avis\b/i },
-      { title: "Budget", meta: "Rental Counter in the Terminal", value: "At the Airport", match: /^budget\b/i },
-      { title: "First Car Rental", meta: "Desk in the Reservations Centre", value: "At the Airport", match: /^first car\b/i },
+      { title: "Avis", meta: "Rental desk at the airport", value: "At the Airport", match: /^avis\b/i },
+      { title: "Budget", meta: "Rental counter in the terminal", value: "At the Airport", match: /^budget\b/i },
+      { title: "First Car Rental", meta: "Desk in the reservations centre", value: "At the Airport", match: /^first car\b/i },
     ] as CarHireRow[],
     deliveredLabel: "Delivered to you",
     delivered: [
-      { title: "Europcar", meta: "Delivery & Collection", value: "Airport Drop-Off", match: /^europcar\b/i },
-      { title: "Tempest", meta: "Delivery & Collection", value: "Airport Drop-Off", match: /^tempest\b/i },
+      { title: "Europcar", meta: "Delivery and collection", value: "Airport Drop-Off", match: /^europcar\b/i },
+      { title: "Tempest", meta: "Delivery and collection", value: "Airport Drop-Off", match: /^tempest\b/i },
       { title: "Sixt", meta: "Meets you, then shuttles you to town", value: "Meet & Greet", match: /^sixt\b/i },
     ] as CarHireRow[],
     note: {
