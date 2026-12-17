@@ -15,7 +15,7 @@ const TouristsCornerMalaria = () => (
 
     <GuideSectionBlock section={PREVENTION}>
       <GuideLabelled label={M.prevention.tipsLabel}>
-        <NumberedTipsCard tips={M.prevention.tips} />
+        <NumberedTipsCard tips={M.prevention.tips} stacked />
       </GuideLabelled>
     </GuideSectionBlock>
 
