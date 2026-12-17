@@ -250,7 +250,7 @@ export const SIM_DATA = {
     ] as SimOption[],
   },
   localSim: {
-    intro: "By law every SIM in South Africa has to be registered. This is called RICA. It's free, but it means a quick visit to a shop.",
+    intro: "By law every SIM card in South Africa has to be registered. This is called RICA. It's free, but it means a quick visit to a shop.",
     tipsLabel: "What to bring",
     tips: [
       { lead: "Your Passport", text: "The original, not a photo." },
