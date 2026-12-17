@@ -22,7 +22,7 @@ export type GuideIcon = "Car" | "Calendar" | "MapPin" | "Info" | "Signal" | "Wif
 /** A row with no `value` simply shows nothing on the right; a row with `to` opens that page when tapped. */
 export type GuideInfoRow = { title: string; meta?: string; value?: string; to?: string };
 /** An ATM row whose whole surface opens Maps when it has a destination. */
-export type GuideMapRow = GuideInfoRow & { id: string; href: string | null };
+export type GuideMapRow = GuideInfoRow & { id: string; href: string | null; bank?: string; imageUrl?: string };
 /** The brown tappable card that opens another guide page. */
 export type GuideLink = { title: string; meta: string; to: string };
 export type GuideTip = { lead: string; text: string };

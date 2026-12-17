@@ -463,6 +463,13 @@
       "when": 1797508101298,
       "tag": "0065_restrict_visitor_atm_writes",
       "breakpoints": true
+    },
+    {
+      "idx": 66,
+      "version": "7",
+      "when": 1797509344967,
+      "tag": "0066_public_atm_bank_images",
+      "breakpoints": true
     }
   ]
 }

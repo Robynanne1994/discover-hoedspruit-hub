@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { atmBanks, atmMapsHref, filterAtmsByBank, groupAtmsByArea, type PublicAtm } from "./atms";
+import { atmBankOptions, atmPageGroups, atmBanks, atmMapsHref, filterAtmsByBank, groupAtmsByArea, type PublicAtm } from "./atms";
 
 const atm = (overrides: Partial<PublicAtm>): PublicAtm => ({
   id: "1",
+  atm_name: "Capitec ATM",
   bank: "Capitec",
   address: "Pick n Pay Centre",
   area: "Hoedspruit",
@@ -12,6 +13,18 @@ const atm = (overrides: Partial<PublicAtm>): PublicAtm => ({
 });
 
 describe("public ATM guide", () => {
+  it("counts all active-query rows and each bank before any bank filter", () => {
+    expect(atmBankOptions([atm({ bank: "FNB" }), atm({ bank: "Absa" }), atm({ bank: "FNB" })]))
+      .toEqual([{ label: "All", value: "", count: 3 }, { label: "Absa", value: "Absa", count: 1 }, { label: "FNB", value: "FNB", count: 2 }]);
+  });
+
+  it("adds ATM name, bank, address and matched image only to the ATM page rows", () => {
+    const rows = [atm({ atm_name: "Capitec Main Road" })];
+    const row = atmPageGroups(rows, [{ bank: "CAPITEC", image_url: "https://example.com/capitec.png" }])[0].rows[0];
+    expect(row).toMatchObject({ title: "Capitec Main Road", bank: "Capitec", meta: "Pick n Pay Centre", imageUrl: "https://example.com/capitec.png", href: "https://maps.google.com/?cid=123" });
+    expect(groupAtmsByArea(rows)[0].rows[0]).toEqual({ id: "1", title: "Capitec", meta: "Pick n Pay Centre", href: "https://maps.google.com/?cid=123" });
+  });
+
   it("offers unique banks A to Z and All keeps every active-query row", () => {
     const rows = [atm({ bank: "FNB" }), atm({ bank: "Absa" }), atm({ bank: "FNB" })];
     expect(atmBanks(rows)).toEqual(["Absa", "FNB"]);

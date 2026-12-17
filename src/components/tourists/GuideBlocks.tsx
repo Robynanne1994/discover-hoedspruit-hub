@@ -173,8 +173,14 @@ export const AtmRowsCard = ({ rows }: { rows: GuideMapRow[] }) => (
         };
         const inner = (
           <>
-            <div style={{ minWidth: 0 }}>
+            {row.bank && (
+              <span style={{ width: 48, height: 48, flexShrink: 0, borderRadius: 12, overflow: "hidden", display: "flex", alignItems: "center", justifyContent: "center", background: PANEL }}>
+                {row.imageUrl ? <img src={row.imageUrl} alt={`${row.bank} bank image`} style={{ width: "100%", height: "100%", objectFit: "contain", background: "#FFFFFF" }} /> : <Banknote size={22} color={DARK} strokeWidth={1.8} aria-hidden />}
+              </span>
+            )}
+            <div style={{ minWidth: 0, flex: 1 }}>
               <div style={type.cardTitleM}>{row.title}</div>
+              {row.bank && <div style={{ ...type.meta, marginTop: 2 }}>{row.bank}</div>}
               {row.meta && <div style={{ ...type.meta, marginTop: 2 }}>{row.meta}</div>}
             </div>
             {row.href && (

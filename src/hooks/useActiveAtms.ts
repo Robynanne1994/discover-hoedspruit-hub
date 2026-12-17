@@ -3,7 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import type { PublicAtm } from "@/lib/atms";
 
 const PAGE_SIZE = 200;
-const COLUMNS = "id, bank, address, area, google_place_id, google_maps_link";
+const COLUMNS = "id, atm_name, bank, address, area, google_place_id, google_maps_link";
 
 /** Exact public count without downloading the ATM records on Explore. */
 export const useActiveAtmCount = () => useQuery({
@@ -38,3 +38,18 @@ export const useActiveAtms = () =>
       }
     },
   });
+
+export const useAtmBankImages = () => useQuery({
+  queryKey: ["public-atm-bank-images"],
+  queryFn: async () => {
+    const images: { bank: string; image_url: string }[] = [];
+    for (let from = 0; ; ) {
+      const { data, error } = await supabase.from("atm_bank_images")
+        .select("bank, image_url").order("bank").range(from, from + PAGE_SIZE - 1);
+      if (error) throw error;
+      if (!data?.length) return images;
+      images.push(...data);
+      from += data.length;
+    }
+  },
+});
