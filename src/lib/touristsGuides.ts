@@ -7,6 +7,8 @@ import peacefulSleepImage from "@/assets/peaceful-sleep.png.asset.json";
 import tabardImage from "@/assets/tabard.png.asset.json";
 import airlinkLogo from "@/assets/airlink-logo.png.asset.json";
 import flysafairLogo from "@/assets/flysafair-logo.png.asset.json";
+import cemairLogo from "@/assets/cemair-logo.png.asset.json";
+import fedairLogo from "@/assets/fedair-logo.png.asset.json";
 
 export type GuideIcon = "Car" | "Calendar" | "MapPin" | "Info" | "Signal" | "Wifi" | "Download" | "Clock" | "Banknote" | "Receipt" | "Sun" | "Stethoscope" | "Thermometer";
 
@@ -180,7 +182,7 @@ export const WHO_FLIES_HERE = {
         site: "flysafair.co.za", href: "https://www.flysafair.co.za",
       },
       {
-        slot: "logo-cemair", name: "CemAir", meta: "Smaller jet",
+        slot: "logo-cemair", name: "CemAir", image: cemairLogo.url, meta: "Smaller jet",
         rows: [{ title: "From George", meta: "George Airport (GRJ)", value: "Tue, Thu & Sun" }],
         text: "The only direct flight from the Garden Route, so you can do the coast & the bush in one trip.",
         site: "flycemair.co.za", href: "https://www.flycemair.co.za",
@@ -190,7 +192,7 @@ export const WHO_FLIES_HERE = {
   lodge: {
     intro: "Staying at a private lodge? Some fly you straight to their own airstrip in a small plane.",
     card: {
-      slot: "logo-fedair", name: "FedAir", meta: "Shuttle & charter flights",
+      slot: "logo-fedair", name: "FedAir", image: fedairLogo.url, meta: "Shuttle & charter flights",
       rows: [
         { title: "Lodge Shuttles", meta: "Eastgate, Skukuza, Nelspruit & lodge airstrips", value: "Daily" },
         { title: "Private Charters", meta: "Your own plane, on your times", value: "On Request" },
