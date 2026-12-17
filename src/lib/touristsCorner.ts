@@ -28,7 +28,7 @@ export const TOURISTS_TILES: { label: string; icon: TouristTileIcon; href: strin
   { label: "Money & Tips", icon: "Wallet", href: `${TOURISTS_CORNER_PATH}/money-tips` },
   { label: "Health & Safety", icon: "HeartPulse", href: `${TOURISTS_CORNER_PATH}/health-safety` },
   { label: "Weather", icon: "Sun", href: `${TOURISTS_CORNER_PATH}/weather` },
-  { label: "SIM & Data", icon: "Smartphone", href: `${TOURISTS_CORNER_PATH}/sim-data` },
+  { label: "SIMs & Data", icon: "Smartphone", href: `${TOURISTS_CORNER_PATH}/sim-data` },
   { label: "Getting Around", icon: "Bus", href: `${TOURISTS_CORNER_PATH}/getting-around` },
   { label: "Local Lingo", icon: "MessageCircle", href: `${TOURISTS_CORNER_PATH}/local-lingo` },
 ];

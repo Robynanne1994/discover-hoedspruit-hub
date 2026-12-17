@@ -31,12 +31,12 @@ describe("Tourists Corner content", () => {
       ["Money & Tips", "/tourists-corner/money-tips"],
       ["Health & Safety", "/tourists-corner/health-safety"],
       ["Weather", "/tourists-corner/weather"],
-      ["SIM & Data", "/tourists-corner/sim-data"],
+      ["SIMs & Data", "/tourists-corner/sim-data"],
       ["Getting Around", "/tourists-corner/getting-around"],
       ["Local Lingo", "/tourists-corner/local-lingo"],
     ]);
     expect(TOURISTS_TILES.map((t) => t.label)).toEqual([
-      "Getting Here", "Kruger Gates", "Money & Tips", "Health & Safety", "Weather", "SIM & Data", "Getting Around", "Local Lingo",
+      "Getting Here", "Kruger Gates", "Money & Tips", "Health & Safety", "Weather", "SIMs & Data", "Getting Around", "Local Lingo",
     ]);
     expect(TOURISTS_TILES[6].icon).toBe("Bus");
     expect(TOURISTS_LINGO_HREF).toBe("/tourists-corner/local-lingo");

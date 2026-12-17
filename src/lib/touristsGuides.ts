@@ -1,4 +1,4 @@
-// The Tourists Corner guide pages (Getting Here, SIM & Data and the rest): every word they
+// The Tourists Corner guide pages (Getting Here, SIMs & Data and the rest): every word they
 // show, the picture slot each hero reads, and the rules that decide which real
 // listings fill their tile rows. Pages only lay this out.
 
@@ -230,12 +230,12 @@ export const WHO_FLIES_HERE = {
   },
 };
 
-/* ------------------------------- SIM & Data ------------------------------- */
+/* ------------------------------- SIMs & Data ------------------------------- */
 
 export type SimOption = { title: string; badge: string; strong: boolean; text: string };
 
 export const SIM_DATA = {
-  title: "SIM & Data",
+  title: "SIMs & Data",
   hero: { slot: "sim-data-hero", title: "Stay Connected in the Bush", meta: "eSIM, local SIM or roaming. Here's what works.", image: simDataImage.url } as GuideHero,
   sections: [
     { id: "your-options", pill: "Your Options", title: "Your Options" },
@@ -552,7 +552,7 @@ export const MALARIA = {
 /** Each guide page's picture slots (heroes, the Malaria product photos, the airline logos), for the admin image screen. */
 export const GUIDE_IMAGE_SLOTS: { slot: string; label: string; group: string }[] = [
   { slot: GETTING_HERE.hero.slot, label: GETTING_HERE.hero.title, group: "Getting Here" },
-  { slot: SIM_DATA.hero.slot, label: SIM_DATA.hero.title, group: "SIM & Data" },
+  { slot: SIM_DATA.hero.slot, label: SIM_DATA.hero.title, group: "SIMs & Data" },
   { slot: LOCAL_LINGO.hero.slot, label: LOCAL_LINGO.hero.title, group: "Local Lingo" },
   { slot: MONEY_TIPS.hero.slot, label: MONEY_TIPS.hero.title, group: "Money & Tips" },
   { slot: WEATHER.hero.slot, label: WEATHER.hero.title, group: "Weather" },
