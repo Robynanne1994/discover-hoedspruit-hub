@@ -13,7 +13,7 @@ const TouristsCornerSimData = () => {
 
   return (
     <GuidePage title={S.title} description="eSIM, local SIM or roaming: how to stay connected in Hoedspruit and the bush." path={SIM_DATA_PATH} hero={S.hero} sections={S.sections}>
-      <GuideSectionBlock section={OPTIONS}>
+      <GuideSectionBlock section={OPTIONS} headingGap={6}>
         <GuideText>{S.options.intro}</GuideText>
         <div style={{ padding: "0 20px", display: "flex", flexDirection: "column", gap: 8 }}>
           {S.options.cards.map((c) => (
