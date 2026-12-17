@@ -7,7 +7,7 @@ import HomeSectionHead from "@/components/home/HomeSectionHead";
 import { BODY_INK, INK, SECTION_INSET, type } from "@/lib/type";
 import { useTouristsCornerImages } from "@/hooks/useTouristsCornerImages";
 import {
-  DAY_TRIPS, PLAN_YOUR_STAY, TOURISTS_CORNER_PATH, TOURISTS_HERO, TOURISTS_INTRO, TOURISTS_LINGO, TOURISTS_LINGO_HREF,
+  DAY_TRIPS, PLAN_YOUR_STAY, TOURISTS_CORNER_PATH, TOURISTS_HERO, TOURISTS_LINGO, TOURISTS_LINGO_HREF,
   TOURISTS_NUMBERS, TOURISTS_TILES, dialHref, type TouristTileIcon,
 } from "@/lib/touristsCorner";
 
@@ -48,10 +48,8 @@ const TouristsCorner = () => {
       <PageHeader title="Tourists Corner" />
 
       <div style={{ paddingTop: 20, display: "flex", flexDirection: "column", gap: SECTION_GAP }}>
-        {/* Intro, hero and quick tiles read as one opening block */}
+        {/* Hero and quick tiles read as one opening block */}
         <section style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-          <p style={{ ...type.body, margin: 0, padding: "0 20px" }}>{TOURISTS_INTRO}</p>
-
           <div style={{ padding: "0 20px" }}>
             <Link
               to={TOURISTS_HERO.href}

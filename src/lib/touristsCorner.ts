@@ -9,9 +9,6 @@ export const TOURISTS_CORNER_QUERY_KEY = ["site-content", TOURISTS_CORNER_SECTIO
 /** Slot key → image URL, saved by the admin screen. */
 export type TouristsCornerImages = Record<string, string>;
 
-export const TOURISTS_INTRO =
-  "Everything you need for your stay, from getting here to what to tip your ranger.";
-
 export const TOURISTS_HERO = {
   slot: "hero",
   pill: "Start here",
