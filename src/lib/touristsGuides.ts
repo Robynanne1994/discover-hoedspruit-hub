@@ -215,15 +215,15 @@ export const MONEY_TIPS = {
       { title: "Cards", meta: "Visa & Mastercard", value: "Widely accepted" },
       { title: "Tap to Pay", meta: "Apple Pay, Google Pay", value: "Most tills" },
       { title: "Cash", meta: "For tips, markets, car guards", value: "Keep some on you" },
-      { title: "Notes", meta: "R10, R20, R50, R100, R200", value: "Carry R10s and R20s" },
+      { title: "Notes", meta: "R10, R20, R50, R100, R200", value: "Carry R10s & R20s" },
     ] as GuideInfoRow[],
   },
   tipping: {
     intro: "Tipping is part of life here, and many people rely on it. A rough guide:",
     rows: [
       { title: "Restaurants", meta: "For good service", value: "10 to 15%" },
-      { title: "Petrol attendants", meta: "More if they clean the windscreen", value: "R5 to R20" },
-      { title: "Car guards", meta: "When you get back to your car", value: "R5 to R20" },
+      { title: "Petrol Attendants", meta: "More if they clean the windscreen", value: "R5 to R20" },
+      { title: "Car Guards", meta: "When you get back to your car", value: "R5 to R20" },
       { title: "Housekeeping", meta: "Per day, left at the end", value: "About R50" },
     ] as GuideInfoRow[],
     notes: [
