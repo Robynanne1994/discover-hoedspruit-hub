@@ -3,7 +3,7 @@ import type { Tables } from "@/integrations/supabase/types";
 export type PublicFuelStation = Pick<
   Tables<"fuel_stations">,
   "id" | "title" | "brand" | "area" | "location" | "distance_from_hoedspruit_km" | "phone" | "google_maps_link"
->;
+> & Pick<Partial<Tables<"fuel_stations">>, "image_url">;
 
 export type FuelStationGroup = { label: string; stations: PublicFuelStation[] };
 

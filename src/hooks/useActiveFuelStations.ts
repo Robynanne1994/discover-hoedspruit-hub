@@ -3,7 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import type { PublicFuelStation } from "@/lib/fuelStations";
 
 const PAGE_SIZE = 200;
-const COLUMNS = "id, title, brand, area, location, distance_from_hoedspruit_km, phone, google_maps_link";
+const COLUMNS = "id, title, brand, area, location, distance_from_hoedspruit_km, phone, google_maps_link, image_url";
 
 /** Exact public count without downloading the stations on Explore. */
 export const useActiveFuelStationCount = () => useQuery({

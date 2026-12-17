@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { exportFuelStationCsv, fuelBrand, planFuelStationImport, validateFuelStation, type FuelStation } from "./fuelStationCsv";
 
-const station: FuelStation = { id: "existing-id", title: "Town Fuel", brand: "BP", type: "Fuel Station", area: "Hoedspruit Town", location: 'Corner, "Main" Road', distance_from_hoedspruit_km: 0.3, phone: "015 793 0000", convenience_shop: true, google_rating: 4.4, google_reviews_count: 81, google_place_id: "place", google_maps_link: "https://maps.google.com/maps?cid=123", google_status: "Open", is_active: false, created_at: "2026-12-17" };
+const station: FuelStation = { id: "existing-id", title: "Town Fuel", brand: "BP", type: "Fuel Station", area: "Hoedspruit Town", location: 'Corner, "Main" Road', distance_from_hoedspruit_km: 0.3, phone: "015 793 0000", convenience_shop: true, google_rating: 4.4, google_reviews_count: 81, google_place_id: "place", google_maps_link: "https://maps.google.com/maps?cid=123", google_status: "Open", is_active: false, created_at: "2026-12-17", image_url: "https://example.com/station.jpg" };
 const SHEET = "title,brand,type,area,location,distance_from_hoedspruit_km,phone,convenience_shop,google_rating,google_reviews_count,google_place_id,google_maps_link,google_status,is_active";
 
 describe("Fuel Stations CSV", () => {
@@ -22,12 +22,18 @@ describe("Fuel Stations CSV", () => {
   });
   it("round-trips every field through export and import", () => {
     const [row] = planFuelStationImport(exportFuelStationCsv([station]), [station]);
-    const { id, created_at, ...payload } = station;
+    const { id, created_at, image_url, ...payload } = station;
     expect(row.id).toBe(id);
     expect(row.payload).toEqual(payload);
   });
   it("matches an existing station by title and leaves omitted columns alone", () => {
     expect(planFuelStationImport("title,area\n town fuel ,", [station])[0]).toEqual({ id: station.id, row: 2, payload: { title: "town fuel", area: null } });
+  });
+  it("leaves the editor-managed station image unchanged during master sheet imports", () => {
+    const [row] = planFuelStationImport(exportFuelStationCsv([station]), [station]);
+    expect(row.payload).not.toHaveProperty("image_url");
+    expect({ ...station, ...row.payload }.image_url).toBe("https://example.com/station.jpg");
+    expect(exportFuelStationCsv([station]).split("\r\n")[0]).not.toContain("image_url");
   });
   it("defaults new stations to inactive", () => {
     expect(planFuelStationImport("title\nNew Fuel", [station])[0].payload).toEqual({ title: "New Fuel", is_active: false });

@@ -1446,6 +1446,7 @@ export type Database = {
           google_reviews_count: number | null
           google_status: string | null
           id: string
+          image_url: string | null
           is_active: boolean
           location: string | null
           phone: string | null
@@ -1465,6 +1466,7 @@ export type Database = {
           google_reviews_count?: number | null
           google_status?: string | null
           id?: string
+          image_url?: string | null
           is_active?: boolean
           location?: string | null
           phone?: string | null
@@ -1483,6 +1485,7 @@ export type Database = {
           google_reviews_count?: number | null
           google_status?: string | null
           id?: string
+          image_url?: string | null
           is_active?: boolean
           location?: string | null
           phone?: string | null

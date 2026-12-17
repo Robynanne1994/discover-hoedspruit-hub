@@ -1,6 +1,7 @@
 # Roadmap
 
 ## Pending
+- Fuel station images: add per-station uploads and cropping to the mobile row's 12:17 shape, keep CSV images untouched, and check admin and public display.
 - Listing detail More options sheet: replace the remaining Suggest an Edit cards and gate the claim link with browser-only switch fixtures.
 - Specials gallery import: add the special target, SQL wrapper and log column; verify detail galleries and CSV preservation, then deploy the edge function.
 - Business portal step 5 payments: waiting on the Paystack test secret key and the webhook URL being added in Paystack, then a test payment.

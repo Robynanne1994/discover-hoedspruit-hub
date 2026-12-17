@@ -9,7 +9,9 @@ import { Switch } from "@/components/ui/switch";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import AdminSearchBar from "@/components/admin/AdminSearchBar";
-import { Plus, Pencil, Trash2, Download, Upload, FileSpreadsheet } from "lucide-react";
+import ImageSlotField from "@/components/admin/ImageSlotField";
+import { FUEL_STATION_IMAGE_SLOT } from "@/lib/fuelStationImage";
+import { Plus, Pencil, Trash2, Download, Upload, FileSpreadsheet, Fuel } from "lucide-react";
 import { toast } from "sonner";
 import {
   FUEL_DEFAULT_BRAND, FUEL_NUMBER_FIELDS, FUEL_TEXT_FIELDS, downloadFuelStationCsv, fuelBrand, parseFuelNumber, planFuelStationImport, validateFuelStation,
@@ -33,7 +35,7 @@ const FORM_FIELDS: { field: TextField | NumberField; label: string; number?: boo
   { field: "google_status", label: "Google Status" },
 ];
 const SEARCH_FIELDS = ["title", "brand", "type", "area", "location", "phone", "google_status"] as const;
-const empty = { id: "", title: "", brand: "", type: "", area: "", location: "", distance_from_hoedspruit_km: "", phone: "", convenience_shop: "unknown", google_rating: "", google_reviews_count: "", google_place_id: "", google_maps_link: "", google_status: "", is_active: false };
+const empty = { id: "", title: "", brand: "", type: "", area: "", location: "", distance_from_hoedspruit_km: "", phone: "", convenience_shop: "unknown", google_rating: "", google_reviews_count: "", google_place_id: "", google_maps_link: "", google_status: "", is_active: false, image_url: "" };
 type Form = typeof empty;
 const PAGE = 25;
 
@@ -43,6 +45,7 @@ const toForm = (station: FuelStation): Form => ({
   ...Object.fromEntries(FORM_FIELDS.map(({ field }) => [field, station[field] === null || station[field] === undefined ? "" : String(station[field])])),
   convenience_shop: station.convenience_shop === null ? "unknown" : station.convenience_shop ? "yes" : "no",
   is_active: station.is_active,
+  image_url: station.image_url ?? "",
 });
 
 const ordered = <T extends { order: (column: string, options?: { nullsFirst?: boolean }) => T }>(request: T) =>
@@ -69,7 +72,11 @@ export default function AdminFuelStations() {
   const [csv, setCsv] = useState<{ name: string; text: string; plan: FuelStationImport[] } | null>(null);
   const [reading, setReading] = useState(false);
   const [result, setResult] = useState<{ created: number; updated: number; errors: string[] } | null>(null);
-  const refresh = () => { void qc.invalidateQueries({ queryKey: ["admin-fuel-stations"] }); };
+  const refresh = () => {
+    void qc.invalidateQueries({ queryKey: ["admin-fuel-stations"] });
+    void qc.invalidateQueries({ queryKey: ["active-fuel-stations"] });
+    void qc.invalidateQueries({ queryKey: ["active-fuel-station-count"] });
+  };
   const { data, isLoading, isError } = useQuery({
     queryKey: ["admin-fuel-stations", search, page],
     queryFn: async () => {
@@ -97,6 +104,7 @@ export default function AdminFuelStations() {
       for (const field of FUEL_NUMBER_FIELDS) payload[field] = parseFuelNumber(field, value[field]);
       payload.convenience_shop = value.convenience_shop === "unknown" ? null : value.convenience_shop === "yes";
       payload.is_active = value.is_active;
+      payload.image_url = value.image_url.trim() || null;
       validateFuelStation(payload);
       const { data: saved, error } = value.id
         ? await supabase.from("fuel_stations").update(payload).eq("id", value.id).select("id").single()
@@ -175,15 +183,18 @@ export default function AdminFuelStations() {
       <p className="mb-3 text-sm text-muted-foreground">{total} {total === 1 ? "Fuel Station" : "Fuel Stations"}</p>
       <div className="bg-card border border-border rounded-xl overflow-x-auto">
         <table className="w-full text-sm min-w-[1100px]">
-          <thead className="bg-muted"><tr>{["Title", "Brand", "Type", "Area", "Location", "Distance", "Phone", "Rating", "Active", "Actions"].map(label => <th key={label} className="text-left p-3 text-[15px] font-bold text-foreground">{label}</th>)}</tr></thead>
+          <thead className="bg-muted"><tr>{["Image", "Title", "Brand", "Type", "Area", "Location", "Distance", "Phone", "Rating", "Active", "Actions"].map(label => <th key={label} className="text-left p-3 text-[15px] font-bold text-foreground">{label}</th>)}</tr></thead>
           <tbody>{data?.rows.map(station => <tr key={station.id} className="border-t border-border">
+            <td className="p-3"><button type="button" aria-label={`Edit image for ${station.title}`} onClick={() => setForm(toForm(station))} className="flex items-center justify-center overflow-hidden rounded-xl border border-border bg-primary-tint" style={{ width: 48, aspectRatio: String(FUEL_STATION_IMAGE_SLOT.aspect) }}>
+              {station.image_url ? <img src={station.image_url} alt="" className="h-full w-full object-cover" /> : <Fuel size={20} strokeWidth={1.8} className="text-foreground" />}
+            </button></td>
             <td className="p-3 font-medium text-foreground">{station.title}</td><td className="p-3">{station.brand}</td><td className="p-3">{station.type || "—"}</td><td className="p-3">{station.area || "—"}</td><td className="p-3">{station.location || "—"}</td>
             <td className="p-3 whitespace-nowrap">{station.distance_from_hoedspruit_km === null ? "—" : `${station.distance_from_hoedspruit_km} km`}</td>
             <td className="p-3 whitespace-nowrap">{station.phone || "—"}</td>
             <td className="p-3 whitespace-nowrap">{station.google_rating === null ? "—" : `${station.google_rating}${station.google_reviews_count === null ? "" : ` (${station.google_reviews_count})`}`}</td>
             <td className="p-3"><Switch checked={station.is_active} disabled={toggle.isPending || importing.isPending} aria-label={`Active ${station.title}`} onCheckedChange={() => toggle.mutate(station)} /></td>
             <td className="p-3"><div className="flex gap-1"><Button variant="ghost" size="icon" aria-label={`Edit ${station.title}`} onClick={() => setForm(toForm(station))}><Pencil className="h-4 w-4" /></Button><Button variant="ghost" size="icon" disabled={remove.isPending} aria-label={`Delete ${station.title}`} onClick={() => { if (confirm(`Delete ${station.title}?`)) remove.mutate(station); }}><Trash2 className="h-4 w-4" /></Button></div></td>
-          </tr>)}{!data?.rows.length && <tr><td colSpan={10} className="p-8 text-center text-muted-foreground">{search ? "No fuel stations match your search." : "No fuel stations yet."}</td></tr>}</tbody>
+          </tr>)}{!data?.rows.length && <tr><td colSpan={11} className="p-8 text-center text-muted-foreground">{search ? "No fuel stations match your search." : "No fuel stations yet."}</td></tr>}</tbody>
         </table>
       </div>
       {total > PAGE && <div className="flex items-center justify-end gap-3 mt-4"><Button variant="outline" disabled={page === 1} onClick={() => changePage(page - 1)}>Previous</Button><span className="text-sm">Page {page} of {Math.ceil(total / PAGE)}</span><Button variant="outline" disabled={page * PAGE >= total} onClick={() => changePage(page + 1)}>Next</Button></div>}
@@ -191,6 +202,8 @@ export default function AdminFuelStations() {
     <Dialog open={!!form} onOpenChange={open => { if (!open && !save.isPending) setForm(null); }}>
       <DialogContent className="max-h-[90vh] overflow-y-auto"><DialogHeader><DialogTitle>{form?.id ? "Edit Fuel Station" : "Add Fuel Station"}</DialogTitle></DialogHeader>
         {form && <form id="fuel-station-form" onSubmit={e => { e.preventDefault(); save.mutate(form); }} className="space-y-4">
+          <ImageSlotField slot={FUEL_STATION_IMAGE_SLOT} value={form.image_url} onChange={url => setForm({ ...form, image_url: url })} asField />
+          <p className="text-xs text-muted-foreground">Crop to 12:17 to match the 72 × 102px picture on mobile. Save Fuel Station to apply the image. CSV imports leave this image unchanged.</p>
           {FORM_FIELDS.map(({ field, label, number }) => <div key={field} className="space-y-1.5">
             <Label htmlFor={`fuel-${field}`}>{label}{field === "title" ? " *" : ""}</Label>
             <Input id={`fuel-${field}`} className="h-12 rounded-xl" required={field === "title"} inputMode={number ? "decimal" : undefined} placeholder={field === "brand" ? FUEL_DEFAULT_BRAND : undefined} value={form[field]} onChange={e => setForm({ ...form, [field]: e.target.value })} />

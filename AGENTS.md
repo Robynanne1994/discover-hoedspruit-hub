@@ -90,5 +90,5 @@
 - Billing rules: supabase/functions/_shared/billingRules.ts (src/lib/billing.ts re-exports). Payments only via the paystack-* functions; confirmReference alone marks paid; card tokens only in billing_authorizations.
 - Health & Medical options, practitioners cell and CSV checks: healthMedical.
 - Tourists Corner: touristsCorner, touristsGuides, GuideBlocks.
-- Verified: listingVerified/useVerifiedListingIds; cardChrome sizes; no links. No listing-card Featured chip; order/event/special chips unchanged.
-- Public fuel stations: fuelStations; Suggest an Edit: SuggestEditSheet.
+- Verified: listingVerified/useVerifiedListingIds/cardChrome; no links/listing Featured chip; order/event/special chips stay.
+- Fuel: fuelStations/fuelStationImage for crop/box; SuggestEditSheet. CSV preserves images.

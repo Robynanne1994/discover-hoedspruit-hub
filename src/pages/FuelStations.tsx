@@ -11,6 +11,7 @@ import {
   type PublicFuelStation,
 } from "@/lib/fuelStations";
 import { BODY_INK, HN, MUTED, NOHEMI, type } from "@/lib/type";
+import { FUEL_STATION_IMAGE_WIDTH, FUEL_STATION_IMAGE_HEIGHT } from "@/lib/fuelStationImage";
 
 const DARK = "#423324";
 const PANEL = "#F5F0E8";
@@ -31,15 +32,19 @@ const IconLine = ({ Icon, size, children, clamp }: { Icon: LucideIcon; size: 18 
 const StationRow = ({ station, first, onOpen }: { station: PublicFuelStation; first: boolean; onOpen: () => void }) => {
   const location = station.location?.trim();
   const distance = fuelDistanceLabel(station.distance_from_hoedspruit_km);
+  const [failedImage, setFailedImage] = useState<string | null>(null);
+  const image = station.image_url?.trim();
   return (
     <button type="button" data-testid="fuel-station-row" onClick={onOpen} aria-label={`Open ${station.title} details`} style={{
       display: "flex", gap: 12, padding: "12px 0", width: "100%", textAlign: "left", background: "transparent",
       border: "none", borderTop: first ? "none" : `1px solid ${LINE}`, cursor: "pointer", fontFamily: HN,
     }}>
-      <span aria-hidden style={{ width: 72, flexShrink: 0, alignSelf: "stretch", borderRadius: 12, background: PANEL, display: "flex", alignItems: "center", justifyContent: "center" }}>
-        <Fuel size={22} color={DARK} strokeWidth={1.8} />
+      <span aria-hidden data-testid="fuel-station-image" style={{ width: FUEL_STATION_IMAGE_WIDTH, height: FUEL_STATION_IMAGE_HEIGHT, flexShrink: 0, borderRadius: 12, overflow: "hidden", background: PANEL, display: "flex", alignItems: "center", justifyContent: "center" }}>
+        {image && failedImage !== image
+          ? <img src={image} alt="" loading="lazy" onError={() => setFailedImage(image)} style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
+          : <Fuel size={22} color={DARK} strokeWidth={1.8} />}
       </span>
-      <span style={{ flex: 1, minWidth: 0, height: 102, display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
+      <span style={{ flex: 1, minWidth: 0, height: FUEL_STATION_IMAGE_HEIGHT, display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
         <span style={{ ...type.cardTitleM, display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" }}>{station.title}</span>
         <span style={{ display: "flex", flexDirection: "column", gap: 4, fontSize: 12, lineHeight: 1.4, color: MUTED }}>
           <IconLine Icon={Building2} size={18} clamp>{fuelBrandLabel(station.brand)}</IconLine>

@@ -1,0 +1,1 @@
+ALTER TABLE public.fuel_stations ADD COLUMN image_url text;

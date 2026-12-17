@@ -498,6 +498,13 @@
       "when": 1797515702951,
       "tag": "0070_public_active_fuel_station_reads",
       "breakpoints": true
+    },
+    {
+      "idx": 71,
+      "version": "7",
+      "when": 1797516358208,
+      "tag": "0071_fuel_station_images",
+      "breakpoints": true
     }
   ]
 }
