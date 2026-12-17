@@ -200,7 +200,7 @@ export const WHO_FLIES_HERE = {
     card: {
       slot: "logo-fedair", name: "FedAir", image: fedairLogo.url,
       rows: [
-        { title: "Lodge Shuttles", meta: "Eastgate, Skukuza, Nelspruit & lodge airstrips", value: "Daily" },
+          { title: "Lodge Shuttles", meta: "Eastgate, Skukuza, Nelspruit and lodge airstrips", value: "Daily" },
         { title: "Private Charters", meta: "Your own plane, on your times", value: "On Request" },
       ],
       text: "Your lodge will usually book this for you. FedAir also has a lounge at Eastgate if you're waiting for a connection.",
@@ -217,8 +217,8 @@ export const WHO_FLIES_HERE = {
     ] as GuideTip[],
     note: {
       icon: "Clock",
-      title: "The Airport is Tiny",
-      text: "There's one small terminal, so check-in is quick. Get there about an hour before your flight.",
+      title: "Hoedspruit Airport is Tiny",
+      text: "There's one small terminal, so check-in is fast. Still get there about an hour before your flight in case there are any issues.",
     } as GuideNote,
     button: AROUND_BUTTON,
   },
