@@ -29,8 +29,8 @@
 - Keep the "All" pill's lit state in filterPill's allPillActive so it lights only when nothing is narrowed, never while another filter or a search term is applied.
 - Return the filter bar to its start when the last filter comes off, via useFilterBarReset so Events and Specials match.
 - Render section-specific Clear controls in RefineSection using active-only onClear callbacks from each page so clearing never resets unrelated sections.
-- Keep app store review links in storeReview so the account page's rating prompt and any later entry point share one URL; an unissued link stays null.
-- Keep canonical outbound links such as the app download page in appLinks so the share sheet and any later entry point share one URL.
+- Keep app store review links in storeReview; an unissued link stays null.
+- Keep canonical outbound links (app download page) in appLinks.
 - ArrowCta: search's Discover More only. Connections rules: followList; its sheets: ConnectionSheet.
 - Keep the one-day special rule (start and end share a calendar day reads "1 Day Only", not "Last day") in specialValue's countdownLabel.
 - Keep specials Special Type option collection, matching and counts in specialKind so the drawer and results agree.
@@ -88,4 +88,4 @@
 - Portal posts UI: BusinessListingPosts only.
 - Paid featuring rules: featuring; writes via *_feature_request only; display via active_paid_features; never in search.
 - Billing rules: supabase/functions/_shared/billingRules.ts (src/lib/billing.ts re-exports). Payments only via the paystack-* functions; confirmReference alone marks paid; card tokens only in billing_authorizations.
-- Keep Health & Medical options, the practitioners cell (Name|Title||Name|Title) and CSV option checks in healthMedical so editor, CSV and Details tab agree.
+- Health & Medical options, practitioners cell and CSV checks: healthMedical.
