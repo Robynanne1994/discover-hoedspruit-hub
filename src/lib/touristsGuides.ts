@@ -232,7 +232,7 @@ export const MONEY_TIPS = {
     ] as GuideNote[],
   },
   safari: {
-    intro: "Not compulsory, but if your ranger and tracker did a good job, it's how you say thanks.",
+    intro: "Not compulsory, but if your ranger & tracker did a good job, it's how you say thanks.",
     rows: [
       { title: "Ranger", meta: "Per couple or family, per day", value: "R200 to R300" },
       { title: "Tracker", meta: "Per couple or family, per day", value: "R100 to R200" },
@@ -240,9 +240,9 @@ export const MONEY_TIPS = {
     ] as GuideInfoRow[],
     tipsLabel: "Good to know",
     tips: [
-      { lead: "Tip at the end.", text: "Give it on your last game drive or when you check out." },
-      { lead: "Tip them separately.", text: "Your ranger and tracker each get their own envelope." },
-      { lead: "Ask your lodge.", text: "Most have their own guide, especially the high-end ones." },
+      { lead: "Tip At The End", text: "Give it on your last game drive or when you check out." },
+      { lead: "Tip Them Separately", text: "Your ranger & tracker each get their own envelope." },
+      { lead: "Ask Your Lodge", text: "Most have their own guide, especially the high-end ones." },
     ] as GuideTip[],
   },
   atms: {
