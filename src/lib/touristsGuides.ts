@@ -393,7 +393,7 @@ export const MONEY_TIPS = {
     ] as GuideInfoRow[],
     tipsLabel: "Good to know",
     tips: [
-      { lead: "Tip At The End", text: "Give it on your last game drive or when you check out." },
+      { lead: "Tip at the End", text: "Give it on your last game drive or when you check out." },
       { lead: "Tip Them Separately", text: "Your ranger and tracker each get their own envelope." },
       { lead: "Ask Your Lodge", text: "Most have their own guide, especially the high-end ones." },
     ] as GuideTip[],
