@@ -33,16 +33,16 @@ export const GETTING_HERE = {
     { id: "getting-around", pill: "Getting Around", title: "Getting Around" },
   ] as GuideSection[],
   air: {
-    intro: "Hoedspruit has its own airport, Eastgate (HDS), just outside town. It's small, quick and friendly, and the closest airport to the private reserves on Kruger's western edge.",
+    intro: "Hoedspruit has its own airport, Eastgate, just outside town. It's small, quick & friendly, & the closest airport to the private reserves on Kruger's western edge.",
     rows: [
-      { title: "From Johannesburg", meta: "O.R. Tambo (JNB)", value: "About 1 hour" },
-      { title: "From Cape Town", meta: "No need to change in Joburg", value: "Direct flights" },
-      { title: "Who flies here", meta: "Times change, so check the airline", value: "Airlink and others" },
+      { title: "From Johannesburg", meta: "O.R. Tambo (JNB)", value: "About 1 Hour" },
+      { title: "From Cape Town", meta: "No need to change in Joburg", value: "Direct Flights" },
+      { title: "Who flies here", meta: "Times change, so check the airline", value: "Airlink & Others" },
     ] as GuideInfoRow[],
     note: {
       icon: "Car",
       title: "Car Hire at the Airport",
-      text: "Avis and Europcar have desks at Eastgate, and there are more in town. The airport is small, so book ahead in school holidays.",
+      text: "Avis & Europcar have desks at Eastgate Airport, and there are more in town. The airport is small, so book ahead in school holidays.",
     } as GuideNote,
   },
   road: {
