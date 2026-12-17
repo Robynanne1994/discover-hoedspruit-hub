@@ -246,8 +246,8 @@ export const SIM_DATA = {
     intro: "There are 3 ways to get online. Pick the one that suits your trip.",
     // `strong` is the one brown badge; the rest are cream.
     cards: [
-      { title: "Travel eSIM", badge: "Easiest", strong: true, text: "Buy it online & set it up before you fly. You're online the moment you land, with no queue. Most are data only, so no local number." },
-      { title: "Local SIM", badge: "Best value", strong: false, text: "Gives you a South African number for calls, WhatsApp & booking things locally. You'll need to register it in person with your passport." },
+      { title: "Travel eSIM", badge: "Easiest", strong: true, text: "Buy it online and set it up before you fly. You're online the moment you land, with no queue. Most are data only, so no local number." },
+      { title: "Local SIM", badge: "Best value", strong: false, text: "Gives you a South African number for calls, WhatsApp and booking things locally. You'll need to register it in person with your passport." },
       { title: "Roaming", badge: "No effort", strong: false, text: "Keep your own SIM and number. Usually the priciest option, so check your home network's rates before you go." },
     ] as SimOption[],
   },
@@ -272,13 +272,13 @@ export const SIM_DATA = {
     note: {
       icon: "Info",
       title: "Topping Up",
-      text: "Buy a data bundle rather than paying as you go, it's much cheaper. Airtime & data are sold at most tills in town.",
+      text: "Buy a data bundle rather than paying as you go, it's much cheaper. Airtime and data are sold at most tills in town.",
     } as GuideNote,
   },
   signal: [
-    { icon: "Signal", lead: "Town is Fine", text: "Signal drops in & out on the reserves & inside Kruger." },
+    { icon: "Signal", lead: "Town is Fine", text: "Signal drops in and out on the reserves and inside Kruger." },
     { icon: "Wifi", lead: "Ask Your Lodge", text: "Most have WiFi, but some keep it to the main area on purpose." },
-    { icon: "Download", lead: "Download Before You Go", text: "Offline maps, your bookings & this app's saved places." },
+    { icon: "Download", lead: "Download Before You Go", text: "Offline maps, your bookings and this app's saved places." },
   ] as { icon: GuideIcon; lead: string; text: string }[],
 };
 
