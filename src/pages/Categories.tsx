@@ -3,6 +3,7 @@ import { useState, useMemo, useLayoutEffect, useRef } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Search, MapPin, AlertTriangle, Phone, Siren, ChevronRight, ArrowUpRight, ArrowLeft, LayoutGrid, List, X, Tag, Banknote, Fuel } from "lucide-react";
 import { useActiveAtmCount } from "@/hooks/useActiveAtms";
+import { useActiveFuelStationCount } from "@/hooks/useActiveFuelStations";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -243,6 +244,7 @@ const QuickResultCard = ({
 
 const Categories = () => {
   const { data: activeAtmCount, isError: atmCountError } = useActiveAtmCount();
+  const { data: activeFuelCount, isError: fuelCountError } = useActiveFuelStationCount();
   const [search, setSearch] = useState("");
   const [viewMode, setViewMode] = useState<ViewMode>("grid");
   const [sortMode, setSortMode] = useState<SortMode>("default");
@@ -766,13 +768,16 @@ const Categories = () => {
                 <p style={{ ...type.meta, margin: "3px 0 0" }}>{activeAtmCount === undefined ? (atmCountError ? "Count unavailable" : "Loading…") : `${activeAtmCount} ${activeAtmCount === 1 ? "Listing" : "Listings"}`}</p>
               </div>
             </Link>
-            <div style={{ display: "flex", flexDirection: "column", gap: 14, padding: 14, background: COLORS.card, borderRadius: 16 }}>
-              <span style={{ width: 44, height: 44, borderRadius: "50%", background: COLORS.dark, display: "flex", alignItems: "center", justifyContent: "center" }}><Fuel size={22} color="#FFFFFF" strokeWidth={1.8} /></span>
+            <Link to="/fuel-stations" style={{ display: "flex", flexDirection: "column", gap: 14, padding: 14, background: COLORS.card, borderRadius: 16, textDecoration: "none" }}>
+              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+                <span style={{ width: 44, height: 44, borderRadius: "50%", background: COLORS.dark, display: "flex", alignItems: "center", justifyContent: "center" }}><Fuel size={22} color="#FFFFFF" strokeWidth={1.8} /></span>
+                <ArrowUpRight size={18} color={COLORS.ink} strokeWidth={1.5} />
+              </div>
               <div>
                 <p style={{ margin: 0, fontSize: 16, fontWeight: 700, color: COLORS.ink }}>Fuel Stations</p>
-                <p style={{ ...type.meta, margin: "3px 0 0" }}>Coming Soon</p>
+                <p style={{ ...type.meta, margin: "3px 0 0" }}>{activeFuelCount === undefined ? (fuelCountError ? "Count unavailable" : "Loading…") : `${activeFuelCount} ${activeFuelCount === 1 ? "Listing" : "Listings"}`}</p>
               </div>
-            </div>
+            </Link>
           </div>
         </div>
       )}
