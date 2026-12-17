@@ -31,7 +31,7 @@ Existing styles only: #E6E0CC background, the shared page header with back butto
 6. Eyebrow "Save these numbers", then one white card of three tappable rows that open the phone dialler:
    - Emergency from a mobile / 112
    - Police / 10111
-   - Nearest hospital / Hoedspruit Private Hospital, 012 000 1111 (the number on its listing; tell me if it should be different)
+   - Nearest hospital / Hoedspruit Private Hospital, 010 300 0280 (the ER Direct line saved on its listing)
 7. Eyebrow "Talk like a local", then a white card with three soft cream panels: "Robot · traffic light", "Now-now · soon, more or less", "Braai · a barbecue, but better", and a full-width brown "See All Words" button linking to /tourists-corner for now.
 
 Cards and View All links with no destination yet (hero, Plan Your Stay, Day Trips, both View All links) stay on /tourists-corner.
