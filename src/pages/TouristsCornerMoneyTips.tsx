@@ -26,7 +26,7 @@ const TouristsCornerMoneyTips = () => {
         <GuideText>{M.safari.intro}</GuideText>
         <InfoRowsCard rows={M.safari.rows} />
         <GuideLabelled label={M.safari.tipsLabel}>
-          <NumberedTipsCard tips={M.safari.tips} />
+          <NumberedTipsCard tips={M.safari.tips} stacked />
         </GuideLabelled>
       </GuideSectionBlock>
 
