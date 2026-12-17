@@ -914,7 +914,7 @@ const UserProfile = () => {
                   textTransform: "capitalize",
                 }}
               >
-                {t} ({tabCounts[t]})
+                {t}{tabCounts[t] > 0 ? ` (${tabCounts[t]})` : ""}
               </button>
             );
           })}
