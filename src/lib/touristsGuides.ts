@@ -129,7 +129,7 @@ export const GETTING_AROUND = {
     note: {
       icon: "Car",
       title: "Pick the Right Car",
-      text: "A normal car is fine for town & tarred roads. If you're heading onto gravel roads or reserves, ask about something with more clearance.",
+      text: "A normal car is fine for town and tarred roads. If you're heading onto gravel roads or reserves, ask about something with more clearance.",
     } as GuideNote,
   },
   taxis: {
