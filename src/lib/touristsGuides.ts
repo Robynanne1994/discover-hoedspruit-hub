@@ -10,6 +10,7 @@ import flysafairLogo from "@/assets/flysafair-logo.png.asset.json";
 import cemairLogo from "@/assets/cemair-logo.png.asset.json";
 import fedairLogo from "@/assets/fedair-logo.png.asset.json";
 import moneyTipsImage from "@/assets/money-tips-bill-folder.png.asset.json";
+import localLingoImage from "@/assets/local-lingo-cafe.png.asset.json";
 
 export type GuideIcon = "Car" | "Calendar" | "MapPin" | "Info" | "Signal" | "Wifi" | "Download" | "Clock" | "Banknote" | "Receipt" | "Sun" | "Stethoscope" | "Thermometer";
 
@@ -285,7 +286,7 @@ export type GuideWord = { word: string; meaning: string; example?: string };
 
 export const LOCAL_LINGO = {
   title: "Local Lingo",
-  hero: { slot: "local-lingo-hero", title: "Talk Like a Local", meta: "The words you'll hear in Hoedspruit, and what they mean." } as GuideHero,
+  hero: { slot: "local-lingo-hero", title: "Talk Like a Local", meta: "The words you'll hear in Hoedspruit, and what they mean.", image: localLingoImage.url } as GuideHero,
   sections: [
     { id: "hoedspruit", pill: "Hoedspruit", title: "Hoedspruit Words" },
     { id: "everyday", pill: "Everyday", title: "Everyday Words" },
