@@ -15,6 +15,7 @@ import { Label } from "@/components/ui/label";
 import {
   getCSVHeadersForCategory, isRestaurantCategory, isShoppingCategory, isAccommodationCategory,
   isNGOCategory, isTradesCategory, isHomeGardenCategory, isWeddingsEventsCategory,
+  isHealthMedicalCategory, HEALTH_MEDICAL_ONLY_FIELDS,
   RESTAURANT_ONLY_FIELDS, SHOPPING_ONLY_FIELDS, ACCOMMODATION_ONLY_FIELDS,
   NGO_ONLY_FIELDS, TRADES_ONLY_FIELDS, HOME_GARDEN_ONLY_FIELDS, WEDDINGS_EVENTS_ONLY_FIELDS,
   LISTING_FIELD_SPECS, getCategorySpecificFields, getUniversalDbFields,
@@ -23,6 +24,7 @@ import {
   type FieldType,
 } from "@/lib/categoryFields";
 import { buildReferenceRow } from "@/lib/listingFieldOptions";
+import { healthMedicalCsvValue, isHealthMedicalField } from "@/lib/healthMedical";
 import { isRestaurantOptionAllowed } from "@/lib/restaurantOptions";
 import { isGoogleOwned, isGoogleSyncedField } from "@/lib/googleFieldOwnership";
 import {
@@ -152,6 +154,7 @@ const ngoFieldSet = new Set<string>(NGO_ONLY_FIELDS);
 const tradesFieldSet = new Set<string>(TRADES_ONLY_FIELDS);
 const homeGardenFieldSet = new Set<string>(HOME_GARDEN_ONLY_FIELDS);
 const weddingsEventsFieldSet = new Set<string>(WEDDINGS_EVENTS_ONLY_FIELDS);
+const healthMedicalFieldSet = new Set<string>(HEALTH_MEDICAL_ONLY_FIELDS);
 const universalContentFieldSet = new Set<string>(getUniversalContentFields());
 
 // ---- Schema-driven CSV (de)serialization ----
@@ -330,6 +333,7 @@ const AdminImport = () => {
   const isTrades = selectedCategoryTitle ? isTradesCategory(selectedCategoryTitle) : false;
   const isHomeGarden = selectedCategoryTitle ? isHomeGardenCategory(selectedCategoryTitle) : false;
   const isWeddingsEvents = selectedCategoryTitle ? isWeddingsEventsCategory(selectedCategoryTitle) : false;
+  const isHealthMedical = selectedCategoryTitle ? isHealthMedicalCategory(selectedCategoryTitle) : false;
 
   const handleFile = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -372,6 +376,7 @@ const AdminImport = () => {
         warn("Trades", tradesFieldSet, isTrades);
         warn("Home & Garden", homeGardenFieldSet, isHomeGarden);
         warn("Weddings & Events", weddingsEventsFieldSet, isWeddingsEvents);
+        warn("Health & Medical", healthMedicalFieldSet, isHealthMedical);
 
         // Universal columns left over from an older category export (or copied
         // across from the universal sheet). They are read past rather than
@@ -877,6 +882,13 @@ const AdminImport = () => {
               fieldName === "avg_price_per_couple_per_night"
             ) {
               payloadRecord[fieldName] = formatAccommodationPrice(parsed.value);
+            } else if (isHealthMedical && isHealthMedicalField(fieldName)) {
+              const health = healthMedicalCsvValue(fieldName, parsed.value);
+              if ("error" in health) {
+                results.errors.push(`Row ${i + 2}: ${health.error}. Left unchanged`);
+                continue;
+              }
+              payloadRecord[fieldName] = health.value;
             } else {
               payloadRecord[fieldName] = parsed.value;
             }

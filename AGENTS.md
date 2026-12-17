@@ -88,3 +88,4 @@
 - Portal posts UI: BusinessListingPosts only.
 - Paid featuring rules: featuring; writes via *_feature_request only; display via active_paid_features; never in search.
 - Billing rules: supabase/functions/_shared/billingRules.ts (src/lib/billing.ts re-exports). Payments only via the paystack-* functions; confirmReference alone marks paid; card tokens only in billing_authorizations.
+- Keep Health & Medical options, the practitioners cell (Name|Title||Name|Title) and CSV option checks in healthMedical so editor, CSV and Details tab agree.

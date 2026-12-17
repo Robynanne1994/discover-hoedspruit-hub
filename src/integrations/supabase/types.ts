@@ -1782,6 +1782,7 @@ export type Database = {
           amenities: string[] | null
           app_links: string[]
           app_name: string | null
+          appointment_policy: string | null
           auto_activate_on_image: boolean
           avg_price_per_couple_per_night: string | null
           avg_price_per_person_per_night: string | null
@@ -1796,6 +1797,7 @@ export type Database = {
           cause: string | null
           child_friendly: boolean | null
           click_and_collect: boolean | null
+          consultation_options: string[] | null
           contact_email_labels: string[]
           contact_emails: string[]
           created_at: string
@@ -1876,6 +1878,7 @@ export type Database = {
           long_description: string | null
           longitude: number | null
           meal: string[] | null
+          medical_aid: string[] | null
           menu_labels: string[]
           menus: string[]
           min_nights: number | null
@@ -1886,11 +1889,13 @@ export type Database = {
           other_socials: string[]
           other_socials_labels: string[]
           parking_available: boolean | null
+          patients: string[] | null
           payment_methods: string[] | null
           pets_allowed: boolean | null
           phone: string | null
           phone_label: string | null
           plant_types: string[] | null
+          practitioners: string | null
           price_level: number | null
           price_range: string | null
           primary_product_categories: string[]
@@ -1903,6 +1908,7 @@ export type Database = {
           seating: string[] | null
           self_catering: string | null
           service_type: string[] | null
+          services: string[] | null
           services_offered: string[] | null
           "shop_in-store": boolean | null
           shop_type: string | null
@@ -1961,6 +1967,7 @@ export type Database = {
           amenities?: string[] | null
           app_links?: string[]
           app_name?: string | null
+          appointment_policy?: string | null
           auto_activate_on_image?: boolean
           avg_price_per_couple_per_night?: string | null
           avg_price_per_person_per_night?: string | null
@@ -1975,6 +1982,7 @@ export type Database = {
           cause?: string | null
           child_friendly?: boolean | null
           click_and_collect?: boolean | null
+          consultation_options?: string[] | null
           contact_email_labels?: string[]
           contact_emails?: string[]
           created_at?: string
@@ -2055,6 +2063,7 @@ export type Database = {
           long_description?: string | null
           longitude?: number | null
           meal?: string[] | null
+          medical_aid?: string[] | null
           menu_labels?: string[]
           menus?: string[]
           min_nights?: number | null
@@ -2065,11 +2074,13 @@ export type Database = {
           other_socials?: string[]
           other_socials_labels?: string[]
           parking_available?: boolean | null
+          patients?: string[] | null
           payment_methods?: string[] | null
           pets_allowed?: boolean | null
           phone?: string | null
           phone_label?: string | null
           plant_types?: string[] | null
+          practitioners?: string | null
           price_level?: number | null
           price_range?: string | null
           primary_product_categories?: string[]
@@ -2082,6 +2093,7 @@ export type Database = {
           seating?: string[] | null
           self_catering?: string | null
           service_type?: string[] | null
+          services?: string[] | null
           services_offered?: string[] | null
           "shop_in-store"?: boolean | null
           shop_type?: string | null
@@ -2139,6 +2151,7 @@ export type Database = {
           amenities?: string[] | null
           app_links?: string[]
           app_name?: string | null
+          appointment_policy?: string | null
           auto_activate_on_image?: boolean
           avg_price_per_couple_per_night?: string | null
           avg_price_per_person_per_night?: string | null
@@ -2153,6 +2166,7 @@ export type Database = {
           cause?: string | null
           child_friendly?: boolean | null
           click_and_collect?: boolean | null
+          consultation_options?: string[] | null
           contact_email_labels?: string[]
           contact_emails?: string[]
           created_at?: string
@@ -2233,6 +2247,7 @@ export type Database = {
           long_description?: string | null
           longitude?: number | null
           meal?: string[] | null
+          medical_aid?: string[] | null
           menu_labels?: string[]
           menus?: string[]
           min_nights?: number | null
@@ -2243,11 +2258,13 @@ export type Database = {
           other_socials?: string[]
           other_socials_labels?: string[]
           parking_available?: boolean | null
+          patients?: string[] | null
           payment_methods?: string[] | null
           pets_allowed?: boolean | null
           phone?: string | null
           phone_label?: string | null
           plant_types?: string[] | null
+          practitioners?: string | null
           price_level?: number | null
           price_range?: string | null
           primary_product_categories?: string[]
@@ -2260,6 +2277,7 @@ export type Database = {
           seating?: string[] | null
           self_catering?: string | null
           service_type?: string[] | null
+          services?: string[] | null
           services_offered?: string[] | null
           "shop_in-store"?: boolean | null
           shop_type?: string | null
@@ -3721,6 +3739,7 @@ export type Database = {
           amenities: string[] | null
           app_links: string[]
           app_name: string | null
+          appointment_policy: string | null
           auto_activate_on_image: boolean
           avg_price_per_couple_per_night: string | null
           avg_price_per_person_per_night: string | null
@@ -3735,6 +3754,7 @@ export type Database = {
           cause: string | null
           child_friendly: boolean | null
           click_and_collect: boolean | null
+          consultation_options: string[] | null
           contact_email_labels: string[]
           contact_emails: string[]
           created_at: string
@@ -3815,6 +3835,7 @@ export type Database = {
           long_description: string | null
           longitude: number | null
           meal: string[] | null
+          medical_aid: string[] | null
           menu_labels: string[]
           menus: string[]
           min_nights: number | null
@@ -3825,11 +3846,13 @@ export type Database = {
           other_socials: string[]
           other_socials_labels: string[]
           parking_available: boolean | null
+          patients: string[] | null
           payment_methods: string[] | null
           pets_allowed: boolean | null
           phone: string | null
           phone_label: string | null
           plant_types: string[] | null
+          practitioners: string | null
           price_level: number | null
           price_range: string | null
           primary_product_categories: string[]
@@ -3842,6 +3865,7 @@ export type Database = {
           seating: string[] | null
           self_catering: string | null
           service_type: string[] | null
+          services: string[] | null
           services_offered: string[] | null
           "shop_in-store": boolean | null
           shop_type: string | null

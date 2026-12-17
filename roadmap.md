@@ -186,3 +186,4 @@
 - Done: Another person's profile page redesigned to the brief: round top-bar buttons with no title, large avatar and name, plain stats line, full-width Follow button, "[First name]'s Saves" with segmented tabs and one white list card, new empty state. App colours kept; no data changes.
 - Done: On another person's profile, saved listing cards show only the category on the second line, with no location.
 - Done: On another person's profile, the "N Saved X" line under the tabs is removed and each Saves tab pill now shows its own count in brackets.
+- Done: Health & Medical listings gained six fields (practitioners, medical_aid, consultation_options, patients, appointment_policy, services) on the category CSV, in the backend editor and on the listing Details tab.

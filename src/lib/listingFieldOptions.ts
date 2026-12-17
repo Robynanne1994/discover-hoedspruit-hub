@@ -7,6 +7,7 @@
 
 import { LISTING_FIELD_SPECS, type FieldType } from "@/lib/categoryFields";
 import { MEAL_OPTIONS } from "@/lib/restaurantOptions";
+import { MEDICAL_AID_OPTIONS, CONSULTATION_OPTIONS, PATIENT_OPTIONS, APPOINTMENT_POLICY_OPTIONS } from "@/lib/healthMedical";
 
 // Option lists — kept in sync with the choices rendered in the listings editor.
 const VIBE_OPTIONS = ["Casual", "Social", "Fancy", "Scenic", "Romantic", "Hidden Gem", "Late Nights", "Good for Remote Work", "Cosy", "Rustic", "Lively", "Bushveld Feel", "Local Favourite", "Instagrammable", "Quiet Space"];
@@ -109,6 +110,13 @@ const FIELD_REFERENCE_OVERRIDES: Record<string, string> = {
   treatments: "pipe-separated free text",
   treatment_filters: "pipe-separated treatments, e.g. Massage|Facials|Waxing (no spaces around |)",
 
+  // Health & Medical
+  practitioners: "name and professional title, repeatable in one cell: Name|Title||Name 2|Title 2||Name 3|Title 3",
+  medical_aid: `one or more separated by | with no spaces, options: ${MEDICAL_AID_OPTIONS.join("|")}`,
+  consultation_options: `one or more separated by | with no spaces, options: ${CONSULTATION_OPTIONS.join("|")}`,
+  patients: `one or more separated by | with no spaces, options: ${PATIENT_OPTIONS.join("|")}`,
+  appointment_policy: `one option only: ${APPOINTMENT_POLICY_OPTIONS.join(" / ")}`,
+  services: "any text, several separated by | with no spaces, e.g. Vaccinations|X-rays|Minor Surgery",
 
   // Additional contacts
 };

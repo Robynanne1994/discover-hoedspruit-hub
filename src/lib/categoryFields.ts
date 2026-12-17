@@ -201,6 +201,15 @@ export const LISTING_FIELD_SPECS = {
   // ---------- Wellness & Beauty ----------
   treatments: { type: "str_array" },
   treatment_filters: { type: "str_array" },
+
+  // ---------- Health & Medical ----------
+  // One cell: "Name|Title||Name 2|Title 2" (healthMedical parses it).
+  practitioners: { type: "str" },
+  medical_aid: { type: "str_array" },
+  consultation_options: { type: "str_array" },
+  patients: { type: "str_array" },
+  appointment_policy: { type: "str" },
+  services: { type: "str_array" },
 } as const satisfies Record<string, FieldSpec>;
 
 export type ListingFieldName = keyof typeof LISTING_FIELD_SPECS;
@@ -321,6 +330,10 @@ export const WELLNESS_BEAUTY_ONLY_FIELDS = [
   "treatment_filters",
 ] as const;
 
+export const HEALTH_MEDICAL_ONLY_FIELDS = [
+  "practitioners", "medical_aid", "consultation_options", "patients", "appointment_policy", "services",
+] as const;
+
 // ----- Category detection -----
 
 export const RESTAURANT_CATEGORY_PATTERN = /restaurant|caf[eé]/i;
@@ -331,6 +344,7 @@ export const WEDDINGS_EVENTS_CATEGORY_PATTERN = /weddings?\s*(&|and)?\s*events?/
 export const TRADES_CATEGORY_PATTERN = /trades?\s*(&|and)?\s*services?/i;
 export const HOME_GARDEN_CATEGORY_PATTERN = /home\s*(&|and)?\s*garden/i;
 export const WELLNESS_BEAUTY_CATEGORY_PATTERN = /wellness\s*(&|and)?\s*beauty/i;
+export const HEALTH_MEDICAL_CATEGORY_PATTERN = /health\s*(&|and)?\s*medical/i;
 
 export function isRestaurantCategory(t: string): boolean { return RESTAURANT_CATEGORY_PATTERN.test(t); }
 export function isShoppingCategory(t: string): boolean { return SHOPPING_CATEGORY_PATTERN.test(t); }
@@ -340,6 +354,7 @@ export function isTradesCategory(t: string): boolean { return TRADES_CATEGORY_PA
 export function isHomeGardenCategory(t: string): boolean { return HOME_GARDEN_CATEGORY_PATTERN.test(t); }
 export function isWeddingsEventsCategory(t: string): boolean { return WEDDINGS_EVENTS_CATEGORY_PATTERN.test(t); }
 export function isWellnessBeautyCategory(t: string): boolean { return WELLNESS_BEAUTY_CATEGORY_PATTERN.test(t); }
+export function isHealthMedicalCategory(t: string): boolean { return HEALTH_MEDICAL_CATEGORY_PATTERN.test(t); }
 
 // Get all CSV headers (including the virtual `subcategories`) for a category.
 // De-duplicates because some category groups overlap (e.g. wheelchair_friendly).
@@ -370,6 +385,7 @@ export function getCSVHeadersForCategory(categoryTitle: string | null): string[]
   if (categoryTitle && isHomeGardenCategory(categoryTitle)) push(HOME_GARDEN_ONLY_FIELDS);
   if (categoryTitle && isWeddingsEventsCategory(categoryTitle)) push(WEDDINGS_EVENTS_ONLY_FIELDS);
   if (categoryTitle && isWellnessBeautyCategory(categoryTitle)) push(WELLNESS_BEAUTY_ONLY_FIELDS);
+  if (categoryTitle && isHealthMedicalCategory(categoryTitle)) push(HEALTH_MEDICAL_ONLY_FIELDS);
   return out;
 }
 
@@ -395,6 +411,7 @@ export function getCategorySpecificFields(categoryTitle: string | null): string[
     categoryTitle && isHomeGardenCategory(categoryTitle) ? HOME_GARDEN_ONLY_FIELDS : [],
     categoryTitle && isWeddingsEventsCategory(categoryTitle) ? WEDDINGS_EVENTS_ONLY_FIELDS : [],
     categoryTitle && isWellnessBeautyCategory(categoryTitle) ? WELLNESS_BEAUTY_ONLY_FIELDS : [],
+    categoryTitle && isHealthMedicalCategory(categoryTitle) ? HEALTH_MEDICAL_ONLY_FIELDS : [],
   ];
   const out = new Set<string>();
   for (const g of groups) for (const f of g) out.add(f);

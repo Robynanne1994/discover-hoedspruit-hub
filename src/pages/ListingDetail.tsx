@@ -18,14 +18,15 @@ import {
   Tag, ClipboardList, Baby, Accessibility, Home, Sofa, Utensils, Soup, Music, Wine,
   CalendarDays, Circle,
   Download,
-  UtensilsCrossed, MoreHorizontal, Store,
+  UtensilsCrossed, MoreHorizontal, Store, Stethoscope, Video,
 } from "lucide-react";
+import { parsePractitioners, pickOptions, appointmentPolicyLines, MEDICAL_AID_OPTIONS, CONSULTATION_OPTIONS, PATIENT_OPTIONS } from "@/lib/healthMedical";
 import { useAuth } from "@/hooks/useAuth";
 import { useRequireAuth } from "@/hooks/useGuestAuth";
 import { useShare } from "@/hooks/useShare";
 import { copyToClipboard } from "@/lib/share";
 import { useIsFavourited, useToggleFavourite, useListingFavouriteCount } from "@/hooks/useFavourites";
-import { isRestaurantCategory, isShoppingCategory, isAccommodationCategory, isNGOCategory, isTradesCategory, isHomeGardenCategory, isWeddingsEventsCategory, isWellnessBeautyCategory } from "@/lib/categoryFields";
+import { isRestaurantCategory, isShoppingCategory, isAccommodationCategory, isNGOCategory, isTradesCategory, isHomeGardenCategory, isWeddingsEventsCategory, isWellnessBeautyCategory, isHealthMedicalCategory } from "@/lib/categoryFields";
 import BottomNav from "@/components/BottomNav";
 import ImageLightbox from "@/components/ImageLightbox";
 import { toast } from "sonner";
@@ -474,6 +475,7 @@ const ListingDetail = () => {
   const isListingHomeGarden = listingCategories?.some((c) => isHomeGardenCategory(c.title)) ?? false;
   const isListingWeddingsEvents = listingCategories?.some((c) => isWeddingsEventsCategory(c.title)) ?? false;
   const isListingWellnessBeauty = listingCategories?.some((c) => isWellnessBeautyCategory(c.title)) ?? false;
+  const isListingHealthMedical = listingCategories?.some((c) => isHealthMedicalCategory(c.title)) ?? false;
   const l = listing as any;
   const galleryImages = (l.gallery_images as string[] | null) || [];
   // A listing can keep more than one set of hours: Sleepers' kitchen closes at
@@ -673,7 +675,7 @@ const ListingDetail = () => {
 
   // ----- Detail sections (flattened from old accordion logic) -----
   type DField = { label: string; on: boolean | string };
-  type DSection = { key: string; title: string; fields: DField[]; iconComp?: any };
+  type DSection = { key: string; title: string; fields: DField[]; iconComp?: any; people?: { name: string; title: string }[] };
   const sections: DSection[] = [];
   const filterDefined = (arr: { label: string; value: boolean | string | null }[]): DField[] =>
     arr.filter(f => f.value === true || f.value === false || typeof f.value === "string")
@@ -928,6 +930,21 @@ const ListingDetail = () => {
   }
 
 
+  if (isListingHealthMedical) {
+    const ticks = (values: string[]) => values.map((label) => ({ label, on: true as const }));
+    const people = parsePractitioners(l.practitioners);
+    if (people.length) sections.push({ key: "hm-practitioners", title: people.length === 1 ? "Practitioner" : "Practitioners", iconComp: Stethoscope, fields: [], people });
+    const services = ((l.services as string[] | null) ?? []).filter((s) => (s || "").trim() !== "");
+    if (services.length) sections.push({ key: "hm-services", title: "Services", iconComp: HeartPulse, fields: ticks(services) });
+    const appointments = appointmentPolicyLines(l.appointment_policy);
+    if (appointments.length) sections.push({ key: "hm-appointments", title: "Appointments", iconComp: Calendar, fields: ticks(appointments) });
+    const consultations = pickOptions((l.consultation_options as string[] | null) ?? [], CONSULTATION_OPTIONS).values;
+    if (consultations.length) sections.push({ key: "hm-consultations", title: "Consultation Options", iconComp: Video, fields: ticks(consultations) });
+    const patients = pickOptions((l.patients as string[] | null) ?? [], PATIENT_OPTIONS).values;
+    if (patients.length) sections.push({ key: "hm-patients", title: "Patients", iconComp: Users, fields: ticks(patients) });
+    const medicalAid = pickOptions((l.medical_aid as string[] | null) ?? [], MEDICAL_AID_OPTIONS).values;
+    if (medicalAid.length) sections.push({ key: "hm-medical-aid", title: "Medical Aid", iconComp: CreditCard, fields: ticks(medicalAid) });
+  }
 
   // Apply per-listing / global "yes only" vs "all" display mode for yes-no cards
   {
@@ -956,7 +973,7 @@ const ListingDetail = () => {
 
 
   // Tag each section with its category group so we can build per-category sub-tabs
-  type CatGroup = "restaurant" | "accommodation" | "shopping" | "ngo" | "trades" | "homegarden" | "weddings" | "wellness" | "shared";
+  type CatGroup = "restaurant" | "accommodation" | "shopping" | "ngo" | "trades" | "homegarden" | "weddings" | "wellness" | "health" | "shared";
   const sectionGroup = (key: string): CatGroup => {
     if (key === "pricing") return "shared";
     if (key.startsWith("accom-")) return "accommodation";
@@ -966,6 +983,7 @@ const ListingDetail = () => {
     if (key.startsWith("hg-")) return "homegarden";
     if (key.startsWith("we-")) return "weddings";
     if (key.startsWith("wb-")) return "wellness";
+    if (key.startsWith("hm-")) return "health";
     return "restaurant";
   };
   const categoryToGroup = (title: string): CatGroup | null => {
@@ -977,6 +995,7 @@ const ListingDetail = () => {
     if (isHomeGardenCategory(title)) return "homegarden";
     if (isWeddingsEventsCategory(title)) return "weddings";
     if (isWellnessBeautyCategory(title)) return "wellness";
+    if (isHealthMedicalCategory(title)) return "health";
     return null;
   };
   // Build category sub-tabs (in the order the listing has them) — only those
@@ -1646,7 +1665,24 @@ const ListingDetail = () => {
                   letterSpacing: "0.1em", textTransform: "uppercase", color: C.heading,
                 }}>{s.title}</h3>
               </div>
-              {s.fields.length === 1 && s.fields[0].on === "__text__" ? (
+              {s.people ? (
+                <div>
+                  {s.people.map((person, i) => (
+                    <div
+                      key={i}
+                      data-testid="practitioner-row"
+                      style={{
+                        padding: i === 0 ? "0 0 12px" : "12px 0",
+                        paddingBottom: i === s.people!.length - 1 ? 0 : 12,
+                        borderTop: i === 0 ? "none" : `1px solid ${C.border}`,
+                      }}
+                    >
+                      <div style={{ fontSize: 15, fontWeight: 700, color: C.heading, lineHeight: 1.35 }}>{person.name}</div>
+                      {person.title && <div style={{ fontSize: 13, color: C.muted, lineHeight: 1.4, marginTop: 2 }}>{person.title}</div>}
+                    </div>
+                  ))}
+                </div>
+              ) : s.fields.length === 1 && s.fields[0].on === "__text__" ? (
                 <div className="ld-richtext">{renderListingRichText(s.fields[0].label)}</div>
               ) : (
                 <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", columnGap: 14, rowGap: 10 }}>
@@ -1658,7 +1694,7 @@ const ListingDetail = () => {
                           ? <Check size={16} strokeWidth={2} color={C.primary} style={{ flexShrink: 0 }} />
                           : <XIcon size={16} strokeWidth={2} color={C.muted} style={{ flexShrink: 0 }} />}
                         <span style={{ fontSize: 13, color: on ? C.text : C.muted, lineHeight: 1.4 }}>
-                          {s.key === "accom-distance" || s.key === "accom-pricing" || s.key === "accom-capacity" || s.key === "shop-payment" ? f.label : formatDetailLabel(f.label)}
+                          {s.key === "accom-distance" || s.key === "accom-pricing" || s.key === "accom-capacity" || s.key === "shop-payment" || s.key.startsWith("hm-") ? f.label : formatDetailLabel(f.label)}
                         </span>
                       </div>
                     );
