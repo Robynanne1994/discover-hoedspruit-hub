@@ -50,6 +50,7 @@ const TouristsCornerGettingAround = () => {
         <NumberedTipsCard tips={G.driving.tips} stacked />
         <NotePanel note={G.driving.note} />
         <GuideButton label={G.driving.button} href={G.driving.mapsHref} />
+        <GuideButton label="Fuel Stations" to="/fuel-stations" />
       </GuideSectionBlock>
     </GuidePage>
   );
