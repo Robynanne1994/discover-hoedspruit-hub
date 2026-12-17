@@ -1,4 +1,4 @@
-import { MapPinned, CreditCard, Fuel,
+import { MapPinned, CreditCard, Fuel, Compass,
   Bell,
   BadgeCheck,
   PencilLine,
@@ -80,6 +80,11 @@ const notificationNavItems: NavItem[] = [
   { label: "Notification Settings", path: "/admin/notifications", icon: Bell },
 ];
 
+const essentialsNavItems: NavItem[] = [
+  { label: "ATMs", path: "/admin/atms", icon: CreditCard },
+  { label: "Fuel Stations", path: "/admin/fuel-stations", icon: Fuel },
+];
+
 const businessNavItems: NavItem[] = [
   { label: "Claims", path: "/admin/claims", icon: BadgeCheck, webOnly: true },
   { label: "Listing Edits", path: "/admin/listing-edits", icon: PencilLine, webOnly: true },
@@ -94,8 +99,7 @@ export const adminNavEntries: NavEntry[] = [
   { label: "Users", icon: Users, children: userNavItems },
   { label: "Categories", path: "/admin/categories", icon: FolderOpen },
   { label: "Listings", path: "/admin/listings", icon: List },
-  { label: "ATMs", path: "/admin/atms", icon: CreditCard },
-  { label: "Fuel Stations", path: "/admin/fuel-stations", icon: Fuel },
+  { label: "Essentials", icon: Compass, children: essentialsNavItems },
   { label: "Businesses", icon: Store, children: businessNavItems },
   { label: "Events", path: "/admin/events", icon: Calendar, children: eventNavItems },
   { label: "Specials", path: "/admin/specials", icon: Tag, children: specialNavItems },
