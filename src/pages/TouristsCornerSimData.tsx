@@ -38,7 +38,7 @@ const TouristsCornerSimData = () => {
       <GuideSectionBlock section={LOCAL_SIM}>
         <GuideText>{S.localSim.intro}</GuideText>
         <GuideLabelled label={S.localSim.tipsLabel}>
-          <NumberedTipsCard tips={S.localSim.tips} />
+          <NumberedTipsCard tips={S.localSim.tips} stacked />
         </GuideLabelled>
         <GuideLabelled label={S.localSim.networksLabel}>
           <NetworksCard rows={S.localSim.networks} />
@@ -59,8 +59,9 @@ const TouristsCornerSimData = () => {
               return (
                 <div key={row.lead} style={{ display: "flex", gap: 12, alignItems: "flex-start" }}>
                   <Icon size={20} strokeWidth={1.75} color={DARK} style={{ flexShrink: 0, marginTop: 2 }} />
-                  <span style={type.body}>
-                    <strong style={{ fontWeight: 700, color: INK }}>{row.lead}</strong>{"\u00a0"}{row.text}
+                  <span style={{ ...type.body, display: "flex", flexDirection: "column", gap: 0 }}>
+                    <strong style={{ fontWeight: 700, color: INK, display: "block" }}>{row.lead}</strong>
+                    <span>{row.text}</span>
                   </span>
                 </div>
               );
