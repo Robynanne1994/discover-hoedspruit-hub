@@ -109,7 +109,7 @@ export const GETTING_AROUND = {
     note: {
       icon: "Calendar",
       title: "Book Ahead",
-      text: "Shuttles get busy in school holidays & over long weekends. Book your airport pick-up before you travel.",
+      text: "Shuttles get busy in school holidays and over long weekends. Book your airport pick-up before you travel.",
     } as GuideNote,
   },
   carHire: {
