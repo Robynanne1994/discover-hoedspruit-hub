@@ -178,7 +178,7 @@ export const NumberedTipsCard = ({ tips }: { tips: GuideTip[] }) => (
             {i + 1}
           </span>
           <span style={{ ...type.body, paddingTop: 1 }}>
-            <strong style={{ fontWeight: 700, color: INK }}>{t.lead}</strong> {t.text}
+            <strong style={{ fontWeight: 700, color: INK }}>{t.lead}</strong>{"\u00a0"}{t.text}
           </span>
         </li>
       ))}

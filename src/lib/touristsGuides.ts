@@ -36,7 +36,7 @@ export const GETTING_HERE = {
     ] as GuideInfoRow[],
     note: {
       icon: "Car",
-      title: "Car hire at the airport",
+      title: "Car Hire at the Airport",
       text: "Avis and Europcar have desks at Eastgate, and there are more in town. The airport is small, so book ahead in school holidays.",
     } as GuideNote,
   },
@@ -50,10 +50,10 @@ export const GETTING_HERE = {
     ] as GuideInfoRow[],
     tipsLabel: "Before you drive",
     tips: [
-      { lead: "Arrive before dark.", text: "Animals, cattle and people walk on the roads at night, and potholes are harder to see." },
-      { lead: "Fill up when you can.", text: "There are long stretches with no fuel. Petrol attendants fill up for you, and a small tip is normal." },
-      { lead: "Break up the drive.", text: "Dullstroom makes a good stop for lunch, or an overnight if you're not rushing." },
-      { lead: "Download maps offline.", text: "Signal drops out in places, especially near the reserves." },
+      { lead: "Arrive Before Dark", text: "Animals, cattle and people walk on the roads at night, and potholes are harder to see." },
+      { lead: "Fill Up When You Can", text: "There are long stretches with no fuel. Petrol attendants fill up for you, and a small tip is normal." },
+      { lead: "Break Up the Drive", text: "Dullstroom makes a good stop for lunch, or an overnight if you're not rushing." },
+      { lead: "Download Maps Offline", text: "Signal drops out in places, especially near the reserves." },
     ] as GuideTip[],
   },
   transfers: {
