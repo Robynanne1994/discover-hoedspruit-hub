@@ -12,6 +12,7 @@ import fedairLogo from "@/assets/fedair-logo.png.asset.json";
 import moneyTipsImage from "@/assets/money-tips-bill-folder.png.asset.json";
 import localLingoImage from "@/assets/local-lingo-cafe.png.asset.json";
 import healthSafetyImage from "@/assets/health-safety-first-aid.png.asset.json";
+import simDataImage from "@/assets/sim-data-veranda.png.asset.json";
 
 export type GuideIcon = "Car" | "Calendar" | "MapPin" | "Info" | "Signal" | "Wifi" | "Download" | "Clock" | "Banknote" | "Receipt" | "Sun" | "Stethoscope" | "Thermometer";
 
@@ -232,7 +233,7 @@ export type SimOption = { title: string; badge: string; strong: boolean; text: s
 
 export const SIM_DATA = {
   title: "SIM & Data",
-  hero: { slot: "sim-data-hero", title: "Stay Connected in the Bush", meta: "eSIM, local SIM or roaming. Here's what works." } as GuideHero,
+  hero: { slot: "sim-data-hero", title: "Stay Connected in the Bush", meta: "eSIM, local SIM or roaming. Here's what works.", image: simDataImage.url } as GuideHero,
   sections: [
     { id: "your-options", pill: "Your Options", title: "Your Options" },
     { id: "local-sim", pill: "Local SIM", title: "Getting a Local SIM" },
