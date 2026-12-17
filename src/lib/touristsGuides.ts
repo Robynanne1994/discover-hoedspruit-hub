@@ -173,12 +173,12 @@ export const WHO_FLIES_HERE = {
     intro: "Three airlines fly straight into Eastgate. Times and days change, so check the airline before you book.",
     cards: [
       {
-        slot: "logo-airlink", name: "Airlink", image: airlinkLogo.url,
+        slot: "logo-airlink", name: "Airlink", image: airlinkLogo.url, badge: "Direct",
         rows: [
-          { title: "From Johannesburg", meta: "O.R. Tambo (JNB)", value: "A Few a Day" },
-          { title: "From Cape Town", meta: "Cape Town International (CPT)", value: "Daily" },
+          { title: "Johannesburg ↔ Hoedspruit", meta: "O.R. Tambo (JNB)", value: "3 a Day" },
+          { title: "Cape Town ↔ Hoedspruit", meta: "Cape Town International (CPT)", value: "2 a Day" },
         ],
-        text: "The main airline into Hoedspruit. Handy if you're flying in from overseas, as it links up with most big airlines at O.R. Tambo.",
+        text: "The main airline into Hoedspruit. Flying in from overseas? It connects with most big airlines at O.R. Tambo.",
         site: "flyairlink.com", href: "https://www.flyairlink.com",
       },
       {
@@ -188,8 +188,8 @@ export const WHO_FLIES_HERE = {
         site: "flysafair.co.za", href: "https://www.flysafair.co.za",
       },
       {
-        slot: "logo-cemair", name: "CemAir", image: cemairLogo.url,
-        rows: [{ title: "From George", meta: "George Airport (GRJ)", value: "Tue, Thu & Sun" }],
+        slot: "logo-cemair", name: "CemAir", image: cemairLogo.url, badge: "Direct",
+        rows: [{ title: "George ↔ Hoedspruit", meta: "George Airport (GRJ)", value: "Tue, Thu & Sun" }],
         text: "The only direct flight from the Garden Route, so you can do the coast and the bush in one trip.",
         site: "flycemair.co.za", href: "https://www.flycemair.co.za",
       },
