@@ -1,6 +1,8 @@
 import { type CSSProperties, type PointerEvent, type ReactNode, useState } from "react";
 import { Link } from "react-router-dom";
-import { Banknote, Car, Clock, Download, Info, Receipt, Signal, Wifi, type LucideIcon } from "lucide-react";
+import {
+  Banknote, Car, Check, Clock, Download, Info, Phone, Receipt, Signal, Stethoscope, Sun, Thermometer, Wifi, type LucideIcon,
+} from "lucide-react";
 import PageHeader from "@/components/PageHeader";
 import Seo from "@/components/Seo";
 import HomeSectionHead from "@/components/home/HomeSectionHead";
@@ -8,9 +10,11 @@ import { useTouristsCornerImages } from "@/hooks/useTouristsCornerImages";
 import { useGuideListings } from "@/hooks/useGuideListings";
 import { getDisplayTitle, noTitleCaseProps } from "@/lib/displayTitle";
 import { listingImage } from "@/lib/imageFallback";
+import { dialHref } from "@/lib/touristsCorner";
 import { INK, SECTION_INSET, tab, type } from "@/lib/type";
 import type {
-  GuideHero as Hero, GuideIcon, GuideInfoRow, GuideListingRule, GuideNote, GuideSection, GuideTip, GuideWord,
+  GuideCallRow, GuideHero as Hero, GuideIcon, GuideInfoRow, GuideListingRule, GuideNote, GuideProduct, GuideSeason, GuideSection,
+  GuideTip, GuideWord,
 } from "@/lib/touristsGuides";
 
 // The shared pieces of every Tourists Corner guide page.
@@ -24,7 +28,9 @@ const SHADOW = "0 1px 4px rgba(0,0,0,0.04)";
 // The home Upcoming Events cards' gradient.
 const GRADIENT = "linear-gradient(180deg, rgba(0,0,0,0.10) 0%, rgba(0,0,0,0) 38%, rgba(0,0,0,0.72) 100%)";
 
-export const GUIDE_ICONS: Record<GuideIcon, LucideIcon> = { Car, Info, Signal, Wifi, Download, Clock, Banknote, Receipt };
+export const GUIDE_ICONS: Record<GuideIcon, LucideIcon> = {
+  Car, Info, Signal, Wifi, Download, Clock, Banknote, Receipt, Sun, Stethoscope, Thermometer,
+};
 
 export const press = (scale: number) => ({
   onPointerDown: (e: PointerEvent) => ((e.currentTarget as HTMLElement).style.transform = `scale(${scale})`),
@@ -36,13 +42,13 @@ export const whiteCard: CSSProperties = { background: "#FFFFFF", borderRadius: 1
 const side: CSSProperties = { padding: "0 20px" };
 const sectionId = (id: string) => `guide-${id}`;
 
-/** Page shell: header, the pill row that jumps to each section, hero, sections. */
+/** Page shell: header, the pill row that jumps to each section, hero (when the page has one), sections. */
 export const GuidePage = ({
   title, description, path, hero, sections, children,
-}: { title: string; description: string; path: string; hero: Hero; sections: GuideSection[]; children: ReactNode }) => {
+}: { title: string; description: string; path: string; hero?: Hero; sections: GuideSection[]; children: ReactNode }) => {
   const { data: images = {} } = useTouristsCornerImages();
   const [active, setActive] = useState(sections[0].id);
-  const image = images[hero.slot];
+  const image = hero ? images[hero.slot] : undefined;
 
   const go = (id: string) => {
     setActive(id);
@@ -79,7 +85,7 @@ export const GuidePage = ({
       </div>
 
       <div style={{ paddingTop: 16, display: "flex", flexDirection: "column", gap: 44 }}>
-        <div style={side}>
+        {hero && <div style={side}>
           <div
             data-testid="guide-hero"
             style={{ position: "relative", height: 180, borderRadius: 16, overflow: "hidden", background: FALLBACK }}
@@ -91,7 +97,7 @@ export const GuidePage = ({
               <div style={{ ...type.meta, marginTop: 4, color: "rgba(255,255,255,0.88)" }}>{hero.meta}</div>
             </div>
           </div>
-        </div>
+        </div>}
         {children}
       </div>
     </div>
@@ -250,6 +256,120 @@ export const ListingTileRow = ({ rule, label }: { rule: GuideListingRule; label:
           </div>
         </Link>
       </div>
+    </div>
+  );
+};
+
+/** Season name and months on the left, the temperature on the right, then the text and an optional badge. */
+export const SeasonCards = ({ seasons }: { seasons: GuideSeason[] }) => (
+  <div style={{ ...side, display: "flex", flexDirection: "column", gap: 8 }}>
+    {seasons.map((s) => (
+      <div key={s.name} data-testid="guide-season" style={{ ...whiteCard, padding: 16 }}>
+        <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 12 }}>
+          <div style={{ minWidth: 0 }}>
+            <div style={type.cardTitleL}>{s.name}</div>
+            <div style={{ ...type.meta, marginTop: 2 }}>{s.months}</div>
+          </div>
+          <div style={{ ...type.overlayTitle, whiteSpace: "nowrap", flexShrink: 0 }}>{s.temperature}</div>
+        </div>
+        <div style={{ ...type.body, marginTop: 8 }}>{s.text}</div>
+        {s.badge && <Badge style={{ marginTop: 10 }}>{s.badge}</Badge>}
+      </div>
+    ))}
+  </div>
+);
+
+const Badge = ({ children, style }: { children: ReactNode; style?: CSSProperties }) => (
+  <div style={{ display: "flex", ...style }}>
+    <span style={{ ...type.label, color: "#FFFFFF", background: DARK, borderRadius: 999, padding: "5px 10px" }}>{children}</span>
+  </div>
+);
+
+/** A tick per row, or a small filled dot for symptom lists. */
+export const ChecklistCard = ({ items, marker = "check" }: { items: string[]; marker?: "check" | "dot" }) => (
+  <div style={side}>
+    <ul style={{ ...whiteCard, padding: 16, margin: 0, listStyle: "none", display: "flex", flexDirection: "column", gap: 10 }}>
+      {items.map((item) => (
+        <li key={item} style={{ display: "flex", gap: 10, alignItems: "flex-start" }}>
+          {marker === "check" ? (
+            <Check aria-hidden size={20} strokeWidth={1.8} color={DARK} style={{ flexShrink: 0, marginTop: 1 }} />
+          ) : (
+            <span aria-hidden style={{ width: 20, height: 22, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center" }}>
+              <span style={{ width: 6, height: 6, borderRadius: "50%", background: DARK }} />
+            </span>
+          )}
+          <span style={type.body}>{item}</span>
+        </li>
+      ))}
+    </ul>
+  </div>
+);
+
+/** InfoRowsCard whose rows dial: the number in bold, then a round brown phone button. */
+export const CallRowsCard = ({ rows }: { rows: GuideCallRow[] }) => (
+  <div style={side}>
+    <div style={{ ...whiteCard, padding: "4px 16px" }}>
+      {rows.map((r, i) => (
+        <a
+          key={r.title}
+          href={dialHref(r.number) ?? undefined}
+          aria-label={`Call ${r.title} on ${r.number}`}
+          data-testid="guide-call-row"
+          style={{
+            minHeight: 56, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12,
+            padding: "8px 0", borderTop: i === 0 ? "none" : `1px solid ${LINE}`, textDecoration: "none",
+          }}
+        >
+          <div style={{ minWidth: 0 }}>
+            <div style={type.cardTitleM}>{r.title}</div>
+            {r.meta && <div style={{ ...type.meta, marginTop: 2 }}>{r.meta}</div>}
+          </div>
+          <div style={{ display: "flex", alignItems: "center", gap: 10, flexShrink: 0 }}>
+            <span style={{ ...type.body, fontWeight: 700, color: INK, whiteSpace: "nowrap" }}>{r.number}</span>
+            <span aria-hidden style={{ width: 32, height: 32, borderRadius: "50%", background: DARK, display: "flex", alignItems: "center", justifyContent: "center" }}>
+              <Phone size={15} strokeWidth={2} color="#FFFFFF" />
+            </span>
+          </div>
+        </a>
+      ))}
+    </div>
+  </div>
+);
+
+/** A product with its photo (admin image slot), formats, badge and where to buy it. */
+export const ProductCards = ({ products }: { products: GuideProduct[] }) => {
+  const { data: images = {} } = useTouristsCornerImages();
+  return (
+    <div style={{ ...side, display: "flex", flexDirection: "column", gap: 8 }}>
+      {products.map((p) => (
+        <div key={p.slot} data-testid="guide-product" style={{ ...whiteCard, padding: 12, display: "flex", gap: 14, alignItems: "flex-start" }}>
+          <div style={{ width: 96, height: 96, borderRadius: 12, overflow: "hidden", background: PANEL, flexShrink: 0 }}>
+            {images[p.slot] && <img src={images[p.slot]} alt={p.name} style={{ width: "100%", height: "100%", objectFit: "contain", display: "block" }} />}
+          </div>
+          <div style={{ minWidth: 0 }}>
+            <div style={type.overlayTitle}>{p.name}</div>
+            <div style={{ ...type.meta, marginTop: 2 }}>{p.formats}</div>
+            <Badge style={{ marginTop: 6 }}>{p.badge}</Badge>
+            <div style={{ ...type.label, color: INK, marginTop: 10 }}>{p.whereLabel}</div>
+            <div style={{ ...type.meta, marginTop: 2 }}>{p.where}</div>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+};
+
+/** The full-width brown button (See All Words): `to` stays in the app, `href` opens in the browser. */
+export const GuideButton = ({ label, to, href }: { label: string; to?: string; href?: string }) => {
+  const style: CSSProperties = {
+    height: 48, borderRadius: 999, background: DARK, color: "#FFFFFF", display: "flex", alignItems: "center",
+    justifyContent: "center", textDecoration: "none", transition: "transform 150ms ease-out", ...type.button, fontWeight: 600,
+  };
+  return (
+    <div style={side}>
+      {to
+        ? <Link to={to} {...press(0.97)} style={style}>{label}</Link>
+        : <a href={href} target="_blank" rel="noopener noreferrer" {...press(0.97)} style={style}>{label}</a>}
     </div>
   );
 };

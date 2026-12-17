@@ -1,10 +1,10 @@
-// The Tourists Corner guide pages (Getting Here, SIM & Data): every word they
+// The Tourists Corner guide pages (Getting Here, SIM & Data and the rest): every word they
 // show, the picture slot each hero reads, and the rules that decide which real
 // listings fill their tile rows. Pages only lay this out.
 
 import { TOURISTS_CORNER_PATH } from "./touristsCorner";
 
-export type GuideIcon = "Car" | "Info" | "Signal" | "Wifi" | "Download" | "Clock" | "Banknote" | "Receipt";
+export type GuideIcon = "Car" | "Info" | "Signal" | "Wifi" | "Download" | "Clock" | "Banknote" | "Receipt" | "Sun" | "Stethoscope" | "Thermometer";
 
 /** A row with no `value` simply shows nothing on the right. */
 export type GuideInfoRow = { title: string; meta?: string; value?: string };
@@ -17,6 +17,9 @@ export const GETTING_HERE_PATH = `${TOURISTS_CORNER_PATH}/getting-here`;
 export const SIM_DATA_PATH = `${TOURISTS_CORNER_PATH}/sim-data`;
 export const LOCAL_LINGO_PATH = `${TOURISTS_CORNER_PATH}/local-lingo`;
 export const MONEY_TIPS_PATH = `${TOURISTS_CORNER_PATH}/money-tips`;
+export const WEATHER_PATH = `${TOURISTS_CORNER_PATH}/weather`;
+export const HEALTH_SAFETY_PATH = `${TOURISTS_CORNER_PATH}/health-safety`;
+export const MALARIA_PATH = `${TOURISTS_CORNER_PATH}/malaria`;
 
 /* ------------------------------ Getting Here ------------------------------ */
 
@@ -253,12 +256,159 @@ export const MONEY_TIPS = {
   },
 };
 
-/** Each guide page's hero picture slot, for the admin image screen. */
+/* --------------------------------- Weather -------------------------------- */
+
+export type GuideSeason = { name: string; months: string; temperature: string; text: string; badge?: string };
+
+export const WEATHER = {
+  title: "Weather",
+  hero: { slot: "weather-hero", title: "Hot Summers, Mild Winters", meta: "What the weather's like in the lowveld, season by season." } as GuideHero,
+  sections: [
+    { id: "seasons", pill: "Seasons", title: "The Seasons" },
+    { id: "when-to-visit", pill: "When to Visit", title: "When to Visit" },
+    { id: "what-to-pack", pill: "What to Pack", title: "What to Pack" },
+    { id: "heat", pill: "Heat", title: "Beating the Heat" },
+  ] as GuideSection[],
+  seasons: {
+    intro: "Hoedspruit is warm most of the year. Summer is hot & wet, winter is dry & sunny.",
+    cards: [
+      { name: "Summer", months: "December - February", temperature: "About 32°", text: "Hot & humid, with afternoon thunderstorms. Everything turns green & the bush is thick." },
+      { name: "Autumn", months: "March - May", temperature: "27 - 31°", text: "Still warm, but the rain eases off & the nights start cooling down." },
+      { name: "Winter", months: "June - August", temperature: "About 25°", text: "Dry, sunny days & chilly nights. Early morning game drives are properly cold.", badge: "Best for game viewing" },
+      { name: "Spring", months: "September - November", temperature: "29° +", text: "Heats up fast before the first rains. It can get very hot & dry." },
+    ] as GuideSeason[],
+    note: {
+      icon: "Sun",
+      title: "Temperatures Are Daytime Highs",
+      text: "Nights are much cooler, especially in winter when it can drop to single figures.",
+    } as GuideNote,
+  },
+  visit: [
+    { title: "Game Viewing", meta: "Thinner bush, animals at waterholes", value: "Winter" },
+    { title: "Green & Lush", meta: "Baby animals, dramatic storms", value: "Summer" },
+    { title: "Mild All Round", meta: "Warm days, cool nights", value: "Autumn" },
+  ] as GuideInfoRow[],
+  pack: [
+    { label: "All year", items: ["Sunscreen, a hat & sunglasses", "Insect repellent", "Neutral colours for game drives", "Closed shoes for walks in the bush"] },
+    { label: "Winter extras", items: ["A warm jacket & beanie for early drives", "Layers you can take off as the day warms up"] },
+    { label: "Summer extras", items: ["Light, loose clothes", "A light rain jacket for afternoon storms"] },
+  ] as { label: string; items: string[] }[],
+  heat: {
+    tips: [
+      { lead: "Drink Lots of Water", text: "More than you think, even on a game drive." },
+      { lead: "Plan Around Midday", text: "Do the busy stuff early or late. Locals rest in the hottest part of the day." },
+      { lead: "Watch the Storms", text: "Summer storms come in fast. Stay off open ground when there's lightning." },
+    ] as GuideTip[],
+    button: "Today's Forecast",
+    forecastHref: "https://www.google.com/search?q=Hoedspruit+weather",
+  },
+};
+
+/* ----------------------------- Health & Safety ---------------------------- */
+
+/** A row that dials its number when tapped. */
+export type GuideCallRow = { title: string; meta?: string; number: string };
+
+// Shared word for word by the Health & Safety and Malaria pages.
+const MALARIA_INTRO =
+  "Hoedspruit is in a malaria area. The risk is low most of the year, and highest in the hot, wet months from about September to May.";
+const MALARIA_DOCTOR_NOTE: GuideNote = {
+  icon: "Stethoscope",
+  title: "Speak to Your Doctor First",
+  text: "Whether you need anti-malaria pills is a call for your doctor or travel clinic. Ask them a few weeks before you travel.",
+};
+
+export const HEALTH_SAFETY = {
+  title: "Health & Safety",
+  hero: { slot: "health-safety-hero", title: "Stay Safe, Stay Well", meta: "The basics for a healthy, worry-free stay." } as GuideHero,
+  sections: [
+    { id: "emergencies", pill: "Emergencies", title: "Emergencies" },
+    { id: "malaria", pill: "Malaria", title: "Malaria" },
+    { id: "bush-safety", pill: "Bush Safety", title: "Bush Safety" },
+  ] as GuideSection[],
+  emergencies: {
+    intro: "Save these before you need them. Tap to call.",
+    rows: [
+      { title: "Emergency From a Mobile", meta: "Any network, any phone", number: "112" },
+      { title: "Police", number: "10111" },
+      { title: "Ambulance", number: "10177" },
+      // The ER Direct line saved on the Hoedspruit Private Hospital listing.
+      { title: "Hoedspruit Private Hospital", meta: "ER Direct", number: "010 300 0280" },
+    ] as GuideCallRow[],
+    listingsLabel: "Pharmacies & doctors",
+  },
+  malaria: { intro: MALARIA_INTRO, note: MALARIA_DOCTOR_NOTE, button: "Read More About Malaria" },
+  bush: [
+    { word: "Ticks", meaning: "Check yourself after walks in long grass, especially legs & hairline. Remove them gently with tweezers." },
+    { word: "Snakes", meaning: "They'll avoid you if they can. Watch where you step, use a torch at night, & never try to catch or kill one." },
+    { word: "Wild Animals", meaning: "Stay in the car in Kruger & on game drives unless your guide says otherwise. Never feed animals." },
+    { word: "Monkeys & Baboons", meaning: "Keep food out of sight and doors & windows closed. They're quick and cheeky." },
+    { word: "Sun & Heat", meaning: "The sun is strong all year. Drink plenty of water & wear a hat." },
+  ] as GuideWord[],
+};
+
+/* --------------------------------- Malaria -------------------------------- */
+
+export type GuideProduct = { slot: string; name: string; formats: string; badge: string; whereLabel: string; where: string };
+
+export const MALARIA = {
+  title: "Malaria",
+  sections: [
+    { id: "about", pill: "About", title: "The Basics" },
+    { id: "prevention", pill: "Prevention", title: "Prevention" },
+    { id: "repellents", pill: "Repellents", title: "Local Repellents" },
+    { id: "symptoms", pill: "Symptoms", title: "Symptoms" },
+  ] as GuideSection[],
+  basics: { intro: MALARIA_INTRO, note: MALARIA_DOCTOR_NOTE },
+  prevention: {
+    tipsLabel: "Avoid getting bitten",
+    tips: [
+      { lead: "Cover Up At Dusk", text: "Long sleeves & trousers from sunset, when mosquitoes are out." },
+      { lead: "Use Repellent", text: "One with DEET, on any skin that's showing." },
+      { lead: "Sleep Under a Net", text: "or in a room with screens or a fan." },
+    ] as GuideTip[],
+  },
+  repellents: {
+    intro: "You'll find these in most pharmacies & supermarkets in town.",
+    products: [
+      { slot: "malaria-peaceful-sleep", name: "Peaceful Sleep", formats: "Spray, lotion or stick", badge: "Contains DEET", whereLabel: "Where to Buy", where: "Pharmacies & supermarkets in town" },
+      { slot: "malaria-tabard", name: "Tabard", formats: "Stick or lotion", badge: "Contains DEET", whereLabel: "Where to Buy", where: "Pharmacies & supermarkets in town" },
+    ] as GuideProduct[],
+    note: {
+      icon: "Info",
+      title: "Reapply Often",
+      text: "Sweat, swimming & showers wash it off. Follow the label, & ask a pharmacist before using it on babies & young children.",
+    } as GuideNote,
+  },
+  symptoms: {
+    intro: "Malaria often starts off feeling like flu.",
+    signsLabel: "Signs to look out for",
+    signs: [
+      "Fever, chills & sweats", "Headache, muscle aches & tiredness", "Nausea, vomiting or diarrhoea", "Stomach pain & loss of appetite",
+      "A fever that comes & goes", "Yellow skin or eyes", "Confusion or drowsiness. Get help straight away.",
+    ],
+    timingLabel: "When it can show up",
+    timing: [
+      { title: "Usually", meta: "After the bite", value: "7 to 30 days" },
+      { title: "Sometimes", meta: "Even after you've gone home", value: "Months later" },
+    ] as GuideInfoRow[],
+    note: {
+      icon: "Thermometer",
+      title: "Feeling Unwell Later?",
+      text: "If you get a fever or flu-like symptoms during or after your trip, see a doctor straight away & tell them you've been in a malaria area.",
+    } as GuideNote,
+  },
+};
+
+/** Each guide page's picture slots (heroes, then the Malaria product photos), for the admin image screen. */
 export const GUIDE_IMAGE_SLOTS: { slot: string; label: string; group: string }[] = [
   { slot: GETTING_HERE.hero.slot, label: GETTING_HERE.hero.title, group: "Getting Here" },
   { slot: SIM_DATA.hero.slot, label: SIM_DATA.hero.title, group: "SIM & Data" },
   { slot: LOCAL_LINGO.hero.slot, label: LOCAL_LINGO.hero.title, group: "Local Lingo" },
   { slot: MONEY_TIPS.hero.slot, label: MONEY_TIPS.hero.title, group: "Money & Tips" },
+  { slot: WEATHER.hero.slot, label: WEATHER.hero.title, group: "Weather" },
+  { slot: HEALTH_SAFETY.hero.slot, label: HEALTH_SAFETY.hero.title, group: "Health & Safety" },
+  ...MALARIA.repellents.products.map((p) => ({ slot: p.slot, label: p.name, group: "Malaria" })),
 ];
 
 /* ------------------------- Which listings fill a row ------------------------- */
@@ -305,6 +455,17 @@ export const BANK_LISTINGS: GuideListingRule = {
   subcategory: /\bbanks?\b|\batms?\b/i,
   title: /\b(absa|fnb|first national bank|standard bank|nedbank|capitec|atms?)\b/i,
   viewAll: /\bbanks?\b|\batms?\b|financial/i,
+};
+
+// Pharmacies and doctors only: the wider "Health & Medical" category also holds
+// dentists, physios and the like, so it is where View All goes, not a source of tiles.
+export const MEDICAL_LISTINGS: GuideListingRule = {
+  key: "medical",
+  categoryTerms: ["pharmac", "chemist", "doctor", "gp", "medical"],
+  titleTerms: [],
+  category: /^(pharmac(y|ies)|chemists?|doctors?|gps?)(\b|$)/i,
+  subcategory: /pharmac|chemist|\bdoctors?\b|\bgps?\b|general practitioner/i,
+  viewAll: /health (&|and) medical|^medical$/i,
 };
 
 export const GUIDE_LISTING_LIMIT = 8;

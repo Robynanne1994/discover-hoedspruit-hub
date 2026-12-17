@@ -11,7 +11,7 @@ import {
 } from "@/lib/touristsCorner";
 import { GUIDE_IMAGE_SLOTS } from "@/lib/touristsGuides";
 
-// The main page's cards, then each guide page's hero.
+// The main page's cards, then each guide page's hero and product photos.
 const SLOTS = [...TOURISTS_IMAGE_SLOTS, ...GUIDE_IMAGE_SLOTS];
 const GROUPS = Array.from(new Set(SLOTS.map((s) => s.group)));
 

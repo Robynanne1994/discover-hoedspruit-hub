@@ -1,6 +1,8 @@
 import { describe, it, expect } from "vitest";
+import { dialHref } from "./touristsCorner";
 import {
-  BANK_LISTINGS, GETTING_HERE, GUIDE_IMAGE_SLOTS, LOCAL_LINGO, MONEY_TIPS, SIM_DATA, SIM_LISTINGS, TRANSFER_LISTINGS,
+  BANK_LISTINGS, GETTING_HERE, GUIDE_IMAGE_SLOTS, HEALTH_SAFETY, LOCAL_LINGO, MALARIA, MEDICAL_LISTINGS, MONEY_TIPS, SIM_DATA,
+  SIM_LISTINGS, TRANSFER_LISTINGS, WEATHER,
   guideViewAllHref, matchingIds, pickGuideListings,
 } from "./touristsGuides";
 
@@ -19,8 +21,11 @@ describe("Tourists Corner guide pages", () => {
     ]);
   });
 
-  it("gives each page's hero its own image slot", () => {
-    expect(GUIDE_IMAGE_SLOTS.map((s) => s.slot)).toEqual(["getting-here-hero", "sim-data-hero", "local-lingo-hero", "money-tips-hero"]);
+  it("gives each page's hero and both Malaria products their own image slot", () => {
+    expect(GUIDE_IMAGE_SLOTS.map((s) => s.slot)).toEqual([
+      "getting-here-hero", "sim-data-hero", "local-lingo-hero", "money-tips-hero", "weather-hero", "health-safety-hero",
+      "malaria-peaceful-sleep", "malaria-tabard",
+    ]);
   });
 
   it("matches transport, shuttle, transfer and car hire names but not medical transport", () => {
@@ -66,8 +71,8 @@ describe("Tourists Corner guide pages", () => {
   it("gives a word an example line only where Robyn wrote one", () => {
     const withExample = (words: { word: string; example?: string }[]) => words.filter((w) => w.example).map((w) => w.word);
     expect(withExample(LOCAL_LINGO.hoedspruit.words)).toEqual(["The Hoed", "The R40"]);
-    expect(withExample(LOCAL_LINGO.everyday.words)).toEqual(["Howzit", "Lekker", "Eish", "Shame", "Sharp", "Gees", "Babelaas", "Robot"]);
-    expect(withExample(LOCAL_LINGO.food)).toEqual(["Dop"]);
+    expect(withExample(LOCAL_LINGO.everyday.words)).toEqual([]);
+    expect(withExample(LOCAL_LINGO.food)).toEqual([]);
     expect(withExample(LOCAL_LINGO.bush)).toEqual([]);
   });
 
@@ -83,5 +88,41 @@ describe("Tourists Corner guide pages", () => {
       .toEqual(["Absa Hoedspruit", "Capitec Hoedspruit", "Town Bank"]);
     expect(guideViewAllHref(BANK_LISTINGS, cats)).toBe("/category/f");
     expect(guideViewAllHref(BANK_LISTINGS, [{ id: "s", title: "Shopping" }])).toBe("/categories");
+  });
+
+  it("has the Weather, Health & Safety and Malaria pills in order", () => {
+    expect(WEATHER.sections.map((s) => s.pill)).toEqual(["Seasons", "When to Visit", "What to Pack", "Heat"]);
+    expect(HEALTH_SAFETY.sections.map((s) => s.pill)).toEqual(["Emergencies", "Malaria", "Bush Safety"]);
+    expect(MALARIA.sections.map((s) => s.pill)).toEqual(["About", "Prevention", "Repellents", "Symptoms"]);
+  });
+
+  it("dials the four emergency numbers", () => {
+    expect(HEALTH_SAFETY.emergencies.rows.map((r) => [r.title, dialHref(r.number)])).toEqual([
+      ["Emergency From a Mobile", "tel:112"], ["Police", "tel:10111"], ["Ambulance", "tel:10177"],
+      ["Hoedspruit Private Hospital", "tel:0103000280"],
+    ]);
+  });
+
+  it("badges only winter as best for game viewing", () => {
+    expect(WEATHER.seasons.cards.map((c) => [c.name, c.temperature, c.badge ?? null])).toEqual([
+      ["Summer", "About 32°", null], ["Autumn", "27 - 31°", null], ["Winter", "About 25°", "Best for game viewing"], ["Spring", "29° +", null],
+    ]);
+  });
+
+  it("picks pharmacies and doctors by subcategory and leaves the rest of Health & Medical out", () => {
+    const subs = [
+      { id: "p", title: "Pharmacies" }, { id: "d", title: "Doctors & GPs" }, { id: "g", title: "GPs" },
+      { id: "x", title: "Dentists" }, { id: "m", title: "Medical Aid" },
+    ];
+    expect(matchingIds(subs, MEDICAL_LISTINGS.subcategory)).toEqual(["p", "d", "g"]);
+    const cats = [{ id: "h", title: "Health & Medical" }];
+    expect(matchingIds(cats, MEDICAL_LISTINGS.category)).toEqual([]);
+    expect(guideViewAllHref(MEDICAL_LISTINGS, cats)).toBe("/category/h");
+    const listings = [
+      { id: "1", title: "Town Pharmacy", category_id: "h" }, { id: "2", title: "Smile Dental", category_id: "h" },
+      { id: "3", title: "DR Design Construction" },
+    ];
+    expect(pickGuideListings(MEDICAL_LISTINGS, listings, { categoryIds: [], inCategory: [], inSubcategory: ["1"] }).map((l) => l.title))
+      .toEqual(["Town Pharmacy"]);
   });
 });

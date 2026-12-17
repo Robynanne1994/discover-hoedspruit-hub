@@ -24,11 +24,13 @@ describe("Tourists Corner content", () => {
     expect(new Set(slots).size).toBe(8);
   });
 
-  it("sends the four built tiles to their own pages and leaves the rest on Tourists Corner", () => {
+  it("sends the six built tiles to their own pages and leaves the rest on Tourists Corner", () => {
     expect(TOURISTS_TILES).toHaveLength(8);
     expect(TOURISTS_TILES.filter((t) => t.href !== "/tourists-corner").map((t) => [t.label, t.href])).toEqual([
       ["Getting Here", "/tourists-corner/getting-here"],
       ["Money & Tips", "/tourists-corner/money-tips"],
+      ["Health & Safety", "/tourists-corner/health-safety"],
+      ["Weather", "/tourists-corner/weather"],
       ["SIM & Data", "/tourists-corner/sim-data"],
       ["Local Lingo", "/tourists-corner/local-lingo"],
     ]);
