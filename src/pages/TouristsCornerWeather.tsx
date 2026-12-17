@@ -27,7 +27,7 @@ const TouristsCornerWeather = () => (
     </GuideSectionBlock>
 
     <GuideSectionBlock section={HEAT}>
-      <NumberedTipsCard tips={W.heat.tips} />
+      <NumberedTipsCard tips={W.heat.tips} stacked />
       <GuideButton label={W.heat.button} href={W.heat.forecastHref} />
     </GuideSectionBlock>
   </GuidePage>
