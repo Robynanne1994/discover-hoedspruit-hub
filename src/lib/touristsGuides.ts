@@ -92,9 +92,9 @@ export const SIM_DATA = {
     intro: "By law every SIM in South Africa has to be registered. This is called RICA. It's free, but it means a quick visit to a shop.",
     tipsLabel: "What to bring",
     tips: [
-      { lead: "Your passport.", text: "The original, not a photo." },
-      { lead: "Where you're staying.", text: "Your lodge or booking confirmation with the address on it." },
-      { lead: "An unlocked phone.", text: "Check with your home network before you travel." },
+      { lead: "Your Passport", text: "The original, not a photo." },
+      { lead: "Where You're Staying", text: "Your lodge or booking confirmation with the address on it." },
+      { lead: "An Unlocked Phone", text: "Check with your home network before you travel." },
     ] as GuideTip[],
     networksLabel: "The networks",
     // Robyn will add the Cell C and Telkom lines.
@@ -114,9 +114,9 @@ export const SIM_DATA = {
     } as GuideNote,
   },
   signal: [
-    { icon: "Signal", lead: "Town is Fine:", text: "Signal drops in and out on the reserves and inside Kruger." },
-    { icon: "Wifi", lead: "Ask your Lodge:", text: "Most have WiFi, but some keep it to the main area on purpose." },
-    { icon: "Download", lead: "Download Before you Go:", text: "Offline maps, your bookings and this app's saved places." },
+    { icon: "Signal", lead: "Town is Fine", text: "Signal drops in and out on the reserves and inside Kruger." },
+    { icon: "Wifi", lead: "Ask your Lodge", text: "Most have WiFi, but some keep it to the main area on purpose." },
+    { icon: "Download", lead: "Download Before you Go", text: "Offline maps, your bookings and this app's saved places." },
   ] as { icon: GuideIcon; lead: string; text: string }[],
 };
 

@@ -60,7 +60,7 @@ const TouristsCornerSimData = () => {
                 <div key={row.lead} style={{ display: "flex", gap: 12, alignItems: "flex-start" }}>
                   <Icon size={20} strokeWidth={1.75} color={DARK} style={{ flexShrink: 0, marginTop: 2 }} />
                   <span style={type.body}>
-                    <strong style={{ fontWeight: 700, color: INK }}>{row.lead}</strong> {row.text}
+                    <strong style={{ fontWeight: 700, color: INK }}>{row.lead}</strong>{"\u00a0"}{row.text}
                   </span>
                 </div>
               );
