@@ -170,7 +170,7 @@ export const WHO_FLIES_HERE = {
     { id: "tips", pill: "Tips", title: "Before You Fly" },
   ] as GuideSection[],
   airlines: {
-    intro: "Three airlines fly straight into Eastgate. Times & days change, so check the airline before you book.",
+    intro: "Three airlines fly straight into Eastgate. Times and days change, so check the airline before you book.",
     cards: [
       {
         slot: "logo-airlink", name: "Airlink", image: airlinkLogo.url,
@@ -190,7 +190,7 @@ export const WHO_FLIES_HERE = {
       {
         slot: "logo-cemair", name: "CemAir", image: cemairLogo.url,
         rows: [{ title: "From George", meta: "George Airport (GRJ)", value: "Tue, Thu & Sun" }],
-        text: "The only direct flight from the Garden Route, so you can do the coast & the bush in one trip.",
+        text: "The only direct flight from the Garden Route, so you can do the coast and the bush in one trip.",
         site: "flycemair.co.za", href: "https://www.flycemair.co.za",
       },
     ] as GuideAirline[],
@@ -210,15 +210,15 @@ export const WHO_FLIES_HERE = {
     note: {
       icon: "Info",
       title: "Pack Soft Bags",
-      text: "Small planes have tight space & lower weight limits. Use a soft bag, not a hard suitcase, and ask your lodge what the limit is.",
+      text: "Small planes have tight space and lower weight limits. Use a soft bag, not a hard suitcase, and ask your lodge what the limit is.",
     } as GuideNote,
   },
   tips: {
     tips: [
-      { lead: "Book Early in the Holidays", text: "Flights fill up fast over school holidays, Easter & December, and prices go up." },
+      { lead: "Book Early in the Holidays", text: "Flights fill up fast over school holidays, Easter and December, and prices go up." },
       { lead: "Book Through to Hoedspruit", text: "Flying in from overseas? Book one ticket all the way to Hoedspruit so your bags go straight through." },
       { lead: "Allow Time in Johannesburg", text: "Leave at least 2 hours to change flights at O.R. Tambo, more if you're clearing customs." },
-      { lead: "Watch the Summer Storms", text: "Big storms between November & March can delay or cancel flights. Keep your phone on for updates." },
+      { lead: "Watch the Summer Storms", text: "Big storms between November and March can delay or cancel flights. Keep your phone on for updates." },
     ] as GuideTip[],
     note: {
       icon: "Clock",
