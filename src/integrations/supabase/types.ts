@@ -150,6 +150,46 @@ export type Database = {
         }
         Relationships: []
       }
+      atms: {
+        Row: {
+          address: string | null
+          area: string | null
+          atm_name: string
+          bank: string
+          created_at: string
+          google_maps_link: string | null
+          google_place_id: string | null
+          host_listing: string | null
+          id: string
+          is_active: boolean
+        }
+        ComputedFields: never
+        Insert: {
+          address?: string | null
+          area?: string | null
+          atm_name: string
+          bank: string
+          created_at?: string
+          google_maps_link?: string | null
+          google_place_id?: string | null
+          host_listing?: string | null
+          id?: string
+          is_active?: boolean
+        }
+        Update: {
+          address?: string | null
+          area?: string | null
+          atm_name?: string
+          bank?: string
+          created_at?: string
+          google_maps_link?: string | null
+          google_place_id?: string | null
+          host_listing?: string | null
+          id?: string
+          is_active?: boolean
+        }
+        Relationships: []
+      }
       been_here: {
         Row: {
           created_at: string
