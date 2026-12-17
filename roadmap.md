@@ -1,12 +1,12 @@
 # Roadmap
 
 ## Pending
-- Fuel station images: add per-station uploads and cropping to the mobile row's 12:17 shape, keep CSV images untouched, and check admin and public display.
 - Listing detail More options sheet: replace the remaining Suggest an Edit cards and gate the claim link with browser-only switch fixtures.
 - Specials gallery import: add the special target, SQL wrapper and log column; verify detail galleries and CSV preservation, then deploy the edge function.
 - Business portal step 5 payments: waiting on the Paystack test secret key and the webhook URL being added in Paystack, then a test payment.
 
 ## Done
+- Fuel station images: each station has its own image field, Image column and shared crop control in admin; the public row uses the 72 × 102px (12:17) portrait crop, with Fuel icon fallback. CSV imports preserve images. Seventeen tests and admin/guest phone/desktop browser-only fixtures passed for cropping, upload, save, reopen, removal, display and fallback. No real station data or photos changed. Not published.
 - Listing cards: the Featured chip is removed everywhere, independent of the business features switch; featured ordering and placement plus event and special chips are unchanged, and the Verified mark owns the top-right corner. Only category and Home carousel cards used it; Tourists Corner and Explore did not. Guest phone/desktop browser-only fixture checks passed across all four surfaces, with no real switch or data changes. Not published.
 - ATMs page: bank pills show full active counts in brackets; rows show ATM name in bold, bank, address and the matching admin bank image on the left. Bank images are publicly readable with admin-only changes. Eleven tests and guest phone/desktop checks passed for counts, decoded images, bank filtering, Maps links and unchanged Money & Tips. Not published.
 - Explore ATM and Fuel Stations cards plus public /atms page: active count, non-interactive Coming Soon card, bank chips and shared area/Maps rows. Five ATM tests and guest desktop/phone checks passed for search/quick-filter visibility, count, filters, Back, Explore active, Maps new tab, empty state and Place ID fallback. Not published; Money & Tips, admin and ATM table unchanged.
