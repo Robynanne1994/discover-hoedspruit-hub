@@ -42,7 +42,7 @@ const Atms = () => {
             </p>
           </div>
         ) : groups.map((group) => (
-          <GuideLabelled key={group.area} label={group.area}><AtmRowsCard rows={group.rows} /></GuideLabelled>
+          <GuideLabelled key={group.area} label={group.area} labelStyle={{ fontSize: 12, color: "#2B2420", marginBottom: 6 }}><AtmRowsCard rows={group.rows} /></GuideLabelled>
         ))}
       </div>
     </div>
