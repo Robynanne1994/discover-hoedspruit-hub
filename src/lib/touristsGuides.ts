@@ -11,6 +11,7 @@ import cemairLogo from "@/assets/cemair-logo.png.asset.json";
 import fedairLogo from "@/assets/fedair-logo.png.asset.json";
 import moneyTipsImage from "@/assets/money-tips-bill-folder.png.asset.json";
 import localLingoImage from "@/assets/local-lingo-cafe.png.asset.json";
+import healthSafetyImage from "@/assets/health-safety-first-aid.png.asset.json";
 
 export type GuideIcon = "Car" | "Calendar" | "MapPin" | "Info" | "Signal" | "Wifi" | "Download" | "Clock" | "Banknote" | "Receipt" | "Sun" | "Stethoscope" | "Thermometer";
 
@@ -464,7 +465,7 @@ const MALARIA_DOCTOR_NOTE: GuideNote = {
 
 export const HEALTH_SAFETY = {
   title: "Health & Safety",
-  hero: { slot: "health-safety-hero", title: "Stay Safe, Stay Well", meta: "The basics for a healthy, worry-free stay." } as GuideHero,
+  hero: { slot: "health-safety-hero", title: "Stay Safe, Stay Well", meta: "The basics for a healthy, worry-free stay.", image: healthSafetyImage.url } as GuideHero,
   sections: [
     { id: "emergencies", pill: "Emergencies", title: "Emergencies" },
     { id: "malaria", pill: "Malaria", title: "Malaria" },
