@@ -197,9 +197,9 @@ export const NumberedTipsCard = ({ tips, stacked }: { tips: GuideTip[]; stacked?
           >
             {i + 1}
           </span>
-          <span style={{ ...type.body, paddingTop: 1 }}>
+          <span style={{ ...type.body, paddingTop: 1, ...(stacked ? { display: "flex", flexDirection: "column", gap: 0 } : {}) }}>
             <strong style={{ fontWeight: 700, color: INK, display: stacked ? "block" : undefined }}>{t.lead}</strong>
-            {stacked ? t.text : <>{"\u00a0"}{t.text}</>}
+            {stacked ? <span>{t.text}</span> : <>{"\u00a0"}{t.text}</>}
           </span>
         </li>
       ))}
