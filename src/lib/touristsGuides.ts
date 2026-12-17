@@ -17,10 +17,12 @@ import weatherImage from "@/assets/weather-lowveld-stormlight.png.asset.json";
 import gettingHereImage from "@/assets/getting-here-road-jet.png.asset.json";
 import gettingAroundImage from "@/assets/getting-around-shuttle.png.asset.json";
 
-export type GuideIcon = "Car" | "Calendar" | "MapPin" | "Info" | "Signal" | "Wifi" | "Download" | "Clock" | "Banknote" | "Receipt" | "Sun" | "Stethoscope" | "Thermometer";
+export type GuideIcon = "Car" | "Calendar" | "MapPin" | "Info" | "Signal" | "Wifi" | "Download" | "Clock" | "Banknote" | "Receipt" | "Sun" | "Stethoscope" | "Thermometer" | "ShieldCheck";
 
 /** A row with no `value` simply shows nothing on the right; a row with `to` opens that page when tapped. */
 export type GuideInfoRow = { title: string; meta?: string; value?: string; to?: string };
+/** An ATM row whose whole surface opens Maps when it has a destination. */
+export type GuideMapRow = GuideInfoRow & { id: string; href: string | null };
 /** The brown tappable card that opens another guide page. */
 export type GuideLink = { title: string; meta: string; to: string };
 export type GuideTip = { lead: string; text: string };
@@ -401,7 +403,12 @@ export const MONEY_TIPS = {
     ] as GuideTip[],
   },
   atms: {
-    intro: "There are ATMs in the main shopping centres in town.",
+    intro: "There are ATMs in the main shopping centres in town, all open 24/7. Tap one to open it in Maps.",
+    note: {
+      icon: "ShieldCheck",
+      title: "Stay Safe at ATMs",
+      text: "Use ATMs inside shops, in daylight. Say no to anyone offering to help.",
+    } as GuideNote,
   },
 };
 
@@ -646,18 +653,6 @@ export const SIM_LISTINGS: GuideListingRule = {
   category: /cell ?phones?|cellular|mobile (phones?|& electronics)/i,
   subcategory: /cell ?phones?|cellular|mobile (phones?|& electronics)/i,
   title: /\b(vodacom|mtn|cell ?c|telkom)\b|cellular|cell ?phone/i,
-};
-
-// Banks only: the wider "Financial & Legal" category also holds lawyers and
-// accountants, so it is where View All goes but not a source of tiles.
-export const BANK_LISTINGS: GuideListingRule = {
-  key: "banks",
-  categoryTerms: ["bank", "atm", "financial"],
-  titleTerms: ["absa", "fnb", "first national", "standard bank", "nedbank", "capitec"],
-  category: /^(banks?|atms?)(\b|$)|\bbanks? (&|and) atms?\b/i,
-  subcategory: /\bbanks?\b|\batms?\b/i,
-  title: /\b(absa|fnb|first national bank|standard bank|nedbank|capitec|atms?)\b/i,
-  viewAll: /\bbanks?\b|\batms?\b|financial/i,
 };
 
 // Pharmacies and doctors only: the wider "Health & Medical" category also holds

@@ -1,13 +1,16 @@
 import {
-  GuideLabelled, GuidePage, GuideSectionBlock, GuideText, InfoRowsCard, ListingTileRow, NotePanel, NumberedTipsCard,
+  AtmRowsCard, GuideLabelled, GuidePage, GuideSectionBlock, GuideText, InfoRowsCard, NotePanel, NumberedTipsCard,
 } from "@/components/tourists/GuideBlocks";
-import { useGuideListings } from "@/hooks/useGuideListings";
-import { BANK_LISTINGS, MONEY_TIPS as M, MONEY_TIPS_PATH } from "@/lib/touristsGuides";
+import { useActiveAtms } from "@/hooks/useActiveAtms";
+import { groupAtmsByArea } from "@/lib/atms";
+import { MONEY_TIPS as M, MONEY_TIPS_PATH } from "@/lib/touristsGuides";
 
 const [CASH, TIPPING, SAFARI, ATMS] = M.sections;
 
 const TouristsCornerMoneyTips = () => {
-  const { data: banks } = useGuideListings(BANK_LISTINGS);
+  const { data: atms = [], isLoading, isError } = useActiveAtms();
+  const groups = groupAtmsByArea(atms);
+  const hasAtms = !isLoading && !isError && groups.length > 0;
 
   return (
     <GuidePage title={M.title} description="A quick guide to cash, cards and tipping in Hoedspruit and on safari." path={MONEY_TIPS_PATH} hero={M.hero} sections={M.sections}>
@@ -30,9 +33,20 @@ const TouristsCornerMoneyTips = () => {
         </GuideLabelled>
       </GuideSectionBlock>
 
-      <GuideSectionBlock section={ATMS} headingGap={6} viewAllHref={banks?.viewAllHref ?? "/categories"}>
+      <GuideSectionBlock section={ATMS} headingGap={6}>
         <GuideText>{M.atms.intro}</GuideText>
-        <ListingTileRow rule={BANK_LISTINGS} label="ATMs" />
+        {isLoading && <GuideText>Loading ATMs…</GuideText>}
+        {isError && <GuideText>ATMs are unavailable right now. Please try again later.</GuideText>}
+        {hasAtms && (
+          <>
+            {groups.map((group) => (
+              <GuideLabelled key={group.area} label={group.area}>
+                <AtmRowsCard rows={group.rows} />
+              </GuideLabelled>
+            ))}
+            <NotePanel note={M.atms.note} />
+          </>
+        )}
       </GuideSectionBlock>
     </GuidePage>
   );

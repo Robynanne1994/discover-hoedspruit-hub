@@ -1,7 +1,7 @@
 import { type CSSProperties, type PointerEvent, type ReactNode, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
-  ArrowUpRight, Banknote, Calendar, Car, Check, ChevronRight, Clock, Download, Info, MapPin, Phone, Plane, Receipt, Signal, Stethoscope, Sun, Thermometer, Wifi, type LucideIcon,
+  ArrowUpRight, Banknote, Calendar, Car, Check, ChevronRight, Clock, Download, Info, MapPin, Phone, Plane, Receipt, ShieldCheck, Signal, Stethoscope, Sun, Thermometer, Wifi, type LucideIcon,
 } from "lucide-react";
 import PageHeader from "@/components/PageHeader";
 import Seo from "@/components/Seo";
@@ -13,7 +13,7 @@ import { listingImage } from "@/lib/imageFallback";
 import { dialHref } from "@/lib/touristsCorner";
 import { INK, SECTION_INSET, tab, type } from "@/lib/type";
 import type {
-  GuideAirline, GuideCallRow, GuideHero as Hero, GuideIcon, GuideInfoRow, GuideLink, GuideListingRule, GuideNote, GuideProduct, GuideSeason, GuideSection,
+  GuideAirline, GuideCallRow, GuideHero as Hero, GuideIcon, GuideInfoRow, GuideLink, GuideListingRule, GuideMapRow, GuideNote, GuideProduct, GuideSeason, GuideSection,
   GuideTip, GuideWord,
 } from "@/lib/touristsGuides";
 
@@ -29,7 +29,7 @@ const SHADOW = "0 1px 4px rgba(0,0,0,0.04)";
 const GRADIENT = "linear-gradient(180deg, rgba(0,0,0,0.10) 0%, rgba(0,0,0,0) 38%, rgba(0,0,0,0.72) 100%)";
 
 export const GUIDE_ICONS: Record<GuideIcon, LucideIcon> = {
-  Car, Calendar, MapPin, Info, Signal, Wifi, Download, Clock, Banknote, Receipt, Sun, Stethoscope, Thermometer,
+  Car, Calendar, MapPin, Info, Signal, Wifi, Download, Clock, Banknote, Receipt, Sun, Stethoscope, Thermometer, ShieldCheck,
 };
 
 export const press = (scale: number) => ({
@@ -113,7 +113,7 @@ export const GuidePage = ({
 export const GuideSectionBlock = ({
   section, viewAllHref, headingGap = 6, children,
 }: { section: GuideSection; viewAllHref?: string; headingGap?: number; children: ReactNode }) => (
-  <section id={sectionId(section.id)} style={{ scrollMarginTop: 16 }}>
+  <section id={sectionId(section.id)} data-testid={`guide-section-${section.id}`} style={{ scrollMarginTop: 16 }}>
     <HomeSectionHead primary={section.title} actionHref={viewAllHref} />
     <div style={{ display: "flex", flexDirection: "column", gap: 16, marginTop: headingGap - 14 }}>{children}</div>
   </section>
@@ -157,6 +157,41 @@ export const InfoRowsCard = ({ rows, minHeight = 56 }: { rows: GuideInfoRow[]; m
         return r.to
           ? <Link key={r.title} to={r.to} data-testid="guide-row-link" style={style}>{inner}</Link>
           : <div key={r.title} style={style}>{inner}</div>;
+      })}
+    </div>
+  </div>
+);
+
+/** InfoRowsCard whose rows open Maps: bank and address on the left, a round brown pin on the right. */
+export const AtmRowsCard = ({ rows }: { rows: GuideMapRow[] }) => (
+  <div style={side}>
+    <div style={{ ...whiteCard, padding: "4px 16px" }}>
+      {rows.map((row, index) => {
+        const style: CSSProperties = {
+          minHeight: 56, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12,
+          padding: "8px 0", borderTop: index === 0 ? "none" : `1px solid ${LINE}`, textDecoration: "none",
+        };
+        const inner = (
+          <>
+            <div style={{ minWidth: 0 }}>
+              <div style={type.cardTitleM}>{row.title}</div>
+              {row.meta && <div style={{ ...type.meta, marginTop: 2 }}>{row.meta}</div>}
+            </div>
+            {row.href && (
+              <span aria-hidden style={{ width: 32, height: 32, borderRadius: "50%", background: DARK, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+                <MapPin size={15} strokeWidth={2} color="#FFFFFF" />
+              </span>
+            )}
+          </>
+        );
+        const label = `Open ${row.title} ATM${row.meta ? ` at ${row.meta}` : ""} in Maps`;
+        return row.href ? (
+          <a key={row.id} href={row.href} target="_blank" rel="noopener noreferrer" aria-label={label} data-testid="guide-atm-row" style={style}>
+            {inner}
+          </a>
+        ) : (
+          <div key={row.id} data-testid="guide-atm-row" style={style}>{inner}</div>
+        );
       })}
     </div>
   </div>

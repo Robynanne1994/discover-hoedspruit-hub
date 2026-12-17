@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { dialHref } from "./touristsCorner";
 import {
-  BANK_LISTINGS, CAR_HIRE_LISTINGS, CHARTER_LISTINGS, GETTING_AROUND, GETTING_HERE, GUIDE_IMAGE_SLOTS, HEALTH_SAFETY, LOCAL_LINGO,
+  CAR_HIRE_LISTINGS, CHARTER_LISTINGS, GETTING_AROUND, GETTING_HERE, GUIDE_IMAGE_SLOTS, HEALTH_SAFETY, LOCAL_LINGO,
   MALARIA, MEDICAL_LISTINGS, MONEY_TIPS, SHUTTLE_LISTINGS, SIM_DATA, SIM_LISTINGS, TAXI_LISTINGS, WEATHER, WHO_FLIES_HERE,
   guideViewAllHref, linkCarHireRows, matchingIds, pickGuideListings, type GuideListingRule,
 } from "./touristsGuides";
@@ -127,20 +127,6 @@ describe("Tourists Corner guide pages", () => {
     expect(withExample(LOCAL_LINGO.everyday.words)).toEqual([]);
     expect(withExample(LOCAL_LINGO.food)).toEqual([]);
     expect(withExample(LOCAL_LINGO.bush)).toEqual([]);
-  });
-
-  it("picks banks by subcategory or name and leaves the rest of Financial & Legal out", () => {
-    const cats = [{ id: "f", title: "Financial & Legal" }];
-    expect(matchingIds(cats, BANK_LISTINGS.category)).toEqual([]);
-    expect(matchingIds([{ id: "b", title: "Banks" }, { id: "c", title: "Currency Exchange" }], BANK_LISTINGS.subcategory)).toEqual(["b"]);
-    const listings = [
-      { id: "1", title: "Capitec Hoedspruit", category_id: "f" }, { id: "2", title: "Absa Hoedspruit", category_id: "f" },
-      { id: "3", title: "Lowveld Attorneys", category_id: "f" }, { id: "4", title: "Riverbank Lodge" }, { id: "5", title: "Town Bank", category_id: "f" },
-    ];
-    expect(pickGuideListings(BANK_LISTINGS, listings, { categoryIds: [], inCategory: [], inSubcategory: ["5"] }).map((l) => l.title))
-      .toEqual(["Absa Hoedspruit", "Capitec Hoedspruit", "Town Bank"]);
-    expect(guideViewAllHref(BANK_LISTINGS, cats)).toBe("/category/f");
-    expect(guideViewAllHref(BANK_LISTINGS, [{ id: "s", title: "Shopping" }])).toBe("/categories");
   });
 
   it("has the Weather, Health & Safety and Malaria pills in order", () => {

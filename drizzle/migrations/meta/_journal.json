@@ -449,6 +449,20 @@
       "when": 1797506987596,
       "tag": "0063_create_atm_bank_images",
       "breakpoints": true
+    },
+    {
+      "idx": 64,
+      "version": "7",
+      "when": 1797507865380,
+      "tag": "0064_public_active_atm_reads",
+      "breakpoints": true
+    },
+    {
+      "idx": 65,
+      "version": "7",
+      "when": 1797508101298,
+      "tag": "0065_restrict_visitor_atm_writes",
+      "breakpoints": true
     }
   ]
 }

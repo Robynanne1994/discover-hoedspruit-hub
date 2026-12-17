@@ -1,0 +1,59 @@
+import type { Tables } from "@/integrations/supabase/types";
+import type { GuideMapRow } from "./touristsGuides";
+
+export type PublicAtm = Pick<
+  Tables<"atms">,
+  "id" | "bank" | "address" | "area" | "google_place_id" | "google_maps_link"
+>;
+
+export type AtmAreaGroup = { area: string; rows: GuideMapRow[] };
+
+const text = (value: string | null) => value?.trim() ?? "";
+
+/** Prefer the supplied Maps link; a Place ID is the fallback when that link is blank. */
+export const atmMapsHref = (atm: Pick<PublicAtm, "google_maps_link" | "google_place_id">): string | null => {
+  const link = text(atm.google_maps_link);
+  if (link) {
+    try {
+      const url = new URL(link);
+      if (url.protocol === "https:" || url.protocol === "http:") return link;
+    } catch {
+      // An invalid stored link falls through to the Place ID.
+    }
+  }
+  const placeId = text(atm.google_place_id);
+  return placeId ? `https://www.google.com/maps/place/?q=place_id:${encodeURIComponent(placeId)}` : null;
+};
+
+/** Hoedspruit leads the areas; every other area and each card's rows sort alphabetically. */
+export const groupAtmsByArea = (atms: PublicAtm[]): AtmAreaGroup[] => {
+  const groups = new Map<string, AtmAreaGroup>();
+
+  for (const atm of atms) {
+    const area = text(atm.area) || "Other";
+    const key = area.toLocaleLowerCase();
+    if (!groups.has(key)) groups.set(key, { area, rows: [] });
+    groups.get(key)!.rows.push({
+      id: atm.id,
+      title: text(atm.bank),
+      meta: text(atm.address) || undefined,
+      href: atmMapsHref(atm),
+    });
+  }
+
+  return [...groups.values()]
+    .sort((a, b) => {
+      const aFirst = a.area.toLocaleLowerCase() === "hoedspruit";
+      const bFirst = b.area.toLocaleLowerCase() === "hoedspruit";
+      if (aFirst !== bFirst) return aFirst ? -1 : 1;
+      return a.area.localeCompare(b.area, undefined, { sensitivity: "base" });
+    })
+    .map((group) => ({
+      ...group,
+      rows: group.rows.sort((a, b) =>
+        (a.meta ?? "").localeCompare(b.meta ?? "", undefined, { sensitivity: "base" })
+        || a.title.localeCompare(b.title, undefined, { sensitivity: "base" })
+        || a.id.localeCompare(b.id),
+      ),
+    }));
+};

@@ -6,6 +6,7 @@
 - Business portal step 5 payments: waiting on the Paystack test secret key and the webhook URL being added in Paystack, then a test payment.
 
 ## Done
+- Money & Tips ATMs: active ATM records replace bank listing tiles, grouped Hoedspruit first then areas A–Z, with address/bank sorting, Maps and Place ID actions, safety note and intro-only empty state. Guests can read active ATMs only and have no write privileges; admin management is unchanged. Twenty-one tests and live guest desktop/phone, new-tab, empty and fallback checks passed.
 - ATM bank images: one auto-saving image slot per bank above the admin table, with case-insensitive bank matching and a thumbnail on every ATM row. Signed-in upload, four-ATM matching, reload, phone layout and removal checks passed; temporary image and storage file removed.
 - ATM admin section: sidebar link, searchable table, add/edit/delete, Active switches and CSV template/import/export. 23 tests and signed-in desktop/phone checks passed; temporary ATM removed and original 10 inactive ATMs unchanged.
 - Public profile empty Saves tabs now name the selected tab: "No Listings saved yet", "No Deals saved yet", "No Events saved yet" or "No Resources saved yet".
