@@ -6,13 +6,13 @@ export const ATM_HEADERS = ["id", ...ATM_FIELDS, "is_active"] as const;
 export type AtmPayload = Pick<Atm, "bank" | "atm_name"> & Partial<Omit<Atm, "id" | "created_at">>;
 export type AtmImport = { id?: string; row: number; payload: AtmPayload };
 const key = (value: string) => value.trim().replace(/\s+/g, " ").toLowerCase();
-const escapeCell = (value: string) => /[,"\r\n]/.test(value) ? `"${value.replace(/"/g, '""')}"` : value;
+export const escapeCell = (value: string) => /[,"\r\n]/.test(value) ? `"${value.replace(/"/g, '""')}"` : value;
 
 export function exportAtmCsv(atms: Atm[]) {
   return "\uFEFF" + [ATM_HEADERS.join(","), ...atms.map(atm => ATM_HEADERS.map(field => escapeCell(field === "is_active" ? (atm.is_active ? "TRUE" : "FALSE") : atm[field] ?? "")).join(","))].join("\r\n") + "\r\n";
 }
 
-function readCsv(text: string): string[][] {
+export function readCsv(text: string): string[][] {
   const rows: string[][] = [];
   let row: string[] = [], cell = "", quoted = false;
   const source = text.replace(/^\uFEFF/, "");

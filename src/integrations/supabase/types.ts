@@ -1433,6 +1433,64 @@ export type Database = {
         }
         Relationships: []
       }
+      fuel_stations: {
+        Row: {
+          area: string | null
+          brand: string
+          convenience_shop: boolean | null
+          created_at: string
+          distance_from_hoedspruit_km: number | null
+          google_maps_link: string | null
+          google_place_id: string | null
+          google_rating: number | null
+          google_reviews_count: number | null
+          google_status: string | null
+          id: string
+          is_active: boolean
+          location: string | null
+          phone: string | null
+          title: string
+          type: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          area?: string | null
+          brand?: string
+          convenience_shop?: boolean | null
+          created_at?: string
+          distance_from_hoedspruit_km?: number | null
+          google_maps_link?: string | null
+          google_place_id?: string | null
+          google_rating?: number | null
+          google_reviews_count?: number | null
+          google_status?: string | null
+          id?: string
+          is_active?: boolean
+          location?: string | null
+          phone?: string | null
+          title: string
+          type?: string | null
+        }
+        Update: {
+          area?: string | null
+          brand?: string
+          convenience_shop?: boolean | null
+          created_at?: string
+          distance_from_hoedspruit_km?: number | null
+          google_maps_link?: string | null
+          google_place_id?: string | null
+          google_rating?: number | null
+          google_reviews_count?: number | null
+          google_status?: string | null
+          id?: string
+          is_active?: boolean
+          location?: string | null
+          phone?: string | null
+          title?: string
+          type?: string | null
+        }
+        Relationships: []
+      }
       gallery_import_log: {
         Row: {
           created_at: string

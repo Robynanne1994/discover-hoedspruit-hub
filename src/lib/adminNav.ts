@@ -1,4 +1,4 @@
-import { MapPinned, CreditCard,
+import { MapPinned, CreditCard, Fuel,
   Bell,
   BadgeCheck,
   PencilLine,
@@ -95,6 +95,7 @@ export const adminNavEntries: NavEntry[] = [
   { label: "Categories", path: "/admin/categories", icon: FolderOpen },
   { label: "Listings", path: "/admin/listings", icon: List },
   { label: "ATMs", path: "/admin/atms", icon: CreditCard },
+  { label: "Fuel Stations", path: "/admin/fuel-stations", icon: Fuel },
   { label: "Businesses", icon: Store, children: businessNavItems },
   { label: "Events", path: "/admin/events", icon: Calendar, children: eventNavItems },
   { label: "Specials", path: "/admin/specials", icon: Tag, children: specialNavItems },
