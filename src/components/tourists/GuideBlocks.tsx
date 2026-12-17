@@ -1,7 +1,7 @@
 import { type CSSProperties, type PointerEvent, type ReactNode, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
-  ArrowUpRight, Banknote, Calendar, Car, Check, ChevronRight, Clock, Download, Info, MapPin, Phone, Plane, Receipt, ShieldCheck, Signal, Stethoscope, Sun, Thermometer, Wifi, type LucideIcon,
+  ArrowUpRight, Banknote, Calendar, Car, Check, ChevronRight, Clock, Download, Info, MapPin, Phone, Plane, Receipt, Signal, Stethoscope, Sun, Thermometer, Wifi, type LucideIcon,
 } from "lucide-react";
 import PageHeader from "@/components/PageHeader";
 import Seo from "@/components/Seo";
@@ -29,7 +29,7 @@ const SHADOW = "0 1px 4px rgba(0,0,0,0.04)";
 const GRADIENT = "linear-gradient(180deg, rgba(0,0,0,0.10) 0%, rgba(0,0,0,0) 38%, rgba(0,0,0,0.72) 100%)";
 
 export const GUIDE_ICONS: Record<GuideIcon, LucideIcon> = {
-  Car, Calendar, MapPin, Info, Signal, Wifi, Download, Clock, Banknote, Receipt, Sun, Stethoscope, Thermometer, ShieldCheck,
+  Car, Calendar, MapPin, Info, Signal, Wifi, Download, Clock, Banknote, Receipt, Sun, Stethoscope, Thermometer,
 };
 
 export const press = (scale: number) => ({

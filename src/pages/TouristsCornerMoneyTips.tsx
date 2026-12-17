@@ -37,16 +37,11 @@ const TouristsCornerMoneyTips = () => {
         <GuideText>{M.atms.intro}</GuideText>
         {isLoading && <GuideText>Loading ATMs…</GuideText>}
         {isError && <GuideText>ATMs are unavailable right now. Please try again later.</GuideText>}
-        {hasAtms && (
-          <>
-            {groups.map((group) => (
-              <GuideLabelled key={group.area} label={group.area}>
-                <AtmRowsCard rows={group.rows} />
-              </GuideLabelled>
-            ))}
-            <NotePanel note={M.atms.note} />
-          </>
-        )}
+        {hasAtms && groups.map((group) => (
+          <GuideLabelled key={group.area} label={group.area}>
+            <AtmRowsCard rows={group.rows} />
+          </GuideLabelled>
+        ))}
       </GuideSectionBlock>
     </GuidePage>
   );

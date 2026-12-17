@@ -17,7 +17,7 @@ import weatherImage from "@/assets/weather-lowveld-stormlight.png.asset.json";
 import gettingHereImage from "@/assets/getting-here-road-jet.png.asset.json";
 import gettingAroundImage from "@/assets/getting-around-shuttle.png.asset.json";
 
-export type GuideIcon = "Car" | "Calendar" | "MapPin" | "Info" | "Signal" | "Wifi" | "Download" | "Clock" | "Banknote" | "Receipt" | "Sun" | "Stethoscope" | "Thermometer" | "ShieldCheck";
+export type GuideIcon = "Car" | "Calendar" | "MapPin" | "Info" | "Signal" | "Wifi" | "Download" | "Clock" | "Banknote" | "Receipt" | "Sun" | "Stethoscope" | "Thermometer";
 
 /** A row with no `value` simply shows nothing on the right; a row with `to` opens that page when tapped. */
 export type GuideInfoRow = { title: string; meta?: string; value?: string; to?: string };
@@ -404,11 +404,6 @@ export const MONEY_TIPS = {
   },
   atms: {
     intro: "There are ATMs in the main shopping centres in town, all open 24/7. Tap one to open it in Maps.",
-    note: {
-      icon: "ShieldCheck",
-      title: "Stay Safe at ATMs",
-      text: "Use ATMs inside shops, in daylight. Say no to anyone offering to help.",
-    } as GuideNote,
   },
 };
 
