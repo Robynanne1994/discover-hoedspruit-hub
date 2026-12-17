@@ -505,39 +505,39 @@ export const MALARIA = {
   prevention: {
     tipsLabel: "Avoid getting bitten",
     tips: [
-      { lead: "Cover Up At Dusk", text: "Long sleeves & trousers from sunset, when mosquitoes are out." },
+      { lead: "Cover Up At Dusk", text: "Long sleeves and trousers from sunset, when mosquitoes are out." },
       { lead: "Use Repellent", text: "One with DEET, on any skin that's showing." },
       { lead: "Sleep Under a Net", text: "or in a room with screens or a fan." },
     ] as GuideTip[],
   },
   repellents: {
-    intro: "You'll find these in most pharmacies & supermarkets in town.",
+    intro: "You'll find these in most pharmacies and supermarkets in town.",
     products: [
-      { slot: "malaria-peaceful-sleep", name: "Peaceful Sleep", image: peacefulSleepImage.url, formats: "Spray, lotion or stick", badge: "Contains DEET", whereLabel: "Where to Buy", where: "Pharmacies & supermarkets in town" },
-      { slot: "malaria-tabard", name: "Tabard", image: tabardImage.url, formats: "Stick or lotion", badge: "Contains DEET", whereLabel: "Where to Buy", where: "Pharmacies & supermarkets in town" },
+      { slot: "malaria-peaceful-sleep", name: "Peaceful Sleep", image: peacefulSleepImage.url, formats: "Spray, lotion or stick", badge: "Contains DEET", whereLabel: "Where to Buy", where: "Pharmacies and supermarkets in town" },
+      { slot: "malaria-tabard", name: "Tabard", image: tabardImage.url, formats: "Stick or lotion", badge: "Contains DEET", whereLabel: "Where to Buy", where: "Pharmacies and supermarkets in town" },
     ] as GuideProduct[],
     note: {
       icon: "Info",
       title: "Reapply Often",
-      text: "Sweat, swimming & showers wash it off. Follow the label, & ask a pharmacist before using it on babies & young children.",
+      text: "Sweat, swimming and showers wash it off. Follow the label, and ask a pharmacist before using it on babies and young children.",
     } as GuideNote,
   },
   symptoms: {
     intro: "Malaria often starts off feeling like flu.",
     signsLabel: "Signs to look out for",
     signs: [
-      "Fever, chills & sweats", "Headache, muscle aches & tiredness", "Nausea, vomiting or diarrhoea", "Stomach pain & loss of appetite",
-      "A fever that comes & goes", "Yellow skin or eyes", "Confusion or drowsiness. Get help straight away.",
+      "Fever, chills and sweats", "Headache, muscle aches & tiredness", "Nausea, vomiting or diarrhoea", "Stomach pain and loss of appetite",
+      "A fever that comes and goes", "Yellow skin or eyes", "Confusion or drowsiness. Get help straight away.",
     ],
     timingLabel: "When it can show up",
     timing: [
-      { title: "Usually", meta: "After the bite", value: "7 to 30 days" },
-      { title: "Sometimes", meta: "Even after you've gone home", value: "Months later" },
+      { title: "Usually", meta: "After the bite", value: "7 - 30 Days" },
+      { title: "Sometimes", meta: "Even after you've gone home", value: "Months Later" },
     ] as GuideInfoRow[],
     note: {
       icon: "Thermometer",
       title: "Feeling Unwell Later?",
-      text: "If you get a fever or flu-like symptoms during or after your trip, see a doctor straight away & tell them you've been in a malaria area.",
+      text: "If you get a fever or flu-like symptoms during or after your trip, see a doctor straight away and tell them you've been in a malaria area.",
     } as GuideNote,
   },
 };
