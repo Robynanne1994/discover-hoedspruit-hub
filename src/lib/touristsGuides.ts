@@ -275,9 +275,9 @@ export const SIM_DATA = {
     } as GuideNote,
   },
   signal: [
-    { icon: "Signal", lead: "Town is Fine", text: "\nSignal drops in and out on the reserves and inside Kruger." },
+    { icon: "Signal", lead: "Town is Fine", text: "\nSignal drops in & out on the reserves and inside Kruger." },
     { icon: "Wifi", lead: "Ask Your Lodge", text: "\nMost have WiFi, but some keep it to the main area on purpose." },
-    { icon: "Download", lead: "Download Before You Go", text: "\nOffline maps, your bookings and this app's saved places." },
+    { icon: "Download", lead: "Download Before You Go", text: "\nOffline maps, your bookings & this app's saved places." },
   ] as { icon: GuideIcon; lead: string; text: string }[],
 };
 
