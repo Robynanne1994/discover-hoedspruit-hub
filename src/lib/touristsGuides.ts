@@ -14,6 +14,7 @@ import localLingoImage from "@/assets/local-lingo-cafe.png.asset.json";
 import healthSafetyImage from "@/assets/health-safety-first-aid.png.asset.json";
 import simDataImage from "@/assets/sim-data-veranda.png.asset.json";
 import weatherImage from "@/assets/weather-lowveld-stormlight.png.asset.json";
+import gettingHereImage from "@/assets/getting-here-road-jet.png.asset.json";
 
 export type GuideIcon = "Car" | "Calendar" | "MapPin" | "Info" | "Signal" | "Wifi" | "Download" | "Clock" | "Banknote" | "Receipt" | "Sun" | "Stethoscope" | "Thermometer";
 
@@ -44,7 +45,7 @@ const AROUND_BUTTON = "Getting Around Once You're Here";
 // Arriving only: what happens once you're here lives on Getting Around.
 export const GETTING_HERE = {
   title: "Getting Here",
-  hero: { slot: "getting-here-hero", title: "Fly-In or Drive-In", meta: "Hoedspruit is easy to reach. Here's how." } as GuideHero,
+  hero: { slot: "getting-here-hero", title: "Fly-In or Drive-In", meta: "Hoedspruit is easy to reach. Here's how.", image: gettingHereImage.url } as GuideHero,
   sections: [
     { id: "by-air", pill: "By Air", title: "By Air" },
     { id: "by-road", pill: "By Road", title: "By Road" },
