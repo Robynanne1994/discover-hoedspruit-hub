@@ -128,7 +128,7 @@ export const GuideText = ({ children }: { children: ReactNode }) => (
 /** Eyebrow plus the card it labels, kept together as one block. `style` spaces the block from its neighbours. */
 export const GuideLabelled = ({ label, children, labelStyle, style }: { label: string; children: ReactNode; labelStyle?: CSSProperties; style?: CSSProperties }) => (
   <div style={style}>
-    <p style={{ ...type.sectionEyebrow, marginTop: 0, padding: `0 ${SECTION_INSET}px`, ...labelStyle }}>{label}</p>
+    <p style={{ ...type.sectionEyebrow, fontSize: 13, color: "#2B2420", marginTop: 0, marginBottom: 6, padding: `0 ${SECTION_INSET}px`, ...labelStyle }}>{label}</p>
     {children}
   </div>
 );
