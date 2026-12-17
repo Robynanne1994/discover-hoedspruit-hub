@@ -482,7 +482,8 @@ export const HEALTH_SAFETY = {
       // The ER Direct line saved on the Hoedspruit Private Hospital listing.
       { title: "Hoedspruit Private Hospital", meta: "ER Direct", number: "010 300 0280" },
     ] as GuideCallRow[],
-    listingsLabel: "Pharmacies & doctors",
+    pharmaciesLabel: "Pharmacies",
+    doctorsLabel: "Doctors",
   },
   malaria: { intro: MALARIA_INTRO, note: MALARIA_DOCTOR_NOTE, button: "Read More About Malaria" },
   bush: [
@@ -646,15 +647,27 @@ export const SIM_LISTINGS: GuideListingRule = {
   title: /\b(vodacom|mtn|cell ?c|telkom)\b|cellular|cell ?phone/i,
 };
 
-// Pharmacies and doctors only: the wider "Health & Medical" category also holds
-// dentists, physios and the like, so it is where View All goes, not a source of tiles.
-export const MEDICAL_LISTINGS: GuideListingRule = {
-  key: "medical",
-  categoryTerms: ["pharmac", "chemist", "doctor", "gp", "medical"],
+// Pharmacies and doctors each get their own row. The wider "Health & Medical"
+// category also holds dentists, physios and the like, so it is where View All
+// goes for both rows, not a source of tiles.
+const MEDICAL_VIEW_ALL = /health (&|and) medical|^medical$/i;
+
+export const PHARMACY_LISTINGS: GuideListingRule = {
+  key: "pharmacies",
+  categoryTerms: ["pharmac", "chemist"],
   titleTerms: [],
-  category: /^(pharmac(y|ies)|chemists?|doctors?|gps?)(\b|$)/i,
-  subcategory: /pharmac|chemist|\bdoctors?\b|\bgps?\b|general practitioner/i,
-  viewAll: /health (&|and) medical|^medical$/i,
+  category: /^(pharmac(y|ies)|chemists?)(\b|$)/i,
+  subcategory: /pharmac|chemist/i,
+  viewAll: MEDICAL_VIEW_ALL,
+};
+
+export const DOCTOR_LISTINGS: GuideListingRule = {
+  key: "doctors",
+  categoryTerms: ["doctor", "gp", "medical"],
+  titleTerms: [],
+  category: /^(doctors?|gps?)(\b|$)/i,
+  subcategory: /\bdoctors?\b|\bgps?\b|general practitioner/i,
+  viewAll: MEDICAL_VIEW_ALL,
 };
 
 export const GUIDE_LISTING_LIMIT = 8;

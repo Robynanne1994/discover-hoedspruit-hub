@@ -1,8 +1,8 @@
 import { describe, it, expect } from "vitest";
 import { dialHref } from "./touristsCorner";
 import {
-  CAR_HIRE_LISTINGS, CHARTER_LISTINGS, GETTING_AROUND, GETTING_HERE, GUIDE_IMAGE_SLOTS, HEALTH_SAFETY, LOCAL_LINGO,
-  MALARIA, MEDICAL_LISTINGS, MONEY_TIPS, SHUTTLE_LISTINGS, SIM_DATA, SIM_LISTINGS, TAXI_LISTINGS, WEATHER, WHO_FLIES_HERE,
+  CAR_HIRE_LISTINGS, CHARTER_LISTINGS, DOCTOR_LISTINGS, GETTING_AROUND, GETTING_HERE, GUIDE_IMAGE_SLOTS, HEALTH_SAFETY, LOCAL_LINGO,
+  MALARIA, MONEY_TIPS, PHARMACY_LISTINGS, SHUTTLE_LISTINGS, SIM_DATA, SIM_LISTINGS, TAXI_LISTINGS, WEATHER, WHO_FLIES_HERE,
   guideViewAllHref, linkCarHireRows, matchingIds, pickGuideListings, type GuideListingRule,
 } from "./touristsGuides";
 
@@ -148,20 +148,26 @@ describe("Tourists Corner guide pages", () => {
     ]);
   });
 
-  it("picks pharmacies and doctors by subcategory and leaves the rest of Health & Medical out", () => {
+  it("picks pharmacies and doctors on their own rows and leaves the rest of Health & Medical out", () => {
     const subs = [
       { id: "p", title: "Pharmacies" }, { id: "d", title: "Doctors & GPs" }, { id: "g", title: "GPs" },
       { id: "x", title: "Dentists" }, { id: "m", title: "Medical Aid" },
     ];
-    expect(matchingIds(subs, MEDICAL_LISTINGS.subcategory)).toEqual(["p", "d", "g"]);
+    expect(matchingIds(subs, PHARMACY_LISTINGS.subcategory)).toEqual(["p"]);
+    expect(matchingIds(subs, DOCTOR_LISTINGS.subcategory)).toEqual(["d", "g"]);
     const cats = [{ id: "h", title: "Health & Medical" }];
-    expect(matchingIds(cats, MEDICAL_LISTINGS.category)).toEqual([]);
-    expect(guideViewAllHref(MEDICAL_LISTINGS, cats)).toBe("/category/h");
+    expect(matchingIds(cats, PHARMACY_LISTINGS.category)).toEqual([]);
+    expect(matchingIds(cats, DOCTOR_LISTINGS.category)).toEqual([]);
+    expect(guideViewAllHref(PHARMACY_LISTINGS, cats)).toBe("/category/h");
+    expect(guideViewAllHref(DOCTOR_LISTINGS, cats)).toBe("/category/h");
     const listings = [
       { id: "1", title: "Town Pharmacy", category_id: "h" }, { id: "2", title: "Smile Dental", category_id: "h" },
-      { id: "3", title: "DR Design Construction" },
+      { id: "3", title: "DR Design Construction" }, { id: "4", title: "Hoedspruit Family Practice", category_id: "h" },
     ];
-    expect(pickGuideListings(MEDICAL_LISTINGS, listings, { categoryIds: [], inCategory: [], inSubcategory: ["1"] }).map((l) => l.title))
+    // The hook resolves subcategories first, so each row only ever sees its own listings.
+    expect(pickGuideListings(PHARMACY_LISTINGS, listings, { categoryIds: [], inCategory: [], inSubcategory: ["1"] }).map((l) => l.title))
       .toEqual(["Town Pharmacy"]);
+    expect(pickGuideListings(DOCTOR_LISTINGS, listings, { categoryIds: [], inCategory: [], inSubcategory: ["4"] }).map((l) => l.title))
+      .toEqual(["Hoedspruit Family Practice"]);
   });
 });
