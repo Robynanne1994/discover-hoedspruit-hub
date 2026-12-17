@@ -25,7 +25,7 @@ export const atmMapsHref = (atm: Pick<PublicAtm, "google_maps_link" | "google_pl
   return placeId ? `https://www.google.com/maps/place/?q=place_id:${encodeURIComponent(placeId)}` : null;
 };
 
-/** Hoedspruit leads the areas; every other area and each card's rows sort alphabetically. */
+/** Hoedspruit Town leads, Driehoek follows, then other areas and each card's rows sort alphabetically. */
 export const groupAtmsByArea = (atms: PublicAtm[]): AtmAreaGroup[] => {
   const groups = new Map<string, AtmAreaGroup>();
 
@@ -44,10 +44,14 @@ export const groupAtmsByArea = (atms: PublicAtm[]): AtmAreaGroup[] => {
 
   return [...groups.values()]
     .sort((a, b) => {
-      const aFirst = a.area.toLocaleLowerCase() === "hoedspruit";
-      const bFirst = b.area.toLocaleLowerCase() === "hoedspruit";
-      if (aFirst !== bFirst) return aFirst ? -1 : 1;
-      return a.area.localeCompare(b.area, undefined, { sensitivity: "base" });
+      const priority = (area: string) => {
+        const normalised = area.toLocaleLowerCase();
+        if (normalised === "hoedspruit" || normalised === "hoedspruit town") return 0;
+        if (normalised === "driehoek") return 1;
+        return 2;
+      };
+      const priorityDifference = priority(a.area) - priority(b.area);
+      return priorityDifference || a.area.localeCompare(b.area, undefined, { sensitivity: "base" });
     })
     .map((group) => ({
       ...group,

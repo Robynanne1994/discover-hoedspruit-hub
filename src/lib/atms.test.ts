@@ -12,7 +12,7 @@ const atm = (overrides: Partial<PublicAtm>): PublicAtm => ({
 });
 
 describe("public ATM guide", () => {
-  it("puts Hoedspruit first, other areas A to Z, and rows in address then bank order", () => {
+  it("puts Hoedspruit Town first, Driehoek second, other areas A to Z, and rows in address then bank order", () => {
     const groups = groupAtmsByArea([
       atm({ id: "k", area: "Kampersrus", bank: "Capitec", address: "Fuel Station" }),
       atm({ id: "h3", bank: "FNB", address: "Spar Centre" }),
@@ -21,7 +21,7 @@ describe("public ATM guide", () => {
       atm({ id: "h1", bank: "Absa", address: "Pick n Pay Centre" }),
     ]);
 
-    expect(groups.map((group) => group.area)).toEqual(["Hoedspruit", "Driehoek", "Kampersrus"]);
+    expect(groups.map((group) => group.area)).toEqual(["HOEDSPRUIT TOWN", "Driehoek", "Kampersrus"]);
     expect(groups[0].rows.map((row) => [row.title, row.meta])).toEqual([
       ["Absa", "Pick n Pay Centre"],
       ["Capitec", "Pick n Pay Centre"],
