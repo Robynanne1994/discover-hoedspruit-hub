@@ -452,7 +452,7 @@ export type GuideCallRow = { title: string; meta?: string; number: string };
 
 // Shared word for word by the Health & Safety and Malaria pages.
 const MALARIA_INTRO =
-  "Hoedspruit is in a malaria area. The risk is low most of the year, & highest in the hot, wet months from about September to May.";
+  "Hoedspruit is in a malaria area. The risk is low most of the year, and highest in the hot, wet months from about September to May.";
 const MALARIA_DOCTOR_NOTE: GuideNote = {
   icon: "Stethoscope",
   title: "Speak to Your Doctor First",
@@ -481,11 +481,11 @@ export const HEALTH_SAFETY = {
   },
   malaria: { intro: MALARIA_INTRO, note: MALARIA_DOCTOR_NOTE, button: "Read More About Malaria" },
   bush: [
-    { word: "Ticks", meaning: "Check yourself after walks in long grass, especially legs & hairline. Remove them gently with tweezers." },
-    { word: "Snakes", meaning: "They'll avoid you if they can. Watch where you step, use a torch at night, & never try to catch or kill one." },
-    { word: "Wild Animals", meaning: "Stay in the car in Kruger & on game drives unless your guide says otherwise. Never feed animals." },
-    { word: "Monkeys & Baboons", meaning: "Keep food out of sight and doors & windows closed. They're quick and cheeky." },
-    { word: "Sun & Heat", meaning: "The sun is strong all year. Drink plenty of water & wear a hat." },
+    { word: "Ticks", meaning: "Check yourself after walks in long grass, especially legs and hairline. Remove them gently with tweezers." },
+    { word: "Snakes", meaning: "They'll avoid you if they can. Watch where you step, use a torch at night, and never try to catch or kill one." },
+    { word: "Wild Animals", meaning: "Stay in the car in Kruger and on game drives unless your guide says otherwise. Never feed animals." },
+    { word: "Monkeys & Baboons", meaning: "Keep food out of sight and doors and windows closed. They're quick and cheeky." },
+    { word: "Sun & Heat", meaning: "The sun is strong all year. Drink plenty of water and wear a hat." },
   ] as GuideWord[],
 };
 
