@@ -81,9 +81,9 @@ export const GETTING_HERE = {
     ] as GuideInfoRow[],
     tipsLabel: "Before you drive",
     tips: [
-      { lead: "Try Arrive Before Dark", text: "Animals, cattle and people walk on the roads at night, and potholes are harder to see." },
-      { lead: "Fill Up When You Can", text: "There are long stretches with no fuel. Petrol attendants fill up for you, and a small tip is normal." },
-      { lead: "Break the Drive Up", text: "Dullstroom makes a good stop for lunch, or an overnight if you're not rushing." },
+      { lead: "Try Arrive Before Dark", text: "Animals, cattle and people walk on the roads at night, and potholes are harder to see when it's dark." },
+      { lead: "Fill Up When You Can", text: "There are a few long stretches with no fuel stations. Petrol attendants fill up for you." },
+      { lead: "Break the Drive Up", text: "Dullstroom makes a good stop for lunch, or an overnight stop if you're not in a rush." },
       { lead: "Download Maps Offline", text: "Signal drops out in places, especially near the reserves." },
     ] as GuideTip[],
     button: AROUND_BUTTON,
