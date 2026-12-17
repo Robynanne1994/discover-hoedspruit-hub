@@ -6,6 +6,7 @@ import { TOURISTS_CORNER_PATH } from "./touristsCorner";
 import peacefulSleepImage from "@/assets/peaceful-sleep.png.asset.json";
 import tabardImage from "@/assets/tabard.png.asset.json";
 import airlinkLogo from "@/assets/airlink-logo.png.asset.json";
+import flysafairLogo from "@/assets/flysafair-logo.png.asset.json";
 
 export type GuideIcon = "Car" | "Calendar" | "MapPin" | "Info" | "Signal" | "Wifi" | "Download" | "Clock" | "Banknote" | "Receipt" | "Sun" | "Stethoscope" | "Thermometer";
 
@@ -173,7 +174,7 @@ export const WHO_FLIES_HERE = {
         site: "flyairlink.com", href: "https://www.flyairlink.com",
       },
       {
-        slot: "logo-flysafair", name: "FlySafair", meta: "Low-cost",
+        slot: "logo-flysafair", name: "FlySafair", image: flysafairLogo.url, meta: "Low-cost",
         rows: [{ title: "From Cape Town", meta: "Cape Town International (CPT)", value: "Tue, Thu & Sat" }],
         text: "Usually the cheapest way in from Cape Town. Checked bags cost extra, so add them when you book.",
         site: "flysafair.co.za", href: "https://www.flysafair.co.za",
