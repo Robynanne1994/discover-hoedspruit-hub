@@ -147,7 +147,7 @@ export const GETTING_AROUND = {
     note: {
       icon: "MapPin",
       title: "Parking is Easy",
-      text: "Most restaurants & shops are a short drive from each other, with plenty of parking.",
+      text: "Most restaurants & shops are a short drive from each other, with plenty of free parking.",
     } as GuideNote,
     button: "Open in Maps",
     mapsHref: MAPS_HREF,
