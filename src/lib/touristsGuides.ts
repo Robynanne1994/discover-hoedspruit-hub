@@ -326,11 +326,6 @@ export const LOCAL_LINGO = {
       { title: "Now-Now", value: "A bit sooner than now" },
       { title: "Just Now", value: "At some point. Maybe." },
     ] as GuideInfoRow[],
-    note: {
-      icon: "Clock",
-      title: "Slowveld Time",
-      text: "It all keeps timing very vague. Build in a bit of extra time and you'll be fine.",
-    } as GuideNote,
   },
   food: [
     { word: "Braai", meaning: "A barbecue, though really it's a whole social event." },

@@ -1,5 +1,5 @@
 import {
-  GuidePage, GuideSectionBlock, GuideText, InfoRowsCard, NotePanel, WordListCard,
+  GuidePage, GuideSectionBlock, GuideText, InfoRowsCard, WordListCard,
 } from "@/components/tourists/GuideBlocks";
 import { LOCAL_LINGO as L, LOCAL_LINGO_PATH } from "@/lib/touristsGuides";
 
@@ -20,7 +20,6 @@ const TouristsCornerLocalLingo = () => (
     <GuideSectionBlock section={TIME} headingGap={6}>
       <GuideText>{L.time.intro}</GuideText>
       <InfoRowsCard rows={L.time.rows} />
-      <NotePanel note={L.time.note} />
     </GuideSectionBlock>
 
     <GuideSectionBlock section={FOOD}>
