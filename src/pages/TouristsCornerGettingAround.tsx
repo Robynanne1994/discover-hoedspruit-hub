@@ -9,8 +9,8 @@ import {
 
 const [SHUTTLES, CAR_HIRE, TAXIS, DRIVING] = G.sections;
 
-/** Car hire labels sit a touch bigger and darker than the default eyebrow. */
-const CAR_HIRE_LABEL = { fontSize: 13, color: "#2B2420" };
+/** Car hire labels sit a touch bigger and darker than the default eyebrow, and closer to the card below. */
+const CAR_HIRE_LABEL = { fontSize: 13, color: "#2B2420", marginBottom: 6 };
 
 const TouristsCornerGettingAround = () => {
   const { data: shuttles } = useGuideListings(SHUTTLE_LISTINGS);
