@@ -25,7 +25,7 @@ Existing styles only: #E6E0CC background, the shared page header with back butto
    - Family / With Kids / Animals, play, easy eats
    - Few hours / Before Your Flight / Close to the airport
 5. "Day Trips" with View All: a sideways row of 138px square tiles matching the home listing tiles, ending with the brown View All tile.
-   - Blyde River Canyon / 1.5 hours
+   - Blyde River Canyon / no second line for now
    - Panorama Route / Full day out
    - Kruger Self-Drive / no second line for now
 6. Eyebrow "Save these numbers", then one white card of three tappable rows that open the phone dialler:
