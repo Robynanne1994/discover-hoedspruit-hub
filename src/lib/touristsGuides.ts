@@ -213,7 +213,6 @@ export const WHO_FLIES_HERE = {
       { lead: "Book Early in the Holidays", text: "Flights fill up fast over school holidays, Easter and December, and prices go up." },
       { lead: "Book Through to Hoedspruit", text: "Flying in from overseas? Book one ticket all the way to Hoedspruit so your bags go straight through." },
       { lead: "Allow Time in Johannesburg", text: "Leave at least 2 hours to change flights at O.R. Tambo, more if you're clearing customs." },
-      { lead: "Watch the Summer Storms", text: "Big storms between November and March can delay or cancel flights. Keep your phone on for updates." },
     ] as GuideTip[],
     note: {
       icon: "Clock",
