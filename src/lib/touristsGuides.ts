@@ -399,7 +399,7 @@ export const MONEY_TIPS = {
     ] as GuideTip[],
   },
   atms: {
-    intro: "There are ATMs in the main shopping centres in town, all open 24/7. Tap one to open it in Maps.",
+    intro: "You'll find quite a few ATMs in town, all open 24/7. Draw cash before heading out to the reserves though. Tap on the ATM links below to get directions.",
   },
 };
 
