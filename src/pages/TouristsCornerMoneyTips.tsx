@@ -2,14 +2,14 @@ import {
   AtmRowsCard, GuideLabelled, GuidePage, GuideSectionBlock, GuideText, InfoRowsCard, NotePanel, NumberedTipsCard,
 } from "@/components/tourists/GuideBlocks";
 import { useActiveAtms } from "@/hooks/useActiveAtms";
-import { groupAtmsByArea } from "@/lib/atms";
+import { atmGuideGroups } from "@/lib/atms";
 import { MONEY_TIPS as M, MONEY_TIPS_PATH } from "@/lib/touristsGuides";
 
 const [CASH, TIPPING, SAFARI, ATMS] = M.sections;
 
 const TouristsCornerMoneyTips = () => {
   const { data: atms = [], isLoading, isError } = useActiveAtms();
-  const groups = groupAtmsByArea(atms);
+  const groups = atmGuideGroups(atms);
   const hasAtms = !isLoading && !isError && groups.length > 0;
 
   return (

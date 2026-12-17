@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { atmBankOptions, atmPageGroups, atmBanks, atmMapsHref, filterAtmsByBank, groupAtmsByArea, type PublicAtm } from "./atms";
+import { atmGuideGroups, atmBankOptions, atmPageGroups, atmBanks, atmMapsHref, filterAtmsByBank, groupAtmsByArea, type PublicAtm } from "./atms";
 
 const atm = (overrides: Partial<PublicAtm>): PublicAtm => ({
   id: "1",
@@ -13,6 +13,22 @@ const atm = (overrides: Partial<PublicAtm>): PublicAtm => ({
 });
 
 describe("public ATM guide", () => {
+  it("keeps town first and combines every other area into one surrounding card", () => {
+    const groups = atmGuideGroups([
+      atm({ id: "k", area: "Kampersrus" }),
+      atm({ id: "t", area: "Hoedspruit Town" }),
+      atm({ id: "d", area: "Driehoek" }),
+    ]);
+    expect(groups.map((group) => group.area)).toEqual(["Hoedspruit Town", "Surrounding Areas"]);
+    expect(groups.map((group) => group.rows.map((row) => row.id))).toEqual([["t"], ["d", "k"]]);
+  });
+
+  it("omits empty town and surrounding cards", () => {
+    expect(atmGuideGroups([])).toEqual([]);
+    expect(atmGuideGroups([atm({})]).map((group) => group.area)).toEqual(["HOEDSPRUIT TOWN"]);
+    expect(atmGuideGroups([atm({ area: "Driehoek" })]).map((group) => group.area)).toEqual(["Surrounding Areas"]);
+  });
+
   it("counts all active-query rows and each bank before any bank filter", () => {
     expect(atmBankOptions([atm({ bank: "FNB" }), atm({ bank: "Absa" }), atm({ bank: "FNB" })]))
       .toEqual([{ label: "All", value: "", count: 3 }, { label: "Absa", value: "Absa", count: 1 }, { label: "FNB", value: "FNB", count: 2 }]);

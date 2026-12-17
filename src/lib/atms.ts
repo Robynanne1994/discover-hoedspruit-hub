@@ -64,6 +64,16 @@ export const groupAtmsByArea = (atms: PublicAtm[], order: "guide" | "alphabetica
     }));
 };
 
+/** Money & Tips keeps town separate and combines all remaining areas into one card. */
+export const atmGuideGroups = (atms: PublicAtm[]): AtmAreaGroup[] => {
+  const groups = groupAtmsByArea(atms);
+  const town = groups.filter((group) => group.area.toLocaleLowerCase() === "hoedspruit town");
+  const surroundingRows = groups
+    .filter((group) => group.area.toLocaleLowerCase() !== "hoedspruit town")
+    .flatMap((group) => group.rows);
+  return [...town, ...(surroundingRows.length ? [{ area: "Surrounding Areas", rows: surroundingRows }] : [])];
+};
+
 export const atmBanks = (atms: PublicAtm[]): string[] =>
   [...new Set(atms.map((atm) => text(atm.bank)).filter(Boolean))]
     .sort((a, b) => a.localeCompare(b, undefined, { sensitivity: "base" }));
