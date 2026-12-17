@@ -152,9 +152,9 @@ export const LOCAL_LINGO = {
       { word: "Howzit", meaning: "Hello, how are you?", example: "\"Howzit! Table for two?\"" },
       { word: "Lekker", meaning: "Nice, good or great. Works for almost anything.", example: "\"That was a lekker game drive.\"" },
       { word: "Eish", meaning: "Said when something surprises or frustrates you.", example: "\"Eish, the road is full of potholes.\"" },
-      { word: "Ja", meaning: "Yes." },
+      { word: "Ja (Ya)", meaning: "Yes." },
       { word: "Shame", meaning: "Aw, sweet. Or, I feel for you. Rarely means actual shame.", example: "\"Shame, look at the baby elephant.\"" },
-      { word: "Sharp", meaning: "Okay, cool, or goodbye.", example: "\"Sharp, see you later.\"" },
+      { word: "Sharp (Shap)", meaning: "Okay, cool, or goodbye.", example: "\"Sharp, see you later.\"" },
       { word: "Gees", meaning: "The spirit or energy someone brings to a situation.", example: "\"That crowd had serious gees.\"" },
       { word: "Babelaas", meaning: "A hangover.", example: "\"Too many sundowners. Now I'm babelaas.\"" },
       { word: "Robot", meaning: "A traffic light.", example: "\"Turn left at the robot.\"" },
@@ -183,12 +183,12 @@ export const LOCAL_LINGO = {
     { word: "Dop", meaning: "A drink, usually alcoholic.", example: "\"Come for a dop on Friday.\"" },
   ] as GuideWord[],
   bush: [
-    { word: "Game drive", meaning: "The usual South African name for a safari drive." },
+    { word: "Game Drive", meaning: "The usual South African name for a safari drive." },
     { word: "Sundowners", meaning: "A drink and a snack while you watch the sunset on a game drive." },
     { word: "Boma", meaning: "An outdoor dining area set around a fire." },
     { word: "Koppie", meaning: "A small rocky hill." },
     { word: "Big Five", meaning: "Lion, leopard, elephant, buffalo and rhino." },
-    { word: "Ranger and tracker", meaning: "Your guide drives and talks. The tracker sits up front and finds the animals." },
+    { word: "Ranger / Tracker", meaning: "Your guide drives and talks. The tracker sits up front and finds the animals." },
   ] as GuideWord[],
 };
 
