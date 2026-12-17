@@ -49,18 +49,20 @@ describe("admin sidebar navigation", () => {
     ]);
   });
 
-  it("nests Homepage, Search Suggestions, App Store and FAQs under App Content", () => {
+  it("nests Homepage, Search Suggestions, App Store, Tourists Corner and FAQs under App Content", () => {
     const appContent = groupByLabel("App Content");
     expect(appContent?.children.map((child) => child.label)).toEqual([
       "Homepage",
       "Search Suggestions",
       "App Store",
+      "Tourists Corner",
       "FAQs",
     ]);
     expect(appContent?.children.map((child) => child.path)).toEqual([
       "/admin/homepage",
       "/admin/search-suggested",
       "/admin/app-store",
+      "/admin/tourists-corner",
       "/admin/faqs",
     ]);
   });
@@ -138,7 +140,9 @@ describe("admin sidebar navigation", () => {
 describe("web-only admin items", () => {
   it("hides Claims inside the native app and shows it on the web", async () => {
     const { visibleAdminNavEntries } = await import("./adminNav");
-    const labels = (native: boolean) => visibleAdminNavEntries(native).map((e) => e.label);
+    // Claims sits inside the Businesses group, so look at the groups' children too.
+    const labels = (native: boolean) =>
+      visibleAdminNavEntries(native).flatMap((e) => [e.label, ...("children" in e ? e.children.map((c) => c.label) : [])]);
     expect(labels(false)).toContain("Claims");
     expect(labels(true)).not.toContain("Claims");
   });

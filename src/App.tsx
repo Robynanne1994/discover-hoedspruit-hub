@@ -35,6 +35,7 @@ import AdminEventHosts from "./pages/admin/AdminEventHosts.tsx";
 import AdminHomepage from "./pages/admin/AdminHomepage.tsx";
 import AdminSearchSuggested from "./pages/admin/AdminSearchSuggested.tsx";
 import AdminAppStore from "./pages/admin/AdminAppStore.tsx";
+import AdminTouristsCorner from "./pages/admin/AdminTouristsCorner.tsx";
 import AdminSpecials from "./pages/admin/AdminSpecials.tsx";
 import AdminSpecialsImport from "./pages/admin/AdminSpecialsImport.tsx";
 import AdminSpecialsOrder from "./pages/admin/AdminSpecialsOrder.tsx";
@@ -49,6 +50,8 @@ import MyAccount from "./pages/MyAccount.tsx";
 import MyProfile from "./pages/MyProfile.tsx";
 import MyProfileGuest from "./pages/MyProfileGuest.tsx";
 import BushTelegraph from "./pages/BushTelegraph.tsx";
+import TouristsCorner from "./pages/TouristsCorner.tsx";
+import TouristsCornerGettingHere from "./pages/TouristsCornerGettingHere.tsx";
 import LocalChannelDetail from "./pages/LocalChannelDetail.tsx";
 
 import NotFound from "./pages/NotFound.tsx";
@@ -302,6 +305,8 @@ const App = () => (
               <Route path="/my-profile" element={<MyProfile />} />
               <Route path="/my-profile-guest" element={<MyProfileGuest />} />
               <Route path="/local-channels" element={<BushTelegraph />} />
+              <Route path="/tourists-corner" element={<TouristsCorner />} />
+              <Route path="/tourists-corner/getting-here" element={<TouristsCornerGettingHere />} />
               <Route path="/local-channels/:slug" element={<LocalChannelDetail />} />
               
               <Route path="/account-settings" element={<Navigate to="/my-account" replace />} />
@@ -340,6 +345,7 @@ const App = () => (
                 <Route path="homepage" element={<AdminHomepage />} />
                 <Route path="search-suggested" element={<AdminSearchSuggested />} />
                 <Route path="app-store" element={<AdminAppStore />} />
+                <Route path="tourists-corner" element={<AdminTouristsCorner />} />
                 <Route path="categories" element={<AdminCategories />} />
                 <Route path="categories/:id/order" element={<AdminCategoryOrder />} />
 

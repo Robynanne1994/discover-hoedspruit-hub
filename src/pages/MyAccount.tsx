@@ -506,6 +506,7 @@ const MyAccount = () => {
   ];
   const helpInfoItems: SettingsRowItem[] = [
     { label: "Local Channels", href: "/local-channels", icon: Users },
+    { label: "Tourists Corner", href: "/tourists-corner", icon: MapPinned },
     { label: "Help Centre", href: "/help-centre", icon: HelpCircle },
   ];
 

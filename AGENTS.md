@@ -27,13 +27,13 @@
 - Keep event contact CSV parsing, serialisation and labelled frontend pairs in eventContacts; combined cells map to primary/extras storage and actions use the first populated contact.
 - Keep the filter-pill toggle rule (clicking an already-lit pill returns its section to the default choice) in filterPill so every pill row and drawer option shares one behaviour.
 - Keep the "All" pill's lit state in filterPill's allPillActive so it lights only when nothing is narrowed, never while another filter or a search term is applied.
-- Return the filter bar to its start when the last filter comes off, via useFilterBarReset so Events and Specials match.
+- Filter bar returns to its start when the last filter comes off: useFilterBarReset.
 - Render section-specific Clear controls in RefineSection using active-only onClear callbacks from each page so clearing never resets unrelated sections.
 - Keep app store review links in storeReview; an unissued link stays null.
 - Keep canonical outbound links (app download page) in appLinks.
 - ArrowCta: search's Discover More only. Connections rules: followList; its sheets: ConnectionSheet.
 - Keep the one-day special rule (start and end share a calendar day reads "1 Day Only", not "Last day") in specialValue's countdownLabel.
-- Keep specials Special Type option collection, matching and counts in specialKind so the drawer and results agree.
+- Specials Special Type options, matching, counts: specialKind.
 - Render a rich-text line of only links through listingRichText's link-stack; a sentence that merely contains a link stays inline.
 - Keep every event host on the event page in one shared card with hairline dividers, never one card per host.
 - Keep a slot's subject rulers in its own definition as rulerBandGuides, in the slot's own box px, so crop tool and thumbnail draw the same pair.
@@ -89,3 +89,4 @@
 - Paid featuring rules: featuring; writes via *_feature_request only; display via active_paid_features; never in search.
 - Billing rules: supabase/functions/_shared/billingRules.ts (src/lib/billing.ts re-exports). Payments only via the paystack-* functions; confirmReference alone marks paid; card tokens only in billing_authorizations.
 - Health & Medical options, practitioners cell and CSV checks: healthMedical.
+- Tourists Corner content, dial links, image slots: touristsCorner.

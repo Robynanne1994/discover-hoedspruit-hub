@@ -1,4 +1,4 @@
-import { CreditCard,
+import { MapPinned, CreditCard,
   Bell,
   BadgeCheck,
   PencilLine,
@@ -70,6 +70,7 @@ const appContentNavItems: NavItem[] = [
   { label: "Homepage", path: "/admin/homepage", icon: Home },
   { label: "Search Suggestions", path: "/admin/search-suggested", icon: SearchIcon },
   { label: "App Store", path: "/admin/app-store", icon: Star },
+  { label: "Tourists Corner", path: "/admin/tourists-corner", icon: MapPinned },
   { label: "FAQs", path: "/admin/faqs", icon: HelpCircle },
 ];
 
