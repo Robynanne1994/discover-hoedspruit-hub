@@ -136,7 +136,7 @@ export const GETTING_AROUND = {
     intro: "Uber and Bolt don't operate here. Make sure to book a local taxi or shuttle in advance, especially for evenings.",
   },
   driving: {
-    intro: "Hoedspruit is spread out & there's very little public transport, so you'll want your own car or a booked lift.",
+    intro: "Hoedspruit is spread out and there's very little public transport, so you'll need your own car or a pre-booked transfer.",
     tips: [
       { lead: "Watch for Animals", text: "Antelope, warthogs and cattle often wander onto the roads, especially at dawn and dusk. Slow down and keep an eye out." },
       { lead: "Fuel Up in Town", text: "Fill your tank before you head out to the reserves or on a day trip. There aren't too many fuel stations once you leave town." },
