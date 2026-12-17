@@ -2,10 +2,9 @@ import { type PointerEvent } from "react";
 import { Link } from "react-router-dom";
 import { useHomepageSection, useHomepageSectionTitle } from "@/hooks/useHomepageSection";
 import HomeSectionHead from "./HomeSectionHead";
-import FeaturedLabel from "@/components/FeaturedLabel";
 import { VerifiedCardMark } from "@/components/VerifiedBadge";
 import { useVerifiedListingIds } from "@/lib/listingVerified";
-import { VERIFIED_MARK, VERIFIED_MARK_GAP } from "@/lib/cardChrome";
+import { VERIFIED_MARK } from "@/lib/cardChrome";
 
 import { getDisplayTitle, noTitleCaseProps } from "@/lib/displayTitle";
 import { listingImage } from "@/lib/imageFallback";
@@ -128,7 +127,6 @@ const HomeListings = ({ sectionKey, categorySearch, defaultTitle, seeAllHref }: 
                     style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
                   />
                 )}
-                {l._paidFeatured && <FeaturedLabel style={verifiedIds.has(l.id) ? { position: "absolute", top: 7, right: VERIFIED_MARK.tile.right + VERIFIED_MARK.tile.size + VERIFIED_MARK_GAP } : { position: "absolute", top: 8, right: 8 }} />}
                 {verifiedIds.has(l.id) && <VerifiedCardMark size="tile" />}
               </div>
               <div

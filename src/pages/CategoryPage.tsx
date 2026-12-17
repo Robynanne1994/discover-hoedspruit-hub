@@ -23,10 +23,9 @@ import { getDisplayTitle, noTitleCaseProps } from "@/lib/displayTitle";
 import { pinFeatured } from "@/lib/featuredFirst";
 import { applyPaidFeatures } from "@/lib/featuring";
 import { usePaidFeatures } from "@/hooks/usePaidFeatures";
-import FeaturedLabel from "@/components/FeaturedLabel";
 import { VerifiedCardMark } from "@/components/VerifiedBadge";
 import { useVerifiedListingIds } from "@/lib/listingVerified";
-import { VERIFIED_MARK, VERIFIED_MARK_GAP } from "@/lib/cardChrome";
+import { VERIFIED_MARK } from "@/lib/cardChrome";
 import { bayesianRating, RATING_FALLBACK_MEAN } from "@/lib/rating";
 import { getHoursSchedules, isMissingHoursColumn, withHoursColumns } from "@/lib/openHours";
 import { listingMatchesHours, type ListingHoursFilter } from "@/lib/listingCardHours";
@@ -1981,8 +1980,6 @@ const CategoryPage = () => {
                       loading="lazy"
                     />
                   ) : null}
-                  {sortBy === "default" && !search.trim() && paidIds.includes(l.id) && <FeaturedLabel style={verifiedIds.has(l.id) ? { position: "absolute", top: 11, right: VERIFIED_MARK.card.right + VERIFIED_MARK.card.size + VERIFIED_MARK_GAP } : { position: "absolute", top: 8, right: 8 }} />}
-
                   {l.google_rating ? (
                     <div
                       style={{
