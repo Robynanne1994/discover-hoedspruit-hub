@@ -207,11 +207,6 @@ export const WHO_FLIES_HERE = {
       site: "fedair.com", href: "https://www.fedair.com",
     } as GuideAirline,
     listingsLabel: "Charters & Scenic Flights",
-    note: {
-      icon: "Info",
-      title: "Pack Soft Bags",
-      text: "Small planes have tight space and lower weight limits. Use a soft bag, not a hard suitcase, and ask your lodge what the limit is.",
-    } as GuideNote,
   },
   tips: {
     tips: [

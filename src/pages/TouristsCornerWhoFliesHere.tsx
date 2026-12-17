@@ -32,7 +32,6 @@ const TouristsCornerWhoFliesHere = () => {
             <ListingTileRow rule={CHARTER_LISTINGS} label={W.lodge.listingsLabel} />
           </GuideLabelled>
         )}
-        <NotePanel note={W.lodge.note} />
       </GuideSectionBlock>
 
       <GuideSectionBlock section={TIPS}>
