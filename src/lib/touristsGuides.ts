@@ -411,12 +411,12 @@ export const WEATHER = {
     { id: "heat", pill: "Heat", title: "Beating the Heat" },
   ] as GuideSection[],
   seasons: {
-    intro: "Hoedspruit is warm most of the year. Summer is hot & wet, winter is dry & sunny.",
+    intro: "Hoedspruit is warm most of the year. Summer is hot and wet, winter is dry and sunny.",
     cards: [
-      { name: "Summer", months: "December - February", temperature: "About 32°", text: "Hot & humid, with afternoon thunderstorms. Everything turns green & the bush is thick." },
-      { name: "Autumn", months: "March - May", temperature: "27 - 31°", text: "Still warm, but the rain eases off & the nights start cooling down." },
-      { name: "Winter", months: "June - August", temperature: "About 25°", text: "Dry, sunny days & chilly nights. Early morning game drives are properly cold.", badge: "Best for game viewing" },
-      { name: "Spring", months: "September - November", temperature: "29° +", text: "Heats up fast before the first rains. It can get very hot & dry." },
+      { name: "Summer", months: "December - February", temperature: "About 32°", text: "Hot and humid, with afternoon thunderstorms. Everything turns green & the bush is thick." },
+      { name: "Autumn", months: "March - May", temperature: "27 - 31°", text: "Still warm, but the rain eases off and the nights start cooling down." },
+      { name: "Winter", months: "June - August", temperature: "About 25°", text: "Dry, sunny days and chilly nights. Early morning game drives are properly cold.", badge: "Best for game viewing" },
+      { name: "Spring", months: "September - November", temperature: "29° +", text: "Heats up fast before the first rains. It can get very hot and dry." },
     ] as GuideSeason[],
     note: {
       icon: "Sun",
@@ -430,8 +430,8 @@ export const WEATHER = {
     { title: "Mild All Round", meta: "Warm days, cool nights", value: "Autumn" },
   ] as GuideInfoRow[],
   pack: [
-    { label: "All year", items: ["Sunscreen, a hat & sunglasses", "Insect repellent", "Neutral colours for game drives", "Closed shoes for walks in the bush"] },
-    { label: "Winter extras", items: ["A warm jacket & beanie for early drives", "Layers you can take off as the day warms up"] },
+    { label: "All year", items: ["Sunscreen, a hat and sunglasses", "Insect repellent", "Neutral colours for game drives", "Closed shoes for walks in the bush"] },
+    { label: "Winter extras", items: ["A warm jacket and beanie for early drives", "Layers you can take off as the day warms up"] },
     { label: "Summer extras", items: ["Light, loose clothes", "A light rain jacket for afternoon storms"] },
   ] as { label: string; items: string[] }[],
   heat: {
