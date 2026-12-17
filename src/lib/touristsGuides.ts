@@ -13,6 +13,7 @@ import moneyTipsImage from "@/assets/money-tips-bill-folder.png.asset.json";
 import localLingoImage from "@/assets/local-lingo-cafe.png.asset.json";
 import healthSafetyImage from "@/assets/health-safety-first-aid.png.asset.json";
 import simDataImage from "@/assets/sim-data-veranda.png.asset.json";
+import weatherImage from "@/assets/weather-lowveld-stormlight.png.asset.json";
 
 export type GuideIcon = "Car" | "Calendar" | "MapPin" | "Info" | "Signal" | "Wifi" | "Download" | "Clock" | "Banknote" | "Receipt" | "Sun" | "Stethoscope" | "Thermometer";
 
@@ -408,7 +409,7 @@ export type GuideSeason = { name: string; months: string; temperature: string; t
 
 export const WEATHER = {
   title: "Weather",
-  hero: { slot: "weather-hero", title: "Hot Summers, Mild Winters", meta: "What the weather's like in the lowveld, season by season." } as GuideHero,
+  hero: { slot: "weather-hero", title: "Hot Summers, Mild Winters", meta: "What the weather's like in the lowveld, season by season.", image: weatherImage.url } as GuideHero,
   sections: [
     { id: "seasons", pill: "Seasons", title: "The Seasons" },
     { id: "when-to-visit", pill: "When to Visit", title: "When to Visit" },
