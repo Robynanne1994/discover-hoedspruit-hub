@@ -111,7 +111,7 @@ export const GuidePage = ({
 
 /** One titled section; the blocks inside sit 16px apart. */
 export const GuideSectionBlock = ({
-  section, viewAllHref, headingGap = 14, children,
+  section, viewAllHref, headingGap = 6, children,
 }: { section: GuideSection; viewAllHref?: string; headingGap?: number; children: ReactNode }) => (
   <section id={sectionId(section.id)} style={{ scrollMarginTop: 16 }}>
     <HomeSectionHead primary={section.title} actionHref={viewAllHref} />
