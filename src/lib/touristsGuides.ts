@@ -474,7 +474,7 @@ export const HEALTH_SAFETY = {
     { id: "bush-safety", pill: "Bush Safety", title: "Bush Safety" },
   ] as GuideSection[],
   emergencies: {
-    intro: "Save these before you need them. Tap to call.",
+    intro: "\n",
     rows: [
       { title: "Emergency From a Mobile", meta: "Any network, any phone", number: "112" },
       { title: "Police", number: "10111" },
