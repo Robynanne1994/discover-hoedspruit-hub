@@ -4,6 +4,7 @@
 
 import { TOURISTS_CORNER_PATH } from "./touristsCorner";
 import peacefulSleepImage from "@/assets/peaceful-sleep.png.asset.json";
+import tabardImage from "@/assets/tabard.png.asset.json";
 
 export type GuideIcon = "Car" | "Info" | "Signal" | "Wifi" | "Download" | "Clock" | "Banknote" | "Receipt" | "Sun" | "Stethoscope" | "Thermometer";
 
@@ -368,7 +369,7 @@ export const MALARIA = {
     intro: "You'll find these in most pharmacies & supermarkets in town.",
     products: [
       { slot: "malaria-peaceful-sleep", name: "Peaceful Sleep", image: peacefulSleepImage.url, formats: "Spray, lotion or stick", badge: "Contains DEET", whereLabel: "Where to Buy", where: "Pharmacies & supermarkets in town" },
-      { slot: "malaria-tabard", name: "Tabard", formats: "Stick or lotion", badge: "Contains DEET", whereLabel: "Where to Buy", where: "Pharmacies & supermarkets in town" },
+      { slot: "malaria-tabard", name: "Tabard", image: tabardImage.url, formats: "Stick or lotion", badge: "Contains DEET", whereLabel: "Where to Buy", where: "Pharmacies & supermarkets in town" },
     ] as GuideProduct[],
     note: {
       icon: "Info",

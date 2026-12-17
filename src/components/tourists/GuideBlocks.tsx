@@ -343,8 +343,8 @@ export const ProductCards = ({ products }: { products: GuideProduct[] }) => {
     <div style={{ ...side, display: "flex", flexDirection: "column", gap: 8 }}>
       {products.map((p) => (
         <div key={p.slot} data-testid="guide-product" style={{ ...whiteCard, padding: 12, display: "flex", gap: 14, alignItems: "flex-start" }}>
-          <div style={{ width: 96, height: 96, borderRadius: 12, overflow: "hidden", background: p.image ? "#FFFFFF" : PANEL, flexShrink: 0 }}>
-            {(images[p.slot] || p.image) && <img src={images[p.slot] || p.image} alt={p.name} style={{ width: "100%", height: "100%", objectFit: "contain", display: "block" }} />}
+          <div style={{ width: 96, minHeight: 96, alignSelf: "stretch", position: "relative", borderRadius: 12, overflow: "hidden", background: p.image ? "#FFFFFF" : PANEL, flexShrink: 0 }}>
+            {(images[p.slot] || p.image) && <img src={images[p.slot] || p.image} alt={p.name} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "contain", display: "block" }} />}
           </div>
           <div style={{ minWidth: 0 }}>
             <div style={type.overlayTitle}>{p.name}</div>
