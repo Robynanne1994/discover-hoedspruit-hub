@@ -89,4 +89,4 @@
 - Paid featuring rules: featuring; writes via *_feature_request only; display via active_paid_features; never in search.
 - Billing rules: supabase/functions/_shared/billingRules.ts (src/lib/billing.ts re-exports). Payments only via the paystack-* functions; confirmReference alone marks paid; card tokens only in billing_authorizations.
 - Health & Medical options, practitioners cell and CSV checks: healthMedical.
-- Tourists Corner content, dial links, image slots: touristsCorner; guide pages' copy and listing-row rules: touristsGuides, laid out with GuideBlocks.
+- Tourists Corner content, dial links, image slots: touristsCorner; guide pages: touristsGuides, GuideBlocks.
