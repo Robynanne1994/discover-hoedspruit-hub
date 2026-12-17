@@ -79,7 +79,7 @@ export type SimOption = { title: string; badge: string; strong: boolean; text: s
 
 export const SIM_DATA = {
   title: "SIM & Data",
-  hero: { slot: "sim-data-hero", title: "Stay connected in the bush", meta: "eSIM, local SIM or roaming. Here's what works." } as GuideHero,
+  hero: { slot: "sim-data-hero", title: "Stay Connected in the Bush", meta: "eSIM, local SIM or roaming. Here's what works." } as GuideHero,
   sections: [
     { id: "your-options", pill: "Your Options", title: "Your Options" },
     { id: "local-sim", pill: "Local SIM", title: "Getting a Local SIM" },
