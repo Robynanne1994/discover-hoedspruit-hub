@@ -246,7 +246,7 @@ export const SIM_DATA = {
     { id: "signal", pill: "Signal", title: "Signal in The Bush" },
   ] as GuideSection[],
   options: {
-    intro: "There are three ways to get online. Pick the one that suits your trip.",
+    intro: "There are 3 ways to get online. Pick the one that suits your trip.",
     // `strong` is the one brown badge; the rest are cream.
     cards: [
       { title: "Travel eSIM", badge: "Easiest", strong: true, text: "Buy it online & set it up before you fly. You're online the moment you land, with no queue. Most are data only, so no local number." },
