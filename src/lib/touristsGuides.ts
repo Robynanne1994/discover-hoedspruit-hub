@@ -71,12 +71,12 @@ export const GETTING_HERE = {
   },
   road: {
     rows: [
-      { title: "From Johannesburg", meta: "About 450km", value: "± 6 Hours" },
-      { title: "From Pretoria", meta: "About 430km", value: "± 5 Hours" },
       { title: "From Nelspruit", meta: "About 160km", value: "± 3 Hours" },
       { title: "From Polokwane", meta: "About 200km", value: "± 3 Hours" },
-      { title: "From Durban", meta: "About 830km", value: "± 11 Hours" },
+      { title: "From Pretoria", meta: "About 430km", value: "± 5 Hours" },
+      { title: "From Johannesburg", meta: "About 450km", value: "± 6 Hours" },
       { title: "From Bloemfontein", meta: "About 850km", value: "± 10 Hours" },
+      { title: "From Durban", meta: "About 830km", value: "± 11 Hours" },
       { title: "From Cape Town", meta: "About 1850km", value: "± 22 Hours" },
     ] as GuideInfoRow[],
     tipsLabel: "Before you drive",

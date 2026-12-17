@@ -18,9 +18,9 @@ describe("Tourists Corner guide pages", () => {
 
   it("uses Robyn's drive times and the network notes she has given", () => {
     expect(GETTING_HERE.road.rows.map((r) => [r.title, r.meta, r.value])).toEqual([
-      ["From Johannesburg", "About 450km", "± 6 Hours"], ["From Pretoria", "About 430km", "± 5 Hours"],
       ["From Nelspruit", "About 160km", "± 3 Hours"], ["From Polokwane", "About 200km", "± 3 Hours"],
-      ["From Durban", "About 830km", "± 11 Hours"], ["From Bloemfontein", "About 850km", "± 10 Hours"],
+      ["From Pretoria", "About 430km", "± 5 Hours"], ["From Johannesburg", "About 450km", "± 6 Hours"],
+      ["From Bloemfontein", "About 850km", "± 10 Hours"], ["From Durban", "About 830km", "± 11 Hours"],
       ["From Cape Town", "About 1850km", "± 22 Hours"],
     ]);
     expect(SIM_DATA.localSim.networks.map((r) => [r.title, r.value ?? null])).toEqual([
