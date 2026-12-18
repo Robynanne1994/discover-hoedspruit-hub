@@ -4340,6 +4340,48 @@ export type Database = {
           title: string
         }[]
       }
+      search_events: {
+        Args: { _limit?: number; _term: string }
+        Returns: {
+          date: string
+          detail_image_url: string
+          end_date: string
+          homepage_image_url: string
+          hosted_by_image_url: string
+          id: string
+          image_url: string
+          is_featured: boolean
+          location: string
+          poster_image_url: string
+          saved_image_url: string
+          search_image_url: string
+          start_date: string
+          title: string
+          title_override: string
+          total_count: number
+        }[]
+      }
+      search_listings: {
+        Args: { _category_ids?: string[]; _limit?: number; _term: string }
+        Returns: {
+          card_image_url: string
+          category_title: string
+          detail_image_url: string
+          homepage_image_url: string
+          id: string
+          image_url: string
+          is_featured: boolean
+          location: string
+          match_field: string
+          match_group: number
+          match_value: string
+          saved_image_url: string
+          search_image_url: string
+          title: string
+          title_override: string
+          total_count: number
+        }[]
+      }
       search_public_profiles: {
         Args: { _limit?: number; _term: string }
         Returns: {
@@ -4350,6 +4392,32 @@ export type Database = {
           is_private: boolean
           location: string
           username: string
+        }[]
+      }
+      search_specials: {
+        Args: { _limit?: number; _term: string }
+        Returns: {
+          business_name: string
+          detail_image_url: string
+          featured_image_url: string
+          homepage_image_url: string
+          id: string
+          image_url: string
+          is_featured: boolean
+          saved_image_url: string
+          search_image_url: string
+          title: string
+          title_override: string
+          total_count: number
+          valid_until: string
+        }[]
+      }
+      search_top_categories: {
+        Args: { _limit?: number }
+        Returns: {
+          id: string
+          listing_count: number
+          title: string
         }[]
       }
       submit_feature_request: {
