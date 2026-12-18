@@ -152,3 +152,38 @@ New items:
 - `SkeletonImage` tracks `onLoad`/`onError` (and an already-complete cached image) and fades the picture in over the skeleton; no fade under Reduce Motion.
 - Explore count line: skeleton while `isLoading` or `listingCountData === undefined`.
 - Checks: unit tests for the colours and "Reviews"; browser checks with slowed responses on Explore and a category page at phone and desktop widths, plus one run with Reduce Motion emulated to confirm the animation is off.
+
+
+## 11. Bottom navigation: a label under every tab
+
+Update the shared BottomNav used on phone and web. The five destinations, route matching and places where the bar is hidden stay unchanged.
+
+- Five equal-width tabs, each a vertical column with its icon above its label: Home, Explore, Specials, Events and Profile.
+- Keep the existing Lucide icons, set to about 21px with stroke 1.8.
+- Every label uses Helvetica Neue 11px:
+  - Inactive: weight 500, muted grey #5F5E52.
+  - Active: weight 700, brown #423324.
+- The active tab gets a brown #423324 pill about 56px wide and 30px tall behind the icon only, with a white icon. Its label sits below the pill, not inside it. The current wide pill containing icon and label goes away.
+- Inactive icons are brown #423324 with no pill.
+- About 4px separates the icon pill, or inactive icon, from its label.
+- Each link fills its whole column and is 58px tall, so every tap area is comfortably above the 44px minimum.
+- Keep the cream bar, 32px rounded top corners, border, shadow and safe-area bottom padding exactly as they are. The 58px content row can fit the 30px pill, 4px gap and 11px label, so its height and `--nav-clearance` stay unchanged. Browser checks will confirm that the last content on pages with fixed action bars remains clear of the navigation.
+- Add `aria-current="page"` to the active link and remove it from inactive links. Keep each link's existing accessible label, which matches its visible label.
+- The current pill does not slide; it only transitions its background and padding. Replace that with a simple 200ms background-colour transition on the small active pill, with no sliding animation. Reduce Motion turns the transition off.
+
+### Files for change 11
+
+- `src/components/BottomNav.tsx` (equal columns, icon and label layout, active pill, colours, tap areas, accessibility and motion)
+- `roadmap.md` (new Done entry, existing entries kept)
+- Saved project note: Standard Nav (labels under every tab and the small active pill)
+
+No change is needed in `src/App.tsx`, because it already renders this shared navigation on phone and web. No change is planned in `src/index.css`, because the navigation row and `--nav-clearance` stay at their current heights.
+
+### Checks for change 11
+
+- Browser checks at phone widths and 1280px desktop width: all five labels are visible, columns are equal, the active pill is 56 by 30px, inactive tabs have no pill, and every link is at least 44px tall.
+- Activate each tab and confirm its route, visible active styling and `aria-current="page"`; confirm only one tab is current at a time.
+- Confirm Profile still points to the correct signed-out or signed-in destination.
+- Emulate Reduce Motion and confirm the pill transition is off.
+- Check representative scrolling pages and detail pages with fixed action bars to confirm nothing is hidden behind the unchanged bar.
+- Confirm the bar remains hidden on admin, welcome, password reset and complete-profile screens.
