@@ -4,7 +4,7 @@ import { occasionToday } from "@/lib/occasionVisibility";
 import { getOccasionStatus } from "@/lib/occasionDetail";
 import { occasionDeadlineLine, occasionListDate, occasionTimeLine, visibleOccasions } from "@/lib/occasionListing";
 import { socialIconFor } from "@/components/ui/SocialIcons";
-import { useState, useEffect, useLayoutEffect, useRef, useCallback } from "react";
+import { useState, useEffect, useLayoutEffect, useRef } from "react";
 import { useParams, Link, useNavigate, useLocation } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -70,6 +70,7 @@ import { MUTED, tab as tabStyle, type, metaRow, metaIcon, metaIconSolid } from "
 import { useSuppressStatusBarCover } from "@/lib/statusBarCoverVisibility";
 import { useBusinessFeaturesEnabled } from "@/lib/businessAccess";
 import ListingInfoCard from "@/components/listing/ListingInfoCard";
+import DetailActionBar, { BAR_CLEARANCE_GUESS, NO_BAR_CLEARANCE, useDetailActionBarHeight } from "@/components/DetailActionBar";
 import { hoursRow, ratingRow, locationRow, type InfoRow } from "@/lib/listingInfoCard";
 
 
@@ -133,12 +134,6 @@ const toTitleCase = (s: string) =>
 
 type TabKey = "about" | "hours" | "contact" | "details" | "specials" | "events" | "occasions" | "resources" | "gallery" | "menus" | "location";
 
-// Bottom padding on listing pages, which show no bottom nav. With no action
-// bar the page keeps a plain gap; with one, the measured height takes over and
-// this guess only covers the first paint.
-const NO_BAR_CLEARANCE = "calc(var(--safe-bottom) + 20px)";
-const BAR_CLEARANCE_GUESS = "calc(78px + var(--safe-bottom) + 20px)";
-
 const ListingDetail = () => {
   const { isAdmin, user } = useAuth();
   const navigate = useNavigate();
@@ -166,19 +161,7 @@ const ListingDetail = () => {
   const descRef = useRef<HTMLDivElement>(null);
   // The action bar's real drawn height (safe-area inset included), so the page
   // pads exactly enough to scroll clear of it at any text size.
-  const [barHeight, setBarHeight] = useState<number | null>(null);
-  const barObserver = useRef<ResizeObserver | null>(null);
-  const barRef = useCallback((node: HTMLElement | null) => {
-    barObserver.current?.disconnect();
-    barObserver.current = null;
-    if (!node) { setBarHeight(null); return; }
-    const measure = () => setBarHeight(node.offsetHeight);
-    measure();
-    if (typeof ResizeObserver !== "undefined") {
-      barObserver.current = new ResizeObserver(measure);
-      barObserver.current.observe(node);
-    }
-  }, []);
+  const { barHeight, barRef } = useDetailActionBarHeight();
 
   const { data: listing, isLoading, isError, refetch, isFetching } = useQuery({
     queryKey: ["listing-detail", id],
@@ -1129,34 +1112,6 @@ const ListingDetail = () => {
 
 
   // ----- Sub-components -----
-  // Stacked icon-over-label tile used in the fixed action bar.
-  const ActionBtn = ({ a, i }: { a: typeof actions[number]; i: number }) => {
-    const filled = i === 0;
-    const fg = filled ? "#FFFFFF" : C.heading;
-    return (
-      <a
-        href={a.href}
-        {...(a.ext ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-        style={{
-          flex: 1, minWidth: 0,
-          display: "inline-flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 5,
-          minHeight: 58, boxSizing: "border-box",
-          padding: "6px", borderRadius: 16,
-          background: filled ? C.dark : C.surface,
-          border: filled ? "1px solid #423324" : "1px solid rgba(26,26,26,0.10)",
-          color: fg, textDecoration: "none",
-          ...type.tabActive,
-          transition: "transform 150ms ease-out",
-        }}
-        className="focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#715A3D]"
-        {...pressScale()}
-      >
-        <a.Icon size={20} strokeWidth={1.75} color={fg} />
-        <span style={{ whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", maxWidth: "100%" }}>{a.label}</span>
-      </a>
-    );
-  };
-
   const TabBtn = ({ k, label }: { k: TabKey; label: string }) => {
     const active = activeTab === k;
     return (
@@ -2193,27 +2148,12 @@ const ListingDetail = () => {
         {activeTab === "location" && renderLocation()}
       </section>
 
-      {/* Solid action bar in the bottom nav's place; the nav is hidden on
-          listing pages (navVisibility). Its own padding carries the
-          home-indicator inset. */}
-      {actions.length > 0 && (
-        <nav
-          ref={barRef}
-          aria-label="Listing actions"
-          data-testid="listing-action-bar"
-          style={{
-            position: "fixed", bottom: 0, left: "50%", transform: "translateX(-50%)",
-            zIndex: 50, width: "100%", maxWidth: 480,
-            padding: "10px 14px calc(10px + var(--safe-bottom))", boxSizing: "border-box",
-            background: "#FFFFFF",
-            borderTop: "1px solid rgba(26,26,26,0.08)",
-            boxShadow: "0 -4px 16px rgba(26,20,14,0.06)",
-            display: "flex", gap: 8,
-          }}
-        >
-          {actions.map((a, i) => <ActionBtn key={a.key} a={a} i={i} />)}
-        </nav>
-      )}
+      <DetailActionBar
+        actions={actions}
+        ariaLabel="Listing actions"
+        testId="listing-action-bar"
+        barRef={barRef}
+      />
 
       <ImageLightbox
         images={galleryImages}

@@ -33,7 +33,7 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import OccasionEditDialog from "@/components/admin/OccasionEditDialog";
-import BottomNav from "@/components/BottomNav";
+import DetailActionBar, { BAR_CLEARANCE_GUESS, NO_BAR_CLEARANCE, useDetailActionBarHeight } from "@/components/DetailActionBar";
 import ImageLightbox from "@/components/ImageLightbox";
 import LocationMap from "@/components/LocationMap";
 import Seo from "@/components/Seo";
@@ -220,6 +220,7 @@ const OccasionDetail = () => {
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [lightboxIndex, setLightboxIndex] = useState(0);
   const [mapPlace, setMapPlace] = useState<ResolvedLocation | null>(null);
+  const { barHeight, barRef } = useDetailActionBarHeight();
   const { isAdmin } = useAuth();
   const [editOpen, setEditOpen] = useState(false);
 
@@ -387,30 +388,6 @@ const OccasionDetail = () => {
     directionsHref && { key: "directions", label: "Directions", href: directionsHref, Icon: Send, ext: true },
     canAddToCal && { key: "calendar", label: "Calendar", onClick: () => addToCalendar(occasion), Icon: CalendarPlus },
   ].filter(Boolean) as Array<{ key: string; label: string; href?: string; onClick?: () => void; Icon: any; ext?: boolean; disabled?: boolean }>;
-
-  const ActionBtn = ({ a }: { a: typeof actions[number] }) => {
-    const disabled = a.disabled;
-    const filled = !disabled && a.key === "booking";
-    const fg = disabled ? C.muted : filled ? "#FFFFFF" : C.heading;
-    const baseStyle: React.CSSProperties = {
-      flex: 1, minWidth: 0, display: "inline-flex", flexDirection: "column", alignItems: "center", justifyContent: "center",
-      gap: 6, padding: "12px 6px", borderRadius: 18,
-      background: disabled ? C.ivory : filled ? C.dark : C.surface,
-      border: "none", color: fg, textDecoration: "none",
-      cursor: disabled ? "not-allowed" : "pointer", ...type.tabActive,
-      boxShadow: disabled ? "none" : filled ? "0 6px 16px rgba(66,51,36,0.28)" : "0 4px 14px rgba(43,36,32,0.10)",
-      transition: "transform 150ms ease-out",
-    };
-    const inner = (
-      <>
-        <a.Icon size={20} strokeWidth={1.75} color={fg} />
-        <span style={{ whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", maxWidth: "100%" }}>{a.label}</span>
-      </>
-    );
-    if (disabled) return <div style={baseStyle} aria-disabled="true">{inner}</div>;
-    if (a.onClick) return <button type="button" onClick={a.onClick} style={baseStyle} {...pressScale()}>{inner}</button>;
-    return <a href={a.href} {...(a.ext ? { target: "_blank", rel: "noopener noreferrer" } : {})} style={baseStyle} {...pressScale()}>{inner}</a>;
-  };
 
   const sectionHeading = (label: string) => <h2 style={{ ...headStyle, margin: "0 0 14px" }}>{label}</h2>;
 
@@ -853,7 +830,7 @@ const OccasionDetail = () => {
   };
 
   return (
-    <div style={{ minHeight: "100vh", background: C.bg, paddingBottom: actions.length > 0 ? "calc(var(--nav-clearance) + 90px)" : "var(--nav-clearance)", fontFamily: FONT, color: C.text }}>
+    <div style={{ minHeight: "100vh", background: C.bg, paddingBottom: actions.length > 0 ? (barHeight != null ? barHeight + 20 : BAR_CLEARANCE_GUESS) : NO_BAR_CLEARANCE, fontFamily: FONT, color: C.text }}>
       <Seo
         title={`${occasion.title} — Hello Hoedspruit`}
         description={
@@ -996,18 +973,13 @@ const OccasionDetail = () => {
         </>
       )}
 
-      {actions.length > 0 && (
-        <div
-          style={{
-            position: "fixed", bottom: "calc(74px + var(--safe-bottom) + 10px)",
-            left: "50%", transform: "translateX(-50%)", zIndex: 40,
-            width: "100%", maxWidth: 480, padding: "0 14px", boxSizing: "border-box",
-            display: "flex", gap: 8,
-          }}
-        >
-          {actions.map((a) => <ActionBtn key={a.key} a={a} />)}
-        </div>
-      )}
+      <DetailActionBar
+        actions={actions}
+        ariaLabel="Occasion actions"
+        testId="occasion-action-bar"
+        barRef={barRef}
+        primaryKey="booking"
+      />
 
       <ImageLightbox
         images={galleryImages}
@@ -1019,7 +991,6 @@ const OccasionDetail = () => {
 
       {isAdmin && <OccasionEditDialog occasion={occasion} open={editOpen} onOpenChange={setEditOpen} />}
 
-      <BottomNav />
     </div>
   );
 };

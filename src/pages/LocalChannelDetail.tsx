@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { getDisplayTitle } from "@/lib/displayTitle";
 import { useQuery } from "@tanstack/react-query";
 import {
-  ArrowUpRight, QrCode, ExternalLink, Image as ImageIcon, Pencil, Calendar, Clock, Users,
+  QrCode, ExternalLink, Image as ImageIcon, Pencil, Calendar, Clock, Users,
   Heart, Share2, Megaphone, Facebook, Store, ChevronRight,
 } from "lucide-react";
 import InstagramIcon from "@/components/ui/InstagramIcon";
@@ -18,6 +18,7 @@ import { useIsFavourited, useToggleFavourite } from "@/hooks/useFavourites";
 import { useRequireAuth } from "@/hooks/useGuestAuth";
 import { useShare } from "@/hooks/useShare";
 import Seo from "@/components/Seo";
+import DetailActionBar, { BAR_CLEARANCE_GUESS, useDetailActionBarHeight } from "@/components/DetailActionBar";
 import { MUTED, type, metaRow, metaIcon, tab as tabStyle } from "@/lib/type";
 import { useSuppressStatusBarCover } from "@/lib/statusBarCoverVisibility";
 
@@ -36,12 +37,6 @@ const C = {
   accent: "#B8916A",
   dark: "#423324",
 };
-
-const pressScale = (s = "0.98") => ({
-  onPointerDown: (e: React.PointerEvent) => ((e.currentTarget as HTMLElement).style.transform = `scale(${s})`),
-  onPointerUp: (e: React.PointerEvent) => ((e.currentTarget as HTMLElement).style.transform = "scale(1)"),
-  onPointerLeave: (e: React.PointerEvent) => ((e.currentTarget as HTMLElement).style.transform = "scale(1)"),
-});
 
 const floatBtn: React.CSSProperties = {
   width: 40, height: 40, borderRadius: 999,
@@ -108,6 +103,7 @@ const LocalChannelDetail = () => {
   const share = useShare();
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [tab, setTab] = useState<"details" | "about">("about");
+  const { barHeight, barRef } = useDetailActionBarHeight();
 
   const { data: resource, isLoading } = useQuery({
     queryKey: ["local-channel", slug],
@@ -250,7 +246,7 @@ const LocalChannelDetail = () => {
   };
 
   return (
-    <div style={{ minHeight: "100vh", background: C.bg, fontFamily: FONT, color: C.text, paddingBottom: "calc(var(--nav-clearance) + 90px)" }}>
+    <div style={{ minHeight: "100vh", background: C.bg, fontFamily: FONT, color: C.text, paddingBottom: barHeight != null ? barHeight + 20 : BAR_CLEARANCE_GUESS }}>
       <Seo
         title={`${displayTitle} — Local Channel`}
         description={
@@ -433,32 +429,12 @@ const LocalChannelDetail = () => {
         );
       })()}
 
-      {/* Fixed action bar, parked just above the bottom nav. BottomNav grows
-          by var(--safe-bottom) for the home-indicator inset, so this has to
-          clear that too or a taller inset pushes the nav up into it. */}
-      <div style={{
-        position: "fixed", bottom: "calc(74px + var(--safe-bottom) + 10px)", left: "50%", transform: "translateX(-50%)",
-        zIndex: 40, width: "100%", maxWidth: 480,
-        padding: "0 14px", boxSizing: "border-box",
-        display: "flex", gap: 8,
-      }}>
-        <button
-          onClick={handlePrimaryAction}
-          style={{
-            flex: 1, minWidth: 0,
-            display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 8,
-            padding: "16px 6px", borderRadius: 18,
-            background: C.dark, border: "none", cursor: "pointer",
-            color: "#FFFFFF", ...type.tabActive,
-            boxShadow: "0 6px 16px rgba(66,51,36,0.28)",
-            transition: "transform 150ms ease-out",
-          }}
-          {...pressScale()}
-        >
-          <span style={{ whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{primaryLabel}</span>
-          {!isImageType && type_ !== "internal" && <ArrowUpRight size={16} strokeWidth={2} color="#FFFFFF" />}
-        </button>
-      </div>
+      <DetailActionBar
+        actions={[{ key: "channel", label: primaryLabel, onClick: handlePrimaryAction, Icon: PrimaryIcon }]}
+        ariaLabel="Local Channel actions"
+        testId="local-channel-action-bar"
+        barRef={barRef}
+      />
 
       {/* In-app lightbox for QR/image */}
       {isImageType && resource.qr_image_url && (

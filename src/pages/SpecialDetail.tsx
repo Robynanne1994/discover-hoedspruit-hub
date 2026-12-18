@@ -23,7 +23,7 @@ import { useState, useEffect } from "react";
 import ImageLightbox from "@/components/ImageLightbox";
 import SpecialEditDialog from "@/components/admin/SpecialEditDialog";
 import BackArrowIcon from "@/components/ui/BackArrowIcon";
-import BottomNav from "@/components/BottomNav";
+import DetailActionBar, { BAR_CLEARANCE_GUESS, NO_BAR_CLEARANCE, useDetailActionBarHeight } from "@/components/DetailActionBar";
 import { formatSAPhone } from "@/lib/formatPhone";
 import { getSpecialBadge } from "@/lib/specialBadge";
 import { formatDays, parseDays } from "@/lib/specialDays";
@@ -124,6 +124,7 @@ const SpecialDetail = () => {
   const [tab, setTab] = useState<TabKey>("about");
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [lightboxIndex, setLightboxIndex] = useState(0);
+  const { barHeight, barRef } = useDetailActionBarHeight();
 
   const { data: special, isLoading } = useQuery({
     queryKey: ["special-detail", id],
@@ -310,36 +311,6 @@ const SpecialDetail = () => {
     actions.push({ key: "email", label: "Email", href: `mailto:${emailClean}`, Icon: Mail, ext: false });
   }
 
-
-  const ActionBtn = ({ a }: { a: typeof actions[number] }) => {
-    const filled = a.key === primaryKey;
-    const fg = filled ? "#FFFFFF" : C.heading;
-    const baseStyle: React.CSSProperties = {
-      flex: 1, minWidth: 0,
-      display: "inline-flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 6,
-      padding: "12px 6px", borderRadius: 18,
-      background: filled ? C.dark : C.surface,
-      border: "none",
-      color: fg, textDecoration: "none",
-      ...type.tabActive,
-      boxShadow: filled ? "0 6px 16px rgba(66,51,36,0.28)" : "0 4px 14px rgba(43,36,32,0.10)",
-      transition: "transform 150ms ease-out",
-    };
-    const content = (
-      <>
-        <a.Icon size={20} strokeWidth={1.75} color={fg} />
-        <span style={{ whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", maxWidth: "100%" }}>{a.label}</span>
-      </>
-    );
-    if (a.internal) {
-      return <Link to={a.href} style={baseStyle} {...pressScale()}>{content}</Link>;
-    }
-    return (
-      <a href={a.href} {...(a.ext ? { target: "_blank", rel: "noopener noreferrer" } : {})} style={baseStyle} {...pressScale()}>
-        {content}
-      </a>
-    );
-  };
 
   const TabBtn = ({ k, label }: { k: TabKey; label: string }) => {
     const active = tab === k;
@@ -739,7 +710,7 @@ const SpecialDetail = () => {
   };
 
   return (
-    <div style={{ minHeight: "100vh", background: C.bg, paddingBottom: actions.length > 0 ? "calc(var(--nav-clearance) + 90px)" : "var(--nav-clearance)", fontFamily: FONT, color: C.text }}>
+    <div style={{ minHeight: "100vh", background: C.bg, paddingBottom: actions.length > 0 ? (barHeight != null ? barHeight + 20 : BAR_CLEARANCE_GUESS) : NO_BAR_CLEARANCE, fontFamily: FONT, color: C.text }}>
       <Seo
         title={`${special.title} — Hoedspruit Special`}
         description={
@@ -903,25 +874,18 @@ const SpecialDetail = () => {
         );
       })()}
 
-      {/* Fixed action bar, parked just above the bottom nav. BottomNav grows
-          by var(--safe-bottom) for the home-indicator inset, so this has to
-          clear that too or a taller inset pushes the nav up into it. */}
-      {actions.length > 0 && (
-        <div style={{
-          position: "fixed", bottom: "calc(74px + var(--safe-bottom) + 10px)", left: "50%", transform: "translateX(-50%)",
-          zIndex: 40, width: "100%", maxWidth: 480,
-          padding: "0 14px", boxSizing: "border-box",
-          display: "flex", gap: 8,
-        }}>
-          {actions.map((a) => <ActionBtn key={a.key} a={a} />)}
-        </div>
-      )}
+      <DetailActionBar
+        actions={actions}
+        ariaLabel="Special actions"
+        testId="special-action-bar"
+        barRef={barRef}
+        primaryKey={primaryKey}
+      />
 
       {isAdmin && (
         <SpecialEditDialog open={editOpen} onOpenChange={setEditOpen} special={special} />
       )}
 
-      <BottomNav />
     </div>
   );
 };

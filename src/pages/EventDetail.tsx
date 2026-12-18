@@ -20,7 +20,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { useRequireAuth } from "@/hooks/useGuestAuth";
 import { useShare } from "@/hooks/useShare";
 import { useIsFavourited, useToggleFavourite } from "@/hooks/useFavourites";
-import BottomNav from "@/components/BottomNav";
+import DetailActionBar, { BAR_CLEARANCE_GUESS, NO_BAR_CLEARANCE, useDetailActionBarHeight } from "@/components/DetailActionBar";
 import BackArrowIcon from "@/components/ui/BackArrowIcon";
 import { formatEventDateRange, getEventDates } from "@/lib/eventDates";
 import { getPerformances, hasPerformances, getNextOccurrence, parseRecurrenceRule } from "@/lib/eventSchedule";
@@ -78,12 +78,6 @@ const FacebookIcon = ({ size = 18, color = C.primary, ...props }: { size?: numbe
 );
 
 
-
-const pressScale = (s = "0.98") => ({
-  onPointerDown: (e: React.PointerEvent) => ((e.currentTarget as HTMLElement).style.transform = `scale(${s})`),
-  onPointerUp: (e: React.PointerEvent) => ((e.currentTarget as HTMLElement).style.transform = "scale(1)"),
-  onPointerLeave: (e: React.PointerEvent) => ((e.currentTarget as HTMLElement).style.transform = "scale(1)"),
-});
 
 const headStyle: React.CSSProperties = {
   margin: "0 0 12px",
@@ -276,6 +270,7 @@ const EventDetail = () => {
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [lightboxIndex, setLightboxIndex] = useState(0);
   const [mapPlace, setMapPlace] = useState<ResolvedLocation | null>(null);
+  const { barHeight, barRef } = useDetailActionBarHeight();
 
   const { data: event, isLoading } = useQuery({
     queryKey: ["event-detail", id],
@@ -493,37 +488,6 @@ const EventDetail = () => {
       onClick: () => addToCalendar(e), Icon: CalendarPlus,
     },
   ].filter(Boolean) as Array<{ key: string; label: string; href?: string; onClick?: () => void; Icon: any; ext?: boolean; disabled?: boolean }>;
-
-  const ActionBtn = ({ a }: { a: typeof actions[number] }) => {
-    const disabled = a.disabled;
-    const filled = !disabled && a.key === "booking";
-    const fg = disabled ? C.muted : filled ? "#FFFFFF" : C.heading;
-    const baseStyle: React.CSSProperties = {
-      flex: 1, minWidth: 0,
-      display: "inline-flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 6,
-      padding: "12px 6px", borderRadius: 18,
-      background: disabled ? C.ivory : filled ? C.dark : C.surface,
-      border: "none",
-      color: fg, textDecoration: "none",
-      cursor: disabled ? "not-allowed" : "pointer",
-      ...type.tabActive,
-      boxShadow: disabled ? "none" : filled ? "0 6px 16px rgba(66,51,36,0.28)" : "0 4px 14px rgba(43,36,32,0.10)",
-      transition: "transform 150ms ease-out",
-    };
-    const inner = (
-      <>
-        <a.Icon size={20} strokeWidth={1.75} color={fg} />
-        <span style={{ whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", maxWidth: "100%" }}>{a.label}</span>
-      </>
-    );
-    if (disabled) return <div style={baseStyle}>{inner}</div>;
-    if (a.onClick) return <button type="button" onClick={a.onClick} style={baseStyle} {...pressScale()}>{inner}</button>;
-    return (
-      <a href={a.href} {...(a.ext ? { target: "_blank", rel: "noopener noreferrer" } : {})} style={baseStyle} {...pressScale()}>
-        {inner}
-      </a>
-    );
-  };
 
   const TabBtn = ({ k, label }: { k: TabKey; label: string }) => {
     const active = tab === k;
@@ -1127,7 +1091,7 @@ const EventDetail = () => {
 
 
   return (
-    <div style={{ minHeight: "100vh", background: C.bg, paddingBottom: !isPast && actions.length > 0 ? "calc(var(--nav-clearance) + 90px)" : "var(--nav-clearance)", fontFamily: FONT, color: C.text }}>
+    <div style={{ minHeight: "100vh", background: C.bg, paddingBottom: !isPast && actions.length > 0 ? (barHeight != null ? barHeight + 20 : BAR_CLEARANCE_GUESS) : NO_BAR_CLEARANCE, fontFamily: FONT, color: C.text }}>
       <Seo
         title={`${event.title} — Hello Hoedspruit`}
         description={
@@ -1307,23 +1271,13 @@ const EventDetail = () => {
       })()}
 
 
-      {/* Fixed action bar, parked just above the bottom nav. BottomNav is
-          `74px + var(--safe-bottom)` tall (it grows for the home-indicator
-          inset) and sits at bottom:0, so this has to clear that same amount
-          or the home indicator on taller-inset phones pushes the nav up into
-          it and clips it — a bare "84" ignored the inset entirely. */}
-      {!isPast && actions.length > 0 && (
-        <div style={{
-          position: "fixed",
-          bottom: "calc(74px + var(--safe-bottom) + 10px)",
-          left: "50%", transform: "translateX(-50%)",
-          zIndex: 40, width: "100%", maxWidth: 480,
-          padding: "0 14px", boxSizing: "border-box",
-          display: "flex", gap: 8,
-        }}>
-          {actions.map((a) => <ActionBtn key={a.key} a={a} />)}
-        </div>
-      )}
+      <DetailActionBar
+        actions={isPast ? [] : actions}
+        ariaLabel="Event actions"
+        testId="event-action-bar"
+        barRef={barRef}
+        primaryKey="booking"
+      />
 
       <ImageLightbox
         images={galleryImages}
@@ -1337,7 +1291,6 @@ const EventDetail = () => {
         <EventEditDialog open={editOpen} onOpenChange={setEditOpen} event={event} />
       )}
 
-      <BottomNav />
     </div>
   );
 };
