@@ -146,10 +146,10 @@ const GuideBody = ({ guide }: { guide: SlotGuide }) => {
           whiteSpace: "nowrap",
           background: shape.background,
           color: shape.color,
-          // The chip's own shadow, plus an inset outline so the guide reads as
-          // a guide. A border would push the chip past the size the phone
-          // paints it at, so the outline is drawn inside.
-          boxShadow: [shape.shadow, `inset 0 0 0 1px ${GUIDE_LINE}`].filter(Boolean).join(", "),
+          // The chip's own outline and shadow, plus an inset outline so the
+          // guide reads as a guide. Everything is drawn inside the existing
+          // box, so none of these strokes changes the chip's layout size.
+          boxShadow: [`inset 0 0 0 1px ${GUIDE_LINE}`, shape.outline, shape.shadow].filter(Boolean).join(", "),
           fontFamily: shape.fontFamily,
           fontSize: shape.fontSize,
           fontWeight: shape.fontWeight,

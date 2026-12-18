@@ -1974,6 +1974,7 @@ const CategoryPage = () => {
                         top: RATING_CHIP.top,
                         left: RATING_CHIP.left,
                         background: RATING_CHIP.background,
+                        boxShadow: [RATING_CHIP.outline, RATING_CHIP.shadow].join(", "),
                         borderRadius: 9999,
                         padding: `${RATING_CHIP.paddingY}px ${RATING_CHIP.paddingX}px`,
                         display: "inline-flex",

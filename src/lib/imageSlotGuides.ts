@@ -66,6 +66,7 @@ export type GuideShape =
       background: string;
       color: string;
       shadow?: string;
+      outline?: string;
     }
   /** A round button or badge floating on the image. */
   | {
@@ -225,6 +226,8 @@ export const categoryCardGuides = ({
         gap: chip.gap,
         background: chip.background,
         color: chip.color,
+        shadow: chip.shadow,
+        outline: chip.outline,
       },
     },
     {
@@ -338,6 +341,7 @@ export const savedCardGuides = (
         background: c.chip.background,
         color: c.rating.color,
         shadow: c.chip.shadow,
+        outline: c.rating.outline,
       },
     });
   }

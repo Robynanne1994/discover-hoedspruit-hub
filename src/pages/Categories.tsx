@@ -1080,7 +1080,7 @@ const Categories = () => {
       {/* Sort toggle */}
       <div style={{ padding: "16px 20px 0", display: "flex", gap: 10 }}>
         {([
-          { mode: "default" as SortMode, label: "Default" },
+          { mode: "default" as SortMode, label: "Suggested" },
           { mode: "count" as SortMode, label: "Most Listings" },
           { mode: "az" as SortMode, label: "A – Z" },
         ]).map(({ mode, label }) => {

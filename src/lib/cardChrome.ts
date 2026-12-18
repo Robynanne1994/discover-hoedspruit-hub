@@ -30,6 +30,8 @@ export const CHIP_BG = "rgba(255,255,255,0.95)";
 /** The saved screen's chips sit a hair more transparent. */
 export const CHIP_BG_SOFT = "rgba(255,255,255,0.94)";
 export const CHIP_SHADOW = "0 1px 4px rgba(0,5,5,0.14)";
+/** A hairline inside the chip's existing box, so it adds no layout size. */
+export const CHIP_OUTLINE = "inset 0 0 0 1px rgba(26,26,26,0.14)";
 export const CHIP_BLUR = "blur(4px)";
 
 export const STAR = "#E9B417";
@@ -82,6 +84,8 @@ export const CATEGORY_CARD_CHROME = {
     /** Flex gap between the star, the score and the review count. */
     gap: 4,
     background: CHIP_BG,
+    shadow: CHIP_SHADOW,
+    outline: CHIP_OUTLINE,
     color: INK,
     countColor: MUTED,
     countWeight: 400,
@@ -123,6 +127,7 @@ export const SAVED_CARD_CHROME = {
   rating: {
     height: 18,
     paddingX: 6,
+    outline: CHIP_OUTLINE,
     color: BODY,
     starColor: STAR,
     /** The review count tightens up so "(294)" doesn't run away. */

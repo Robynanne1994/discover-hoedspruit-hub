@@ -457,7 +457,7 @@ const SavedCard = ({
         {/* Rating pill (listings) */}
         {ratingChip && !badge && (
           <div style={{ position: "absolute", bottom: PILL_INSET, left: PILL_INSET }}>
-            <Chip style={{ height: CHROME.rating.height, padding: `0 ${CHROME.rating.paddingX}px` }}>
+            <Chip style={{ height: CHROME.rating.height, padding: `0 ${CHROME.rating.paddingX}px`, boxShadow: [CHROME.rating.outline, CHIP_SHADOW].join(", ") }}>
               <span style={{ ...t.label, color: CHROME.rating.color, whiteSpace: "nowrap" }}>
                 <span style={{ color: STAR }}>★</span> {ratingChip}
                 {reviewCount && (
