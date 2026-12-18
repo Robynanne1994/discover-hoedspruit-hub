@@ -8,7 +8,7 @@ export type InfoStatus =
   | { state: "appointment" }
   | { state: "temporarily_closed" };
 
-export type InfoTone = "open" | "closed" | "muted" | "holiday";
+export type InfoTone = "open" | "soon" | "closed" | "muted" | "holiday";
 
 export type InfoTarget =
   | { kind: "tab"; tab: "hours" | "location" }
@@ -88,18 +88,19 @@ export function hoursRow(input: {
     const soon = status.minutesLeft != null && status.minutesLeft <= SOON_MINUTES;
     return {
       ...base,
-      tone: "open",
+      tone: soon ? "soon" : "open",
       title: soon ? "Closes Soon" : "Open Now",
-      subtitle: named(status.closes ? `Closes At ${status.closes}` : undefined),
+      subtitle: named(status.closes ? `Closes at ${status.closes}` : undefined),
     };
   }
   const soon = status.minutesLeft != null && status.minutesLeft <= SOON_MINUTES;
-  const day = status.opensDay && status.opensDay !== "Today" ? ` ${status.opensDay}` : "";
+  // Lines under a title are sentences: "tomorrow" is lower case, weekdays keep their capital.
+  const day = status.opensDay && status.opensDay !== "Today" ? ` ${status.opensDay === "Tomorrow" ? "tomorrow" : status.opensDay}` : "";
   return {
     ...base,
     tone: "closed",
     title: soon ? "Opens Soon" : "Closed Now",
-    subtitle: named(status.opensAt ? `Opens At ${status.opensAt}${day}` : undefined),
+    subtitle: named(status.opensAt ? `Opens at ${status.opensAt}${day}` : undefined),
   };
 }
 
@@ -142,7 +143,7 @@ export function locationRow(input: {
   if (!km && !address) return null;
   return {
     key: "location",
-    title: km ? `${km} km From Town` : "Location",
+    title: km ? `${km} km from town` : "Location",
     subtitle: address || undefined,
     action: input.hasLocationTab ? "Map" : undefined,
     target: input.hasLocationTab ? { kind: "tab", tab: "location" } : null,

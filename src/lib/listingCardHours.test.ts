@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatCardClock, listingCardHours, listingMatchesHours } from "./listingCardHours";
+import { CLOSING_SOON_INK, closingTone, formatCardClock, listingCardHours, listingMatchesHours } from "./listingCardHours";
 
 const weekdays = { monday: "07:30 - 17:00", tuesday: "07:30 - 17:00", wednesday: "07:30 - 17:00", thursday: "07:30 - 17:00", friday: "07:30 - 17:00", saturday: "Closed", sunday: "Closed" };
 describe("category card hours", () => {
@@ -14,7 +14,7 @@ describe("category card hours", () => {
   });
   it("preserves normal open and closed days on a mixed listing", () => {
     const listing = { opening_hours: { ...weekdays, monday: "08:00 - 17:00", saturday: "By Appointment" } };
-    expect(listingCardHours(listing, new Date("2026-11-09T10:00:00"))).toEqual({ state: "open", label: "Open", detail: "Closes 5PM" });
+    expect(listingCardHours(listing, new Date("2026-11-09T10:00:00"))).toEqual({ state: "open", label: "Open", detail: "Closes 5PM", minutesLeft: 420 });
     expect(listingMatchesHours(listing, "closed", new Date("2026-11-08T10:00:00"))).toBe(true);
     expect(listingMatchesHours(listing, "open", new Date("2026-11-09T18:00:00"))).toBe(false);
   });
@@ -54,7 +54,7 @@ describe("category card hours", () => {
     expect(result).toEqual({ state: "closed", label: "Closed", detail: "Opens 7:30AM Mon" });
   });
   it("uses the first populated additional set if the primary is empty", () => {
-    expect(listingCardHours({ opening_hours: {}, additional_hours: [{ label: "Empty", hours: {} }, { label: "Kitchen", hours: weekdays }] }, new Date("2026-11-09T10:00:00"))).toEqual({ state: "open", label: "Open", detail: "Closes 5PM" });
+    expect(listingCardHours({ opening_hours: {}, additional_hours: [{ label: "Empty", hours: {} }, { label: "Kitchen", hours: weekdays }] }, new Date("2026-11-09T10:00:00"))).toEqual({ state: "open", label: "Open", detail: "Closes 5PM", minutesLeft: 420 });
   });
   it("skips Saturday and Sunday and abbreviates Monday", () => {
     expect(listingCardHours({ opening_hours: weekdays }, new Date("2026-11-07T10:00:00")).detail).toBe("Opens 7:30AM Mon");
@@ -74,7 +74,7 @@ describe("category card hours", () => {
     expect(listingCardHours({ opening_hours: { monday: "Always Open" } }, new Date("2026-11-09T10:00:00"))).toEqual({ state: "open", label: "Open", detail: "Always Open" });
   });
   it("reads the previous day's overnight closing time", () => {
-    expect(listingCardHours({ opening_hours: { monday: "18:00 - 02:00", tuesday: "Closed" } }, new Date("2026-11-10T01:00:00"))).toEqual({ state: "open", label: "Open", detail: "Closes 2AM" });
+    expect(listingCardHours({ opening_hours: { monday: "18:00 - 02:00", tuesday: "Closed" } }, new Date("2026-11-10T01:00:00"))).toEqual({ state: "open", label: "Open", detail: "Closes 2AM", minutesLeft: 60 });
   });
   it("omits zero minutes but preserves populated minutes", () => {
     expect(formatCardClock("09:00")).toBe("9AM");
@@ -85,5 +85,37 @@ describe("category card hours", () => {
   });
   it("shortens a closed card's next whole-hour opening", () => {
     expect(listingCardHours({ opening_hours: { monday: "09:00 - 17:00", saturday: "Closed", sunday: "Closed" } }, new Date("2026-11-07T10:00:00")).detail).toBe("Opens 9AM Mon");
+  });
+});
+describe("closing time colour while open", () => {
+  const luminance = (hex: string) => {
+    const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  const contrast = (a: string, b: string) => {
+    const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+    return (hi + 0.05) / (lo + 0.05);
+  };
+  it("is muted grey with more than 60 minutes left and amber from 60 minutes down", () => {
+    expect(closingTone(61)).toBe("#5F5E52");
+    expect(closingTone(60)).toBe("#9A5B00");
+    expect(closingTone(0)).toBe("#9A5B00");
+    expect(closingTone(undefined)).toBe("#5F5E52");
+  });
+  it("is never the closed red", () => {
+    for (const m of [0, 30, 60, 61, 600]) expect(closingTone(m).toUpperCase()).not.toBe("#C0392B");
+  });
+  it("keeps the amber readable on the card footer and on white", () => {
+    expect(contrast(CLOSING_SOON_INK, "#F5F0E8")).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(CLOSING_SOON_INK, "#FFFFFF")).toBeGreaterThanOrEqual(4.5);
+  });
+  it("reports the minutes until closing, overnight runs included", () => {
+    const day = { opening_hours: { monday: "08:00 - 17:00" } };
+    expect(listingCardHours(day, new Date("2026-11-09T16:00:00")).minutesLeft).toBe(60);
+    expect(listingCardHours(day, new Date("2026-11-09T10:00:00")).minutesLeft).toBe(420);
+    const bar = { opening_hours: { monday: "18:00 - 02:00" } };
+    expect(listingCardHours(bar, new Date("2026-11-09T23:00:00")).minutesLeft).toBe(180);
+    expect(listingCardHours(bar, new Date("2026-11-10T01:30:00")).minutesLeft).toBe(30);
+    expect(listingCardHours(day, new Date("2026-11-09T18:00:00")).minutesLeft).toBeUndefined();
   });
 });

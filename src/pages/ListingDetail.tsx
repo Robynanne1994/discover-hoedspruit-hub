@@ -65,6 +65,7 @@ import { specialDateLine } from "@/lib/specialValue";
 import { specialKindOf } from "@/lib/specialKind";
 import Seo from "@/components/Seo";
 import { Skeleton } from "@/components/ui/skeleton";
+import { closingTone } from "@/lib/listingCardHours";
 import { MUTED, tab as tabStyle, type, metaRow, metaIcon, metaIconSolid } from "@/lib/type";
 import { useSuppressStatusBarCover } from "@/lib/statusBarCoverVisibility";
 import { useBusinessFeaturesEnabled } from "@/lib/businessAccess";
@@ -1268,6 +1269,8 @@ const ListingDetail = () => {
     // now, or when they close if it is open. Times follow the card rule
     // ("Opens 7:30AM"), and "Today" is dropped because it is already obvious.
     let note: string | null = null;
+    // While open, the closing time is grey and turns amber in its last hour.
+    const noteColor = status.state === "open" ? closingTone(status.alwaysOpen ? null : status.minutesLeft) : C.heading;
     // A place that never shuts has no next change to name, so the line says
     // what it is instead of when it moves.
     if (status.state === "open" && status.alwaysOpen) note = "Always Open";
@@ -1282,8 +1285,8 @@ const ListingDetail = () => {
         <span style={{ fontSize: 15, fontWeight: 600, color }}>{text}</span>
         {note && (
           <span style={{ display: "flex", alignItems: "center", gap: 6, marginLeft: 3 }}>
-            <Circle size={7} strokeWidth={1} color={C.heading} fill={C.heading} style={{ flexShrink: 0 }} />
-            <span style={{ fontSize: 15, fontWeight: 400, color: C.heading }}>{note}</span>
+            <Circle size={7} strokeWidth={1} color={noteColor} fill={noteColor} style={{ flexShrink: 0 }} />
+            <span data-testid="hours-next-change" style={{ fontSize: 15, fontWeight: 400, color: noteColor }}>{note}</span>
           </span>
         )}
       </span>

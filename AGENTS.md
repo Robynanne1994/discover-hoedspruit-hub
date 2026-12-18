@@ -29,8 +29,8 @@
 - Keep the "All" pill's lit state in filterPill's allPillActive so it lights only when nothing is narrowed, never while another filter or a search term is applied.
 - Filter bar returns to its start when the last filter comes off: useFilterBarReset.
 - Render section-specific Clear controls in RefineSection using active-only onClear callbacks from each page so clearing never resets unrelated sections.
-- Keep app store review links in storeReview; an unissued link stays null.
-- Keep canonical outbound links (app download page) in appLinks.
+- Store review links: storeReview; unissued stays null.
+- Outbound links: appLinks.
 - ArrowCta: search's Discover More only. Connections rules: followList; its sheets: ConnectionSheet.
 - Keep the one-day special rule (start and end share a calendar day reads "1 Day Only", not "Last day") in specialValue's countdownLabel.
 - Specials Special Type options, matching, counts: specialKind.
@@ -92,3 +92,4 @@
 - Tourists Corner: touristsCorner, touristsGuides, GuideBlocks.
 - Verified: listingVerified/useVerifiedListingIds/cardChrome; no links/listing Featured chip; order/event/special chips stay.
 - Fuel: fuelStations/fuelStationImage for crop/box; SuggestEditSheet. CSV preserves images.
+- Closing colour: closingTone; Open Now: OpenNowSwitch.

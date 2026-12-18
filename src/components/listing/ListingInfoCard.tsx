@@ -1,5 +1,6 @@
 import { ChevronRight, Clock, MapPin, Star, type LucideIcon } from "lucide-react";
 import type { InfoRow, InfoTone } from "@/lib/listingInfoCard";
+import { CLOSING_SOON_INK } from "@/lib/listingCardHours";
 
 // Green (hours) and amber (rating, public holiday) are info-card-only
 // exceptions to the brand palette; the location row stays on brand colours.
@@ -9,7 +10,7 @@ const INK = "#1A1A1A";
 const GREEN = "#1F7A45";
 const RED = "#B05B3F";
 
-const TITLE_COLOUR: Record<InfoTone, string> = { open: GREEN, closed: RED, muted: GREY, holiday: "#8A4406" };
+const TITLE_COLOUR: Record<InfoTone, string> = { open: GREEN, soon: CLOSING_SOON_INK, closed: RED, muted: GREY, holiday: "#8A4406" };
 
 const look = (row: InfoRow): { Icon: LucideIcon; tile: string; icon: string; bg?: string } => {
   if (row.key === "rating") return { Icon: Star, tile: "#FEF6E0", icon: "#C98A0B" };
@@ -18,10 +19,13 @@ const look = (row: InfoRow): { Icon: LucideIcon; tile: string; icon: string; bg?
   return { Icon: Clock, tile: "#E6F4EC", icon: GREEN };
 };
 
-// Everything in the card is capitalised, except the unit "km".
-const withKm = (text: string) =>
-  text.split(/\b(km)\b/).map((part, i) =>
-    part === "km" ? <span key={i} style={{ textTransform: "none" }}>km</span> : part,
+// Typed data (addresses, schedule names) is capitalised; the unit "km" and the
+// small words of the card's own sentences ("Closes at", "from town") are not.
+const KM = /\b(km)\b/;
+const SENTENCE = /\b(km|at|from town|tomorrow)\b/;
+const withKm = (text: string, words: RegExp = KM) =>
+  text.split(words).map((part, i) =>
+    i % 2 === 1 ? <span key={i} style={{ textTransform: "none" }}>{part}</span> : part,
   );
 
 export default function ListingInfoCard({ rows, onOpenTab }: {
@@ -52,11 +56,11 @@ export default function ListingInfoCard({ rows, onOpenTab }: {
             </span>
             <span style={{ flex: 1, minWidth: 0, display: "block" }}>
               <span style={{ display: "block", fontSize: 15, fontWeight: 700, lineHeight: "20px", color: row.tone ? TITLE_COLOUR[row.tone] : INK, overflowWrap: "anywhere" }}>
-                {withKm(row.title)}
+                {withKm(row.title, row.key === "location" ? SENTENCE : KM)}
               </span>
               {row.subtitle && (
                 <span style={{ display: "block", marginTop: 1, fontSize: 13, lineHeight: "18px", color: GREY, overflowWrap: "anywhere" }}>
-                  {withKm(row.subtitle)}
+                  {withKm(row.subtitle, row.key === "hours" ? SENTENCE : KM)}
                 </span>
               )}
             </span>

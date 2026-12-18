@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { MapPin } from "lucide-react";
-import { listingCardHours } from "@/lib/listingCardHours";
+import { closingTone, listingCardHours } from "@/lib/listingCardHours";
 import { MUTED as TOKEN_MUTED, type as t } from "@/lib/type";
 
 const SANS = "'Helvetica Neue', Helvetica, Arial, sans-serif";
@@ -27,9 +27,12 @@ export type ListingHoursSource = {
 // The next opening skips closed days and uses three-letter weekdays.
 export const listingStatus = (
   listing: ListingHoursSource | null | undefined
-): { label: string; detail?: string; tone: string } => {
+): { label: string; detail?: string; tone: string; detailTone: string } => {
   const status = listingCardHours(listing);
-  return { label: status.label, detail: status.detail, tone: status.state === "open" ? SAGE : status.state === "closed" ? CLAY : status.state === "appointment" ? MUTED : BROWN };
+  const tone = status.state === "open" ? SAGE : status.state === "closed" ? CLAY : status.state === "appointment" ? MUTED : BROWN;
+  // The next opening is green; a closing time is grey, amber in its last hour.
+  const detailTone = status.detail?.startsWith("Opens ") ? SAGE : status.state === "open" ? closingTone(status.minutesLeft) : tone;
+  return { label: status.label, detail: status.detail, tone, detailTone };
 };
 
 interface Props {
@@ -187,7 +190,7 @@ const ListingCardMeta = ({ title, titleStyle, titleProps, eyebrow, location, lis
         <span ref={statusTextRef} style={{ whiteSpace: "nowrap", minWidth: 0, flex: 1, fontSize: statusFontSize, overflow: "hidden" }}>
           <span>
             {status.label}
-            {status.detail ? <span style={{ fontWeight: 400 }}> · <span style={{ color: status.detail.startsWith("Opens ") ? SAGE : status.detail.startsWith("Closes ") ? CLAY : status.tone }}>{status.detail}</span></span> : null}
+            {status.detail ? <span style={{ fontWeight: 400 }}> · <span style={{ color: status.detailTone }}>{status.detail}</span></span> : null}
           </span>
         </span>
       </div>

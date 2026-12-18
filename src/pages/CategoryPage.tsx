@@ -29,7 +29,7 @@ import { VERIFIED_MARK } from "@/lib/cardChrome";
 import { bayesianRating, RATING_FALLBACK_MEAN } from "@/lib/rating";
 import { getHoursSchedules, isMissingHoursColumn, withHoursColumns } from "@/lib/openHours";
 import { listingMatchesHours, type ListingHoursFilter } from "@/lib/listingCardHours";
-import { Switch } from "@/components/ui/switch";
+import OpenNowSwitch from "@/components/OpenNowSwitch";
 import ListingCardMeta from "@/components/listing/ListingCardMeta";
 import Seo from "@/components/Seo";
 import { BODY_INK, type , MUTED as TOKEN_MUTED} from "@/lib/type";
@@ -1033,7 +1033,6 @@ const CategoryPage = () => {
   const MUTED = TOKEN_MUTED;
   const PILL_DARK = "#423324";
   const OPEN_COLOR = "#2b7f3f";
-  const CLOSED_COLOR = "#C0392B";
 
   const [searchOpen, setSearchOpen] = useState(false);
 
@@ -1362,18 +1361,10 @@ const CategoryPage = () => {
       </div>
 
       <div role="group" aria-label="Opening status" className="mx-5 mt-3 flex flex-wrap items-center gap-x-6 gap-y-3">
-          <label
-            className="inline-flex cursor-pointer items-center gap-2"
-            style={{ fontFamily: sans, fontSize: 12, fontWeight: 500, letterSpacing: "0.01em", color: INK }}
-          >
-            <Switch
-              aria-label="Open Now"
-              checked={hoursFilter === "open"}
-              onCheckedChange={(checked) => setHoursFilter(checked ? "open" : "all")}
-              className="border-transparent bg-input"
-            />
-            Open Now
-          </label>
+          <OpenNowSwitch
+            checked={hoursFilter === "open"}
+            onCheckedChange={(checked) => setHoursFilter(checked ? "open" : "all")}
+          />
       </div>
 
       {/* Results heading once anything is narrowed: one filter names itself. */}

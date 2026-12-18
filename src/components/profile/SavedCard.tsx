@@ -189,7 +189,7 @@ const buildContent = (it: any, type: CardType) => {
         text: st.label,
         tone: st.tone,
         detail: st.detail,
-        detailTone: st.detail?.startsWith("Opens ") ? SAGE : st.detail?.startsWith("Closes ") ? CLAY : st.tone,
+        detailTone: st.detailTone,
         lift: true,
       }],
     };

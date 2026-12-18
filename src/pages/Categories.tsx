@@ -10,6 +10,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import PageHeader from "@/components/PageHeader";
 import { getDisplayTitle, noTitleCaseProps } from "@/lib/displayTitle";
 import { pinFeatured } from "@/lib/featuredFirst";
+import OpenNowSwitch from "@/components/OpenNowSwitch";
 import { listingImage, LISTING_IMAGE_COLUMNS } from "@/lib/imageFallback";
 import { VerifiedCardMark } from "@/components/VerifiedBadge";
 import { useVerifiedListingIds } from "@/lib/listingVerified";
@@ -51,7 +52,9 @@ const COLORS = {
  */
 const QUICK_RESULT_HEIGHT = 112;
 
-const QUICK_FILTERS = ["Open Now", "Saved", "Child-Friendly", "Pet-Friendly", "Wheelchair Accessible"];
+// Open Now is a switch under the chips, kept in the same quick-filter state.
+const OPEN_NOW = "Open Now";
+const QUICK_FILTERS = ["Saved", "Child-Friendly", "Pet-Friendly", "Wheelchair Accessible"];
 
 type ViewMode = "grid" | "list";
 type SortMode = "default" | "count" | "az";
@@ -403,7 +406,7 @@ const Categories = () => {
   const quickFilteredResults = useMemo(() => {
     if (!filteredListings) return [];
     return filteredListings.filter((l: any) => {
-      if (hasQuickFilter("Open Now") && !isAnyOpenNow(l)) return false;
+      if (hasQuickFilter(OPEN_NOW) && !isAnyOpenNow(l)) return false;
       if (hasQuickFilter("Saved") && !(savedIds?.has(l.id))) return false;
       if (hasQuickFilter("Child-Friendly") && !l.child_friendly && !l.good_for_kids) return false;
       if (hasQuickFilter("Pet-Friendly") && !l.pets_allowed) return false;
@@ -575,8 +578,12 @@ const Categories = () => {
       (a, b) => order.indexOf(normalizeTitle(a.title)) - order.indexOf(normalizeTitle(b.title))
     );
   }, [visibleCategories]);
-  // Featured shortcuts repeat in All Categories rather than being excluded.
-  const gridCategories = visibleCategories;
+  // The featured shortcut already has its own card above, so All Categories
+  // leaves it out; a search still finds it.
+  const gridCategories = useMemo(
+    () => (debouncedSearch ? visibleCategories : visibleCategories.filter((c) => !featuredSet.has(normalizeTitle(c.title)))),
+    [visibleCategories, debouncedSearch]
+  );
 
   const sortedGrid = useMemo(() => {
     const arr = [...gridCategories];
@@ -825,6 +832,9 @@ const Categories = () => {
               );
             })}
           </div>
+        </div>
+        <div style={{ padding: "14px 20px 0" }}>
+          <OpenNowSwitch checked={hasQuickFilter(OPEN_NOW)} onCheckedChange={() => toggleQuick(OPEN_NOW)} />
         </div>
       </div>
 

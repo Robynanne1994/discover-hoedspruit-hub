@@ -4,18 +4,19 @@ import { distanceKm, hoursRow, locationRow, ratingRow, usualHoursLine } from "./
 describe("info card hours row", () => {
   it("reads Open Now with the closing time and opens the Hours tab", () => {
     expect(hoursRow({ status: { state: "open", closes: "21:00", minutesLeft: 300 } })).toMatchObject({
-      tone: "open", title: "Open Now", subtitle: "Closes At 21:00", action: "Hours", target: { kind: "tab", tab: "hours" },
+      tone: "open", title: "Open Now", subtitle: "Closes at 21:00", action: "Hours", target: { kind: "tab", tab: "hours" },
     });
   });
   it("reads Closes Soon within the last hour only", () => {
-    expect(hoursRow({ status: { state: "open", closes: "21:00", minutesLeft: 60 } })?.title).toBe("Closes Soon");
+    expect(hoursRow({ status: { state: "open", closes: "21:00", minutesLeft: 60 } })).toMatchObject({ tone: "soon", title: "Closes Soon" });
+    expect(hoursRow({ status: { state: "open", closes: "21:00", minutesLeft: 61 } })).toMatchObject({ tone: "open", title: "Open Now" });
     expect(hoursRow({ status: { state: "open", closes: "21:00", minutesLeft: 61 } })?.title).toBe("Open Now");
   });
   it("reads Closed Now with the next opening, naming the day when it is not today", () => {
     expect(hoursRow({ status: { state: "closed", opensAt: "08:00", opensDay: "Tomorrow" } })).toMatchObject({
-      tone: "closed", title: "Closed Now", subtitle: "Opens At 08:00 Tomorrow",
+      tone: "closed", title: "Closed Now", subtitle: "Opens at 08:00 tomorrow",
     });
-    expect(hoursRow({ status: { state: "closed", opensAt: "08:00", opensDay: "Today", minutesLeft: 200 } })?.subtitle).toBe("Opens At 08:00");
+    expect(hoursRow({ status: { state: "closed", opensAt: "08:00", opensDay: "Today", minutesLeft: 200 } })?.subtitle).toBe("Opens at 08:00");
   });
   it("reads Opens Soon in the hour before opening", () => {
     expect(hoursRow({ status: { state: "closed", opensAt: "08:00", opensDay: "Today", minutesLeft: 45 } })?.title).toBe("Opens Soon");
@@ -26,7 +27,7 @@ describe("info card hours row", () => {
     expect(hoursRow({ status: { state: "temporarily_closed" }, holidayName: "Christmas Day" })).toMatchObject({ tone: "closed", title: "Temporarily Closed" });
   });
   it("names the set of hours when there is more than one", () => {
-    expect(hoursRow({ status: { state: "open", closes: "21:00" }, scheduleLabel: "Restaurant" })?.subtitle).toBe("Restaurant · Closes At 21:00");
+    expect(hoursRow({ status: { state: "open", closes: "21:00" }, scheduleLabel: "Restaurant" })?.subtitle).toBe("Restaurant · Closes at 21:00");
   });
   it("is hidden when the listing has no hours", () => {
     expect(hoursRow({ status: null, holidayName: "Christmas Day" })).toBeNull();
@@ -54,7 +55,7 @@ describe("info card public holiday", () => {
   });
   it("shows the normal row when the business confirmed its holiday hours", () => {
     expect(hoursRow({ status: { state: "open", closes: "14:00", minutesLeft: 180 }, holidayName: "Christmas Day", holidayHoursConfirmed: true, whatsappHref: "https://wa.me/1" })).toMatchObject({
-      tone: "open", title: "Open Now", subtitle: "Closes At 14:00", action: "Hours",
+      tone: "open", title: "Open Now", subtitle: "Closes at 14:00", action: "Hours",
     });
   });
 });
@@ -77,7 +78,7 @@ describe("info card rating row", () => {
 describe("info card location row", () => {
   it("shows the distance with the address and opens the Location tab", () => {
     expect(locationRow({ kmFromTown: "1,2km", address: "R527, Hoedspruit", hasLocationTab: true })).toEqual({
-      key: "location", title: "1.2 km From Town", subtitle: "R527, Hoedspruit", action: "Map", target: { kind: "tab", tab: "location" },
+      key: "location", title: "1.2 km from town", subtitle: "R527, Hoedspruit", action: "Map", target: { kind: "tab", tab: "location" },
     });
   });
   it("falls back to Location, and hides with nothing to show", () => {
