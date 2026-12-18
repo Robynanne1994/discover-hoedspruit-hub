@@ -64,6 +64,17 @@ const CircleGlyph = ({ content }: { content: CircleContent }) => {
       >
         <span
           style={{
+            fontFamily: "'Nohemi', 'Helvetica Neue', Helvetica, Arial, sans-serif",
+            fontSize: 17,
+            fontWeight: 550,
+            color: "#1A1A1A",
+            lineHeight: 1,
+          }}
+        >
+          {content.day}
+        </span>
+        <span
+          style={{
             fontFamily: "'Helvetica Neue', Helvetica, Arial, sans-serif",
             fontSize: 8.5,
             fontWeight: 700,
@@ -71,21 +82,10 @@ const CircleGlyph = ({ content }: { content: CircleContent }) => {
             textTransform: "uppercase",
             color: "#6B6A5E",
             lineHeight: 1,
-          }}
-        >
-          {content.month}
-        </span>
-        <span
-          style={{
-            fontFamily: "'Nohemi', 'Helvetica Neue', Helvetica, Arial, sans-serif",
-            fontSize: 17,
-            fontWeight: 550,
-            color: "#1A1A1A",
-            lineHeight: 1,
             marginTop: 2,
           }}
         >
-          {content.day}
+          {content.month}
         </span>
       </div>
     );

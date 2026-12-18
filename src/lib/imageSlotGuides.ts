@@ -408,9 +408,9 @@ export const posterDateGuide = ({ month = "SEP", day = "18" } = {}): SlotGuide =
   const d = POSTER_CARD_CHROME.date;
   return {
     key: "poster-date",
-    legend: "The date roundel sits in the top-right corner.",
-    anchor: "top-right",
-    x: d.right,
+    legend: "The date roundel sits in the top-left corner.",
+    anchor: "top-left",
+    x: d.left,
     y: d.top,
     shape: {
       kind: "circle",

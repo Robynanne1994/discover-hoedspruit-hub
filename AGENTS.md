@@ -94,3 +94,4 @@
 - Fuel: fuelStations/fuelStationImage for crop/box; SuggestEditSheet. CSV preserves images.
 - Closing colour: closingTone; Open Now: OpenNowSwitch.
 - Loading pictures: SkeletonImage over ui/skeleton.
+- Photo date badges day-first, top left: POSTER_CARD_CHROME.

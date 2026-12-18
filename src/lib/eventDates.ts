@@ -52,15 +52,15 @@ export function formatEventDateRange(e: EventDateLike, opts: { long?: boolean } 
   return `${start.getDate()} ${months[start.getMonth()]} ${start.getFullYear()} – ${end!.getDate()} ${months[end!.getMonth()]} ${end!.getFullYear()}`;
 }
 
-/** Short label for cards: "12 Jun" or "12–14 Jun". */
+/** Short label for the Home date pill, day first: "12 Jun", "12 - 14 Jun", "30 Dec - 2 Jan". */
 export function formatEventDateShort(e: EventDateLike): string {
   const { start, end } = getEventDates(e);
   if (!start) return (e.date || "").replace(/<[^>]*>/g, "").trim();
   const sameDay = !end || start.getTime() === end.getTime();
   if (sameDay) return `${start.getDate()} ${MONTHS_SHORT[start.getMonth()]}`;
   const sameMonth = start.getMonth() === end!.getMonth() && start.getFullYear() === end!.getFullYear();
-  if (sameMonth) return `${start.getDate()}–${end!.getDate()} ${MONTHS_SHORT[start.getMonth()]}`;
-  return `${start.getDate()} ${MONTHS_SHORT[start.getMonth()]} – ${end!.getDate()} ${MONTHS_SHORT[end!.getMonth()]}`;
+  if (sameMonth) return `${start.getDate()} - ${end!.getDate()} ${MONTHS_SHORT[start.getMonth()]}`;
+  return `${start.getDate()} ${MONTHS_SHORT[start.getMonth()]} - ${end!.getDate()} ${MONTHS_SHORT[end!.getMonth()]}`;
 }
 
 /** Sort key (uses start_date if available). */

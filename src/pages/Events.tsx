@@ -507,8 +507,9 @@ const PosterCard = ({ event }: { event: any }) => {
           <span
             style={{
               position: "absolute",
-              top: 10,
-              left: 10,
+              // The date roundel owns the top left, so this sits opposite it.
+              top: DATE_ROUNDEL.top,
+              right: DATE_ROUNDEL.left,
               display: "inline-flex",
               alignItems: "center",
               height: 24,
@@ -531,7 +532,7 @@ const PosterCard = ({ event }: { event: any }) => {
             style={{
               position: "absolute",
               top: DATE_ROUNDEL.top,
-              right: DATE_ROUNDEL.right,
+              left: DATE_ROUNDEL.left,
               width: DATE_ROUNDEL.size,
               height: DATE_ROUNDEL.size,
               borderRadius: 999,
@@ -547,18 +548,18 @@ const PosterCard = ({ event }: { event: any }) => {
           >
             <span
               style={{
+                ...DATE_ROUNDEL.day,
+              }}
+            >
+              {day}
+            </span>
+            <span
+              style={{
                 ...DATE_ROUNDEL.month,
                 textTransform: "uppercase",
               }}
             >
               {month}
-            </span>
-            <span
-              style={{
-                ...DATE_ROUNDEL.day,
-              }}
-            >
-              {day}
             </span>
           </div>
         )}

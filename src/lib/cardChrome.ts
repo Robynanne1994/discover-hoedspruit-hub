@@ -199,11 +199,14 @@ export const SPECIAL_CARD_CHROME = {
   },
 } as const;
 
-/** The date roundel on the Happening Soon poster card — Events.tsx. */
+/**
+ * The date roundel on the Events poster cards (Events.tsx). Top left, at the
+ * Home date pill's 8px inset, with the day above the month (day first).
+ */
 export const POSTER_CARD_CHROME = {
   date: {
-    top: 10,
-    right: 10,
+    top: 8,
+    left: 8,
     size: 46,
     background: CHIP_BG_SOFT,
     blur: CHIP_BLUR,
@@ -214,6 +217,7 @@ export const POSTER_CARD_CHROME = {
       letterSpacing: "0.12em",
       color: "#6B6A5E",
       lineHeight: 1,
+      marginTop: 2,
     },
     day: {
       fontFamily: NOHEMI,
@@ -221,7 +225,6 @@ export const POSTER_CARD_CHROME = {
       fontWeight: 550,
       color: INK,
       lineHeight: 1,
-      marginTop: 2,
     },
   },
 } as const;
