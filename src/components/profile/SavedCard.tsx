@@ -650,7 +650,7 @@ const SavedCard = ({
           }}
         >
           {status.items.map((s, i) => {
-            // Listing open/closed rows read "Open · Closes 9:00 PM". Keep the
+            // Listing open/closed rows read "Open · Closes 21:00". Keep the
             // leading state word bold (Open/Closed) but render the time detail
             // at normal weight, matching the category listing cards.
             const [head, ...tail] = s.detail !== undefined ? [s.text] : s.text.split(" · ");

@@ -91,7 +91,8 @@
 - Health & Medical options, practitioners cell and CSV checks: healthMedical.
 - Tourists Corner: touristsCorner, touristsGuides, GuideBlocks.
 - Verified: listingVerified/useVerifiedListingIds/cardChrome; no links/listing Featured chip; order/event/special chips stay.
-- Fuel: fuelStations/fuelStationImage for crop/box; SuggestEditSheet. CSV preserves images.
+- Fuel: fuelStations/fuelStationImage; SuggestEditSheet. CSV preserves images.
 - Closing colour: closingTone; Open Now: OpenNowSwitch.
-- Loading pictures: SkeletonImage over ui/skeleton.
-- Photo date badges day-first, top left: POSTER_CARD_CHROME.
+- Loading pictures: SkeletonImage.
+- Photo date badges: POSTER_CARD_CHROME.
+- Times: clockTime (24h).
