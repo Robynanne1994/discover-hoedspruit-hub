@@ -5,6 +5,7 @@ import HomeSectionHead from "./HomeSectionHead";
 import { VerifiedCardMark } from "@/components/VerifiedBadge";
 import { useVerifiedListingIds } from "@/lib/listingVerified";
 import { VERIFIED_MARK } from "@/lib/cardChrome";
+import { HOME_RAIL_GAP } from "@/lib/appLayout";
 
 import { getDisplayTitle, noTitleCaseProps } from "@/lib/displayTitle";
 import { listingImage } from "@/lib/imageFallback";
@@ -88,7 +89,7 @@ const HomeListings = ({ sectionKey, categorySearch, defaultTitle, seeAllHref }: 
     <section>
       <HomeSectionHead primary={title || defaultTitle} actionHref={seeAllHref} />
       <div className="scrollbar-hide" style={{ overflowX: "auto", paddingLeft: 20 }}>
-        <div style={{ display: "flex", gap: 4, paddingRight: 20 }}>
+        <div style={{ display: "flex", gap: HOME_RAIL_GAP, paddingRight: 20 }}>
           {shown.map((l: any) => {
             // The square tile has its own crop; anything without one borrows
             // another of the listing's pictures, which `cover` centre-trims.

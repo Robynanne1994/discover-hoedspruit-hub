@@ -74,6 +74,9 @@ export const CATEGORY_CARD_GRID: GridLayout = { pageInset: 20, gutter: 18, colum
 /** MyProfile / UserSaved / UserProfile — `padding: 20`, `gap: 12`, `1fr 1fr`. */
 export const SAVED_CARD_GRID: GridLayout = { pageInset: 20, gutter: 12, columns: 2 };
 
+/** One gap for every sideways-scrolling card rail on Home. */
+export const HOME_RAIL_GAP = 8;
+
 /** Specials.tsx — `padding: 20`, `gap: 12`, `1fr 1fr`. */
 export const SPECIALS_CARD_GRID: GridLayout = { pageInset: 20, gutter: 12, columns: 2 };
 

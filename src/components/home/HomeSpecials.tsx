@@ -12,6 +12,7 @@ import SpecialBadgePill from "@/components/specials/SpecialBadgePill";
 import SpecialCountdownTag from "@/components/specials/SpecialCountdownTag";
 import SpecialValueBar from "@/components/specials/SpecialValueBar";
 import { type } from "@/lib/type";
+import { HOME_RAIL_GAP } from "@/lib/appLayout";
 
 
 // The columns every specials surface reads. Kept in one place so the select
@@ -130,7 +131,7 @@ const HomeSpecials = () => {
           padding: "0 20px",
           display: "flex",
           alignItems: "stretch",
-          gap: 12,
+          gap: HOME_RAIL_GAP,
         }}
       >
         {specials.slice(0, 6).map((s) => {

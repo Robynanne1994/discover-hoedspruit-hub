@@ -8,6 +8,7 @@ import { mergeFeaturedFirst } from "@/lib/featuredFirst";
 import { getDisplayTitle, noTitleCaseProps } from "@/lib/displayTitle";
 import { INK, type } from "@/lib/type";
 import { formatClock } from "@/lib/clockTime";
+import { HOME_RAIL_GAP } from "@/lib/appLayout";
 
 const formatTime = formatClock;
 
@@ -81,7 +82,7 @@ const HomeWhatsOn = () => {
     <section>
       <HomeSectionHead primary="Upcoming Events" actionHref="/events" />
       <div className="scrollbar-hide" style={{ overflowX: "auto", paddingLeft: 20 }}>
-        <div style={{ display: "flex", gap: 8, paddingRight: 20 }}>
+        <div style={{ display: "flex", gap: HOME_RAIL_GAP, paddingRight: 20 }}>
           {events.map((e) => {
             const { start, end } = getEventDates(e);
             const isMultiDay = !!start && !!end && start.getTime() !== end.getTime();

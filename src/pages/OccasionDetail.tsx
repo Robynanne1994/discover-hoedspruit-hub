@@ -978,7 +978,6 @@ const OccasionDetail = () => {
         ariaLabel="Occasion actions"
         testId="occasion-action-bar"
         barRef={barRef}
-        primaryKey="booking"
       />
 
       <ImageLightbox

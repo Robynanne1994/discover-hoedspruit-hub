@@ -1276,7 +1276,6 @@ const EventDetail = () => {
         ariaLabel="Event actions"
         testId="event-action-bar"
         barRef={barRef}
-        primaryKey="booking"
       />
 
       <ImageLightbox

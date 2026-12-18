@@ -31,9 +31,12 @@ const submissionsItems: SettingsRowItem[] = [
   { label: "Specials", href: "https://hellohoedspruit.co/submissions/special", icon: Tag, external: true },
 ];
 
-const supportItems: SettingsRowItem[] = [
+const aroundItems: SettingsRowItem[] = [
   { label: "Local Channels", href: "/local-channels", icon: Users },
   { label: "Tourists Corner", href: "/tourists-corner", icon: MapPinned },
+];
+
+const supportItems: SettingsRowItem[] = [
   { label: "Help Centre", href: "/help-centre", icon: HelpCircle },
 ];
 
@@ -158,6 +161,8 @@ const MyProfileGuest = () => {
 
 
       <SettingsSection label="Submissions" items={submissionsItems} />
+
+      <SettingsSection label="Around Hoedspruit" items={aroundItems} />
 
       <SettingsSection label="Support" items={supportItems} />
     </div>

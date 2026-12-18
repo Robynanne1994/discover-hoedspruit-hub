@@ -280,16 +280,14 @@ const SpecialDetail = () => {
     datesText = "Ongoing";
   }
 
-  // Action pills. Matching the events page: only the FIRST pill is filled
-  // brown (the primary action) and it is Booking when a booking link exists,
-  // falling back to WhatsApp / Call when it doesn't.
+  // Action pills. The shared bar fills whichever action comes first, exactly
+  // as on listing, event and occasion pages.
   const emailClean = contactEmail;
   // Booking shows only when required; several bookings are pipe-separated.
   const bookings = (special as any).booking_required === false ? [] : parseBookings((special as any).booking_link_type, special.booking_link, sp.booking_link_label)
     .flatMap((b) => { const h = buildBookingHref(b.link, b.type || null); return h ? [{ ...b, h }] : []; });
   const bookingHref = bookings[0]?.h ?? null;
   const hasBooking = !!bookingHref;
-  const primaryKey = hasBooking ? "booking" : waClean ? "whatsapp" : phoneClean ? "call" : null;
   const actions = [
     hasBooking && {
       key: "booking", label: bookingActionLabel(bookingHref!.type),
@@ -879,7 +877,6 @@ const SpecialDetail = () => {
         ariaLabel="Special actions"
         testId="special-action-bar"
         barRef={barRef}
-        primaryKey={primaryKey}
       />
 
       {isAdmin && (

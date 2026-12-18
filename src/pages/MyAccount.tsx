@@ -504,9 +504,11 @@ const MyAccount = () => {
     { label: "Specials", href: "https://hellohoedspruit.co/submissions/special", icon: Tag, external: true },
     { label: "Local Channels", href: "https://hellohoedspruit.co/submissions/channel", icon: Radio, external: true },
   ];
-  const helpInfoItems: SettingsRowItem[] = [
+  const aroundItems: SettingsRowItem[] = [
     { label: "Local Channels", href: "/local-channels", icon: Users },
     { label: "Tourists Corner", href: "/tourists-corner", icon: MapPinned },
+  ];
+  const supportItems: SettingsRowItem[] = [
     { label: "Help Centre", href: "/help-centre", icon: HelpCircle },
   ];
 
@@ -550,7 +552,9 @@ const MyAccount = () => {
 
       <SettingsSection label="Submissions" items={submissionsItems} />
 
-      <SettingsSection label="Support" items={helpInfoItems} />
+      <SettingsSection label="Around Hoedspruit" items={aroundItems} />
+
+      <SettingsSection label="Support" items={supportItems} />
 
       <SettingsSection label="Community Love" items={communityItems} />
 
