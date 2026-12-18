@@ -1,7 +1,7 @@
 import { categoryMatchesTerm, rankSmartResults, titleSearchRegex } from "@/lib/smartSearch";
 import { useState, useMemo, useLayoutEffect, useRef } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { Search, MapPin, AlertTriangle, Phone, Siren, ChevronRight, ArrowUpRight, ArrowLeft, LayoutGrid, List, X, Tag, Banknote, Fuel } from "lucide-react";
+import { Search, MapPin, AlertTriangle, Phone, Siren, ChevronRight, ArrowUpRight, ArrowLeft, LayoutGrid, List, X, Tag, Banknote, Fuel, Luggage } from "lucide-react";
 import { useActiveAtmCount } from "@/hooks/useActiveAtms";
 import { useActiveFuelStationCount } from "@/hooks/useActiveFuelStations";
 import { useQuery } from "@tanstack/react-query";
@@ -740,7 +740,7 @@ const Categories = () => {
 
       {/* Emergency Services */}
       {featuredCategories.length > 0 && (
-        <div style={{ padding: "18px 20px 0", display: "flex", flexDirection: "column", gap: 12 }}>
+        <div style={{ padding: "18px 20px 0", display: "flex", flexDirection: "column", gap: 10 }}>
           {featuredCategories.map((featured) => (
             <Link
               key={featured.id}
@@ -749,11 +749,12 @@ const Categories = () => {
                 display: "flex",
                 alignItems: "center",
                 gap: 16,
-                background: COLORS.card,
+                background: COLORS.emergencyInk,
                 borderRadius: 16,
                 padding: "14px 16px",
                 textDecoration: "none",
                 border: "none",
+                boxShadow: "0 6px 16px rgba(192,57,43,0.25)",
               }}
             >
               <div
@@ -761,14 +762,14 @@ const Categories = () => {
                   width: 48,
                   height: 48,
                   borderRadius: 999,
-                  background: COLORS.emergencyInk,
+                  background: "#FFFFFF",
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
                   flexShrink: 0,
                 }}
               >
-                <Siren size={24} strokeWidth={1.8} color="#FFFFFF" />
+                <Siren size={24} strokeWidth={1.8} color={COLORS.emergencyInk} />
               </div>
               <div style={{ flex: 1, minWidth: 0 }}>
                 <span
@@ -776,13 +777,13 @@ const Categories = () => {
                     fontFamily: FONT_BODY,
                     fontWeight: 700,
                     fontSize: 17,
-                    color: COLORS.ink,
+                    color: "#FFFFFF",
                   }}
                 >
                   {featured.title}
                 </span>
               </div>
-              <ArrowUpRight size={18} color="#1A1A1A" strokeWidth={1.5} style={{ flexShrink: 0 }} />
+              <ArrowUpRight size={18} color="#FFFFFF" strokeWidth={1.5} style={{ flexShrink: 0 }} />
             </Link>
           ))}
           <div data-testid="explore-atm-fuel-cards" style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 12 }}>
@@ -807,6 +808,64 @@ const Categories = () => {
               </div>
             </Link>
           </div>
+          <Link
+            to="/tourists-corner"
+            aria-label="Visiting Hoedspruit? Browse the Tourists Corner guides"
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: 16,
+              background: "#F5F0E8",
+              border: "1.5px solid #423324",
+              borderRadius: 16,
+              padding: "14px 16px",
+              textDecoration: "none",
+            }}
+          >
+            <div
+              aria-hidden="true"
+              style={{
+                width: 48,
+                height: 48,
+                borderRadius: 999,
+                background: COLORS.dark,
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                flexShrink: 0,
+              }}
+            >
+              <Luggage size={24} strokeWidth={1.8} color="#FFFFFF" />
+            </div>
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <p
+                style={{
+                  fontFamily: FONT_BODY,
+                  fontWeight: 700,
+                  fontSize: 17,
+                  color: COLORS.ink,
+                  margin: 0,
+                  whiteSpace: "nowrap",
+                  overflow: "hidden",
+                  textOverflow: "ellipsis",
+                }}
+              >
+                Visiting Hoedspruit?
+              </p>
+              <p
+                style={{
+                  ...type.meta,
+                  margin: "3px 0 0",
+                  whiteSpace: "nowrap",
+                  overflow: "hidden",
+                  textOverflow: "ellipsis",
+                }}
+              >
+                Browse the Tourists Corner guides
+              </p>
+            </div>
+            <ArrowUpRight size={18} color={COLORS.ink} strokeWidth={1.5} style={{ flexShrink: 0 }} />
+          </Link>
         </div>
       )}
 
