@@ -93,6 +93,4 @@
 - Verified: listingVerified/useVerifiedListingIds/cardChrome; no links/listing Featured chip; order/event/special chips stay.
 - Fuel: fuelStations/fuelStationImage; SuggestEditSheet. CSV preserves images.
 - Closing colour: closingTone; Open Now: OpenNowSwitch.
-- Loading pictures: SkeletonImage.
-- Photo date badges: POSTER_CARD_CHROME.
-- Times: clockTime (24h).
+- Loading pictures: SkeletonImage. Date badges: POSTER_CARD_CHROME. Times: clockTime (24h). Nav off: navVisibility.

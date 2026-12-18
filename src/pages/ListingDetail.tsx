@@ -4,7 +4,7 @@ import { occasionToday } from "@/lib/occasionVisibility";
 import { getOccasionStatus } from "@/lib/occasionDetail";
 import { occasionDeadlineLine, occasionListDate, occasionTimeLine, visibleOccasions } from "@/lib/occasionListing";
 import { socialIconFor } from "@/components/ui/SocialIcons";
-import { useState, useEffect, useLayoutEffect, useRef } from "react";
+import { useState, useEffect, useLayoutEffect, useRef, useCallback } from "react";
 import { useParams, Link, useNavigate, useLocation } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -28,7 +28,6 @@ import { useShare } from "@/hooks/useShare";
 import { copyToClipboard } from "@/lib/share";
 import { useIsFavourited, useToggleFavourite, useListingFavouriteCount } from "@/hooks/useFavourites";
 import { isRestaurantCategory, isShoppingCategory, isAccommodationCategory, isNGOCategory, isTradesCategory, isHomeGardenCategory, isWeddingsEventsCategory, isWellnessBeautyCategory, isHealthMedicalCategory } from "@/lib/categoryFields";
-import BottomNav from "@/components/BottomNav";
 import VerifiedBadge from "@/components/VerifiedBadge";
 import SuggestEditSheet from "@/components/SuggestEditSheet";
 import { useListingVerified } from "@/lib/listingVerified";
@@ -134,6 +133,12 @@ const toTitleCase = (s: string) =>
 
 type TabKey = "about" | "hours" | "contact" | "details" | "specials" | "events" | "occasions" | "resources" | "gallery" | "menus" | "location";
 
+// Bottom padding on listing pages, which show no bottom nav. With no action
+// bar the page keeps a plain gap; with one, the measured height takes over and
+// this guess only covers the first paint.
+const NO_BAR_CLEARANCE = "calc(var(--safe-bottom) + 20px)";
+const BAR_CLEARANCE_GUESS = "calc(78px + var(--safe-bottom) + 20px)";
+
 const ListingDetail = () => {
   const { isAdmin, user } = useAuth();
   const navigate = useNavigate();
@@ -159,6 +164,21 @@ const ListingDetail = () => {
   // (whichever set is open right now), so the card opens on the useful one.
   const [hoursTab, setHoursTab] = useState<number | null>(null);
   const descRef = useRef<HTMLDivElement>(null);
+  // The action bar's real drawn height (safe-area inset included), so the page
+  // pads exactly enough to scroll clear of it at any text size.
+  const [barHeight, setBarHeight] = useState<number | null>(null);
+  const barObserver = useRef<ResizeObserver | null>(null);
+  const barRef = useCallback((node: HTMLElement | null) => {
+    barObserver.current?.disconnect();
+    barObserver.current = null;
+    if (!node) { setBarHeight(null); return; }
+    const measure = () => setBarHeight(node.offsetHeight);
+    measure();
+    if (typeof ResizeObserver !== "undefined") {
+      barObserver.current = new ResizeObserver(measure);
+      barObserver.current.observe(node);
+    }
+  }, []);
 
   const { data: listing, isLoading, isError, refetch, isFetching } = useQuery({
     queryKey: ["listing-detail", id],
@@ -347,7 +367,7 @@ const ListingDetail = () => {
 
   if (isLoading) {
     return (
-      <div style={{ minHeight: "100vh", background: C.bg, fontFamily: FONT, color: C.text, paddingBottom: "var(--nav-clearance)" }}>
+      <div style={{ minHeight: "100vh", background: C.bg, fontFamily: FONT, color: C.text, paddingBottom: NO_BAR_CLEARANCE }}>
         <div style={{ padding: "var(--header-top) 16px 0" }}>
           <button
             onClick={() => navigate(-1)}
@@ -374,14 +394,13 @@ const ListingDetail = () => {
           </div>
           <Skeleton style={{ width: "100%", height: 120, borderRadius: 16, marginTop: 20, background: "rgba(0,0,0,0.06)" }} />
         </div>
-        <BottomNav />
       </div>
     );
   }
 
   if (isError) {
     return (
-      <div style={{ minHeight: "100vh", background: C.bg, fontFamily: FONT, color: C.text, paddingBottom: "var(--nav-clearance)" }}>
+      <div style={{ minHeight: "100vh", background: C.bg, fontFamily: FONT, color: C.text, paddingBottom: NO_BAR_CLEARANCE }}>
         <div style={{ padding: "var(--header-top) 16px 0" }}>
           <button
             onClick={() => navigate(-1)}
@@ -415,14 +434,13 @@ const ListingDetail = () => {
             {isFetching ? "Trying…" : "Try again"}
           </button>
         </div>
-        <BottomNav />
       </div>
     );
   }
 
   if (!listing) {
     return (
-      <div style={{ minHeight: "100vh", background: C.bg, fontFamily: FONT, color: C.text, paddingBottom: "var(--nav-clearance)" }}>
+      <div style={{ minHeight: "100vh", background: C.bg, fontFamily: FONT, color: C.text, paddingBottom: NO_BAR_CLEARANCE }}>
         <div style={{ padding: "var(--header-top) 16px 0" }}>
           <button
             onClick={() => navigate(-1)}
@@ -465,7 +483,6 @@ const ListingDetail = () => {
             </button>
           </div>
         </div>
-        <BottomNav />
       </div>
     );
   }
@@ -1054,7 +1071,7 @@ const ListingDetail = () => {
   const activeTab: TabKey = visibleTabs.some((t) => t.key === tab) ? tab : (visibleTabs[0]?.key ?? "about");
 
 
-  // ----- Action buttons (fixed bar above the bottom nav) -----
+  // ----- Action buttons (solid bar in the bottom nav's place) -----
   // The first action is always rendered as the primary (filled brown) button,
   // matching the events detail page.
   const baseActions = [
@@ -1122,15 +1139,16 @@ const ListingDetail = () => {
         {...(a.ext ? { target: "_blank", rel: "noopener noreferrer" } : {})}
         style={{
           flex: 1, minWidth: 0,
-          display: "inline-flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 6,
-          padding: "12px 6px", borderRadius: 18,
+          display: "inline-flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 5,
+          minHeight: 58, boxSizing: "border-box",
+          padding: "6px", borderRadius: 16,
           background: filled ? C.dark : C.surface,
-          border: "none",
+          border: filled ? "1px solid #423324" : "1px solid rgba(26,26,26,0.10)",
           color: fg, textDecoration: "none",
           ...type.tabActive,
-          boxShadow: filled ? "0 6px 16px rgba(66,51,36,0.28)" : "0 4px 14px rgba(43,36,32,0.10)",
           transition: "transform 150ms ease-out",
         }}
+        className="focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#715A3D]"
         {...pressScale()}
       >
         <a.Icon size={20} strokeWidth={1.75} color={fg} />
@@ -2003,7 +2021,7 @@ const ListingDetail = () => {
   };
 
   return (
-    <div style={{ minHeight: "100vh", background: C.bg, paddingBottom: actions.length > 0 ? "calc(var(--nav-clearance) + 90px)" : "var(--nav-clearance)", fontFamily: FONT, color: C.text }}>
+    <div style={{ minHeight: "100vh", background: C.bg, paddingBottom: actions.length > 0 ? (barHeight != null ? barHeight + 20 : BAR_CLEARANCE_GUESS) : NO_BAR_CLEARANCE, fontFamily: FONT, color: C.text }}>
       <Seo
         title={`${listing.title} — Hello Hoedspruit`}
         description={
@@ -2175,18 +2193,26 @@ const ListingDetail = () => {
         {activeTab === "location" && renderLocation()}
       </section>
 
-      {/* Fixed action bar, parked just above the bottom nav. BottomNav grows
-          by var(--safe-bottom) for the home-indicator inset, so this has to
-          clear that too or a taller inset pushes the nav up into it. */}
+      {/* Solid action bar in the bottom nav's place; the nav is hidden on
+          listing pages (navVisibility). Its own padding carries the
+          home-indicator inset. */}
       {actions.length > 0 && (
-        <div style={{
-          position: "fixed", bottom: "calc(74px + var(--safe-bottom) + 10px)", left: "50%", transform: "translateX(-50%)",
-          zIndex: 40, width: "100%", maxWidth: 480,
-          padding: "0 14px", boxSizing: "border-box",
-          display: "flex", gap: 8,
-        }}>
+        <nav
+          ref={barRef}
+          aria-label="Listing actions"
+          data-testid="listing-action-bar"
+          style={{
+            position: "fixed", bottom: 0, left: "50%", transform: "translateX(-50%)",
+            zIndex: 50, width: "100%", maxWidth: 480,
+            padding: "10px 14px calc(10px + var(--safe-bottom))", boxSizing: "border-box",
+            background: "#FFFFFF",
+            borderTop: "1px solid rgba(26,26,26,0.08)",
+            boxShadow: "0 -4px 16px rgba(26,20,14,0.06)",
+            display: "flex", gap: 8,
+          }}
+        >
           {actions.map((a, i) => <ActionBtn key={a.key} a={a} i={i} />)}
-        </div>
+        </nav>
       )}
 
       <ImageLightbox
@@ -2223,7 +2249,6 @@ const ListingDetail = () => {
         currentUser={user}
       />
 
-      <BottomNav />
     </div>
   );
 };

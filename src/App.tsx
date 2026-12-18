@@ -3,6 +3,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Navigate, Route, Routes, useNavigate } from "react-router-dom";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import BottomNav from "@/components/BottomNav";
+import { navHidden } from "@/lib/navVisibility";
 import DeepLinks from "@/components/DeepLinks";
 import NativePush from "@/components/NativePush";
 import OfflineScreen from "@/components/OfflineScreen";
@@ -141,15 +142,7 @@ const queryClient = new QueryClient({
 
 const ConditionalBottomNav = () => {
   const location = useLocation();
-  const path = location.pathname;
-  if (
-    path.startsWith("/admin") ||
-    path === "/welcome" ||
-    path === "/reset-password" ||
-    path === "/complete-profile"
-  ) {
-    return null;
-  }
+  if (navHidden(location.pathname)) return null;
   return <BottomNav />;
 };
 
