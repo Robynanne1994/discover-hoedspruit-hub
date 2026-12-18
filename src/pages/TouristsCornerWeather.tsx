@@ -1,6 +1,6 @@
 import {
   ChecklistCard, GuideButton, GuideLabelled, GuidePage, GuideSectionBlock, GuideText, InfoRowsCard, NotePanel, NumberedTipsCard,
-  SeasonCards,
+  SeasonTabsCard,
 } from "@/components/tourists/GuideBlocks";
 import { WEATHER as W, WEATHER_PATH } from "@/lib/touristsGuides";
 
@@ -10,7 +10,7 @@ const TouristsCornerWeather = () => (
   <GuidePage title={W.title} description="What the weather's like in Hoedspruit and the lowveld, season by season." path={WEATHER_PATH} hero={W.hero} sections={W.sections}>
     <GuideSectionBlock section={SEASONS}>
       <GuideText>{W.seasons.intro}</GuideText>
-      <SeasonCards seasons={W.seasons.cards} />
+      <SeasonTabsCard seasons={W.seasons.cards} />
       <NotePanel note={W.seasons.note} />
     </GuideSectionBlock>
 

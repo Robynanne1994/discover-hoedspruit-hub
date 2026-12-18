@@ -3,7 +3,7 @@ import { dialHref } from "./touristsCorner";
 import {
   CAR_HIRE_LISTINGS, CHARTER_LISTINGS, DOCTOR_LISTINGS, GETTING_AROUND, GETTING_HERE, GUIDE_IMAGE_SLOTS, HEALTH_SAFETY, LOCAL_LINGO,
   MALARIA, MONEY_TIPS, PHARMACY_LISTINGS, SHUTTLE_LISTINGS, SIM_DATA, SIM_LISTINGS, TAXI_LISTINGS, WEATHER, WHO_FLIES_HERE,
-  guideViewAllHref, linkCarHireRows, matchingIds, pickGuideListings, type GuideListingRule,
+  currentSeasonName, guideViewAllHref, linkCarHireRows, matchingIds, pickGuideListings, type GuideListingRule,
 } from "./touristsGuides";
 
 const none = { categoryIds: [], inCategory: [], inSubcategory: [] };
@@ -142,10 +142,26 @@ describe("Tourists Corner guide pages", () => {
     ]);
   });
 
-  it("badges only winter as best for game viewing", () => {
-    expect(WEATHER.seasons.cards.map((c) => [c.name, c.temperature, c.badge ?? null])).toEqual([
-      ["Summer", "About 32°", null], ["Autumn", "27 - 31°", null], ["Winter", "About 25°", "Best for game viewing"], ["Spring", "29° +", null],
+  it("selects the current season from the South African calendar month", () => {
+    const expected = ["Summer", "Summer", "Autumn", "Autumn", "Autumn", "Winter", "Winter", "Winter", "Spring", "Spring", "Spring", "Summer"];
+    expect(expected.map((_, month) => currentSeasonName(new Date(Date.UTC(2026, month, 15, 12))))).toEqual(expected);
+    expect(currentSeasonName(new Date("2026-02-28T22:30:00Z"))).toBe("Autumn");
+    expect(currentSeasonName(new Date("2026-11-30T22:30:00Z"))).toBe("Summer");
+  });
+
+  it("has the season temperatures, descriptions and winter badge", () => {
+    expect(WEATHER.seasons.intro).toBe("Hoedspruit is warm most of the year. Tap a season to see what to expect.");
+    expect(WEATHER.seasons.cards.map((c) => [c.name, c.months, c.average, c.low, c.high, c.text, c.badge ?? null])).toEqual([
+      ["Summer", "December - February", "26°C", "20°C", "31°C", "Hot and humid, with afternoon thunderstorms. The bush turns lush and green, and some days go over 40°C.", null],
+      ["Autumn", "March - May", "23°C", "16°C", "29°C", "Warm, sunny days and cooler evenings. Less rain and less humid.", null],
+      ["Winter", "June - August", "18°C", "11°C", "26°C", "Dry, sunny days with clear skies. Early mornings and evenings get chilly.", "Best for game viewing"],
+      ["Spring", "September - November", "23°C", "17°C", "29°C", "Heats up fast. Dry and dusty until the first rains, then storms and fresh green bush.", null],
     ]);
+    expect(WEATHER.seasons.note).toEqual({
+      icon: "Thermometer",
+      title: "Averages Hide the Extremes",
+      text: "Summer days can go over 40°C. In winter, an open game vehicle at sunrise feels much colder than the low.",
+    });
   });
 
   it("picks pharmacies and doctors on their own rows and leaves the rest of Health & Medical out", () => {

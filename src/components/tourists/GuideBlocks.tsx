@@ -13,7 +13,8 @@ import { listingImage } from "@/lib/imageFallback";
 import { VerifiedCardMark } from "@/components/VerifiedBadge";
 import { useVerifiedListingIds } from "@/lib/listingVerified";
 import { dialHref } from "@/lib/touristsCorner";
-import { INK, SECTION_INSET, tab, type } from "@/lib/type";
+import { currentSeasonName } from "@/lib/touristsGuides";
+import { HN, INK, NOHEMI, SECTION_INSET, tab, type } from "@/lib/type";
 import type {
   GuideAirline, GuideCallRow, GuideHero as Hero, GuideIcon, GuideInfoRow, GuideLink, GuideListingRule, GuideMapRow, GuideNote, GuideProduct, GuideSeason, GuideSection,
   GuideTip, GuideWord,
@@ -320,24 +321,68 @@ export const ListingTileRow = ({ rule, label }: { rule: GuideListingRule; label:
   );
 };
 
-/** Season name and months on the left, the temperature on the right, then the text and an optional badge. */
-export const SeasonCards = ({ seasons }: { seasons: GuideSeason[] }) => (
-  <div style={{ ...side, display: "flex", flexDirection: "column", gap: 8 }}>
-    {seasons.map((s) => (
-      <div key={s.name} data-testid="guide-season" style={{ ...whiteCard, padding: 16 }}>
-        <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 12 }}>
-          <div style={{ minWidth: 0 }}>
-            <div style={type.cardTitleL}>{s.name}</div>
-            <div style={{ ...type.meta, marginTop: 2 }}>{s.months}</div>
-          </div>
-          <div style={{ ...type.overlayTitle, whiteSpace: "nowrap", flexShrink: 0 }}>{s.temperature}</div>
+/** A tap-through season card, opening on the current South African season. */
+export const SeasonTabsCard = ({ seasons }: { seasons: GuideSeason[] }) => {
+  const [selectedName, setSelectedName] = useState(currentSeasonName);
+  const selected = seasons.find((s) => s.name === selectedName) ?? seasons[0];
+
+  return (
+    <div style={side}>
+      <div data-testid="guide-season-tabs" style={{ ...whiteCard, padding: 6 }}>
+        <div role="tablist" aria-label="Seasons" style={{ display: "grid", gridTemplateColumns: "repeat(4, minmax(0, 1fr))", gap: 4, background: PANEL, borderRadius: 12, padding: 4 }}>
+          {seasons.map((s) => {
+            const on = s.name === selected.name;
+            return (
+              <button
+                key={s.name}
+                type="button"
+                role="tab"
+                id={`season-tab-${s.name.toLowerCase()}`}
+                aria-selected={on}
+                aria-controls="season-panel"
+                onClick={() => setSelectedName(s.name)}
+                style={{
+                  height: 44, border: "none", borderRadius: 9, padding: "0 4px", cursor: "pointer",
+                  background: on ? DARK : "transparent", color: on ? "#FFFFFF" : INK,
+                  fontFamily: HN, fontSize: 13, ...tab(on),
+                }}
+              >
+                {s.name}
+              </button>
+            );
+          })}
         </div>
-        <div style={{ ...type.body, marginTop: 8 }}>{s.text}</div>
-        {s.badge && <Badge style={{ marginTop: 10 }}>{s.badge}</Badge>}
+        <div
+          role="tabpanel"
+          id="season-panel"
+          aria-labelledby={`season-tab-${selected.name.toLowerCase()}`}
+          data-testid="guide-season-panel"
+          style={{ padding: "18px 12px 14px" }}
+        >
+          <div style={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between", gap: 12 }}>
+            <div>
+              <div style={type.meta}>{selected.months}</div>
+              <div style={{ marginTop: 6, fontFamily: NOHEMI, fontSize: 48, fontWeight: 550, lineHeight: 1, letterSpacing: "-0.02em", color: INK }}>{selected.average}</div>
+              <div style={{ ...type.label, marginTop: 6 }}>Average Temperature</div>
+            </div>
+            <div style={{ display: "flex", gap: 8, flexShrink: 0 }}>
+              <div style={{ minWidth: 52, boxSizing: "border-box", borderRadius: 12, padding: "8px 10px", background: PANEL, textAlign: "center" }}>
+                <div style={type.label}>Low</div>
+                <div style={{ marginTop: 2, fontFamily: HN, fontSize: 15, fontWeight: 700, color: INK }}>{selected.low}</div>
+              </div>
+              <div style={{ minWidth: 52, boxSizing: "border-box", borderRadius: 12, padding: "8px 10px", background: DARK, textAlign: "center" }}>
+                <div style={{ ...type.label, color: "rgba(255,255,255,0.8)" }}>High</div>
+                <div style={{ marginTop: 2, fontFamily: HN, fontSize: 15, fontWeight: 700, color: "#FFFFFF" }}>{selected.high}</div>
+              </div>
+            </div>
+          </div>
+          <div style={{ ...type.body, marginTop: 16, paddingTop: 14, borderTop: `1px solid ${LINE}` }}>{selected.text}</div>
+          {selected.badge && <Badge style={{ marginTop: 12 }}>{selected.badge}</Badge>}
+        </div>
       </div>
-    ))}
-  </div>
-);
+    </div>
+  );
+};
 
 const Badge = ({ children, style }: { children: ReactNode; style?: CSSProperties }) => (
   <div style={{ display: "flex", ...style }}>

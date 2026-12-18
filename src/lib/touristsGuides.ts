@@ -399,7 +399,15 @@ export const MONEY_TIPS = {
 
 /* --------------------------------- Weather -------------------------------- */
 
-export type GuideSeason = { name: string; months: string; temperature: string; text: string; badge?: string };
+export type GuideSeason = { name: string; months: string; average: string; low: string; high: string; text: string; badge?: string };
+
+export const currentSeasonName = (date = new Date()) => {
+  const month = Number(new Intl.DateTimeFormat("en-ZA", { timeZone: "Africa/Johannesburg", month: "numeric" }).format(date));
+  if (month === 12 || month <= 2) return "Summer";
+  if (month <= 5) return "Autumn";
+  if (month <= 8) return "Winter";
+  return "Spring";
+};
 
 export const WEATHER = {
   title: "Weather",
@@ -411,17 +419,17 @@ export const WEATHER = {
     { id: "heat", pill: "Heat", title: "Beating the Heat" },
   ] as GuideSection[],
   seasons: {
-    intro: "Hoedspruit is warm most of the year. Summer is hot and wet, winter is dry and sunny.",
+    intro: "Hoedspruit is warm most of the year. Tap a season to see what to expect.",
     cards: [
-      { name: "Summer", months: "December - February", temperature: "30° +", text: "Hot and humid, with afternoon thunderstorms. Everything turns green and the bush is thick." },
-      { name: "Autumn", months: "March - May", temperature: "27 - 30°", text: "Still warm, but the rain eases off and the nights start cooling down." },
-      { name: "Winter", months: "June - August", temperature: "± 25°", text: "Dry, sunny days and chilly nights. Early morning game drives are properly cold.", badge: "Best for game viewing" },
-      { name: "Spring", months: "September - November", temperature: "28° +", text: "Heats up fast before the first rains. It can get very hot and dry." },
+      { name: "Summer", months: "December - February", average: "26°C", low: "20°C", high: "31°C", text: "Hot and humid, with afternoon thunderstorms. The bush turns lush and green, and some days go over 40°C." },
+      { name: "Autumn", months: "March - May", average: "23°C", low: "16°C", high: "29°C", text: "Warm, sunny days and cooler evenings. Less rain and less humid." },
+      { name: "Winter", months: "June - August", average: "18°C", low: "11°C", high: "26°C", text: "Dry, sunny days with clear skies. Early mornings and evenings get chilly.", badge: "Best for game viewing" },
+      { name: "Spring", months: "September - November", average: "23°C", low: "17°C", high: "29°C", text: "Heats up fast. Dry and dusty until the first rains, then storms and fresh green bush." },
     ] as GuideSeason[],
     note: {
-      icon: "Sun",
-      title: "Temperatures Are Daytime Highs",
-      text: "Nights are much cooler, especially in winter when it can drop to single figures.",
+      icon: "Thermometer",
+      title: "Averages Hide the Extremes",
+      text: "Summer days can go over 40°C. In winter, an open game vehicle at sunrise feels much colder than the low.",
     } as GuideNote,
   },
   visit: [
