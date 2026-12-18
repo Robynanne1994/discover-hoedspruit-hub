@@ -49,6 +49,36 @@ export function isEventHappeningNow(event: EventScheduleLike, now = new Date()):
   return getEventLiveStatus(event, now) === "happening";
 }
 
+const localDateKey = (date: Date): string =>
+  `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+
+/** Whether the event has a session on today's Johannesburg calendar date. */
+export function isEventToday(event: EventScheduleLike, now = new Date()): boolean {
+  const today = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Africa/Johannesburg", year: "numeric", month: "2-digit", day: "2-digit",
+  }).format(now);
+  const [year, month, day] = today.split("-").map(Number);
+
+  if (hasPerformances(event) || resolveRecurrenceRule(event)) {
+    const from = new Date(year, month - 1, day, 0, 0, 0, 0);
+    const to = new Date(year, month - 1, day, 23, 59, 59, 999);
+    return getEventOccurrences(event, { from, to, now: from })
+      .some((occurrence) => localDateKey(occurrence.date) === today);
+  }
+
+  const { start, end } = getEventDates(event);
+  if (!start) return false;
+  return today >= localDateKey(start) && today <= localDateKey(end ?? start);
+}
+
+/** Title-sheet wording: live and passed states win over the calendar-date label. */
+export function getEventDetailStatusLabel(event: EventScheduleLike, now = new Date()): string {
+  const liveStatus = getEventLiveStatus(event, now);
+  if (liveStatus === "happening") return "Happening Now";
+  if (liveStatus === "past") return "Event has Passed";
+  return isEventToday(event, now) ? "Today" : "Upcoming";
+}
+
 /**
  * Admin tab rule: an event belongs in "Passed" once its live status is past.
  * This is the same rule the public cards use for "Event has Passed", so an

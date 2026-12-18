@@ -1016,7 +1016,7 @@ const Categories = () => {
       >
         <div style={{ minWidth: 0 }}>
           <h2
-            style={{ ...type.pageTitle, margin: 0 }}
+            style={{ ...type.sectionTitle, margin: 0 }}
           >
             All Categories
           </h2>

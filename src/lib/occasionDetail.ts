@@ -66,7 +66,7 @@ export function getOccasionStatus(
 export function occasionStatusLabel(status: OccasionStatus): string {
   switch (status) {
     case "today":
-      return "Happening Today";
+      return "Today";
     case "past":
       return "Occasion has Passed";
     default:

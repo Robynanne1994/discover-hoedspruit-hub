@@ -53,7 +53,7 @@ const BottomNav = () => {
           // Every route maps to exactly one tab. Anything unmatched falls back
           // to Profile, so the bar is never fully inactive.
           let activeHref: string;
-          if (path === "/" || starts("/search", "/local-channels", "/lowdown", "/lowveld-lowdown", "/directories", "/quiz", "/quizzes", "/about", "/advertise")) {
+          if (path === "/" || starts("/search", "/local-channels", "/tourists-corner", "/lowdown", "/lowveld-lowdown", "/directories", "/quiz", "/quizzes", "/about", "/advertise")) {
             activeHref = "/";
           } else if (starts("/categories", "/category", "/listing", "/explore", "/atms", "/fuel-stations")) {
             activeHref = "/categories";

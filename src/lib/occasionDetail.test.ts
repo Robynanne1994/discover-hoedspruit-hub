@@ -30,7 +30,7 @@ describe("occasionDetail", () => {
     expect(getOccasionStatus({ start_date: "2026-12-25", end_date: "2026-12-25" }, "2026-12-25")).toBe("today");
     expect(getOccasionStatus({ start_date: "2026-12-25", end_date: "2026-12-25" }, "2026-12-26")).toBe("past");
     expect(occasionStatusLabel("upcoming")).toBe("Upcoming");
-    expect(occasionStatusLabel("today")).toBe("Happening Today");
+    expect(occasionStatusLabel("today")).toBe("Today");
     expect(occasionStatusLabel("past")).toBe("Occasion has Passed");
   });
 

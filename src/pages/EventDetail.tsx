@@ -2,7 +2,7 @@ import { formatClock } from "@/lib/clockTime";
 import { parseSocials } from "@/lib/eventSocials";
 import { collectEventTags } from "@/lib/eventTags";
 import { buildHostDirectory, resolveHost } from "@/lib/eventHosts";
-import { getEventLiveStatus } from "@/lib/eventLive";
+import { getEventDetailStatusLabel, getEventLiveStatus } from "@/lib/eventLive";
 import InstagramIcon from "@/components/ui/InstagramIcon";
 import { useState, useEffect } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
@@ -462,7 +462,7 @@ const EventDetail = () => {
   // Status includes Johannesburg start/end times, not just calendar dates.
   const liveStatus = getEventLiveStatus(e);
   const isPast = liveStatus === "past";
-  const happeningNow = liveStatus === "happening";
+  const statusLabel = getEventDetailStatusLabel(e);
 
   // Action pills
   const actions = [
@@ -1209,7 +1209,7 @@ const EventDetail = () => {
               fontSize: 13, fontWeight: 600, letterSpacing: "0.01em",
               color: isPast ? C.muted : "#2b7f3f",
             }}>
-              {happeningNow ? "Happening Now" : isPast ? "Event has Passed" : "Upcoming"}
+              {statusLabel}
             </span>
             <span style={{ fontSize: 13, color: MUTED }}>· {dateDisplay}</span>
           </div>
