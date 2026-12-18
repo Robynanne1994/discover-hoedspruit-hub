@@ -413,10 +413,10 @@ export const WEATHER = {
   seasons: {
     intro: "Hoedspruit is warm most of the year. Summer is hot and wet, winter is dry and sunny.",
     cards: [
-      { name: "Summer", months: "December - February", temperature: "About 32°", text: "Hot and humid, with afternoon thunderstorms. Everything turns green & the bush is thick." },
-      { name: "Autumn", months: "March - May", temperature: "27 - 31°", text: "Still warm, but the rain eases off and the nights start cooling down." },
-      { name: "Winter", months: "June - August", temperature: "About 25°", text: "Dry, sunny days and chilly nights. Early morning game drives are properly cold.", badge: "Best for game viewing" },
-      { name: "Spring", months: "September - November", temperature: "29° +", text: "Heats up fast before the first rains. It can get very hot and dry." },
+      { name: "Summer", months: "December - February", temperature: "30° +", text: "Hot and humid, with afternoon thunderstorms. Everything turns green & the bush is thick." },
+      { name: "Autumn", months: "March - May", temperature: "27 - 30°", text: "Still warm, but the rain eases off and the nights start cooling down." },
+      { name: "Winter", months: "June - August", temperature: "± 25°", text: "Dry, sunny days and chilly nights. Early morning game drives are properly cold.", badge: "Best for game viewing" },
+      { name: "Spring", months: "September - November", temperature: "28° +", text: "Heats up fast before the first rains. It can get very hot and dry." },
     ] as GuideSeason[],
     note: {
       icon: "Sun",
