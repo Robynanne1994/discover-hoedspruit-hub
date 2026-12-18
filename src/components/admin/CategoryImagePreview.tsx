@@ -37,45 +37,49 @@ const Caption = ({ children }: { children: ReactNode }) => (
   <p style={{ ...type.label, margin: "0 0 6px" }}>{children}</p>
 );
 
+const GRID_FADE = "linear-gradient(to top, rgba(26,20,14,0.88) 0%, rgba(26,20,14,0.74) 60%, rgba(26,20,14,0) 90%)";
+
 /** Categories.tsx — grid view. */
 const GridCard = ({ title, listingCount = 0, renderImage }: CategoryImagePreviewProps) => (
   <div
     style={{
-      display: "flex",
-      flexDirection: "column",
+      position: "relative",
       width: CATEGORY_IMAGE_SLOT.grid.width,
-      background: CARD_BG,
+      aspectRatio: "1 / 1",
+      background: IMAGE_BG,
       borderRadius: 16,
       overflow: "hidden",
     }}
   >
     <ImageBox
       style={{
-        position: "relative",
+        position: "absolute",
+        inset: 0,
         width: "100%",
-        aspectRatio: "1 / 1",
+        height: "100%",
         background: IMAGE_BG,
       }}
       fallback={CATEGORY_IMAGE_SLOT.grid}
       renderImage={renderImage}
     />
-    <div style={{ padding: "12px 14px 14px" }}>
+    <div aria-hidden style={{ position: "absolute", inset: 0, background: GRID_FADE, pointerEvents: "none" }} />
+    <div style={{ position: "absolute", left: 14, right: 12, bottom: 12 }}>
       <p
         style={{
-          ...type.cardTitleM,
-          color: INK,
+          ...type.overlayTitle,
+          color: "#FFFFFF",
           margin: 0,
-          lineHeight: 1.25,
-          minHeight: "2.5em",
+          lineHeight: 1.15,
           display: "-webkit-box",
           WebkitLineClamp: 2,
           WebkitBoxOrient: "vertical",
+          overflowWrap: "anywhere",
           overflow: "hidden",
         }}
       >
         {title}
       </p>
-      <p style={{ ...type.meta, margin: "3px 0 0" }}>{countLabel(listingCount)}</p>
+      <p style={{ ...type.meta, margin: "4px 0 0", color: "rgba(255,255,255,0.88)" }}>{countLabel(listingCount)}</p>
     </div>
   </div>
 );

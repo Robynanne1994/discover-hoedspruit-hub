@@ -60,6 +60,18 @@ const QUICK_FILTERS = ["Saved", "Child-Friendly", "Pet-Friendly", "Wheelchair Ac
 type ViewMode = "grid" | "list";
 type SortMode = "default" | "count" | "az";
 
+const VIEW_MODE_STORAGE_KEY = "explore-view-mode";
+const CATEGORY_GRID_FADE = "linear-gradient(to top, rgba(26,20,14,0.88) 0%, rgba(26,20,14,0.74) 60%, rgba(26,20,14,0) 90%)";
+
+const readStoredViewMode = (): ViewMode => {
+  try {
+    const stored = window.localStorage.getItem(VIEW_MODE_STORAGE_KEY);
+    return stored === "grid" || stored === "list" ? stored : "grid";
+  } catch {
+    return "grid";
+  }
+};
+
 /**
  * A quick-filter result row: a square homepage crop beside the listing's title,
  * category names and location. The category names are the only text allowed to
@@ -250,8 +262,16 @@ const Categories = () => {
   const { data: activeAtmCount, isError: atmCountError } = useActiveAtmCount();
   const { data: activeFuelCount, isError: fuelCountError } = useActiveFuelStationCount();
   const [search, setSearch] = useState("");
-  const [viewMode, setViewMode] = useState<ViewMode>("grid");
+  const [viewMode, setViewMode] = useState<ViewMode>(readStoredViewMode);
   const [sortMode, setSortMode] = useState<SortMode>("default");
+  const selectViewMode = (mode: ViewMode) => {
+    setViewMode(mode);
+    try {
+      window.localStorage.setItem(VIEW_MODE_STORAGE_KEY, mode);
+    } catch {
+      // A blocked preference must never stop the view buttons working.
+    }
+  };
   const [activeQuick, setActiveQuick] = useState<string[]>([]);
   const location = useLocation();
   const navigate = useNavigate();
@@ -975,7 +995,7 @@ const Categories = () => {
               <button
                 key={mode}
                 type="button"
-                onClick={() => setViewMode(mode)}
+                onClick={() => selectViewMode(mode)}
                 aria-label={label}
                 aria-pressed={active}
                 style={{
@@ -1037,18 +1057,11 @@ const Categories = () => {
           {viewMode === "grid" ? (
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
               {Array.from({ length: 6 }).map((_, i) => (
-                <div key={i} data-testid="category-card-skeleton" style={{ background: COLORS.card, borderRadius: 16, overflow: "hidden" }}>
-                  <Skeleton style={{ width: "100%", aspectRatio: "1 / 1", borderRadius: 0 }} />
-                  <div style={{ padding: "12px 14px 14px" }}>
-                    <div style={{ ...type.cardTitleM, lineHeight: 1.25, minHeight: "2.5em" }}>
-                      <Skeleton style={{ width: "72%", height: "0.9em", borderRadius: 6, marginTop: "0.15em" }} />
-                    </div>
-                    <div style={{ ...type.meta, margin: "3px 0 0", display: "flex", alignItems: "center" }}>
-                      <Skeleton style={{ width: "44%", height: "0.85em", borderRadius: 6 }} />
-                      {"\u200b"}
-                    </div>
-                  </div>
-                </div>
+                <Skeleton
+                  key={i}
+                  data-testid="category-card-skeleton"
+                  style={{ width: "100%", aspectRatio: "1 / 1", borderRadius: 16 }}
+                />
               ))}
             </div>
           ) : (
@@ -1079,10 +1092,13 @@ const Categories = () => {
                 <Link
                   key={cat.id}
                   to={`/category/${cat.id}`}
+                  aria-label={`${cat.title}, ${count} ${count === 1 ? "Listing" : "Listings"}`}
                   style={{
-                    display: "flex",
-                    flexDirection: "column",
-                    background: COLORS.card,
+                    position: "relative",
+                    display: "block",
+                    width: "100%",
+                    aspectRatio: "1 / 1",
+                    background: "#e6e0d2",
                     borderRadius: 16,
                     overflow: "hidden",
                     textDecoration: "none",
@@ -1092,38 +1108,28 @@ const Categories = () => {
                   onPointerUp={(e) => (e.currentTarget.style.transform = "scale(1)")}
                   onPointerLeave={(e) => (e.currentTarget.style.transform = "scale(1)")}
                 >
-                  <div
-                    style={{
-                      position: "relative",
-                      width: "100%",
-                      aspectRatio: "1 / 1",
-                      background: "#e6e0d2",
-                      overflow: "hidden",
-                    }}
-                  >
-                    {cat.image_url && <SkeletonImage src={cat.image_url} alt={cat.title} />}
-                  </div>
-                  <div style={{ padding: "12px 14px 14px" }}>
+                  {cat.image_url && <SkeletonImage src={cat.image_url} alt="" />}
+                  <div aria-hidden style={{ position: "absolute", inset: 0, background: CATEGORY_GRID_FADE, pointerEvents: "none" }} />
+                  <div style={{ position: "absolute", left: 14, right: 12, bottom: 12 }}>
                     <p
                       style={{
-                        ...type.cardTitleM,
-                        color: COLORS.ink,
+                        ...type.overlayTitle,
+                        color: "#FFFFFF",
                         margin: 0,
-                        lineHeight: 1.25,
-                        minHeight: "2.5em",
+                        lineHeight: 1.15,
                         display: "-webkit-box",
                         WebkitLineClamp: 2,
                         WebkitBoxOrient: "vertical",
+                        overflowWrap: "anywhere",
                         overflow: "hidden",
                       }}
                     >
                       {cat.title}
                     </p>
-                    <p style={{ ...type.meta, margin: "3px 0 0" }}>
+                    <p style={{ ...type.meta, margin: "4px 0 0", color: "rgba(255,255,255,0.88)" }}>
                       {count}&nbsp;{count === 1 ? "Listing" : "Listings"}
                     </p>
                   </div>
-
                 </Link>
               );
             })}
