@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CLOSING_SOON_INK, closingTone, formatCardClock, listingCardHours, listingMatchesHours } from "./listingCardHours";
+import { CLOSING_SOON_INK, closingTone, listingCardHours, listingMatchesHours } from "./listingCardHours";
 
 const weekdays = { monday: "07:30 - 17:00", tuesday: "07:30 - 17:00", wednesday: "07:30 - 17:00", thursday: "07:30 - 17:00", friday: "07:30 - 17:00", saturday: "Closed", sunday: "Closed" };
 describe("category card hours", () => {
@@ -14,7 +14,7 @@ describe("category card hours", () => {
   });
   it("preserves normal open and closed days on a mixed listing", () => {
     const listing = { opening_hours: { ...weekdays, monday: "08:00 - 17:00", saturday: "By Appointment" } };
-    expect(listingCardHours(listing, new Date("2026-11-09T10:00:00"))).toEqual({ state: "open", label: "Open", detail: "Closes 5PM", minutesLeft: 420 });
+    expect(listingCardHours(listing, new Date("2026-11-09T10:00:00"))).toEqual({ state: "open", label: "Open", detail: "Closes 17:00", minutesLeft: 420 });
     expect(listingMatchesHours(listing, "closed", new Date("2026-11-08T10:00:00"))).toBe(true);
     expect(listingMatchesHours(listing, "open", new Date("2026-11-09T18:00:00"))).toBe(false);
   });
@@ -51,40 +51,33 @@ describe("category card hours", () => {
   });
   it("uses the first populated schedule even when only the second is open", () => {
     const result = listingCardHours({ opening_hours_label: "General", opening_hours: weekdays, additional_hours: [{ label: "Bar", hours: { saturday: "Always Open" } }] }, new Date("2026-11-07T10:00:00"));
-    expect(result).toEqual({ state: "closed", label: "Closed", detail: "Opens 7:30AM Mon" });
+    expect(result).toEqual({ state: "closed", label: "Closed", detail: "Opens 07:30 Mon" });
   });
   it("uses the first populated additional set if the primary is empty", () => {
-    expect(listingCardHours({ opening_hours: {}, additional_hours: [{ label: "Empty", hours: {} }, { label: "Kitchen", hours: weekdays }] }, new Date("2026-11-09T10:00:00"))).toEqual({ state: "open", label: "Open", detail: "Closes 5PM", minutesLeft: 420 });
+    expect(listingCardHours({ opening_hours: {}, additional_hours: [{ label: "Empty", hours: {} }, { label: "Kitchen", hours: weekdays }] }, new Date("2026-11-09T10:00:00"))).toEqual({ state: "open", label: "Open", detail: "Closes 17:00", minutesLeft: 420 });
   });
   it("skips Saturday and Sunday and abbreviates Monday", () => {
-    expect(listingCardHours({ opening_hours: weekdays }, new Date("2026-11-07T10:00:00")).detail).toBe("Opens 7:30AM Mon");
+    expect(listingCardHours({ opening_hours: weekdays }, new Date("2026-11-07T10:00:00")).detail).toBe("Opens 07:30 Mon");
   });
   it("includes today's opening without a weekday when not yet open", () => {
-    expect(listingCardHours({ opening_hours: weekdays }, new Date("2026-11-09T06:00:00"))).toEqual({ state: "closed", label: "Closed", detail: "Opens 7:30AM" });
+    expect(listingCardHours({ opening_hours: weekdays }, new Date("2026-11-09T06:00:00"))).toEqual({ state: "closed", label: "Closed", detail: "Opens 07:30" });
   });
   it("advances to the next day after closing rather than quoting today's past opening", () => {
-    expect(listingCardHours({ opening_hours: weekdays }, new Date("2026-11-09T18:00:00")).detail).toBe("Opens 7:30AM");
+    expect(listingCardHours({ opening_hours: weekdays }, new Date("2026-11-09T18:00:00")).detail).toBe("Opens 07:30");
   });
   it("omits tomorrow's weekday but keeps Monday when Sunday is closed", () => {
     const hours = { monday: "08:00 - 17:00", saturday: "Closed", sunday: "Closed" };
-    expect(listingCardHours({ opening_hours: hours }, new Date("2026-11-08T10:00:00")).detail).toBe("Opens 8AM");
-    expect(listingCardHours({ opening_hours: hours }, new Date("2026-11-07T10:00:00")).detail).toBe("Opens 8AM Mon");
+    expect(listingCardHours({ opening_hours: hours }, new Date("2026-11-08T10:00:00")).detail).toBe("Opens 08:00");
+    expect(listingCardHours({ opening_hours: hours }, new Date("2026-11-07T10:00:00")).detail).toBe("Opens 08:00 Mon");
   });
   it("identifies always-open cards", () => {
     expect(listingCardHours({ opening_hours: { monday: "Always Open" } }, new Date("2026-11-09T10:00:00"))).toEqual({ state: "open", label: "Open", detail: "Always Open" });
   });
   it("reads the previous day's overnight closing time", () => {
-    expect(listingCardHours({ opening_hours: { monday: "18:00 - 02:00", tuesday: "Closed" } }, new Date("2026-11-10T01:00:00"))).toEqual({ state: "open", label: "Open", detail: "Closes 2AM", minutesLeft: 60 });
-  });
-  it("omits zero minutes but preserves populated minutes", () => {
-    expect(formatCardClock("09:00")).toBe("9AM");
-    expect(formatCardClock("09:30")).toBe("9:30AM");
-    expect(formatCardClock("21:00")).toBe("9PM");
-    expect(formatCardClock("00:00")).toBe("12AM");
-    expect(formatCardClock("12:00")).toBe("12PM");
+    expect(listingCardHours({ opening_hours: { monday: "18:00 - 02:00", tuesday: "Closed" } }, new Date("2026-11-10T01:00:00"))).toEqual({ state: "open", label: "Open", detail: "Closes 02:00", minutesLeft: 60 });
   });
   it("shortens a closed card's next whole-hour opening", () => {
-    expect(listingCardHours({ opening_hours: { monday: "09:00 - 17:00", saturday: "Closed", sunday: "Closed" } }, new Date("2026-11-07T10:00:00")).detail).toBe("Opens 9AM Mon");
+    expect(listingCardHours({ opening_hours: { monday: "09:00 - 17:00", saturday: "Closed", sunday: "Closed" } }, new Date("2026-11-07T10:00:00")).detail).toBe("Opens 09:00 Mon");
   });
 });
 describe("closing time colour while open", () => {

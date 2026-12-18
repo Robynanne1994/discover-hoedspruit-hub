@@ -1,3 +1,4 @@
+import { formatClock } from "@/lib/clockTime";
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
@@ -210,15 +211,7 @@ const addToCalendar = async (o: Occasion) => {
   window.open(url, "_blank", "noopener,noreferrer");
 };
 
-const formatTime = (time: string | null) => {
-  if (!time) return null;
-  const [h, m] = time.split(":");
-  const hour = parseInt(h, 10);
-  if (isNaN(hour)) return time;
-  const ampm = hour >= 12 ? "PM" : "AM";
-  const displayHour = hour === 0 ? 12 : hour > 12 ? hour - 12 : hour;
-  return `${displayHour}:${String(m || "00").padStart(2, "0")} ${ampm}`;
-};
+const formatTime = (time: string | null) => (time ? formatClock(time) : null);
 
 const OccasionDetail = () => {
   const { id } = useParams<{ id: string }>();
@@ -351,7 +344,7 @@ const OccasionDetail = () => {
   const endTimeRaw = (occasion.end_time || "").trim();
   const startTimeFmt = startTimeRaw ? formatTime(startTimeRaw) : null;
   const endTimeFmt = /^late$/i.test(endTimeRaw) ? "Late" : endTimeRaw && endTimeRaw !== startTimeRaw ? formatTime(endTimeRaw) : null;
-  const singleTimeDisplay = startTimeFmt ? `${startTimeFmt}${endTimeFmt ? ` – ${endTimeFmt}` : ""}` : (endTimeFmt || null);
+  const singleTimeDisplay = startTimeFmt ? `${startTimeFmt}${endTimeFmt ? ` - ${endTimeFmt}` : ""}` : (endTimeFmt || null);
   const titleSheetTime = timeSlots.length > 0 ? "Multiple times" : singleTimeDisplay;
 
   const status = getOccasionStatus(occasion);

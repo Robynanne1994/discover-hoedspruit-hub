@@ -19,7 +19,7 @@ import {
   isWithinInterval,
   format,
 } from "date-fns";
-import { getEventSortDate, getEventDates } from "@/lib/eventDates";
+import { getEventSortDate, getEventDates, formatEventTime } from "@/lib/eventDates";
 import {
   DURATION_OPTIONS,
   countEventBooking,
@@ -148,18 +148,7 @@ function getFilterCount(
   }).length;
 }
 
-function fmtTime(t: string | null | undefined): string {
-  if (!t) return "";
-  const m = String(t).match(/^(\d{1,2}):?(\d{0,2})/);
-  if (!m) return "";
-  const h = parseInt(m[1]);
-  const min = m[2] ? parseInt(m[2]) : 0;
-  if (isNaN(h)) return "";
-  const ampm = h >= 12 ? "PM" : "AM";
-  const dh = h === 0 ? 12 : h > 12 ? h - 12 : h;
-  if (min === 0) return `${dh}:00 ${ampm}`;
-  return `${dh}:${String(min).padStart(2, "0")} ${ampm}`;
-}
+const fmtTime = formatEventTime;
 
 const WEEKDAY_NAMES = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 const NTH_NAMES: Record<number, string> = { 1: "First", 2: "Second", 3: "Third", 4: "Fourth", 5: "Last" };

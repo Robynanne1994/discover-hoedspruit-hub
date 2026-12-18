@@ -1,3 +1,4 @@
+import { formatClock } from "./clockTime";
 // The listing page's info card (hours, rating, location) between the title
 // and the tabs. Everything that decides what a row says lives here so the card
 // itself only draws, and the rules can be tested without a page.
@@ -90,7 +91,7 @@ export function hoursRow(input: {
       ...base,
       tone: soon ? "soon" : "open",
       title: soon ? "Closes Soon" : "Open Now",
-      subtitle: named(status.closes ? `Closes at ${status.closes}` : undefined),
+      subtitle: named(status.closes ? `Closes at ${formatClock(status.closes)}` : undefined),
     };
   }
   const soon = status.minutesLeft != null && status.minutesLeft <= SOON_MINUTES;
@@ -100,7 +101,7 @@ export function hoursRow(input: {
     ...base,
     tone: "closed",
     title: soon ? "Opens Soon" : "Closed Now",
-    subtitle: named(status.opensAt ? `Opens at ${status.opensAt}${day}` : undefined),
+    subtitle: named(status.opensAt ? `Opens at ${formatClock(status.opensAt)}${day}` : undefined),
   };
 }
 

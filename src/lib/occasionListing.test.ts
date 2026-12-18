@@ -29,7 +29,7 @@ describe("occasionListing", () => {
   });
   it("says Multiple times for several slots", () => {
     expect(occasionTimeLine({ time_slots: ["12:00", "15:00"] }, (t) => t)).toBe("Multiple times");
-    expect(occasionTimeLine({ start_time: "12:00" }, () => "12:00 PM")).toBe("12:00 PM");
+    expect(occasionTimeLine({ start_time: "12:00" }, () => "12:00")).toBe("12:00");
   });
   it("counts as booking required with a booking link or the flag", () => {
     expect(toOccasionItem({ booking_links: ["x"] }).booking_link).toBeTruthy();

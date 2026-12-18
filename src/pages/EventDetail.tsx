@@ -1,3 +1,4 @@
+import { formatClock } from "@/lib/clockTime";
 import { parseSocials } from "@/lib/eventSocials";
 import { collectEventTags } from "@/lib/eventTags";
 import { buildHostDirectory, resolveHost } from "@/lib/eventHosts";
@@ -406,15 +407,7 @@ const EventDetail = () => {
 
   const e: any = event;
 
-  const formatTime = (time: string | null) => {
-    if (!time) return null;
-    const [h, m] = time.split(":");
-    const hour = parseInt(h);
-    if (isNaN(hour)) return time;
-    const ampm = hour >= 12 ? "PM" : "AM";
-    const displayHour = hour === 0 ? 12 : hour > 12 ? hour - 12 : hour;
-    return `${displayHour}:${String(m).padStart(2, "0")} ${ampm}`;
-  };
+  const formatTime = (time: string | null) => (time ? formatClock(time) : null);
 
   const performances = getPerformances(e);
   const isMultiPerformance = performances.length > 0;
@@ -425,7 +418,7 @@ const EventDetail = () => {
   const endTimeRaw = e.end_time ? String(e.end_time).trim() : "";
   const startTimeFmt = startTimeRaw ? formatTime(startTimeRaw) : null;
   const endTimeFmt = endTimeRaw && endTimeRaw !== startTimeRaw ? formatTime(endTimeRaw) : null;
-  const legacyTimeDisplay = startTimeFmt ? `${startTimeFmt}${endTimeFmt ? ` – ${endTimeFmt}` : ""}` : (endTimeFmt || null);
+  const legacyTimeDisplay = startTimeFmt ? `${startTimeFmt}${endTimeFmt ? ` - ${endTimeFmt}` : ""}` : (endTimeFmt || null);
 
   // Date/time labels shown in the title block — adapt to event shape.
   let dateDisplay: string | null = formatEventDateRange(e, { long: true });
@@ -435,7 +428,7 @@ const EventDetail = () => {
     dateDisplay = `Next: ${["Sun","Mon","Tue","Wed","Thu","Fri","Sat"][d.getDay()]}, ${d.getDate()} ${["January","February","March","April","May","June","July","August","September","October","November","December"][d.getMonth()]} ${d.getFullYear()}`;
     const t = formatTime(nextOccurrence.startTime || null);
     const tEnd = nextOccurrence.endTime && nextOccurrence.endTime !== nextOccurrence.startTime ? formatTime(nextOccurrence.endTime) : null;
-    timeDisplay = t ? `${t}${tEnd ? ` – ${tEnd}` : ""}` : null;
+    timeDisplay = t ? `${t}${tEnd ? ` - ${tEnd}` : ""}` : null;
   } else if (recurrenceRule && nextOccurrence) {
     const d = nextOccurrence.date;
     dateDisplay = `Next: ${["Sun","Mon","Tue","Wed","Thu","Fri","Sat"][d.getDay()]}, ${d.getDate()} ${["January","February","March","April","May","June","July","August","September","October","November","December"][d.getMonth()]} ${d.getFullYear()}`;
@@ -661,7 +654,7 @@ const EventDetail = () => {
             const month = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][d.getMonth()];
             const tLabel = p.time ? formatTime(p.time) : "";
             const tEnd = p.end_time && p.end_time !== p.time ? formatTime(p.end_time) : "";
-            const timeStr = tLabel ? `${tLabel}${tEnd ? ` – ${tEnd}` : ""}` : "";
+            const timeStr = tLabel ? `${tLabel}${tEnd ? ` - ${tEnd}` : ""}` : "";
             return (
               <div
                 key={i}

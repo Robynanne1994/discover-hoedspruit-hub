@@ -1,3 +1,4 @@
+import { formatClock, formatHoursText } from "@/lib/clockTime";
 import InstagramIcon from "@/components/ui/InstagramIcon";
 import { occasionToday } from "@/lib/occasionVisibility";
 import { getOccasionStatus } from "@/lib/occasionDetail";
@@ -35,7 +36,7 @@ import ImageLightbox from "@/components/ImageLightbox";
 import { toast } from "sonner";
 import { getWeekPublicHolidays, getSADate } from "@/lib/southAfricaHolidays";
 import { upcomingSpecialHoursSets, specialHoursCover, specialHoursTitleCovering, formatSpecialDate, johannesburgDate } from "@/lib/specialHours";
-import { getHoursSchedules, DEFAULT_HOURS_LABEL, formatClock12, isByAppointment, schedulePillLabel, type HoursSchedule } from "@/lib/openHours";
+import { getHoursSchedules, DEFAULT_HOURS_LABEL, isByAppointment, schedulePillLabel, type HoursSchedule } from "@/lib/openHours";
 import { sanitizeDashes } from "@/lib/sanitizeListing";
 import { formatSAPhone } from "@/lib/formatPhone";
 import { collectContacts, isUsableSocialLink, isUsableWebsite, websiteHref, websiteKind } from "@/lib/contacts";
@@ -1274,10 +1275,10 @@ const ListingDetail = () => {
     // A place that never shuts has no next change to name, so the line says
     // what it is instead of when it moves.
     if (status.state === "open" && status.alwaysOpen) note = "Always Open";
-    else if (status.state === "open" && status.closes) note = `Closes ${formatClock12(status.closes)}`;
+    else if (status.state === "open" && status.closes) note = `Closes ${formatClock(status.closes)}`;
     else if (status.state === "closed" && status.opensAt) {
       const day = status.opensDay && status.opensDay !== "Today" ? ` ${status.opensDay}` : "";
-      note = `Opens ${formatClock12(status.opensAt)}${day}`;
+      note = `Opens ${formatClock(status.opensAt)}${day}`;
     }
     return (
       <span style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: 7, marginTop: 5 }}>
@@ -1346,7 +1347,7 @@ const ListingDetail = () => {
                   {formatSpecialDate(e.date)}{isToday && <span style={{ marginLeft: 6, fontSize: 11, fontWeight: 600, letterSpacing: "0.06em", textTransform: "uppercase", color: C.primary }}>(Today)</span>}
                 </span>
                 <span style={{ fontSize: 15, whiteSpace: "nowrap", color: closed || appointment ? C.muted : isToday ? C.heading : C.text, fontWeight: isToday ? 700 : 400 }}>
-                  {appointment ? "By Appointment" : closed ? "Closed" : e.hours.replace(/\s*-\s*/g, " – ")}
+                  {appointment ? "By Appointment" : closed ? "Closed" : formatHoursText(e.hours)}
                 </span>
               </div>
             );
@@ -1457,7 +1458,7 @@ const ListingDetail = () => {
               ? "Always Open"
               : isClosed
                 ? "Closed"
-                : v.replace(/\s*-\s*/g, " – ");
+                : formatHoursText(v);
             return (
               <div key={day} style={{
                 borderTop: i === 0 ? "none" : `1px solid ${C.divider}`,

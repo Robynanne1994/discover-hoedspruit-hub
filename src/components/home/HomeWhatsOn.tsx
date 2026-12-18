@@ -7,16 +7,9 @@ import { eventImage, EVENT_IMAGE_COLUMNS } from "@/lib/imageFallback";
 import { mergeFeaturedFirst } from "@/lib/featuredFirst";
 import { getDisplayTitle, noTitleCaseProps } from "@/lib/displayTitle";
 import { INK, type } from "@/lib/type";
+import { formatClock } from "@/lib/clockTime";
 
-function formatTime(t?: string | null) {
-  if (!t) return "";
-  const m = /^(\d{1,2}):(\d{2})/.exec(t);
-  if (!m) return t;
-  let h = parseInt(m[1], 10);
-  const suffix = h >= 12 ? "PM" : "AM";
-  h = h % 12 || 12;
-  return `${h}:${m[2]} ${suffix}`;
-}
+const formatTime = formatClock;
 
 
 

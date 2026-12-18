@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { parseClock } from "@/lib/clockTime";
 import { VerifiedCardMark } from "@/components/VerifiedBadge";
 import { VERIFIED_MARK, VERIFIED_MARK_GAP } from "@/lib/cardChrome";
 import { isOccasionOver, occasionEndIso, savedOccasionBar } from "@/lib/savedOccasions";
@@ -93,25 +94,14 @@ const categoryIcon = (title?: string | null) => {
   return CATEGORY_ICON[key] || Tag;
 };
 
-// 24h "18:00" or "6:00" -> "6:00 PM"
-const to12h = (raw?: string | null) => {
-  if (!raw) return null;
-  const m = raw.trim().match(/^(\d{1,2})[:.]?(\d{2})?/);
-  if (!m) return null;
-  let h = parseInt(m[1], 10);
-  const mm = m[2] ?? "00";
-  if (Number.isNaN(h)) return null;
-  const suffix = h >= 12 ? "PM" : "AM";
-  if (h === 0) h = 12;
-  else if (h > 12) h -= 12;
-  return `${h}:${mm}${suffix}`;
-};
+// Stored times read as 24-hour HH:MM; anything unreadable is left off the card.
+const clockOrNull = (raw?: string | null) => parseClock(raw);
 
 const closesAt = (hours: Record<string, string> | null | undefined) => {
   const v = todayHours(hours);
   if (!v) return null;
   const m = v.match(/[-–]\s*(\d{1,2}[:.]?\d{0,2})/);
-  return m ? to12h(m[1]) : null;
+  return m ? clockOrNull(m[1]) : null;
 };
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -202,7 +192,7 @@ const buildContent = (it: any, type: CardType) => {
     const next = getNextOccurrence(it);
     const nextIso = next ? isoOf(next.date) : null;
     const dateLabel = weekdayDate(nextIso) || weekdayDate(it.start_date) || weekdayDate(it.date) || it.date || null;
-    const time = to12h(next?.startTime || it.start_time);
+    const time = clockOrNull(next?.startTime || it.start_time);
     const first = [dateLabel, time].filter(Boolean).join(" · ");
     lines.push(first ? { icon: Calendar, text: first } : null);
     lines.push(it.location ? { icon: MapPin, text: it.location } : null);
@@ -231,7 +221,7 @@ const buildContent = (it: any, type: CardType) => {
   if (type === "occasion") {
     const startIso = it.start_date || it.date || null;
     const dateLabel = weekdayDate(startIso) || null;
-    const time = to12h(it.start_time);
+    const time = clockOrNull(it.start_time);
     const first = [dateLabel, time].filter(Boolean).join(" · ");
     lines.push(first ? { icon: Calendar, text: first } : null);
     lines.push(it.location ? { icon: MapPin, text: it.location } : null);
