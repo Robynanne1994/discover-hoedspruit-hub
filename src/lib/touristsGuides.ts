@@ -438,8 +438,8 @@ export const WEATHER = {
     { title: "Mild All Round", meta: "Warm days, cool nights", value: "Autumn" },
   ] as GuideInfoRow[],
   pack: [
-    { label: "All year", items: ["Sunscreen, a hat and sunglasses", "Insect repellent", "Neutral colours for game drives", "Closed shoes for walks in the bush"] },
-    { label: "Winter extras", items: ["A warm jacket and beanie for early drives", "Layers you can take off as the day warms up"] },
+    { label: "All year", items: ["Sunscreen, a hat and sunglasses", "Insect repellent", "Neutral coloured clothing for game drives", "Closed shoes for walks in the bush"] },
+    { label: "Winter extras", items: ["A warm jacket and beanie for early morning game drives", "Clothing layers you can take off as the day warms up"] },
     { label: "Summer extras", items: ["Light, loose clothes", "A light rain jacket for afternoon storms"] },
   ] as { label: string; items: string[] }[],
   heat: {
