@@ -419,7 +419,7 @@ export const WEATHER = {
     { id: "heat", pill: "Heat", title: "Beating the Heat" },
   ] as GuideSection[],
   seasons: {
-    intro: "Hoedspruit is warm most of the year. Tap a season to see what to expect.",
+    intro: "Hoedspruit is warm most of the year. Tap a season below to see what to expect.",
     cards: [
       { name: "Summer", months: "December - February", average: "26°C", low: "20°C", high: "31°C", text: "Hot and humid, with afternoon thunderstorms. The bush turns lush and green, and some days go over 40°C." },
       { name: "Autumn", months: "March - May", average: "23°C", low: "16°C", high: "29°C", text: "Warm, sunny days and cooler evenings. Less rain and less humid." },
