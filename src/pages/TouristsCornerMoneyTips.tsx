@@ -1,11 +1,11 @@
 import {
-  AtmRowsCard, GuideLabelled, GuidePage, GuideSectionBlock, GuideText, InfoRowsCard, NotePanel, NumberedTipsCard,
+  AtmRowsCard, CashUseChips, CurrencyDenominationsCard, CurrencyStatTiles, GuideLabelled, GuidePage, GuideSectionBlock, GuideText, InfoRowsCard, NotePanel, NumberedTipsCard, PaymentTiles,
 } from "@/components/tourists/GuideBlocks";
 import { useActiveAtms } from "@/hooks/useActiveAtms";
 import { atmGuideGroups } from "@/lib/atms";
 import { MONEY_TIPS as M, MONEY_TIPS_PATH } from "@/lib/touristsGuides";
 
-const [CASH, TIPPING, SAFARI, ATMS] = M.sections;
+const [CURRENCY, PAYMENTS, TIPPING, SAFARI, ATMS] = M.sections;
 
 const TouristsCornerMoneyTips = () => {
   const { data: atms = [], isLoading, isError } = useActiveAtms();
@@ -14,9 +14,20 @@ const TouristsCornerMoneyTips = () => {
 
   return (
     <GuidePage title={M.title} description="A quick guide to cash, cards and tipping in Hoedspruit and on safari." path={MONEY_TIPS_PATH} hero={M.hero} sections={M.sections}>
-      <GuideSectionBlock section={CASH} headingGap={6}>
-        <GuideText>{M.cash.intro}</GuideText>
-        <InfoRowsCard rows={M.cash.rows} />
+      <GuideSectionBlock section={CURRENCY} headingGap={6}>
+        <GuideText>{M.localCurrency.intro}</GuideText>
+        <CurrencyStatTiles stats={M.localCurrency.stats} />
+        <CurrencyDenominationsCard banknotes={M.localCurrency.banknotes} coins={M.localCurrency.coins} />
+        <NotePanel note={M.localCurrency.note} />
+      </GuideSectionBlock>
+
+      <GuideSectionBlock section={PAYMENTS} headingGap={6}>
+        <GuideText>{M.payments.intro}</GuideText>
+        <PaymentTiles tiles={M.payments.tiles} />
+        <GuideLabelled label={M.payments.cashLabel}>
+          <CashUseChips items={M.payments.cashItems} />
+        </GuideLabelled>
+        {M.payments.notes.map((n) => <NotePanel key={n.title} note={n} />)}
       </GuideSectionBlock>
 
       <GuideSectionBlock section={TIPPING} headingGap={6}>

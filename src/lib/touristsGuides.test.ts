@@ -118,7 +118,7 @@ describe("Tourists Corner guide pages", () => {
 
   it("has the Local Lingo and Money & Tips pills in order", () => {
     expect(LOCAL_LINGO.sections.map((s) => s.pill)).toEqual(["Hoedspruit", "Everyday", "Time", "Food & Drink", "In the Bush"]);
-    expect(MONEY_TIPS.sections.map((s) => s.pill)).toEqual(["Cash & Cards", "Tipping", "On Safari", "ATMs"]);
+    expect(MONEY_TIPS.sections.map((s) => s.pill)).toEqual(["Currency", "Cash & Cards", "Tipping", "On Safari", "ATMs"]);
   });
 
   it("gives a word an example line only where Robyn wrote one", () => {

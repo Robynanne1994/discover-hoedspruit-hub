@@ -1,7 +1,7 @@
 import { type CSSProperties, type PointerEvent, type ReactNode, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
-  ArrowUpRight, Banknote, Calendar, Car, Check, ChevronRight, Clock, Download, Info, Luggage, MapPin, Phone, Plane, Receipt, Signal, Snowflake, Stethoscope, Sun, Thermometer, Wifi, type LucideIcon,
+  ArrowUpRight, Banknote, Calendar, Car, Check, ChevronRight, Clock, CreditCard, Download, Info, Luggage, MapPin, Nfc, Phone, Plane, Receipt, Signal, Smartphone, Snowflake, Stethoscope, Sun, Thermometer, Wifi, type LucideIcon,
 } from "lucide-react";
 import PageHeader from "@/components/PageHeader";
 import Seo from "@/components/Seo";
@@ -16,7 +16,7 @@ import { dialHref } from "@/lib/touristsCorner";
 import { currentSeasonName } from "@/lib/touristsGuides";
 import { HN, INK, NOHEMI, SECTION_INSET, tab, type } from "@/lib/type";
 import type {
-  GuideAirline, GuideCallRow, GuideHero as Hero, GuideIcon, GuideInfoRow, GuideLink, GuideListingRule, GuideMapRow, GuideNote, GuideProduct, GuideSeason, GuideSection,
+  GuideAirline, GuideCallRow, GuideCurrencyStat, GuideDenomination, GuideHero as Hero, GuideIcon, GuideInfoRow, GuideLink, GuideListingRule, GuideMapRow, GuideNote, GuidePaymentTile, GuideProduct, GuideSeason, GuideSection,
   GuidePackGroup, GuideTip, GuideWord,
 } from "@/lib/touristsGuides";
 
@@ -32,7 +32,7 @@ const SHADOW = "0 1px 4px rgba(0,0,0,0.04)";
 const GRADIENT = "linear-gradient(180deg, rgba(0,0,0,0.10) 0%, rgba(0,0,0,0) 38%, rgba(0,0,0,0.72) 100%)";
 
 export const GUIDE_ICONS: Record<GuideIcon, LucideIcon> = {
-  Car, Calendar, MapPin, Info, Signal, Wifi, Download, Clock, Banknote, Receipt, Sun, Stethoscope, Thermometer, Luggage, Snowflake,
+  Car, Calendar, MapPin, Info, Signal, Wifi, Download, Clock, Banknote, Receipt, Sun, Stethoscope, Thermometer, Luggage, Snowflake, CreditCard, Nfc, Smartphone,
 };
 
 export const press = (scale: number) => ({
@@ -131,6 +131,107 @@ export const GuideLabelled = ({ label, children, labelStyle, style }: { label: s
   <div style={style}>
     <p style={{ ...type.sectionEyebrow, fontSize: 13, color: "#2B2420", marginTop: 0, marginBottom: 6, padding: `0 ${SECTION_INSET}px`, ...labelStyle }}>{label}</p>
     {children}
+  </div>
+);
+
+/** Three compact currency facts. */
+export const CurrencyStatTiles = ({ stats }: { stats: GuideCurrencyStat[] }) => (
+  <div style={side}>
+    <div data-testid="guide-currency-stats" style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 8 }}>
+      {stats.map((stat) => (
+        <div key={stat.label} style={{ ...whiteCard, padding: 14, minWidth: 0 }}>
+          <div style={{ ...type.meta, fontSize: 12 }}>{stat.label}</div>
+          <div style={{ marginTop: 4, fontFamily: NOHEMI, fontSize: 22, fontWeight: 550, lineHeight: 1.15, letterSpacing: "-0.02em", color: INK }}>{stat.value}</div>
+        </div>
+      ))}
+    </div>
+  </div>
+);
+
+/** Banknote chips and coin circles, using the colours supplied with the guide content. */
+export const CurrencyDenominationsCard = ({ banknotes, coins }: { banknotes: GuideDenomination[]; coins: GuideDenomination[] }) => (
+  <div style={side}>
+    <div data-testid="guide-denominations" style={{ ...whiteCard, padding: 16 }}>
+      <div style={type.cardTitleM}>Banknotes</div>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(5, minmax(0, 1fr))", gap: 6, marginTop: 12 }}>
+        {banknotes.map((note) => (
+          <div
+            key={note.label}
+            style={{
+              height: 40, borderRadius: 8, background: note.background, color: note.color, display: "flex", alignItems: "center", justifyContent: "center",
+              fontFamily: HN, fontSize: 14, fontWeight: 700,
+            }}
+          >
+            {note.label}
+          </div>
+        ))}
+      </div>
+      <div style={{ ...type.cardTitleM, marginTop: 18 }}>Coins</div>
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginTop: 12 }}>
+        {coins.map((coin) => (
+          <div
+            key={coin.label}
+            style={{
+              width: 44, aspectRatio: "1 / 1", flex: "0 1 44px", boxSizing: "border-box", borderRadius: "50%", background: coin.background,
+              border: coin.border, color: coin.color, display: "flex", alignItems: "center", justifyContent: "center",
+              fontFamily: HN, fontSize: 12, fontWeight: 700,
+            }}
+          >
+            {coin.label}
+          </div>
+        ))}
+      </div>
+    </div>
+  </div>
+);
+
+const paymentBadgeStyle = (tone: GuidePaymentTile["tone"]): CSSProperties => ({
+  display: "inline-block", boxSizing: "border-box", maxWidth: "100%", borderRadius: 999, padding: "4px 9px", whiteSpace: "nowrap",
+  fontFamily: HN, fontSize: 11, lineHeight: 1.25,
+  ...(tone === "strong" ? { background: DARK, color: "#FFFFFF", fontWeight: 700 } : {}),
+  ...(tone === "soft" ? { background: PANEL, color: DARK, fontWeight: 600 } : {}),
+  ...(tone === "limited" ? { background: "#FFFFFF", color: "#5F5E52", border: "1px dashed rgba(66,51,36,0.35)", fontWeight: 600 } : {}),
+});
+
+/** Payment methods, with the final cash tile spanning the full grid. */
+export const PaymentTiles = ({ tiles }: { tiles: GuidePaymentTile[] }) => (
+  <div style={side}>
+    <style>{`.guide-payment-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } @media (max-width: 374px) { .guide-payment-grid { grid-template-columns: minmax(0, 1fr); } }`}</style>
+    <div data-testid="guide-payment-tiles" className="guide-payment-grid" style={{ display: "grid", gap: 8 }}>
+      {tiles.map((tile) => {
+        const Icon = GUIDE_ICONS[tile.icon];
+        return (
+          <div
+            key={tile.name}
+            data-testid="guide-payment-tile"
+            style={{
+              ...whiteCard, padding: 14, minWidth: 0, display: "flex", flexDirection: tile.wide ? "row" : "column",
+              alignItems: tile.wide ? "center" : "flex-start", gap: 10, gridColumn: tile.wide ? "1 / -1" : undefined,
+            }}
+          >
+            <div style={{ width: 40, height: 40, flexShrink: 0, borderRadius: 12, background: PANEL, display: "flex", alignItems: "center", justifyContent: "center" }}>
+              <Icon aria-hidden size={20} strokeWidth={1.75} color={DARK} />
+            </div>
+            <div style={{ ...type.cardTitleM, minWidth: 0, flex: tile.wide ? 1 : undefined }}>{tile.name}</div>
+            <span style={paymentBadgeStyle(tile.tone)}>{tile.badge}</span>
+          </div>
+        );
+      })}
+    </div>
+  </div>
+);
+
+/** Wrapping white pills for the things visitors should keep cash for. */
+export const CashUseChips = ({ items }: { items: string[] }) => (
+  <div style={side}>
+    <div data-testid="guide-cash-chips" style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+      {items.map((item) => (
+        <span key={item} style={{ display: "inline-flex", alignItems: "center", gap: 6, background: "#FFFFFF", borderRadius: 999, padding: "8px 12px", fontFamily: HN, fontSize: 13, fontWeight: 600, lineHeight: 1.25, color: INK }}>
+          <Check aria-hidden size={16} strokeWidth={1.8} color={DARK} style={{ flexShrink: 0 }} />
+          {item}
+        </span>
+      ))}
+    </div>
   </div>
 );
 

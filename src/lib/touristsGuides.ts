@@ -17,7 +17,7 @@ import weatherImage from "@/assets/weather-lowveld-stormlight.png.asset.json";
 import gettingHereImage from "@/assets/getting-here-road-jet.png.asset.json";
 import gettingAroundImage from "@/assets/getting-around-shuttle.png.asset.json";
 
-export type GuideIcon = "Car" | "Calendar" | "MapPin" | "Info" | "Signal" | "Wifi" | "Download" | "Clock" | "Banknote" | "Receipt" | "Sun" | "Stethoscope" | "Thermometer" | "Luggage" | "Snowflake";
+export type GuideIcon = "Car" | "Calendar" | "MapPin" | "Info" | "Signal" | "Wifi" | "Download" | "Clock" | "Banknote" | "Receipt" | "Sun" | "Stethoscope" | "Thermometer" | "Luggage" | "Snowflake" | "CreditCard" | "Nfc" | "Smartphone";
 export type GuidePackGroup = { label: string; icon: GuideIcon; items: string[] };
 
 /** A row with no `value` simply shows nothing on the right; a row with `to` opens that page when tapped. */
@@ -28,6 +28,9 @@ export type GuideMapRow = GuideInfoRow & { id: string; href: string | null; bank
 export type GuideLink = { title: string; meta: string; to: string };
 export type GuideTip = { lead: string; text: string };
 export type GuideNote = { icon: GuideIcon; title: string; text: string };
+export type GuideCurrencyStat = { label: string; value: string };
+export type GuideDenomination = { label: string; background: string; color: string; border?: string };
+export type GuidePaymentTile = { name: string; icon: GuideIcon; badge: string; tone: "strong" | "soft" | "limited"; wide?: boolean };
 export type GuideHero = { slot: string; title: string; meta: string; image?: string };
 export type GuideSection = { id: string; pill: string; title: string };
 
@@ -352,19 +355,57 @@ export const MONEY_TIPS = {
   title: "Money & Tips",
   hero: { slot: "money-tips-hero", title: "What to Pay & What to Tip", meta: "A quick guide to money in South Africa.", image: moneyTipsImage.url } as GuideHero,
   sections: [
-    { id: "cash-cards", pill: "Cash & Cards", title: "Cash & Cards" },
+    { id: "local-currency", pill: "Currency", title: "Local Currency" },
+    { id: "payments", pill: "Cash & Cards", title: "Cash & Card Payments" },
     { id: "tipping", pill: "Tipping", title: "Tipping" },
     { id: "on-safari", pill: "On Safari", title: "Tipping on Safari" },
     { id: "atms", pill: "ATMs", title: "ATMs" },
   ] as GuideSection[],
-  cash: {
-    intro: "South Africa uses the rand (R) currency. Cards and tap to pay work almost everywhere in town, but you'll want to carry some cash on you too.",
-    rows: [
-      { title: "Cards", meta: "Visa & Mastercard", value: "Widely Accepted" },
-      { title: "Tap to Pay", meta: "Apple Pay, Google Pay", value: "Most Tills" },
-      { title: "Cash", meta: "For tips, markets, car guards", value: "Keep Some on You" },
-      { title: "Notes", meta: "R10, R20, R50, R100, R200", value: "Carry R10s & R20s" },
-    ] as GuideInfoRow[],
+  localCurrency: {
+    intro: "South Africa's official currency is the South African rand (ZAR), shown as R.",
+    stats: [
+      { label: "Currency", value: "Rand" },
+      { label: "Code", value: "ZAR" },
+      { label: "Symbol", value: "R" },
+    ] as GuideCurrencyStat[],
+    banknotes: [
+      { label: "R10", background: "#F5F0E8", color: "#423324" },
+      { label: "R20", background: "#E6D9C3", color: "#423324" },
+      { label: "R50", background: "#C9B497", color: "#2B2420" },
+      { label: "R100", background: "#6E5640", color: "#FFFFFF" },
+      { label: "R200", background: "#423324", color: "#FFFFFF" },
+    ] as GuideDenomination[],
+    coins: [
+      { label: "10c", background: "#F5F0E8", color: "#423324", border: "1.5px solid #C9B497" },
+      { label: "20c", background: "#F5F0E8", color: "#423324", border: "1.5px solid #C9B497" },
+      { label: "50c", background: "#F5F0E8", color: "#423324", border: "1.5px solid #C9B497" },
+      { label: "R1", background: "#E6D9C3", color: "#423324", border: "1.5px solid #8A7258" },
+      { label: "R2", background: "#E6D9C3", color: "#423324", border: "1.5px solid #8A7258" },
+      { label: "R5", background: "#E6D9C3", color: "#423324", border: "1.5px solid #8A7258" },
+    ] as GuideDenomination[],
+    note: {
+      icon: "Banknote",
+      title: "Shops Only Take Rand",
+      text: "Dollars, euros and pounds aren't accepted in shops or restaurants, so get rand before you need it.",
+    } as GuideNote,
+  },
+  payments: {
+    intro: "Card payments are widely accepted throughout South Africa. Still, carry a little cash for tips, roadside stalls and visits to more remote areas.",
+    tiles: [
+      { name: "Visa", icon: "CreditCard", badge: "Widely Accepted", tone: "strong" },
+      { name: "Mastercard", icon: "CreditCard", badge: "Widely Accepted", tone: "strong" },
+      { name: "Contactless", icon: "Nfc", badge: "Widely Accepted", tone: "strong" },
+      { name: "American Express", icon: "CreditCard", badge: "Limited Acceptance", tone: "limited" },
+      { name: "Apple Pay", icon: "Smartphone", badge: "Compatible Terminals", tone: "soft" },
+      { name: "Google Pay", icon: "Smartphone", badge: "Compatible Terminals", tone: "soft" },
+      { name: "Cash (ZAR)", icon: "Banknote", badge: "Most Businesses", tone: "strong", wide: true },
+    ] as GuidePaymentTile[],
+    cashLabel: "Keep notes For",
+    cashItems: ["Car guards", "Petrol attendants", "Safari tips", "Roadside stalls", "Markets"],
+    notes: [
+      { icon: "CreditCard", title: "Always Pay in Rand", text: "If the card machine offers to charge you in your home currency, choose rand. The till's rate is usually worse than your bank's." },
+      { icon: "Info", title: "Tell Your Bank You're Travelling", text: "So your card doesn't get blocked the first time you use it here." },
+    ] as GuideNote[],
   },
   tipping: {
     intro: "Tipping is a big part of life here and many locals working in the tourism industry rely on tips. A rough guide to tipping:",
