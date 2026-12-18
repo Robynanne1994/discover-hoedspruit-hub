@@ -1,4 +1,5 @@
 import HomeMasthead from "@/components/home/HomeMasthead";
+import HomeSearchBar from "@/components/home/HomeSearchBar";
 import HomeCategoryChips from "@/components/home/HomeCategoryChips";
 import HomeSpecials from "@/components/home/HomeSpecials";
 import HomeWhatsOn from "@/components/home/HomeWhatsOn";
@@ -48,7 +49,7 @@ const Index = () => {
       }}
     >
       <HomeMasthead />
-      <div style={{ height: 24 }} />
+      <HomeSearchBar />
       <HomeCategoryChips />
 
 

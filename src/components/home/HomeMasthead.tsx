@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { Bell, Search } from "lucide-react";
+import { Bell } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { useUnreadNotifications } from "@/hooks/useUnreadNotifications";
 import hhLogo from "@/assets/hh-logo.png";
@@ -56,22 +56,6 @@ const HomeMasthead = () => {
           </div>
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: 8, flexShrink: 0 }}>
-          <Link
-            to="/search"
-            aria-label="Search"
-            style={{
-              width: 40,
-              height: 40,
-              borderRadius: 999,
-              background: "#ffffff",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              border: "1px solid rgba(0,0,0,0.06)",
-            }}
-          >
-            <Search size={18} color="#1A1A1A" strokeWidth={1.8} />
-          </Link>
           {user && (
             <Link
               to="/my-notifications"

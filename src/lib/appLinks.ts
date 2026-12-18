@@ -10,3 +10,6 @@
  * page to share rather than an in-app route.
  */
 export const APP_DOWNLOAD_URL = "https://hellohoedspruit.co/download";
+
+/** Where someone tells us about a place the guide is missing. */
+export const SUBMIT_LISTING_URL = "https://hellohoedspruit.co/submissions/listing";
