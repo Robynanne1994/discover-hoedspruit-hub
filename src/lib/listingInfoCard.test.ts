@@ -67,7 +67,7 @@ describe("info card rating row", () => {
   it("shows the rating and a thousands comma in the count", () => {
     expect(ratingRow({ rating: 4.3, reviewsCount: 1082, reviewsUrl: "https://g.co/x" })).toEqual({
       key: "rating", title: "4.3 Rating", subtitle: "From 1,082 Google Reviews",
-      action: "Read", target: { kind: "link", href: "https://g.co/x", external: true },
+      action: "Reviews", target: { kind: "link", href: "https://g.co/x", external: true },
     });
   });
   it("has no action without a reviews link, and a plain subtitle without a count", () => {

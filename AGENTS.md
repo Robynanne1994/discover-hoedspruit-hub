@@ -44,7 +44,7 @@
 - Keep admin custom rows (custom_title_N plus custom_text_N) collected by listingCustomFields and shown on the About tab under "Good to know", never as Details cards; a listing whose only detail was custom has no Details tab.
 - Keep restaurant facility placement and boolean visibility in restaurantDetailFields so Summary, service, family and accessibility cards share testable rules without duplicate fields.
 - Keep the "Hoedspruit & Surrounds" area rule and maps-link resolution in locationDirections so the action bar and the Location tab on listings, events and specials all refuse directions for an area that has no address.
-- Keep the listing action bar's two-tile top-up rule in actionBarFill.
+- Action bar two-tile top-up: actionBarFill.
 - Keep the quick-filter card's line rule in quickCardLines: category names take a second line unless title and location have both already used two, measured from rendered heights.
 - Keep the specials default (All) order in specialOrder: unpositioned first (newest), then admin sort_position; featured specials are lifted above it.
 - Featured Events carousel: featuredEventOrder.
@@ -83,7 +83,7 @@
 - Events page occasion items, tabs and card lines: occasionListing (event-shaped items).
 - Listing Occasions tab: occasionVisibility/occasionListing.
 - Saved occasions: savedOccasions (active, in-window); join Events tab on others' profiles.
-- Keep the saved occasion card's foot-strip countdown words in savedOccasions' savedOccasionBar so the strip and the tests agree.
+- Saved occasion foot-strip words: savedOccasionBar.
 - Portal posts: only via the *_portal_post functions; form rules mirror the server in portalPosts.
 - Portal posts UI: BusinessListingPosts only.
 - Paid featuring rules: featuring; writes via *_feature_request only; display via active_paid_features; never in search.
@@ -93,3 +93,4 @@
 - Verified: listingVerified/useVerifiedListingIds/cardChrome; no links/listing Featured chip; order/event/special chips stay.
 - Fuel: fuelStations/fuelStationImage for crop/box; SuggestEditSheet. CSV preserves images.
 - Closing colour: closingTone; Open Now: OpenNowSwitch.
+- Loading pictures: SkeletonImage over ui/skeleton.

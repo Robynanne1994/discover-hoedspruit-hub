@@ -28,7 +28,7 @@ import hhLogo from "@/assets/hh-logo.png";
 const submissionsItems: SettingsRowItem[] = [
   { label: "Businesses", href: "https://hellohoedspruit.co/submissions/listing", icon: Store, external: true },
   { label: "Events", href: "https://hellohoedspruit.co/submissions/event", icon: Calendar, external: true },
-  { label: "Promotions", href: "https://hellohoedspruit.co/submissions/special", icon: Tag, external: true },
+  { label: "Specials", href: "https://hellohoedspruit.co/submissions/special", icon: Tag, external: true },
 ];
 
 const supportItems: SettingsRowItem[] = [
@@ -86,19 +86,6 @@ const MyProfileGuest = () => {
             <img src={hhLogo} alt="Hello Hoedspruit" style={{ width: 30, height: 30, objectFit: "contain" }} />
           </div>
           <div style={{ minWidth: 0 }}>
-            <div
-              style={{
-                fontFamily: SANS,
-                fontSize: 10,
-                fontWeight: 700,
-                textTransform: "uppercase",
-                letterSpacing: "0.04em",
-                color: "#443221",
-                marginBottom: 4,
-              }}
-            >
-              Your Lowveld local
-            </div>
             <h2
               style={{
                 fontFamily: '"Nohemi", ' + SANS,

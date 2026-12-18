@@ -501,7 +501,7 @@ const MyAccount = () => {
   const submissionsItems: SettingsRowItem[] = [
     { label: "Businesses", href: "https://hellohoedspruit.co/submissions/listing", icon: Store, external: true },
     { label: "Events", href: "https://hellohoedspruit.co/submissions/event", icon: Calendar, external: true },
-    { label: "Promotions", href: "https://hellohoedspruit.co/submissions/special", icon: Tag, external: true },
+    { label: "Specials", href: "https://hellohoedspruit.co/submissions/special", icon: Tag, external: true },
     { label: "Local Channels", href: "https://hellohoedspruit.co/submissions/channel", icon: Radio, external: true },
   ];
   const helpInfoItems: SettingsRowItem[] = [

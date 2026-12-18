@@ -7,7 +7,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useQuery, useQueryClient, useMutation } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { listingImage } from "@/lib/imageFallback";
-import { SlidersHorizontal, MapPin, Search, X, Loader2 } from "lucide-react";
+import { SlidersHorizontal, MapPin, Search, X } from "lucide-react";
 import SearchBar from "@/components/ui/SearchBar";
 import BackArrowIcon from "@/components/ui/BackArrowIcon";
 import PageHeader from "@/components/PageHeader";
@@ -30,6 +30,8 @@ import { bayesianRating, RATING_FALLBACK_MEAN } from "@/lib/rating";
 import { getHoursSchedules, isMissingHoursColumn, withHoursColumns } from "@/lib/openHours";
 import { listingMatchesHours, type ListingHoursFilter } from "@/lib/listingCardHours";
 import OpenNowSwitch from "@/components/OpenNowSwitch";
+import SkeletonImage from "@/components/SkeletonImage";
+import { Skeleton } from "@/components/ui/skeleton";
 import ListingCardMeta from "@/components/listing/ListingCardMeta";
 import Seo from "@/components/Seo";
 import { BODY_INK, type , MUTED as TOKEN_MUTED} from "@/lib/type";
@@ -1883,18 +1885,19 @@ const CategoryPage = () => {
 
       {/* Listings */}
       {isLoading ? (
-        <div
-          style={{
-            display: "flex",
-            flexDirection: "column",
-            alignItems: "center",
-            justifyContent: "center",
-            gap: 12,
-            padding: "72px 24px 80px",
-          }}
-        >
-          <Loader2 size={22} className="animate-spin" color={MUTED} />
-          <span style={{ ...type.label, color: MUTED }}>Loading</span>
+        <div aria-busy="true" aria-label="Loading listings" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: GRID.gutter, paddingLeft: GRID.pageInset, paddingRight: GRID.pageInset }}>
+          {Array.from({ length: 6 }).map((_, i) => (
+            <div key={i} data-testid="listing-card-skeleton" style={{ background: CARD_BG, borderRadius: 16, overflow: "hidden", display: "flex", flexDirection: "column" }}>
+              <Skeleton style={{ width: "100%", aspectRatio: "4 / 3", borderRadius: 0 }} />
+              <div style={{ padding: "12px 12px 14px", display: "flex", flexDirection: "column", gap: 9 }}>
+                <Skeleton style={{ width: "78%", height: 14, borderRadius: 6 }} />
+                <Skeleton style={{ width: "52%", height: 11, borderRadius: 6 }} />
+              </div>
+              <div style={{ marginTop: "auto", background: "#F5F0E8", borderTop: "1px solid rgba(26,26,26,0.06)", padding: "10px 12px" }}>
+                <Skeleton style={{ width: "58%", height: 10, borderRadius: 6 }} />
+              </div>
+            </div>
+          ))}
         </div>
       ) : listingsError ? (
 
@@ -1963,14 +1966,7 @@ const CategoryPage = () => {
                 }}
               >
                 <div style={{ position: "relative", width: "100%", aspectRatio: "4 / 3", background: "#F4EFE3" }}>
-                  {listingImage(l, "card") ? (
-                    <img
-                      src={listingImage(l, "card")!}
-                      alt={l.title}
-                      style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", display: "block" }}
-                      loading="lazy"
-                    />
-                  ) : null}
+                  {listingImage(l, "card") ? <SkeletonImage src={listingImage(l, "card")!} alt={l.title} lazy /> : null}
                   {l.google_rating ? (
                     <div
                       style={{

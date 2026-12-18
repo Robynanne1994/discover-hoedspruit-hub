@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { specialCard, specialImage, specialSavedBar } from "@/lib/specialCard";
+import { specialCard, specialImage, specialSavedBar, SPECIAL_OFFER_INK } from "@/lib/specialCard";
+import { MUTED } from "@/lib/type";
 import { getSpecialBadge, getSpecialBadgeExcluding, specialBadgeTone } from "@/lib/specialBadge";
 
 // Every specials surface renders the same three slots off this model, so these
@@ -145,5 +146,22 @@ describe("specialSavedBar", () => {
       head: "Until 12 Aug",
       state: "calm",
     });
+  });
+});
+
+describe("special card footer colours", () => {
+  const luminance = (hex: string) => {
+    const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  const contrast = (a: string, b: string) => {
+    const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+    return (hi + 0.05) / (lo + 0.05);
+  };
+  it("keeps the offer line and the crossed-out price readable on the footer", () => {
+    expect(SPECIAL_OFFER_INK).toBe("#A3472A");
+    expect(contrast(SPECIAL_OFFER_INK, "#F7F2E6")).toBeGreaterThanOrEqual(4.5);
+    expect(MUTED).toBe("#5F5E52");
+    expect(contrast(MUTED, "#F7F2E6")).toBeGreaterThanOrEqual(4.5);
   });
 });

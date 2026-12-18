@@ -11,6 +11,7 @@ import PageHeader from "@/components/PageHeader";
 import { getDisplayTitle, noTitleCaseProps } from "@/lib/displayTitle";
 import { pinFeatured } from "@/lib/featuredFirst";
 import OpenNowSwitch from "@/components/OpenNowSwitch";
+import SkeletonImage from "@/components/SkeletonImage";
 import { listingImage, LISTING_IMAGE_COLUMNS } from "@/lib/imageFallback";
 import { VerifiedCardMark } from "@/components/VerifiedBadge";
 import { useVerifiedListingIds } from "@/lib/listingVerified";
@@ -285,7 +286,7 @@ const Categories = () => {
     },
   });
 
-  const { data: listingCountData } = useQuery({
+  const { data: listingCountData, isLoading: countsLoading } = useQuery({
     queryKey: ["listing-counts-by-category"],
     queryFn: async () => {
       const fetchAllRange = async <T,>(
@@ -940,9 +941,17 @@ const Categories = () => {
           >
             All Categories
           </h2>
-          <p style={{ ...type.meta, margin: "6px 0 0" }}>
-            {sortedGrid.length}&nbsp;{sortedGrid.length === 1 ? "Category" : "Categories"} · {totalListings}&nbsp;Listings
-          </p>
+          {isLoading || countsLoading ? (
+            // Never "0 Categories · 0 Listings" while the counts are still on their way.
+            <div data-testid="category-count-skeleton" aria-hidden style={{ ...type.meta, margin: "6px 0 0", display: "flex", alignItems: "center" }}>
+              <Skeleton style={{ width: 170, height: "0.85em", borderRadius: 6 }} />
+              {"\u200b"}
+            </div>
+          ) : (
+            <p style={{ ...type.meta, margin: "6px 0 0" }}>
+              {sortedGrid.length}&nbsp;{sortedGrid.length === 1 ? "Category" : "Categories"} · {totalListings}&nbsp;Listings
+            </p>
+          )}
         </div>
 
         {/* View toggle */}
@@ -1023,18 +1032,35 @@ const Categories = () => {
       </div>
 
       {/* Categories grid / list */}
-      {isLoading ? (
-        <div style={{ padding: "18px 20px 0" }}>
+      {isLoading || countsLoading ? (
+        <div style={{ padding: "18px 20px 0" }} aria-busy="true" aria-label="Loading categories">
           {viewMode === "grid" ? (
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
               {Array.from({ length: 6 }).map((_, i) => (
-                <Skeleton key={i} style={{ width: "100%", aspectRatio: "1 / 1.35", borderRadius: 16, background: "rgba(2,2,2,0.06)" }} />
+                <div key={i} data-testid="category-card-skeleton" style={{ background: COLORS.card, borderRadius: 16, overflow: "hidden" }}>
+                  <Skeleton style={{ width: "100%", aspectRatio: "1 / 1", borderRadius: 0 }} />
+                  <div style={{ padding: "12px 14px 14px" }}>
+                    <div style={{ ...type.cardTitleM, lineHeight: 1.25, minHeight: "2.5em" }}>
+                      <Skeleton style={{ width: "72%", height: "0.9em", borderRadius: 6, marginTop: "0.15em" }} />
+                    </div>
+                    <div style={{ ...type.meta, margin: "3px 0 0", display: "flex", alignItems: "center" }}>
+                      <Skeleton style={{ width: "44%", height: "0.85em", borderRadius: 6 }} />
+                      {"\u200b"}
+                    </div>
+                  </div>
+                </div>
               ))}
             </div>
           ) : (
             <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
               {Array.from({ length: 6 }).map((_, i) => (
-                <Skeleton key={i} style={{ width: "100%", height: 88, borderRadius: 16, background: "rgba(2,2,2,0.06)" }} />
+                <div key={i} data-testid="category-card-skeleton" style={{ display: "flex", background: COLORS.card, borderRadius: 16, overflow: "hidden" }}>
+                  <Skeleton style={{ width: 96, height: 96, borderRadius: 0, flexShrink: 0 }} />
+                  <div style={{ flex: 1, display: "flex", flexDirection: "column", justifyContent: "center", gap: 8, padding: 14 }}>
+                    <Skeleton style={{ width: "60%", height: 13, borderRadius: 6 }} />
+                    <Skeleton style={{ width: "34%", height: 11, borderRadius: 6 }} />
+                  </div>
+                </div>
               ))}
             </div>
           )}
@@ -1075,13 +1101,7 @@ const Categories = () => {
                       overflow: "hidden",
                     }}
                   >
-                    {cat.image_url && (
-                      <img
-                        src={cat.image_url}
-                        alt={cat.title}
-                        style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" }}
-                      />
-                    )}
+                    {cat.image_url && <SkeletonImage src={cat.image_url} alt={cat.title} />}
                   </div>
                   <div style={{ padding: "12px 14px 14px" }}>
                     <p
@@ -1134,6 +1154,7 @@ const Categories = () => {
               >
                 <div
                   style={{
+                    position: "relative",
                     width: 96,
                     height: 96,
                     overflow: "hidden",
@@ -1141,13 +1162,7 @@ const Categories = () => {
                     flexShrink: 0,
                   }}
                 >
-                  {cat.image_url && (
-                    <img
-                      src={cat.image_url}
-                      alt={cat.title}
-                      style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
-                    />
-                  )}
+                  {cat.image_url && <SkeletonImage src={cat.image_url} alt={cat.title} />}
                 </div>
                 <div style={{ flex: 1, minWidth: 0, display: "flex", alignItems: "center", gap: 14, padding: 14 }}>
                   <div style={{ flex: 1, minWidth: 0 }}>

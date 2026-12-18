@@ -9,7 +9,8 @@ const BAR = {
   border: "#EEE7D4",
   ink: "#1A1A1A",
   muted: MUTED,
-  strike: "#9C9387",
+  // The crossed-out price is muted grey so it stays readable on the footer.
+  strike: MUTED,
   accent: SPECIAL_OFFER_INK,
 };
 

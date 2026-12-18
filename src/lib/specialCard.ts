@@ -39,7 +39,7 @@ export type SpecialSurface = "home" | "list" | "saved" | "detail" | "featured" |
  * grid's foot strip prints the same words in the same ink, so an offer never
  * changes colour between screens.
  */
-export const SPECIAL_OFFER_INK = "#B4522E";
+export const SPECIAL_OFFER_INK = "#A3472A";
 
 const SURFACE_SLOT: Record<SpecialSurface, SpecialImageSlotKey> = {
   home: "homepage",

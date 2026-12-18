@@ -937,7 +937,7 @@ const META_ICON_NUDGE = "0.5px";
 // The featured card wears its deal line as a chip: the offer's red-brown ink on
 // a wash of the same colour, so the chip reads as one object rather than a new
 // hue. It is the accent at low alpha over the card's white, not a separate colour.
-const OFFER_CHIP_BG = "rgba(180, 82, 46, 0.09)";
+const OFFER_CHIP_BG = "rgba(163, 71, 42, 0.09)";
 
 
 

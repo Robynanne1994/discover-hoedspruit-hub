@@ -120,7 +120,7 @@ export function ratingRow(input: {
     subtitle: Number.isFinite(count)
       ? `From ${count.toLocaleString("en-US")} Google Review${count === 1 ? "" : "s"}`
       : "Google Reviews",
-    action: url ? "Read" : undefined,
+    action: url ? "Reviews" : undefined,
     target: url ? { kind: "link", href: url, external: true } : null,
   };
 }
