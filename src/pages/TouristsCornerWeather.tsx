@@ -1,6 +1,6 @@
 import {
-  ChecklistCard, GuideButton, GuideLabelled, GuidePage, GuideSectionBlock, GuideText, InfoRowsCard, NotePanel, NumberedTipsCard,
-  SeasonTabsCard,
+  GuideButton, GuidePage, GuideSectionBlock, GuideText, InfoRowsCard, NotePanel, NumberedTipsCard,
+  PackListCard, SeasonTabsCard,
 } from "@/components/tourists/GuideBlocks";
 import { WEATHER as W, WEATHER_PATH } from "@/lib/touristsGuides";
 
@@ -19,11 +19,8 @@ const TouristsCornerWeather = () => (
     </GuideSectionBlock>
 
     <GuideSectionBlock section={PACK}>
-      {W.pack.map((p) => (
-        <GuideLabelled key={p.label} label={p.label}>
-          <ChecklistCard items={p.items} />
-        </GuideLabelled>
-      ))}
+      <GuideText>{W.packIntro}</GuideText>
+      <PackListCard groups={W.pack} />
     </GuideSectionBlock>
 
     <GuideSectionBlock section={HEAT}>

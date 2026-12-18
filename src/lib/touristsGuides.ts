@@ -17,7 +17,8 @@ import weatherImage from "@/assets/weather-lowveld-stormlight.png.asset.json";
 import gettingHereImage from "@/assets/getting-here-road-jet.png.asset.json";
 import gettingAroundImage from "@/assets/getting-around-shuttle.png.asset.json";
 
-export type GuideIcon = "Car" | "Calendar" | "MapPin" | "Info" | "Signal" | "Wifi" | "Download" | "Clock" | "Banknote" | "Receipt" | "Sun" | "Stethoscope" | "Thermometer";
+export type GuideIcon = "Car" | "Calendar" | "MapPin" | "Info" | "Signal" | "Wifi" | "Download" | "Clock" | "Banknote" | "Receipt" | "Sun" | "Stethoscope" | "Thermometer" | "Luggage" | "Snowflake";
+export type GuidePackGroup = { label: string; icon: GuideIcon; items: string[] };
 
 /** A row with no `value` simply shows nothing on the right; a row with `to` opens that page when tapped. */
 export type GuideInfoRow = { title: string; meta?: string; value?: string; to?: string };
@@ -437,11 +438,12 @@ export const WEATHER = {
     { title: "Green & Lush", meta: "Baby animals, dramatic storms", value: "Summer" },
     { title: "Mild All Round", meta: "Warm days, cool nights", value: "Autumn" },
   ] as GuideInfoRow[],
+  packIntro: "Start with the basics, then add the extras for the time of year you're visiting.",
   pack: [
-    { label: "All year", items: ["Sunscreen, a hat and sunglasses", "Insect repellent", "Neutral coloured clothing for game drives", "Closed shoes for walks in the bush"] },
-    { label: "Winter extras", items: ["A warm jacket and beanie for early morning game drives", "Clothing layers you can take off as the day warms up"] },
-    { label: "Summer extras", items: ["Light, loose clothes", "A light rain jacket for afternoon storms"] },
-  ] as { label: string; items: string[] }[],
+    { label: "All Year Round", icon: "Luggage", items: ["Sunscreen, a hat and sunglasses", "Insect repellent", "Neutral-coloured clothing for game drives", "Comfortable, closed shoes for bush walks", "Binoculars and a camera"] },
+    { label: "Winter Extras", icon: "Snowflake", items: ["A warm, windproof jacket for game drives", "A beanie, scarf and gloves", "Layers you can remove as the day warms up", "Long trousers and warm socks", "Moisturiser and lip balm for the dry air"] },
+    { label: "Summer Extras", icon: "Sun", items: ["Light, loose-fitting, breathable clothing", "Swimwear and sandals", "A light rain jacket for afternoon thunderstorms", "Lightweight long sleeves for mosquito protection", "After-sun lotion or aloe vera gel"] },
+  ] as GuidePackGroup[],
   heat: {
     tips: [
       { lead: "Drink Lots of Water", text: "More than you think, even on a game drive." },

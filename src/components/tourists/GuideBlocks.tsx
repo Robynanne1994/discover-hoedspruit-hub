@@ -1,7 +1,7 @@
 import { type CSSProperties, type PointerEvent, type ReactNode, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
-  ArrowUpRight, Banknote, Calendar, Car, Check, ChevronRight, Clock, Download, Info, MapPin, Phone, Plane, Receipt, Signal, Stethoscope, Sun, Thermometer, Wifi, type LucideIcon,
+  ArrowUpRight, Banknote, Calendar, Car, Check, ChevronRight, Clock, Download, Info, Luggage, MapPin, Phone, Plane, Receipt, Signal, Snowflake, Stethoscope, Sun, Thermometer, Wifi, type LucideIcon,
 } from "lucide-react";
 import PageHeader from "@/components/PageHeader";
 import Seo from "@/components/Seo";
@@ -17,7 +17,7 @@ import { currentSeasonName } from "@/lib/touristsGuides";
 import { HN, INK, NOHEMI, SECTION_INSET, tab, type } from "@/lib/type";
 import type {
   GuideAirline, GuideCallRow, GuideHero as Hero, GuideIcon, GuideInfoRow, GuideLink, GuideListingRule, GuideMapRow, GuideNote, GuideProduct, GuideSeason, GuideSection,
-  GuideTip, GuideWord,
+  GuidePackGroup, GuideTip, GuideWord,
 } from "@/lib/touristsGuides";
 
 // The shared pieces of every Tourists Corner guide page.
@@ -32,7 +32,7 @@ const SHADOW = "0 1px 4px rgba(0,0,0,0.04)";
 const GRADIENT = "linear-gradient(180deg, rgba(0,0,0,0.10) 0%, rgba(0,0,0,0) 38%, rgba(0,0,0,0.72) 100%)";
 
 export const GUIDE_ICONS: Record<GuideIcon, LucideIcon> = {
-  Car, Calendar, MapPin, Info, Signal, Wifi, Download, Clock, Banknote, Receipt, Sun, Stethoscope, Thermometer,
+  Car, Calendar, MapPin, Info, Signal, Wifi, Download, Clock, Banknote, Receipt, Sun, Stethoscope, Thermometer, Luggage, Snowflake,
 };
 
 export const press = (scale: number) => ({
@@ -387,6 +387,33 @@ export const SeasonTabsCard = ({ seasons }: { seasons: GuideSeason[] }) => {
 const Badge = ({ children, style }: { children: ReactNode; style?: CSSProperties }) => (
   <div style={{ display: "flex", ...style }}>
     <span style={{ ...type.label, color: "#FFFFFF", background: DARK, borderRadius: 999, padding: "5px 10px" }}>{children}</span>
+  </div>
+);
+
+/** Packing groups with icon headers and a tick per item. */
+export const PackListCard = ({ groups }: { groups: GuidePackGroup[] }) => (
+  <div style={{ ...side, display: "flex", flexDirection: "column", gap: 12 }}>
+    {groups.map((group) => {
+      const Icon = GUIDE_ICONS[group.icon];
+      return (
+        <div key={group.label} data-testid="guide-pack-card" style={{ ...whiteCard, padding: "6px 16px 8px" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 12, padding: "10px 0 12px", borderBottom: `1px solid ${LINE}` }}>
+            <div style={{ width: 40, height: 40, flexShrink: 0, borderRadius: 12, background: PANEL, display: "flex", alignItems: "center", justifyContent: "center" }}>
+              <Icon aria-hidden size={20} strokeWidth={1.75} color={DARK} />
+            </div>
+            <div style={type.overlayTitle}>{group.label}</div>
+          </div>
+          <ul style={{ listStyle: "none", padding: 0, margin: 0 }}>
+            {group.items.map((item, index) => (
+              <li key={item} style={{ display: "flex", gap: 10, alignItems: "flex-start", padding: "11px 0", borderBottom: index === group.items.length - 1 ? "none" : `1px solid ${LINE}` }}>
+                <Check aria-hidden size={20} strokeWidth={1.8} color={DARK} style={{ flexShrink: 0, marginTop: 1 }} />
+                <span style={type.body}>{item}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      );
+    })}
   </div>
 );
 

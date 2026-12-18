@@ -150,7 +150,7 @@ describe("Tourists Corner guide pages", () => {
   });
 
   it("has the season temperatures, descriptions and winter badge", () => {
-    expect(WEATHER.seasons.intro).toBe("Hoedspruit is warm most of the year. Tap a season to see what to expect.");
+    expect(WEATHER.seasons.intro).toBe("Hoedspruit is warm most of the year. Tap a season below to see what to expect.");
     expect(WEATHER.seasons.cards.map((c) => [c.name, c.months, c.average, c.low, c.high, c.text, c.badge ?? null])).toEqual([
       ["Summer", "December - February", "26°C", "20°C", "31°C", "Hot and humid, with afternoon thunderstorms. The bush turns lush and green, and some days go over 40°C.", null],
       ["Autumn", "March - May", "23°C", "16°C", "29°C", "Warm, sunny days and cooler evenings. Less rain and less humid.", null],
@@ -162,6 +162,15 @@ describe("Tourists Corner guide pages", () => {
       title: "Averages Hide the Extremes",
       text: "Summer days can go over 40°C. In winter, an open game vehicle at sunrise feels much colder than the low.",
     });
+  });
+
+  it("has the packing intro and all three groups in order with Robyn's exact wording", () => {
+    expect(WEATHER.packIntro).toBe("Start with the basics, then add the extras for the time of year you're visiting.");
+    expect(WEATHER.pack).toEqual([
+      { label: "All Year Round", icon: "Luggage", items: ["Sunscreen, a hat and sunglasses", "Insect repellent", "Neutral-coloured clothing for game drives", "Comfortable, closed shoes for bush walks", "Binoculars and a camera"] },
+      { label: "Winter Extras", icon: "Snowflake", items: ["A warm, windproof jacket for game drives", "A beanie, scarf and gloves", "Layers you can remove as the day warms up", "Long trousers and warm socks", "Moisturiser and lip balm for the dry air"] },
+      { label: "Summer Extras", icon: "Sun", items: ["Light, loose-fitting, breathable clothing", "Swimwear and sandals", "A light rain jacket for afternoon thunderstorms", "Lightweight long sleeves for mosquito protection", "After-sun lotion or aloe vera gel"] },
+    ]);
   });
 
   it("picks pharmacies and doctors on their own rows and leaves the rest of Health & Medical out", () => {
