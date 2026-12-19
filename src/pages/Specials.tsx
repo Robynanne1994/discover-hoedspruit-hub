@@ -227,7 +227,7 @@ const Specials = () => {
   const filtersOn = activeFilterCount > 0;
   // One filter names the results; more than one reads plain "Specials".
   const listHeading = !filtersOn
-    ? featured.length > 0 ? "Everything Else" : "All Deals"
+    ? featured.length > 0 ? "More Specials" : "All Deals"
     : activeFilterCount === 1 && !search.trim()
       ? /(specials|deals)$/i.test(appliedChips[0].label) ? appliedChips[0].label : `${appliedChips[0].label} Specials`
       : "Specials";
@@ -680,7 +680,7 @@ const FeaturedSection = ({
   return (
     // Matches the gap between the two carousels on the events page.
     <section style={{ marginBottom: 42 }}>
-      <SectionHead hairline={false} label="Top Active Deals" />
+      <SectionHead hairline={false} label="Featured Specials" />
 
       {isCarousel ? (
         <>

@@ -286,9 +286,7 @@ export const specialMeta = (
   return { text: "", urgent };
 };
 
-// A section heading's bracketed count: "Everything Else (2 Deals)". One deal
-// reads "1 Deal", never "1 Deals". Both specials headings build their count
-// here, so the featured rail and the list below it can never word the same
-// number differently.
+// The Specials list heading adds brackets around this number-only count,
+// using the same wording with and without filters.
 export const dealCountLabel = (count: number): string =>
-  `${count} ${count === 1 ? "Deal" : "Deals"}`;
+  String(count);
