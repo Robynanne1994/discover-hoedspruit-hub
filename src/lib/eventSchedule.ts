@@ -250,12 +250,11 @@ function excludedRecurrenceDates(e: EventScheduleLike): Set<string> {
   return new Set(values.filter((value) => /^\d{4}-\d{2}-\d{2}$/.test(value)));
 }
 
-/** Upcoming recurrence dates. The editor includes excluded dates so they can be ticked again. */
+/** Upcoming recurrence dates, excluding every date marked as not happening. */
 export function getUpcomingRecurringDates(
   e: EventScheduleLike,
   count = 5,
   now: Date = new Date(),
-  includeExcluded = false,
 ): Date[] {
   if (count <= 0) return [];
   const rule = resolveRecurrenceRule(e);
@@ -268,7 +267,7 @@ export function getUpcomingRecurringDates(
   horizon.setFullYear(horizon.getFullYear() + count + 1);
   const excluded = excludedRecurrenceDates(e);
   return expandRecurrence(rule, anchor, anchorEnd, today, horizon)
-    .filter((date) => includeExcluded || !excluded.has(recurrenceDateKey(date)))
+    .filter((date) => !excluded.has(recurrenceDateKey(date)))
     .slice(0, count);
 }
 

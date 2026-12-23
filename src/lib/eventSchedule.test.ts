@@ -10,9 +10,10 @@ const now = new Date(2026, 11, 23);
 const key = (date: Date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
 
 describe("recurrence exclusions", () => {
-  it("keeps all five potential dates available for editing", () => {
-    expect(getUpcomingRecurringDates(event, 5, now, true).map(key)).toEqual([
-      "2026-12-31", "2027-01-28", "2027-02-25", "2027-03-25", "2027-04-29",
+  it("fills all five places with happening dates when several are unticked", () => {
+    const exclusions = ["2026-12-31", "2027-01-28"];
+    expect(getUpcomingRecurringDates({ ...event, recurrence_exclusions: exclusions }, 5, now).map(key)).toEqual([
+      "2027-02-25", "2027-03-25", "2027-04-29", "2027-05-27", "2027-06-24",
     ]);
   });
 

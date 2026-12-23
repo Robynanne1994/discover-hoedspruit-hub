@@ -17,9 +17,13 @@ const dateLabel = (date: Date) =>
 
 const EventRecurrenceDates = ({ event, value, onChange }: Props) => {
   if (!isUndatedRecurringEvent(event)) return null;
-  const dates = getUpcomingRecurringDates(event, 5, johannesburgCalendarDate(), true);
-  if (dates.length === 0) return null;
   const excluded = new Set(Array.isArray(value) ? value : []);
+  const dates = getUpcomingRecurringDates(
+    { ...event, recurrence_exclusions: Array.from(excluded) },
+    5,
+    johannesburgCalendarDate(),
+  );
+  if (dates.length === 0) return null;
 
   const setHappening = (key: string, happening: boolean) => {
     const next = new Set(excluded);
@@ -31,7 +35,7 @@ const EventRecurrenceDates = ({ event, value, onChange }: Props) => {
   return (
     <div data-testid="event-recurrence-dates" className="rounded-xl border border-border bg-card p-3">
       <Label className="text-sm font-semibold">Next 5 Upcoming Dates</Label>
-      <p className="mt-1 text-xs text-muted-foreground">Untick a date if this event is not happening.</p>
+      <p className="mt-1 text-xs text-muted-foreground">Untick a date if this event is not happening. The next happening date will replace it.</p>
       <div className="mt-2 divide-y divide-border">
         {dates.map((date) => {
           const key = dateKey(date);
