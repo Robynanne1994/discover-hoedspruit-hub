@@ -17,8 +17,46 @@ import {
   startOfWeek,
 } from "date-fns";
 import { getPastWindowStart } from "./eventPastWindow";
+import { getEventOccurrences, getNextOccurrence, resolveRecurrenceRule, type EventScheduleLike } from "./eventSchedule";
+import { isRecentPast } from "./eventPastWindow";
+import { johannesburgCalendarDate } from "./eventRefinements";
 
 export type DateRange = { start: Date; end: Date };
+
+/** First non-excluded recurrence in the chosen period, for the displayed date. */
+export function recurringTimeFrameOccurrence(event: EventScheduleLike, filter: string, today: Date = johannesburgCalendarDate()) {
+  if (!resolveRecurrenceRule(event)) return null;
+  const day = startOfDay(today);
+  if (filter === "all") return getNextOccurrence(event, day);
+  const range = getTimeFrameRange(filter, day);
+  if (!range) return null;
+  const from = filter === "past" || filter === "next-year" ? range.start : new Date(Math.max(day.getTime(), range.start.getTime()));
+  const to = endOfDay(range.end);
+  return from > to ? null : getEventOccurrences(event, { from, to, now: day })[0] ?? null;
+}
+
+/** One event per period, using only happening occurrences for recurring events. */
+export function eventMatchesTimeFrame(
+  event: EventScheduleLike & { _parsed?: Date | null },
+  filter: string,
+  today: Date = johannesburgCalendarDate(),
+): boolean {
+  const day = startOfDay(today);
+  const recurring = Boolean(resolveRecurrenceRule(event));
+  if (recurring) return Boolean(recurringTimeFrameOccurrence(event, filter, day));
+  if (filter === "all") {
+    return !event._parsed || event._parsed >= day;
+  }
+  const range = getTimeFrameRange(filter, day);
+  if (!range) return false;
+  const from = filter === "past" || filter === "next-year" ? range.start : new Date(Math.max(day.getTime(), range.start.getTime()));
+  const to = endOfDay(range.end);
+  if (from > to) return false;
+  const date = event._parsed;
+  if (!date) return false;
+  if (filter === "past") return isRecentPast(date, day);
+  return date >= from && date <= to;
+}
 
 /** Friday to Sunday of the current Mon-start week, whichever day it is today. */
 export function calendarWeekend(today: Date = new Date()): DateRange {

@@ -24,7 +24,8 @@ import { useIsFavourited, useToggleFavourite } from "@/hooks/useFavourites";
 import DetailActionBar, { BAR_CLEARANCE_GUESS, NO_BAR_CLEARANCE, useDetailActionBarHeight } from "@/components/DetailActionBar";
 import BackArrowIcon from "@/components/ui/BackArrowIcon";
 import { formatEventDateRange, getEventDates } from "@/lib/eventDates";
-import { getPerformances, hasPerformances, getNextOccurrence, parseRecurrenceRule } from "@/lib/eventSchedule";
+import { getPerformances, hasPerformances, getNextOccurrence, resolveRecurrenceRule } from "@/lib/eventSchedule";
+import { johannesburgCalendarDate } from "@/lib/eventRefinements";
 import { formatSAPhone } from "@/lib/formatPhone";
 import { eventContactPairs } from "@/lib/eventContacts";
 import { parseBookings } from "@/lib/specialLinks";
@@ -116,7 +117,7 @@ const escIcs = (s: string) =>
 // Resolve the start/end Date pair to use when adding to calendar.
 // For multi-performance / recurring events this is the *next* upcoming occurrence.
 const resolveCalendarRange = (e: any): { start: Date; end: Date } | null => {
-  const next = getNextOccurrence(e);
+  const next = getNextOccurrence(e, johannesburgCalendarDate());
   let start: Date | null = null;
   let endDateStr: string | null = null;
   let endTime: string = "";
@@ -407,8 +408,8 @@ const EventDetail = () => {
 
   const performances = getPerformances(e);
   const isMultiPerformance = performances.length > 0;
-  const recurrenceRule = parseRecurrenceRule(e.recurrence);
-  const nextOccurrence = getNextOccurrence(e);
+  const recurrenceRule = resolveRecurrenceRule(e);
+  const nextOccurrence = getNextOccurrence(e, johannesburgCalendarDate());
 
   const startTimeRaw = e.start_time ? String(e.start_time).trim() : "";
   const endTimeRaw = e.end_time ? String(e.end_time).trim() : "";

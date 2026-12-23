@@ -1,8 +1,51 @@
 import { describe, expect, it } from "vitest";
-import { calendarWeekend, formatDateRange, getTimeFrameRange, timeFrameHeading } from "./eventTimeFrames";
+import { calendarWeekend, eventMatchesTimeFrame, recurringTimeFrameOccurrence, formatDateRange, getTimeFrameRange, timeFrameHeading } from "./eventTimeFrames";
 
 // Fixed "today" so the dates never drift with the real clock.
 const WED_4_NOV = new Date(2026, 10, 4); // Wed 4 Nov 2026
+
+describe("happening recurrence time frames", () => {
+  const today = new Date(2026, 11, 23);
+  const monthly = { date: "Last Thursday of Every Month", recurrence: "Monthly" };
+  it.each([
+    ["today", false], ["this-week", false], ["this-weekend", false],
+    ["this-month", true], ["this-year", true], ["next-year", true], ["all", true],
+  ])("matches %s only when a happening date falls in that period", (filter, expected) => {
+    expect(eventMatchesTimeFrame(monthly, filter, today)).toBe(expected);
+  });
+  it("removes an unticked month-end from this month and year, but keeps next year and All", () => {
+    const event = { ...monthly, recurrence_exclusions: ["2026-12-31"] };
+    expect(eventMatchesTimeFrame(event, "this-month", today)).toBe(false);
+    expect(eventMatchesTimeFrame(event, "this-year", today)).toBe(false);
+    expect(eventMatchesTimeFrame(event, "next-year", today)).toBe(true);
+    expect(eventMatchesTimeFrame(event, "all", today)).toBe(true);
+  });
+  it("checks later occurrences in a weekend, not just the next occurrence", () => {
+    const event = { date: "Every Day", recurrence: "Daily", recurrence_exclusions: ["2026-12-25"] };
+    expect(eventMatchesTimeFrame(event, "this-weekend", today)).toBe(true);
+    expect(eventMatchesTimeFrame({ ...event, recurrence_exclusions: ["2026-12-25", "2026-12-26", "2026-12-27"] }, "this-weekend", today)).toBe(false);
+  });
+  it("skips today's unticked date and every unticked date in this week", () => {
+    const event = { date: "Every Day", recurrence: "Daily", recurrence_exclusions: [23, 24, 25, 26, 27].map((d) => `2026-12-${d}`) };
+    expect(eventMatchesTimeFrame(event, "today", today)).toBe(false);
+    expect(eventMatchesTimeFrame(event, "this-week", today)).toBe(false);
+    expect(eventMatchesTimeFrame(event, "this-month", today)).toBe(true);
+  });
+  it("does not count an excluded past occurrence", () => {
+    expect(eventMatchesTimeFrame(monthly, "past", today)).toBe(true);
+    expect(eventMatchesTimeFrame({ ...monthly, recurrence_exclusions: ["2026-11-26"] }, "past", today)).toBe(false);
+  });
+  it("displays a happening date inside the selected year or weekend", () => {
+    expect(recurringTimeFrameOccurrence(monthly, "next-year", today)?.date).toEqual(new Date(2027, 0, 28));
+    const event = { date: "Every Day", recurrence: "Daily", recurrence_exclusions: ["2026-12-25"] };
+    expect(recurringTimeFrameOccurrence(event, "this-weekend", today)?.date).toEqual(new Date(2026, 11, 26));
+  });
+  it("preserves dated and undated non-recurring event matching", () => {
+    expect(eventMatchesTimeFrame({ _parsed: today }, "today", today)).toBe(true);
+    expect(eventMatchesTimeFrame({ _parsed: null }, "all", today)).toBe(true);
+    expect(eventMatchesTimeFrame({ _parsed: null }, "this-month", today)).toBe(false);
+  });
+});
 
 const heading = (filter: string, today: Date = WED_4_NOV) => timeFrameHeading(filter, today);
 

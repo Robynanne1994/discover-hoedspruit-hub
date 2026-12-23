@@ -11,12 +11,8 @@ import { AppliedFilterBar } from "@/components/AppliedFilterBar";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
-  isToday,
   isBefore,
   startOfToday,
-  endOfWeek,
-  endOfMonth,
-  isWithinInterval,
   format,
 } from "date-fns";
 import { getEventSortDate, getEventDates, formatEventTime } from "@/lib/eventDates";
@@ -30,14 +26,14 @@ import {
   type DurationFilter,
   type BookingFilter,
 } from "@/lib/eventDuration";
-import { isRecentPast, defaultEventSort, effectiveEventSort } from "@/lib/eventPastWindow";
-import { RECURRENCE_OPTIONS, TIME_OPTIONS, countEventRecurrence, countEventTimes, eventMatchesRecurrence, eventMatchesTime, type RecurrenceFilter, type TimeFilter } from "@/lib/eventRefinements";
+import { defaultEventSort, effectiveEventSort } from "@/lib/eventPastWindow";
+import { johannesburgCalendarDate, RECURRENCE_OPTIONS, TIME_OPTIONS, countEventRecurrence, countEventTimes, eventMatchesRecurrence, eventMatchesTime, type RecurrenceFilter, type TimeFilter } from "@/lib/eventRefinements";
 import { filtersWithEvents } from "@/lib/eventFilterVisibility";
 import { PRICE_OPTIONS, countEventPrices, eventMatchesPrice, type PriceFilter } from "@/lib/eventPrice";
 import { collectEventTags, availableEventTags, countEventTags, eventMatchesTag, eventMatchesSearch } from "@/lib/eventTags";
 import { buildEventGroups } from "@/lib/eventGroups";
-import { calendarWeekend } from "@/lib/eventTimeFrames";
-import { getNextOccurrence, getUpcomingPerformancesCount, hasPerformances, parseRecurrenceRule, resolveRecurrenceRule } from "@/lib/eventSchedule";
+import { eventMatchesTimeFrame, recurringTimeFrameOccurrence } from "@/lib/eventTimeFrames";
+import { getNextOccurrence, getUpcomingPerformancesCount, hasPerformances, resolveRecurrenceRule } from "@/lib/eventSchedule";
 import { getDisplayTitle, noTitleCaseProps } from "@/lib/displayTitle";
 import { oneDayDateLine, shortWeekday } from "@/lib/eventDayLabel";
 import { compareFeaturedEvents } from "@/lib/featuredEventOrder";
@@ -113,39 +109,9 @@ const FILTERS: { label: string; value: FilterType }[] = [
   { label: "Past Month", value: "past" },
 ];
 
-// Weekend = Friday to Sunday (end of day) of the current Mon-start week. The
-// shared calendar rule fixes which days the weekend spans (and what the list
-// heading says); the filter itself runs from today once the weekend has begun,
-// so earlier days never count.
-function getWeekendRange(today: Date): { start: Date; end: Date } {
-  const weekend = calendarWeekend(today);
-  return { start: isBefore(weekend.start, today) ? today : weekend.start, end: weekend.end };
-}
-
-function getFilterCount(
-  filter: FilterType,
-  events: any[]
-): number {
-  if (!events) return 1;
-  const today = startOfToday();
-  const weekEnd = endOfWeek(today, { weekStartsOn: 1 });
-  const monthEnd = endOfMonth(today);
-  const weekend = getWeekendRange(today);
-  const yearEnd = new Date(today.getFullYear(), 11, 31);
-
-  return events.filter((e) => {
-    if (!e._parsed) return filter === "all";
-    const d = e._parsed;
-    if (filter === "all") return !isBefore(d, today);
-    if (filter === "today") return isToday(d);
-    if (filter === "this-week") return isWithinInterval(d, { start: today, end: weekEnd });
-    if (filter === "this-weekend") return isWithinInterval(d, { start: weekend.start, end: weekend.end });
-    if (filter === "this-month") return isWithinInterval(d, { start: today, end: monthEnd });
-    if (filter === "this-year") return isWithinInterval(d, { start: today, end: yearEnd });
-    if (filter === "next-year") return d.getFullYear() === NEXT_YEAR;
-    if (filter === "past") return isRecentPast(d, today);
-    return true;
-  }).length;
+function getFilterCount(filter: FilterType, events: any[]): number {
+  const today = johannesburgCalendarDate();
+  return (events ?? []).filter((event) => eventMatchesTimeFrame(event, filter, today)).length;
 }
 
 const fmtTime = formatEventTime;
@@ -167,7 +133,7 @@ function recurrenceLabel(rule: any): string | null {
 // are settled here rather than joined into one line.
 function eventDateParts(e: any): { date: string; time: string } {
   if (hasPerformances(e)) {
-    const next = getNextOccurrence(e);
+    const next = getNextOccurrence(e, johannesburgCalendarDate());
     if (next) {
       return {
         date: oneDayDateLine(format(next.date, "d MMM"), next.date, next.date),
@@ -175,11 +141,15 @@ function eventDateParts(e: any): { date: string; time: string } {
       };
     }
   }
-  const rule = parseRecurrenceRule(e.recurrence);
+  const rule = resolveRecurrenceRule(e);
   if (rule) {
-    const next = getNextOccurrence(e);
+    const next = getNextOccurrence(e, johannesburgCalendarDate());
+    if (e._timeFrameOccurrence) {
+      const occurrence = e._timeFrameOccurrence;
+      return { date: oneDayDateLine(format(occurrence.date, "d MMM"), occurrence.date, occurrence.date), time: fmtTime(occurrence.startTime) };
+    }
     const time = next?.startTime ? fmtTime(next.startTime) : fmtTime(e.start_time);
-    const datePart = recurrenceLabel(rule) ?? (next ? `Next: ${format(next.date, "d MMM")}` : "");
+    const datePart = next ? `Next: ${format(next.date, "d MMM")}` : recurrenceLabel(rule);
     if (datePart) return { date: datePart, time };
   }
 
@@ -194,7 +164,7 @@ function eventDateParts(e: any): { date: string; time: string } {
 
 function eventMoreDatesLine(e: any): string | null {
   if (hasPerformances(e)) {
-    const next = getNextOccurrence(e);
+    const next = getNextOccurrence(e, johannesburgCalendarDate());
     if (next) {
       const more = getUpcomingPerformancesCount(e);
       if (more > 0) {
@@ -727,14 +697,14 @@ const Events = () => {
 
   const sortedEvents = useMemo(() => {
     if (!events) return [];
-    const now = new Date();
+    const now = johannesburgCalendarDate();
     return [...events]
       .map((e) => {
         const next = getNextOccurrence(e, now);
         // _parsed = the date used for filtering pills / week strip / "is in the future?"
         // Prefer the next upcoming occurrence (handles performances + recurrence);
         // fall back to the legacy start date so "Past" filter still works for old events.
-        return { ...e, _parsed: next ? next.date : getEventSortDate(e) };
+        return { ...e, _parsed: next ? next.date : resolveRecurrenceRule(e) ? null : getEventSortDate(e) };
       })
       .concat(occasionItems as any[])
       .filter((e) => tabIncludes(listingTab, e))
@@ -748,29 +718,13 @@ const Events = () => {
 
   // Category counts respect search and time frame, without applying category or price.
   const categoryEvents = useMemo(() => {
-    const today = startOfToday();
+    const today = johannesburgCalendarDate();
     const q = search.trim().toLowerCase();
-    const weekEnd = endOfWeek(today, { weekStartsOn: 1 });
-    const monthEnd = endOfMonth(today);
-    const weekend = getWeekendRange(today);
-    const yearEnd = new Date(today.getFullYear(), 11, 31);
-
-    return sortedEvents.filter((e) => {
-      if (q && !eventMatchesSearch(e, q)) return false;
-      if (!e._parsed) {
-        if (activeFilter !== "all") return false;
-      } else {
-        const d = e._parsed;
-        if (activeFilter === "all" && isBefore(d, today)) return false;
-        else if (activeFilter === "today" && !isToday(d)) return false;
-        else if (activeFilter === "this-week" && !isWithinInterval(d, { start: today, end: weekEnd })) return false;
-        else if (activeFilter === "this-weekend" && !isWithinInterval(d, { start: weekend.start, end: weekend.end })) return false;
-        else if (activeFilter === "this-month" && !isWithinInterval(d, { start: today, end: monthEnd })) return false;
-        else if (activeFilter === "this-year" && !isWithinInterval(d, { start: today, end: yearEnd })) return false;
-        else if (activeFilter === "next-year" && d.getFullYear() !== NEXT_YEAR) return false;
-        else if (activeFilter === "past" && !isRecentPast(d, today)) return false;
-      }
-      return true;
+    return sortedEvents.filter((e) =>
+      (!q || eventMatchesSearch(e, q)) && eventMatchesTimeFrame(e, activeFilter, today)
+    ).map((e) => {
+      const occurrence = activeFilter === "all" ? null : recurringTimeFrameOccurrence(e, activeFilter, today);
+      return occurrence ? { ...e, _parsed: occurrence.date, _timeFrameOccurrence: occurrence } : e;
     });
   }, [sortedEvents, search, activeFilter]);
   // Faceted counts: each drawer section is counted against every other active
@@ -861,7 +815,7 @@ const Events = () => {
   // Month groups, with Recurring collected into one section and next-year
   // events held below it.
   const groupedEvents = useMemo(
-    () => buildEventGroups(filtered, activeFilter, filtersOn, onlyDateFilter),
+    () => buildEventGroups(filtered, activeFilter, filtersOn, onlyDateFilter, johannesburgCalendarDate()),
     [filtered, activeFilter, filtersOn, onlyDateFilter]
   );
 

@@ -174,6 +174,7 @@ const EventEditDialog = ({ open, onOpenChange, event }: Props) => {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["event-detail", event.id] });
       qc.invalidateQueries({ queryKey: ["events"] });
+      qc.invalidateQueries({ queryKey: ["events-page"] });
       qc.invalidateQueries({ queryKey: ["admin-events"] });
       onOpenChange(false);
     },
