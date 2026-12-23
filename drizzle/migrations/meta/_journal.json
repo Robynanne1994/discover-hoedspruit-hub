@@ -512,6 +512,13 @@
       "when": 1797600571973,
       "tag": "0072_search_functions",
       "breakpoints": true
+    },
+    {
+      "idx": 73,
+      "version": "7",
+      "when": 1798018911013,
+      "tag": "0073_event_price_fields",
+      "breakpoints": true
     }
   ]
 }

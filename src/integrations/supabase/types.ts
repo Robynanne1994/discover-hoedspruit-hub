@@ -889,6 +889,28 @@ export type Database = {
         }
         Relationships: []
       }
+      event_exchange_rates: {
+        Row: {
+          currency: string
+          fetched_at: string
+          rate_date: string
+          zar_per_unit: number
+        }
+        ComputedFields: never
+        Insert: {
+          currency: string
+          fetched_at?: string
+          rate_date: string
+          zar_per_unit: number
+        }
+        Update: {
+          currency?: string
+          fetched_at?: string
+          rate_date?: string
+          zar_per_unit?: number
+        }
+        Relationships: []
+      }
       event_hosts: {
         Row: {
           created_at: string
@@ -917,6 +939,31 @@ export type Database = {
           name?: string
           subtitle?: string | null
           updated_at?: string
+        }
+        Relationships: []
+      }
+      event_price_backups: {
+        Row: {
+          backed_up_at: string
+          event_id: string
+          price: string | null
+          price_notes: string[]
+          title: string
+        }
+        ComputedFields: never
+        Insert: {
+          backed_up_at?: string
+          event_id: string
+          price?: string | null
+          price_notes?: string[]
+          title: string
+        }
+        Update: {
+          backed_up_at?: string
+          event_id?: string
+          price?: string | null
+          price_notes?: string[]
+          title?: string
         }
         Relationships: []
       }
@@ -975,7 +1022,10 @@ export type Database = {
           phone_label: string | null
           poster_image_url: string | null
           price: string | null
+          price_amount: number | null
+          price_currency: string | null
           price_notes: string[]
+          price_prefix: string | null
           recurrence: string | null
           saved_image_url: string | null
           search_image_url: string | null
@@ -1046,7 +1096,10 @@ export type Database = {
           phone_label?: string | null
           poster_image_url?: string | null
           price?: string | null
+          price_amount?: number | null
+          price_currency?: string | null
           price_notes?: string[]
+          price_prefix?: string | null
           recurrence?: string | null
           saved_image_url?: string | null
           search_image_url?: string | null
@@ -1116,7 +1169,10 @@ export type Database = {
           phone_label?: string | null
           poster_image_url?: string | null
           price?: string | null
+          price_amount?: number | null
+          price_currency?: string | null
           price_notes?: string[]
+          price_prefix?: string | null
           recurrence?: string | null
           saved_image_url?: string | null
           search_image_url?: string | null
@@ -3760,6 +3816,10 @@ export type Database = {
         Args: { raw_tag: string; sub_tag_1?: string; sub_tag_2?: string }
         Returns: string[]
       }
+      event_price_text: {
+        Args: { p_amount: number; p_currency: string; p_prefix: string }
+        Returns: string
+      }
       expire_feature_requests: {
         Args: Record<PropertyKey, never>
         Returns: number
@@ -4294,6 +4354,10 @@ export type Database = {
           read_ct: number
         }[]
       }
+      refresh_foreign_event_prices: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       register_push_device: {
         Args: { _platform: string; _token: string }
         Returns: undefined
@@ -4317,6 +4381,10 @@ export type Database = {
       respond_to_follow_request: {
         Args: { _accept: boolean; _request_id: string }
         Returns: undefined
+      }
+      restore_event_prices_from_backup: {
+        Args: Record<PropertyKey, never>
+        Returns: number
       }
       resubmit_portal_post: {
         Args: {
