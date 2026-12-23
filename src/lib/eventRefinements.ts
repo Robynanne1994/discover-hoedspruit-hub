@@ -1,4 +1,4 @@
-import { resolveRecurrenceRule, type EventScheduleLike } from "./eventSchedule";
+import { hasPerformances, parseRecurrenceRule, resolveRecurrenceRule, type EventScheduleLike } from "./eventSchedule";
 
 export const RECURRENCE_OPTIONS = [
   { value: "any", label: "Any" },
@@ -16,6 +16,12 @@ export type RecurrenceFilter = typeof RECURRENCE_OPTIONS[number]["value"];
 export function isRecurringEvent(event: EventScheduleLike): boolean {
   const recurrence = event.recurrence?.trim().toLowerCase() ?? "";
   return Boolean(recurrence && recurrence !== "none") || Boolean(resolveRecurrenceRule(event));
+}
+
+/** Recurring date text only: no fixed start, end or performance dates. */
+export function isUndatedRecurringEvent(event: EventScheduleLike): boolean {
+  const hasFixedDates = Boolean(event.start_date?.trim() || event.end_date?.trim()) || hasPerformances(event);
+  return !hasFixedDates && Boolean(parseRecurrenceRule(event.date));
 }
 
 export const TIME_OPTIONS = [

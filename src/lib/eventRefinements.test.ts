@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { countEventRecurrence, countEventTimes, eventMatchesRecurrence, eventMatchesTime, eventTimeBucket, isRecurringEvent } from "./eventRefinements";
+import { countEventRecurrence, countEventTimes, eventMatchesRecurrence, eventMatchesTime, eventTimeBucket, isRecurringEvent, isUndatedRecurringEvent } from "./eventRefinements";
 
 describe("event recurrence", () => {
   it.each(["daily", "weekly", "biweekly", "monthly", "quarterly", "annually"] as const)("filters %s from stored recurrence", (frequency) => {
@@ -30,6 +30,15 @@ describe("event recurrence", () => {
     expect(isRecurringEvent({})).toBe(false);
     expect(isRecurringEvent({ recurrence: "" })).toBe(false);
     expect(isRecurringEvent({ recurrence: " None " })).toBe(false);
+  });
+  it("limits the recurring admin view to recurrence wording without fixed dates", () => {
+    expect(isUndatedRecurringEvent({ date: "Last Friday of Every Month", recurrence: "Monthly" })).toBe(true);
+    expect(isUndatedRecurringEvent({ date: "Every Tuesday" })).toBe(true);
+    expect(isUndatedRecurringEvent({ date: "Last Friday of Every Month", start_date: "2026-12-25", recurrence: "Monthly" })).toBe(false);
+    expect(isUndatedRecurringEvent({ date: "Every Tuesday", end_date: "2026-12-29" })).toBe(false);
+    expect(isUndatedRecurringEvent({ date: "Every Tuesday", performances: [{ date: "2026-12-29" }] })).toBe(false);
+    expect(isUndatedRecurringEvent({ recurrence: "Monthly" })).toBe(false);
+    expect(isUndatedRecurringEvent({ date: "23 December 2026", recurrence: "Monthly" })).toBe(false);
   });
 });
 

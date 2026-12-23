@@ -6,7 +6,7 @@ import { collectEventTags } from "@/lib/eventTags";
 import { sortAdminUpcomingEvents } from "@/lib/adminEventOrder";
 import { isLateEndTime, LATE_END_TIME } from "@/lib/eventEndTime";
 import { isEventPassedForAdmin } from "@/lib/eventLive";
-import { isRecurringEvent } from "@/lib/eventRefinements";
+import { isUndatedRecurringEvent } from "@/lib/eventRefinements";
 import { useState, useRef } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -546,7 +546,7 @@ const AdminEvents = () => {
         const all = events ?? [];
         const visible = all.filter((ev: any) => {
           const inTab = tab === "recurring"
-            ? isRecurringEvent(ev)
+            ? isUndatedRecurringEvent(ev)
             : tab === "active"
               ? isEventActive(ev)
               : !isEventActive(ev);
@@ -557,7 +557,7 @@ const AdminEvents = () => {
         const filtered = tab === "active" ? sortAdminUpcomingEvents(visible) : visible;
         const activeCount = all.filter(isEventActive).length;
         const passedCount = all.length - activeCount;
-        const recurringCount = all.filter(isRecurringEvent).length;
+        const recurringCount = all.filter(isUndatedRecurringEvent).length;
         return (
           <>
             <div className="flex flex-wrap gap-2 mb-4">
