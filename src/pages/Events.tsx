@@ -1206,7 +1206,6 @@ const Events = () => {
                       ({group.events.length})
                     </span>
                   )}
-                  {!filtersOn && <span style={{ flex: 1, height: 1, background: "#423324" }} />}
                 </div>
                 {group.events.map((e) => (
                   <EventCard key={e.id} event={e} />
