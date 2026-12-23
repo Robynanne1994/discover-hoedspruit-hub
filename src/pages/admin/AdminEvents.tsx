@@ -28,6 +28,8 @@ import ListingContactPicker from "@/components/admin/ListingContactPicker";
 import IncludedChipsInput from "@/components/admin/IncludedChipsInput";
 import EventPriceFields from "@/components/admin/EventPriceFields";
 import { eventPriceFormPayload } from "@/lib/eventPriceFields";
+import EventScheduleFields from "@/components/admin/EventScheduleFields";
+import { schedulePayload, type SchedulePair } from "@/lib/eventSchedulePairs";
 import { sanitizeContactArray, sanitizeContactPairs } from "@/lib/contacts";
 import HostLinkField from "@/components/admin/HostLinkField";
 import { eventImageSlot } from "@/lib/eventImageSlots";
@@ -37,7 +39,7 @@ const RECURRENCE_OPTIONS = ["", "Daily", "Weekly", "Biweekly", "Monthly", "Bimon
 
 // All three host photos land in the same 48px circle, so they share one slot.
 const hostSlot = eventImageSlot("host");
-const emptyForm = { title: "", title_override: "", description: "", date: "", start_date: "", end_date: "", location: "", tag: "", sub_tag_1: "", sub_tag_2: "", image_url: "", detail_image_url: "", start_time: "", end_time: "", recurrence: "", google_maps_link: "", social_media_link: "", social_media_label: "", contact_email: "", contact_phone: "", contact_whatsapp: "", additional_emails: [] as string[], additional_phones: [] as string[], additional_whatsapps: [] as string[], email_label: "", phone_label: "", whatsapp_label: "", additional_email_labels: [] as string[], additional_phone_labels: [] as string[], additional_whatsapp_labels: [] as string[], gallery_images: "", booking_link: "", booking_link_type: "", price_prefix: "", price_currency: "", price_amount: "", included: [] as string[], price_notes: [] as string[], notes: [] as string[], business_id: "", business_ids: [] as string[], is_featured: false, is_active: true, auto_activate_on_image: false, hosted_by_name: "", hosted_by_subtitle: "", hosted_by_image_url: "", hosted_by_link: "", hosted_by_listing_id: "", hosted_by_name_2: "", hosted_by_subtitle_2: "", hosted_by_image_url_2: "", hosted_by_link_2: "", hosted_by_listing_id_2: "", hosted_by_name_3: "", hosted_by_subtitle_3: "", hosted_by_image_url_3: "", hosted_by_link_3: "", hosted_by_listing_id_3: "" };
+const emptyForm = { title: "", title_override: "", description: "", date: "", start_date: "", end_date: "", location: "", tag: "", sub_tag_1: "", sub_tag_2: "", image_url: "", detail_image_url: "", start_time: "", end_time: "", recurrence: "", google_maps_link: "", social_media_link: "", social_media_label: "", contact_email: "", contact_phone: "", contact_whatsapp: "", additional_emails: [] as string[], additional_phones: [] as string[], additional_whatsapps: [] as string[], email_label: "", phone_label: "", whatsapp_label: "", additional_email_labels: [] as string[], additional_phone_labels: [] as string[], additional_whatsapp_labels: [] as string[], gallery_images: "", booking_link: "", booking_link_type: "", price_prefix: "", price_currency: "", price_amount: "", included: [] as string[], not_included: [] as string[], price_notes: [] as string[], notes: [] as string[], business_id: "", business_ids: [] as string[], is_featured: false, is_active: true, auto_activate_on_image: false, hosted_by_name: "", hosted_by_subtitle: "", hosted_by_image_url: "", hosted_by_link: "", hosted_by_listing_id: "", hosted_by_name_2: "", hosted_by_subtitle_2: "", hosted_by_image_url_2: "", hosted_by_link_2: "", hosted_by_listing_id_2: "", hosted_by_name_3: "", hosted_by_subtitle_3: "", hosted_by_image_url_3: "", hosted_by_link_3: "", hosted_by_listing_id_3: "" };
 
 const EventGalleryUpload = ({ value, onChange }: { value: string; onChange: (v: string) => void }) => {
   const [uploading, setUploading] = useState(false);
@@ -135,6 +137,7 @@ const EventCoverUpload = ({ value, onChange }: { value: string; onChange: (v: st
 const AdminEvents = () => {
   const qc = useQueryClient();
   const [open, setOpen] = useState(false);
+  const [schedulePairs, setSchedulePairs] = useState<SchedulePair[]>([]);
   const [editing, setEditing] = useState<Event | null>(null);
   const [form, setForm] = useState(emptyForm);
   // The sidebar's Upcoming / Past links own the tab, so the page follows the URL.
@@ -207,6 +210,8 @@ const AdminEvents = () => {
         booking_link_type: values.booking_link_type || null,
         ...eventPriceFormPayload(values),
         included: Array.isArray((values as any).included) ? (values as any).included.map((s: string) => s.trim()).filter(Boolean) : [],
+        not_included: Array.isArray((values as any).not_included) ? (values as any).not_included.map((s: string) => s.trim()).filter(Boolean) : [],
+        ...schedulePayload(schedulePairs),
         notes: Array.isArray((values as any).notes) ? (values as any).notes.map((s: string) => s.trim()).filter(Boolean) : (typeof (values as any).notes === "string" && (values as any).notes.trim() ? [(values as any).notes.trim()] : []),
         price_notes: Array.isArray((values as any).price_notes) ? (values as any).price_notes.map((s: string) => s.trim()).filter(Boolean) : [],
         business_id: ((values as any).business_ids?.[0]) || values.business_id || null,
@@ -251,7 +256,7 @@ const AdminEvents = () => {
     },
   });
 
-  const resetForm = () => { setForm(emptyForm); setEditing(null); setOpen(false); };
+  const resetForm = () => { setForm(emptyForm); setSchedulePairs([]); setEditing(null); setOpen(false); };
 
   const openEdit = (ev: Event) => setEditing(ev);
 
@@ -395,10 +400,14 @@ const AdminEvents = () => {
                 amount={form.price_amount}
                 onChange={(patch) => setForm((f) => ({ ...f, ...patch }))}
               />
-              <div className="grid gap-4 lg:grid-cols-3">
+              <div className="grid gap-4 lg:grid-cols-2">
                 <div className="space-y-2">
                   <Label>What's Included</Label>
                   <IncludedChipsInput value={form.included} onChange={(v) => setForm({ ...form, included: v })} />
+                </div>
+                <div className="space-y-2">
+                  <Label>Not Included</Label>
+                  <IncludedChipsInput value={form.not_included} onChange={(v) => setForm({ ...form, not_included: v })} placeholder="e.g. Flights, then press Enter" />
                 </div>
                 <div className="space-y-2">
                   <Label>Price Notes</Label>
@@ -409,6 +418,7 @@ const AdminEvents = () => {
                   <IncludedChipsInput value={(form as any).notes || []} onChange={(v) => setForm({ ...form, notes: v } as any)} placeholder="e.g. Bring your own chair, then press Enter" />
                 </div>
               </div>
+              <EventScheduleFields value={schedulePairs} onChange={setSchedulePairs} />
               <ListingContactPicker
                 listings={listings || []}
                 onApply={(c) => setForm({ ...form, ...c })}

@@ -13,6 +13,7 @@ import { parseEventContactCells, serializeEventContactCells } from "@/lib/eventC
 import { eventCsvAction, eventCsvScope, type EventCsvImportMode, type EventCsvScope } from "@/lib/eventCsvScope";
 import { activeCsvPatch } from "@/lib/contentActive";
 import { EVENT_PRICE_CSV_COLUMNS, eventPriceCsvCells, eventPriceCsvPatch } from "@/lib/eventPriceFields";
+import { SCHEDULE_CSV_COLUMNS, readSchedulePairs, scheduleCsvPatch, serializeScheduleCells } from "@/lib/eventSchedulePairs";
 
 // Image columns are deliberately excluded, exactly as in the listings import /
 // export: pictures are cropped and set in the admin editor only, so a CSV can
@@ -44,8 +45,10 @@ const EXPECTED_HEADERS = stripImageCsvColumns([
   "booking_link_label",
   ...EVENT_PRICE_CSV_COLUMNS,
   "included",
+  "not_included",
   "price_notes",
   "notes",
+  ...SCHEDULE_CSV_COLUMNS,
   "business_names",
   "hosted_by_name",
   "hosted_by_subtitle",
@@ -281,6 +284,15 @@ const AdminEventsImport = () => {
         }
         Object.assign(payload, pricePatch.patch);
 
+        // A sheet without the column leaves the event's Not Included list alone.
+        if (parsed.headers.includes("not_included")) payload.not_included = splitPipe(row.not_included);
+
+        // Schedule labels and text are matched by order. A sheet without either
+        // column, or a row whose two cells do not pair up, leaves it unchanged.
+        const schedulePatch = scheduleCsvPatch(parsed.headers, row);
+        if (schedulePatch.warning) results.errors.push(`Row ${i + 2}: ${schedulePatch.warning}. The rest of the row was imported`);
+        Object.assign(payload, schedulePatch.patch);
+
 
         // If performances provided, auto-derive start/end_date to match the editor's behaviour.
         if (Array.isArray(payload.performances) && payload.performances.length > 0) {
@@ -368,6 +380,9 @@ const AdminEventsImport = () => {
       price_currency: "ZAR",
       price_amount: "150",
       included: "Welcome drink|Live music|Parking",
+      not_included: "Flights|Travel insurance",
+      schedule_label: "Day 1|Day 2",
+      schedule: "Arrival & welcome dinner|Morning yoga & game drive",
       notes: "Doors open 30 minutes before the show|Bring your own chair",
       price_notes: "Per person|Includes welcome drink|Minimum 4 people",
       business_names: "Some Business Name|Another Linked Listing",
@@ -445,6 +460,8 @@ const AdminEventsImport = () => {
         booking_link_label: e.booking_link_label ?? "",
         ...eventPriceCsvCells(e),
         included: (e.included ?? []).join("|"),
+        not_included: (e.not_included ?? []).join("|"),
+        ...serializeScheduleCells(readSchedulePairs(e)),
         notes: (Array.isArray((e as any).notes) ? (e as any).notes : ((e as any).notes ? [(e as any).notes] : [])).join("|"),
         price_notes: (e.price_notes ?? []).join("|"),
         business_names: allNames.join("|"),
@@ -502,7 +519,7 @@ const AdminEventsImport = () => {
           <p className="text-foreground font-medium">{fileName || "Click to upload CSV file"}</p>
           <p className="text-sm text-muted-foreground mt-1">Columns: {EXPECTED_HEADERS.join(", ")}</p>
           <p className="text-xs text-muted-foreground mt-1">
-            Events match by ID, or by title when ID is blank. Past updates existing past events only. Upcoming updates and adds current or future events. New Only adds new events without changing existing ones. No import deletes events. Today and ongoing events belong to Upcoming. Use <code>|</code> to separate contacts and their labels in matching order, included values and business_names. Contact actions use the first populated contact.
+            Events match by ID, or by title when ID is blank. Past updates existing past events only. Upcoming updates and adds current or future events. New Only adds new events without changing existing ones. No import deletes events. Today and ongoing events belong to Upcoming. Use <code>|</code> to separate contacts and their labels in matching order, included and not_included values and business_names. schedule_label and schedule are matched by order: the first label belongs to the first schedule text, and so on, so both need the same number of parts (use <code>-</code> for an empty one). Contact actions use the first populated contact.
           </p>
           <input ref={fileRef} type="file" accept=".csv" className="hidden" disabled={importMutation.isPending} onChange={handleFile} />
         </div>

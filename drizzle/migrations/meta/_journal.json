@@ -519,6 +519,13 @@
       "when": 1798018911013,
       "tag": "0073_event_price_fields",
       "breakpoints": true
+    },
+    {
+      "idx": 74,
+      "version": "7",
+      "when": 1798021408496,
+      "tag": "0074_event_not_included_and_schedule",
+      "breakpoints": true
     }
   ]
 }

@@ -94,4 +94,4 @@
 - Fuel: fuelStations/fuelStationImage; SuggestEditSheet. CSV preserves images.
 - Closing colour: closingTone; Open Now: OpenNowSwitch.
 - Skeletons/badges: SkeletonImage/POSTER_CARD_CHROME. Times/bars/nav: clockTime/DetailActionBar/navVisibility.
-- Event price text: DB trigger only; app fields via eventPriceFields.
+- Event price text: DB trigger only; fields: eventPriceFields. Schedule pairs: eventSchedulePairs.

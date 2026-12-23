@@ -12,9 +12,10 @@ import ImageLightbox from "@/components/ImageLightbox";
 import EventEditDialog from "@/components/admin/EventEditDialog";
 import {
   Calendar, Clock, MapPin, RotateCcw, Share2, ArrowUpRight, Heart,
-  Mail, Phone, Globe, Banknote, Pencil, Send, Navigation, CalendarPlus, ExternalLink, Check,
+  Mail, Phone, Globe, Banknote, Pencil, Send, Navigation, CalendarPlus, ExternalLink, Check, X,
   ReceiptText, NotebookPen, Copy, ChevronRight, TicketX,
 } from "lucide-react";
+import { readSchedulePairs } from "@/lib/eventSchedulePairs";
 import { toast } from "sonner";
 import { useAuth } from "@/hooks/useAuth";
 import { useRequireAuth } from "@/hooks/useGuestAuth";
@@ -707,7 +708,10 @@ const EventDetail = () => {
   const bookingRow = bookingRows[0] ?? null;
 
   const includedItems: string[] = Array.isArray((e as any).included) ? (e as any).included.filter((s: string) => s && s.trim()) : [];
-  const hasPricingCard = !!price || priceNotes.length > 0 || includedItems.length > 0;
+  const notIncludedItems: string[] = Array.isArray((e as any).not_included) ? (e as any).not_included.filter((s: string) => s && s.trim()) : [];
+  const hasPricingCard = !!price || priceNotes.length > 0 || includedItems.length > 0 || notIncludedItems.length > 0;
+  const schedulePairs = readSchedulePairs(e as any);
+  const hasSchedule = schedulePairs.length > 0;
 
   const renderRowsCard = (rows: typeof detailRows) => (
     <div style={{ ...cardStyle, overflow: "hidden" }}>
@@ -782,7 +786,7 @@ const EventDetail = () => {
 
   const renderDetails = () => (
     <div style={{ padding: "16px 20px 20px" }}>
-      {detailRows.length === 0 && !hasPricingCard ? (
+      {detailRows.length === 0 && !hasPricingCard && !hasSchedule ? (
         <p style={{ ...paraStyle, color: C.muted, textAlign: "center", marginTop: 40 }}>No additional details yet.</p>
       ) : (
         <>
@@ -821,15 +825,17 @@ const EventDetail = () => {
                       ),
                     });
                   }
-                  if (includedItems.length > 0) {
+                  // Included and Not Included share one layout; only the icon differs.
+                  const itemList = (Icon: any, label: string, items: string[]) => {
+                    if (items.length === 0) return;
                     sections.push({
-                      Icon: Check, label: "What's Included",
+                      Icon, label,
                       body: (
                         <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-                          {includedItems.map((item, i) => (
+                          {items.map((item, i) => (
                             <div key={i} style={{ display: "flex", alignItems: "center", gap: 12 }}>
                               <span style={{ flexShrink: 0, width: 24, height: 24, borderRadius: 999, background: "#f5f0e8", display: "inline-flex", alignItems: "center", justifyContent: "center" }}>
-                                <Check size={14} strokeWidth={2} color={C.primary} />
+                                <Icon size={14} strokeWidth={2} color={C.primary} />
                               </span>
                               <div style={{ flex: 1, minWidth: 0, fontFamily: FONT, fontSize: 14, fontWeight: 400, color: C.heading, wordBreak: "break-word" }}>{item}</div>
                             </div>
@@ -837,7 +843,9 @@ const EventDetail = () => {
                         </div>
                       ),
                     });
-                  }
+                  };
+                  itemList(Check, "Included", includedItems);
+                  itemList(X, "Not Included", notIncludedItems);
                   return sections.map((s, i) => {
                     const isLast = i === sections.length - 1;
                     if (s.compact) {
@@ -862,6 +870,23 @@ const EventDetail = () => {
                     );
                   });
                 })()}
+              </div>
+            </div>
+          )}
+          {hasSchedule && (
+            <div data-testid="event-schedule" style={{ marginTop: detailRows.length > 0 || hasPricingCard ? 20 : 0 }}>
+              {sectionHeading("Schedule")}
+              <div style={{ ...cardStyle, overflow: "hidden" }}>
+                {schedulePairs.map((s, i) => (
+                  <div key={i} style={{ padding: "14px 16px", borderBottom: i < schedulePairs.length - 1 ? `1px solid ${C.divider}` : undefined }}>
+                    {s.label && (
+                      <div style={{ fontSize: 11, fontWeight: 400, textTransform: "uppercase", letterSpacing: "0.08em", color: C.muted, overflowWrap: "anywhere" }}>{s.label}</div>
+                    )}
+                    {s.text && (
+                      <div style={{ fontFamily: FONT, fontSize: 14, fontWeight: 400, color: C.heading, whiteSpace: "pre-line", overflowWrap: "anywhere" }}>{s.text}</div>
+                    )}
+                  </div>
+                ))}
               </div>
             </div>
           )}

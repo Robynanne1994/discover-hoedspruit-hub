@@ -1017,6 +1017,7 @@ export type Database = {
           is_active: boolean
           is_featured: boolean
           location: string | null
+          not_included: string[]
           notes: string[]
           performances: Json | null
           phone_label: string | null
@@ -1028,6 +1029,8 @@ export type Database = {
           price_prefix: string | null
           recurrence: string | null
           saved_image_url: string | null
+          schedule: string[]
+          schedule_label: string[]
           search_image_url: string | null
           social_media_label: string | null
           social_media_link: string | null
@@ -1091,6 +1094,7 @@ export type Database = {
           is_active?: boolean
           is_featured?: boolean
           location?: string | null
+          not_included?: string[]
           notes?: string[]
           performances?: Json | null
           phone_label?: string | null
@@ -1102,6 +1106,8 @@ export type Database = {
           price_prefix?: string | null
           recurrence?: string | null
           saved_image_url?: string | null
+          schedule?: string[]
+          schedule_label?: string[]
           search_image_url?: string | null
           social_media_label?: string | null
           social_media_link?: string | null
@@ -1164,6 +1170,7 @@ export type Database = {
           is_active?: boolean
           is_featured?: boolean
           location?: string | null
+          not_included?: string[]
           notes?: string[]
           performances?: Json | null
           phone_label?: string | null
@@ -1175,6 +1182,8 @@ export type Database = {
           price_prefix?: string | null
           recurrence?: string | null
           saved_image_url?: string | null
+          schedule?: string[]
+          schedule_label?: string[]
           search_image_url?: string | null
           social_media_label?: string | null
           social_media_link?: string | null
