@@ -75,19 +75,20 @@ One backend rule writes `events.price` whenever an event is saved, from any scre
 1. Show you the SQL, then run it: a backup copy of every event's price (and price notes) with the date taken, the three new fields, the rates list, and the price rule. No event changes at this point, because no event has an amount yet.
 2. Add a "put prices back" routine that restores every price from the backup and clears the new fields.
 3. Build the admin forms and CSV changes, with tests.
-4. Load today's rates once by hand. The daily job is not switched on.
-5. Fill in one event only. Proposed: "Awaken the Wild Yoga & Safari Retreat" (16 to 22 Aug 2027), as USD 3595 with From. Its price changes from "From R63,800" to about "From ± R64,200". Tell me if you prefer another event.
+4. Load today's rates once by hand. The daily update stays off until Stage B.
+5. Fill in one event only: "Awaken the Wild Yoga & Safari Retreat" (16 to 22 Aug 2027), as From, USD, 3595. Its price changes from "From R63,800" to about "From ± R64,200".
 6. Stop. You check it on your phone in the live app.
 
 **Stage B, only after you say the test is fine**
-7. Dry run: compare the new price text with the current text for all 183. Any that would differ are skipped and shown to you.
-8. Show the SQL, then fill in the rest.
-9. Switch on the daily update.
-10. Give you the list of skipped events.
+7. You publish the web admin. I do not publish anything myself. I wait until you confirm that it is published and that you have checked the new price fields in the add and edit forms and the import page. Nothing else in Stage B starts before that.
+8. Dry run: compare the new price text with the current text for all 183. Any that would differ are skipped and shown to you.
+9. Show the SQL, then fill in the rest.
+10. Switch on the daily update.
+11. Give you the list of skipped events.
 
 ## To be aware of
 
-- Between Stage A and B, if the test event is edited in the currently published admin, its typed Price box is ignored, because it now has an amount.
+- Once an event has an amount, a price typed in the old admin or uploaded from an old import page is ignored. During Stage A that affects the test event only. This is why step 7 comes first in Stage B: the new admin must be live before the other events are filled in.
 - The backup and the SQL run on the one live backend, which the phone app reads. That is why Stage A changes one event only.
 
 ## Technical details
