@@ -12,6 +12,7 @@ import { stripImageCsvColumns, omitImageKeys } from "@/lib/csvImageColumns";
 import { parseEventContactCells, serializeEventContactCells } from "@/lib/eventContacts";
 import { eventCsvAction, eventCsvScope, type EventCsvImportMode, type EventCsvScope } from "@/lib/eventCsvScope";
 import { activeCsvPatch } from "@/lib/contentActive";
+import { EVENT_PRICE_CSV_COLUMNS, eventPriceCsvCells, eventPriceCsvPatch } from "@/lib/eventPriceFields";
 
 // Image columns are deliberately excluded, exactly as in the listings import /
 // export: pictures are cropped and set in the admin editor only, so a CSV can
@@ -41,7 +42,7 @@ const EXPECTED_HEADERS = stripImageCsvColumns([
   "booking_link",
   "booking_link_type",
   "booking_link_label",
-  "price",
+  ...EVENT_PRICE_CSV_COLUMNS,
   "included",
   "price_notes",
   "notes",
@@ -182,7 +183,7 @@ const AdminEventsImport = () => {
       const results = { created: 0, updated: 0, deleted: 0, skipped: 0, errors: [] as string[] };
 
       const now = new Date();
-      const { data: existing, error: existingError } = await supabase.from("events").select("id, title, date, start_date, end_date, recurrence, performances");
+      const { data: existing, error: existingError } = await supabase.from("events").select("id, title, date, start_date, end_date, recurrence, performances, price");
       if (existingError) throw existingError;
       const existingMap = new Map((existing ?? []).map((e) => [e.title.trim().toLowerCase(), e]));
       const existingById = new Map((existing ?? []).map((e) => [e.id, e]));
@@ -258,7 +259,6 @@ const AdminEventsImport = () => {
           booking_link: row.booking_link || null,
           booking_link_type: row.booking_link_type || null,
           booking_link_label: row.booking_link_label || null,
-          price: row.price || null,
           included: splitPipe(row.included),
           notes: splitPipe(row.notes),
           price_notes: splitPipe(row.price_notes),
@@ -270,6 +270,16 @@ const AdminEventsImport = () => {
           ...activeCsvPatch(row.is_active),
         };
         omitImageKeys(payload);
+
+        // Price columns: a sheet without them leaves existing prices alone, and
+        // the backend writes the price text from the three fields.
+        const pricePatch = eventPriceCsvPatch(parsed.headers, row, (match as any)?.price);
+        if (pricePatch.error !== undefined) {
+          results.skipped++;
+          results.errors.push(`Row ${i + 2}: ${pricePatch.error}. Row left untouched`);
+          continue;
+        }
+        Object.assign(payload, pricePatch.patch);
 
 
         // If performances provided, auto-derive start/end_date to match the editor's behaviour.
@@ -292,7 +302,7 @@ const AdminEventsImport = () => {
           if (error) results.errors.push(`Row ${i + 2}: Update failed - ${error.message}`);
           else results.updated++;
         } else {
-          const { data: inserted, error } = await supabase.from("events").insert(payload as any).select("id, title, date, start_date, end_date, recurrence, performances").single();
+          const { data: inserted, error } = await supabase.from("events").insert(payload as any).select("id, title, date, start_date, end_date, recurrence, performances, price").single();
           if (error) results.errors.push(`Row ${i + 2}: Insert failed - ${error.message}`);
           else {
             results.created++;
@@ -354,7 +364,9 @@ const AdminEventsImport = () => {
       booking_link: "https://bookme.com/example",
       booking_link_type: "link",
       booking_link_label: "Book on Quicket",
-      price: "R150",
+      price_prefix: "From",
+      price_currency: "ZAR",
+      price_amount: "150",
       included: "Welcome drink|Live music|Parking",
       notes: "Doors open 30 minutes before the show|Bring your own chair",
       price_notes: "Per person|Includes welcome drink|Minimum 4 people",
@@ -431,7 +443,7 @@ const AdminEventsImport = () => {
         booking_link: e.booking_link ?? "",
         booking_link_type: (e as any).booking_link_type ?? "",
         booking_link_label: e.booking_link_label ?? "",
-        price: e.price ?? "",
+        ...eventPriceCsvCells(e),
         included: (e.included ?? []).join("|"),
         notes: (Array.isArray((e as any).notes) ? (e as any).notes : ((e as any).notes ? [(e as any).notes] : [])).join("|"),
         price_notes: (e.price_notes ?? []).join("|"),

@@ -17,6 +17,8 @@ import ImageUpload from "@/components/admin/ImageUpload";
 import MultiContactField from "@/components/admin/MultiContactField";
 import ListingContactPicker from "@/components/admin/ListingContactPicker";
 import IncludedChipsInput from "@/components/admin/IncludedChipsInput";
+import EventPriceFields from "@/components/admin/EventPriceFields";
+import { eventPriceFormPayload } from "@/lib/eventPriceFields";
 import { sanitizeContactArray, sanitizeContactPairs } from "@/lib/contacts";
 import { BOOKING_LINK_TYPES, editorBookingLinkType } from "@/lib/bookingLink";
 import { parseBookings, serializeBookings } from "@/lib/specialLinks";
@@ -41,7 +43,7 @@ interface Props {
 
 const FIELDS = [
   "title", "title_override", "description", "date", "start_date", "end_date", "start_time", "end_time", "location",
-  "tag", "sub_tag_1", "sub_tag_2", "image_url", "poster_image_url", "detail_image_url", "homepage_image_url", "saved_image_url", "search_image_url", "recurrence", "performances", "price", "included", "price_notes", "notes", "booking_link", "booking_link_label", "booking_link_type",
+  "tag", "sub_tag_1", "sub_tag_2", "image_url", "poster_image_url", "detail_image_url", "homepage_image_url", "saved_image_url", "search_image_url", "recurrence", "performances", "included", "price_notes", "notes", "booking_link", "booking_link_label", "booking_link_type",
   "google_maps_link", "social_media_link", "social_media_label", "contact_email", "contact_phone", "contact_whatsapp", "additional_emails", "additional_phones", "additional_whatsapps",
   "business_id", "business_ids", "is_featured", "is_active", "auto_activate_on_image", "gallery_images",
   "hosted_by_name", "hosted_by_subtitle", "hosted_by_image_url", "hosted_by_link", "hosted_by_listing_id",
@@ -97,6 +99,8 @@ const EventEditDialog = ({ open, onOpenChange, event }: Props) => {
       const payload: any = {};
       FIELDS.forEach((k) => { payload[k] = form[k] ?? null; });
       Object.assign(payload, eventTagCsvColumns(tagRows.join("|")));
+      // The backend writes the price text from these three fields.
+      Object.assign(payload, eventPriceFormPayload(form));
       // uuid columns reject "": a host with no listing picked must go in as null.
       HOST_LISTING_KEYS.forEach((k) => { if (!payload[k]) payload[k] = null; });
       // A host linked to an app listing shows that listing's image — drop any stored host photo.
@@ -362,10 +366,14 @@ const EventEditDialog = ({ open, onOpenChange, event }: Props) => {
           <p className="mt-6 mb-3 text-xl font-bold border-2 border-primary-hover text-center bg-primary text-primary-foreground">Pricing</p>
           <div className="grid gap-3 lg:grid-cols-2 items-start">
             <div className="space-y-3">
-              <div className="space-y-2">
-                <Label className="block">Price</Label>
-                <Input value={form.price || ""} onChange={(e) => set("price", e.target.value)} />
-              </div>
+              <EventPriceFields
+                prefix={form.price_prefix}
+                currency={form.price_currency}
+                amount={form.price_amount}
+                onChange={(patch) => setForm((f: any) => ({ ...f, ...patch }))}
+                currentPrice={event?.price}
+                hadAmount={event?.price_amount != null}
+              />
               <div className="space-y-2">
                 <Label className="block">Price Notes</Label>
                 <IncludedChipsInput value={Array.isArray(form.price_notes) ? form.price_notes : []} onChange={(v) => set("price_notes", v)} placeholder="e.g. Per person, then press Enter" />

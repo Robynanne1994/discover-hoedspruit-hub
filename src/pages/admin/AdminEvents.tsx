@@ -26,6 +26,8 @@ import { ADMIN_EDITOR_DIALOG, ADMIN_IMAGE_GRID } from "@/lib/adminEditorLayout";
 import MultiContactField from "@/components/admin/MultiContactField";
 import ListingContactPicker from "@/components/admin/ListingContactPicker";
 import IncludedChipsInput from "@/components/admin/IncludedChipsInput";
+import EventPriceFields from "@/components/admin/EventPriceFields";
+import { eventPriceFormPayload } from "@/lib/eventPriceFields";
 import { sanitizeContactArray, sanitizeContactPairs } from "@/lib/contacts";
 import HostLinkField from "@/components/admin/HostLinkField";
 import { eventImageSlot } from "@/lib/eventImageSlots";
@@ -35,7 +37,7 @@ const RECURRENCE_OPTIONS = ["", "Daily", "Weekly", "Biweekly", "Monthly", "Bimon
 
 // All three host photos land in the same 48px circle, so they share one slot.
 const hostSlot = eventImageSlot("host");
-const emptyForm = { title: "", title_override: "", description: "", date: "", start_date: "", end_date: "", location: "", tag: "", sub_tag_1: "", sub_tag_2: "", image_url: "", detail_image_url: "", start_time: "", end_time: "", recurrence: "", google_maps_link: "", social_media_link: "", social_media_label: "", contact_email: "", contact_phone: "", contact_whatsapp: "", additional_emails: [] as string[], additional_phones: [] as string[], additional_whatsapps: [] as string[], email_label: "", phone_label: "", whatsapp_label: "", additional_email_labels: [] as string[], additional_phone_labels: [] as string[], additional_whatsapp_labels: [] as string[], gallery_images: "", booking_link: "", booking_link_type: "", price: "", included: [] as string[], price_notes: [] as string[], notes: [] as string[], business_id: "", business_ids: [] as string[], is_featured: false, is_active: true, auto_activate_on_image: false, hosted_by_name: "", hosted_by_subtitle: "", hosted_by_image_url: "", hosted_by_link: "", hosted_by_listing_id: "", hosted_by_name_2: "", hosted_by_subtitle_2: "", hosted_by_image_url_2: "", hosted_by_link_2: "", hosted_by_listing_id_2: "", hosted_by_name_3: "", hosted_by_subtitle_3: "", hosted_by_image_url_3: "", hosted_by_link_3: "", hosted_by_listing_id_3: "" };
+const emptyForm = { title: "", title_override: "", description: "", date: "", start_date: "", end_date: "", location: "", tag: "", sub_tag_1: "", sub_tag_2: "", image_url: "", detail_image_url: "", start_time: "", end_time: "", recurrence: "", google_maps_link: "", social_media_link: "", social_media_label: "", contact_email: "", contact_phone: "", contact_whatsapp: "", additional_emails: [] as string[], additional_phones: [] as string[], additional_whatsapps: [] as string[], email_label: "", phone_label: "", whatsapp_label: "", additional_email_labels: [] as string[], additional_phone_labels: [] as string[], additional_whatsapp_labels: [] as string[], gallery_images: "", booking_link: "", booking_link_type: "", price_prefix: "", price_currency: "", price_amount: "", included: [] as string[], price_notes: [] as string[], notes: [] as string[], business_id: "", business_ids: [] as string[], is_featured: false, is_active: true, auto_activate_on_image: false, hosted_by_name: "", hosted_by_subtitle: "", hosted_by_image_url: "", hosted_by_link: "", hosted_by_listing_id: "", hosted_by_name_2: "", hosted_by_subtitle_2: "", hosted_by_image_url_2: "", hosted_by_link_2: "", hosted_by_listing_id_2: "", hosted_by_name_3: "", hosted_by_subtitle_3: "", hosted_by_image_url_3: "", hosted_by_link_3: "", hosted_by_listing_id_3: "" };
 
 const EventGalleryUpload = ({ value, onChange }: { value: string; onChange: (v: string) => void }) => {
   const [uploading, setUploading] = useState(false);
@@ -203,7 +205,7 @@ const AdminEvents = () => {
         gallery_images: galleryArr,
         booking_link: values.booking_link || null,
         booking_link_type: values.booking_link_type || null,
-        price: values.price || null,
+        ...eventPriceFormPayload(values),
         included: Array.isArray((values as any).included) ? (values as any).included.map((s: string) => s.trim()).filter(Boolean) : [],
         notes: Array.isArray((values as any).notes) ? (values as any).notes.map((s: string) => s.trim()).filter(Boolean) : (typeof (values as any).notes === "string" && (values as any).notes.trim() ? [(values as any).notes.trim()] : []),
         price_notes: Array.isArray((values as any).price_notes) ? (values as any).price_notes.map((s: string) => s.trim()).filter(Boolean) : [],
@@ -387,7 +389,12 @@ const AdminEvents = () => {
                 <div><Label>Booking Type</Label><select className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm" value={editorBookingLinkType(form.booking_link, form.booking_link_type)} onChange={(e) => setForm({ ...form, booking_link_type: e.target.value })}><option value=""></option>{BOOKING_LINK_TYPES.map((t) => (<option key={t.value} value={t.value}>{t.label}</option>))}</select></div>
                 <div><Label>Booking Link / Email / Number</Label><Input value={form.booking_link} onChange={(e) => setForm({ ...form, booking_link: e.target.value })} placeholder="https://… or name@email.com or +27 82 000 0000" /></div>
               </div>
-              <div><Label>Price</Label><Input value={form.price} onChange={(e) => setForm({ ...form, price: e.target.value })} placeholder="e.g. R150, Free, R50–R100" /></div>
+              <EventPriceFields
+                prefix={form.price_prefix}
+                currency={form.price_currency}
+                amount={form.price_amount}
+                onChange={(patch) => setForm((f) => ({ ...f, ...patch }))}
+              />
               <div className="grid gap-4 lg:grid-cols-3">
                 <div className="space-y-2">
                   <Label>What's Included</Label>
