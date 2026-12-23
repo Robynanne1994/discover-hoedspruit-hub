@@ -526,6 +526,13 @@
       "when": 1798021408496,
       "tag": "0074_event_not_included_and_schedule",
       "breakpoints": true
+    },
+    {
+      "idx": 75,
+      "version": "7",
+      "when": 1798022933826,
+      "tag": "0075_event_price_options",
+      "breakpoints": true
     }
   ]
 }

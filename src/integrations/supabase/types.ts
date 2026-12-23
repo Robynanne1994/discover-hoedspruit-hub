@@ -1026,6 +1026,8 @@ export type Database = {
           price_amount: number | null
           price_currency: string | null
           price_notes: string[]
+          price_options: string[]
+          price_options_label: string[]
           price_prefix: string | null
           recurrence: string | null
           saved_image_url: string | null
@@ -1103,6 +1105,8 @@ export type Database = {
           price_amount?: number | null
           price_currency?: string | null
           price_notes?: string[]
+          price_options?: string[]
+          price_options_label?: string[]
           price_prefix?: string | null
           recurrence?: string | null
           saved_image_url?: string | null
@@ -1179,6 +1183,8 @@ export type Database = {
           price_amount?: number | null
           price_currency?: string | null
           price_notes?: string[]
+          price_options?: string[]
+          price_options_label?: string[]
           price_prefix?: string | null
           recurrence?: string | null
           saved_image_url?: string | null

@@ -13,6 +13,7 @@ import { parseEventContactCells, serializeEventContactCells } from "@/lib/eventC
 import { eventCsvAction, eventCsvScope, type EventCsvImportMode, type EventCsvScope } from "@/lib/eventCsvScope";
 import { activeCsvPatch } from "@/lib/contentActive";
 import { EVENT_PRICE_CSV_COLUMNS, eventPriceCsvCells, eventPriceCsvPatch } from "@/lib/eventPriceFields";
+import { PRICE_OPTIONS_CSV_COLUMNS, priceOptionsCsvPatch, readPriceOptionPairs, serializePriceOptionCells } from "@/lib/eventSchedulePairs";
 import { SCHEDULE_CSV_COLUMNS, readSchedulePairs, scheduleCsvPatch, serializeScheduleCells } from "@/lib/eventSchedulePairs";
 
 // Image columns are deliberately excluded, exactly as in the listings import /
@@ -44,6 +45,7 @@ const EXPECTED_HEADERS = stripImageCsvColumns([
   "booking_link_type",
   "booking_link_label",
   ...EVENT_PRICE_CSV_COLUMNS,
+  ...PRICE_OPTIONS_CSV_COLUMNS,
   "included",
   "not_included",
   "price_notes",
@@ -292,6 +294,9 @@ const AdminEventsImport = () => {
         const schedulePatch = scheduleCsvPatch(parsed.headers, row);
         if (schedulePatch.warning) results.errors.push(`Row ${i + 2}: ${schedulePatch.warning}. The rest of the row was imported`);
         Object.assign(payload, schedulePatch.patch);
+        const optionsPatch = priceOptionsCsvPatch(parsed.headers, row);
+        if (optionsPatch.warning) results.errors.push(`Row ${i + 2}: ${optionsPatch.warning}. The rest of the row was imported`);
+        Object.assign(payload, optionsPatch.patch);
 
 
         // If performances provided, auto-derive start/end_date to match the editor's behaviour.
@@ -379,6 +384,8 @@ const AdminEventsImport = () => {
       price_prefix: "From",
       price_currency: "ZAR",
       price_amount: "150",
+      price_options_label: "Adults|Children under 12|Pensioners",
+      price_options: "R250|R120|R180",
       included: "Welcome drink|Live music|Parking",
       not_included: "Flights|Travel insurance",
       schedule_label: "Day 1|Day 2",
@@ -459,6 +466,7 @@ const AdminEventsImport = () => {
         booking_link_type: (e as any).booking_link_type ?? "",
         booking_link_label: e.booking_link_label ?? "",
         ...eventPriceCsvCells(e),
+        ...serializePriceOptionCells(readPriceOptionPairs(e)),
         included: (e.included ?? []).join("|"),
         not_included: (e.not_included ?? []).join("|"),
         ...serializeScheduleCells(readSchedulePairs(e)),
@@ -519,7 +527,7 @@ const AdminEventsImport = () => {
           <p className="text-foreground font-medium">{fileName || "Click to upload CSV file"}</p>
           <p className="text-sm text-muted-foreground mt-1">Columns: {EXPECTED_HEADERS.join(", ")}</p>
           <p className="text-xs text-muted-foreground mt-1">
-            Events match by ID, or by title when ID is blank. Past updates existing past events only. Upcoming updates and adds current or future events. New Only adds new events without changing existing ones. No import deletes events. Today and ongoing events belong to Upcoming. Use <code>|</code> to separate contacts and their labels in matching order, included and not_included values and business_names. schedule_label and schedule are matched by order: the first label belongs to the first schedule text, and so on, so both need the same number of parts (use <code>-</code> for an empty one). Contact actions use the first populated contact.
+            Events match by ID, or by title when ID is blank. Past updates existing past events only. Upcoming updates and adds current or future events. New Only adds new events without changing existing ones. No import deletes events. Today and ongoing events belong to Upcoming. Use <code>|</code> to separate contacts and their labels in matching order, included and not_included values and business_names. schedule_label and schedule are matched by order: the first label belongs to the first schedule text, and so on, so both need the same number of parts (use <code>-</code> for an empty one). price_options_label and price_options are also matched by order, with <code>|</code> between items and <code>-</code> for an empty side. Both columns need the same number of parts; omitted or mismatched columns leave Price Options unchanged. Price Options are shown as typed, never converted. Contact actions use the first populated contact.
           </p>
           <input ref={fileRef} type="file" accept=".csv" className="hidden" disabled={importMutation.isPending} onChange={handleFile} />
         </div>

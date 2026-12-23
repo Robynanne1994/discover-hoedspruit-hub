@@ -13,9 +13,9 @@ import EventEditDialog from "@/components/admin/EventEditDialog";
 import {
   Calendar, Clock, MapPin, RotateCcw, Share2, ArrowUpRight, Heart,
   Mail, Phone, Globe, Banknote, Pencil, Send, Navigation, CalendarPlus, ExternalLink, Check, X,
-  ReceiptText, NotebookPen, Copy, ChevronRight, TicketX,
+  Tags, ReceiptText, NotebookPen, Copy, ChevronRight, TicketX,
 } from "lucide-react";
-import { readSchedulePairs } from "@/lib/eventSchedulePairs";
+import { readPriceOptionPairs, readSchedulePairs } from "@/lib/eventSchedulePairs";
 import { toast } from "sonner";
 import { useAuth } from "@/hooks/useAuth";
 import { useRequireAuth } from "@/hooks/useGuestAuth";
@@ -709,7 +709,8 @@ const EventDetail = () => {
 
   const includedItems: string[] = Array.isArray((e as any).included) ? (e as any).included.filter((s: string) => s && s.trim()) : [];
   const notIncludedItems: string[] = Array.isArray((e as any).not_included) ? (e as any).not_included.filter((s: string) => s && s.trim()) : [];
-  const hasPricingCard = !!price || priceNotes.length > 0 || includedItems.length > 0 || notIncludedItems.length > 0;
+  const priceOptionPairs = readPriceOptionPairs(e);
+  const hasPricingCard = priceOptionPairs.length > 0 || !!price || priceNotes.length > 0 || includedItems.length > 0 || notIncludedItems.length > 0;
   const schedulePairs = readSchedulePairs(e as any);
   const hasSchedule = schedulePairs.length > 0;
 
@@ -806,6 +807,19 @@ const EventDetail = () => {
                     sections.push({
                       Icon: Banknote, label: "Price", compact: true,
                       body: <div style={{ fontFamily: FONT, fontSize: 14, fontWeight: 400, color: C.heading, wordBreak: "break-word" }}>{price}</div>,
+                    });
+                  }
+                  if (priceOptionPairs.length > 0) {
+                    sections.push({
+                      Icon: Tags, label: "Price Options",
+                      body: <div data-testid="event-price-options">
+                        {priceOptionPairs.map((option, i) => (
+                          <div key={i} style={{ display: "grid", gridTemplateColumns: option.label && option.text ? "minmax(0,1fr) minmax(0,1fr)" : "minmax(0,1fr)", gap: 12, padding: "10px 0", borderBottom: i < priceOptionPairs.length - 1 ? `1px solid ${C.divider}` : undefined, fontFamily: FONT, fontSize: 14, color: C.heading, overflowWrap: "anywhere" }}>
+                            {option.label && <div>{option.label}</div>}
+                            {option.text && <div style={{ textAlign: option.label ? "right" : "left" }}>{option.text}</div>}
+                          </div>
+                        ))}
+                      </div>,
                     });
                   }
                   if (priceNotes.length > 0) {

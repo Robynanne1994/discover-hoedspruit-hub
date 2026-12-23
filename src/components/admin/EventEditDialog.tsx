@@ -19,6 +19,8 @@ import ListingContactPicker from "@/components/admin/ListingContactPicker";
 import IncludedChipsInput from "@/components/admin/IncludedChipsInput";
 import EventPriceFields from "@/components/admin/EventPriceFields";
 import { eventPriceFormPayload } from "@/lib/eventPriceFields";
+import EventPriceOptionsFields from "@/components/admin/EventPriceOptionsFields";
+import { priceOptionsPayload, readPriceOptionPairs } from "@/lib/eventSchedulePairs";
 import EventScheduleFields from "@/components/admin/EventScheduleFields";
 import { readSchedulePairs, schedulePayload, type SchedulePair } from "@/lib/eventSchedulePairs";
 import { sanitizeContactArray, sanitizeContactPairs } from "@/lib/contacts";
@@ -62,6 +64,7 @@ const EventEditDialog = ({ open, onOpenChange, event }: Props) => {
   const qc = useQueryClient();
   const [form, setForm] = useState<any>(event);
   const [tagRows, setTagRows] = useState<string[]>([""]);
+  const [priceOptionPairs, setPriceOptionPairs] = useState<SchedulePair[]>([]);
   const [schedulePairs, setSchedulePairs] = useState<SchedulePair[]>([]);
   const [bookingLabelOpen, setBookingLabelOpen] = useState(false);
   const [socialLabelOpen, setSocialLabelOpen] = useState<number | false>(false);
@@ -69,6 +72,7 @@ const EventEditDialog = ({ open, onOpenChange, event }: Props) => {
 
   useEffect(() => {
     setSchedulePairs(readSchedulePairs(event));
+    setPriceOptionPairs(readPriceOptionPairs(event));
     if (!event) { setForm(event); return; }
     const seeded = { ...event };
     if (!Array.isArray(seeded.business_ids) || seeded.business_ids.length === 0) {
@@ -127,7 +131,7 @@ const EventEditDialog = ({ open, onOpenChange, event }: Props) => {
       payload.included = chipList(form.included);
       payload.not_included = chipList(form.not_included);
       // Labels and text are saved as two lists of the same length, never null.
-      Object.assign(payload, schedulePayload(schedulePairs));
+      Object.assign(payload, schedulePayload(schedulePairs), priceOptionsPayload(priceOptionPairs));
       payload.price_notes = Array.isArray(form.price_notes)
         ? form.price_notes.map((s: string) => (s ?? "").toString().trim()).filter(Boolean)
         : [];
@@ -386,6 +390,7 @@ const EventEditDialog = ({ open, onOpenChange, event }: Props) => {
               <Label className="block">Price Notes</Label>
               <IncludedChipsInput value={Array.isArray(form.price_notes) ? form.price_notes : []} onChange={(v) => set("price_notes", v)} placeholder="e.g. Per person, then press Enter" />
             </div>
+            <div className="lg:col-span-2"><EventPriceOptionsFields value={priceOptionPairs} onChange={setPriceOptionPairs} /></div>
             <div className="space-y-2">
               <Label className="block">What's Included</Label>
               <IncludedChipsInput value={Array.isArray(form.included) ? form.included : []} onChange={(v) => set("included", v)} />

@@ -9,6 +9,8 @@ export interface SchedulePair {
   text: string;
 }
 
+export const PRICE_OPTIONS_CSV_COLUMNS = ["price_options_label", "price_options"] as const;
+
 export const SCHEDULE_CSV_COLUMNS = ["schedule_label", "schedule"] as const;
 
 const clean = (v: unknown): string => (v == null ? "" : String(v).trim());
@@ -34,14 +36,18 @@ export function schedulePayload(pairs: readonly Partial<SchedulePair>[] | null |
   schedule_label: string[];
   schedule: string[];
 } {
-  const cleaned = cleanSchedulePairs(pairs);
-  return { schedule_label: cleaned.map((p) => p.label), schedule: cleaned.map((p) => p.text) };
+  const values = pairPayload(pairs, SCHEDULE_CSV_COLUMNS);
+  return { schedule_label: values.schedule_label, schedule: values.schedule };
 }
 
 /** Reads the pairs from an event row; safe when the columns are missing or null. */
 export function readSchedulePairs(row: { schedule_label?: unknown; schedule?: unknown } | null | undefined): SchedulePair[] {
-  const labels = Array.isArray(row?.schedule_label) ? (row!.schedule_label as unknown[]) : [];
-  const texts = Array.isArray(row?.schedule) ? (row!.schedule as unknown[]) : [];
+  return readPairs(row?.schedule_label, row?.schedule);
+}
+
+function readPairs(labelValues: unknown, textValues: unknown): SchedulePair[] {
+  const labels = Array.isArray(labelValues) ? labelValues : [];
+  const texts = Array.isArray(textValues) ? textValues : [];
   const out: SchedulePair[] = [];
   for (let i = 0; i < Math.max(labels.length, texts.length); i++) {
     out.push({ label: clean(labels[i]), text: clean(texts[i]) });
@@ -68,12 +74,8 @@ export function serializeScheduleCells(pairs: readonly Partial<SchedulePair>[] |
   schedule_label: string;
   schedule: string;
 } {
-  const cleaned = cleanSchedulePairs(pairs);
-  if (!cleaned.length) return { schedule_label: "", schedule: "" };
-  return {
-    schedule_label: cleaned.map((p) => cellValue(p.label)).join("|"),
-    schedule: cleaned.map((p) => cellValue(p.text)).join("|"),
-  };
+  const cells = serializePairCells(pairs);
+  return { schedule_label: cells.label, schedule: cells.text };
 }
 
 type CsvPatch = { patch: Record<string, string[]>; warning?: string };
@@ -84,23 +86,55 @@ type CsvPatch = { patch: Record<string, string[]>; warning?: string };
  * - Only one of the two columns, or a different number of parts: nothing, with a message.
  * - Otherwise both lists, the same length.
  */
-export function scheduleCsvPatch(headers: readonly string[], row: Record<string, string | undefined>): CsvPatch {
-  const hasLabel = headers.includes("schedule_label");
-  const hasText = headers.includes("schedule");
+function serializePairCells(pairs: readonly Partial<SchedulePair>[] | null | undefined) {
+  const cleaned = cleanSchedulePairs(pairs);
+  return {
+    label: cleaned.map((p) => cellValue(p.label)).join("|"),
+    text: cleaned.map((p) => cellValue(p.text)).join("|"),
+  };
+}
+
+function pairPayload(pairs: readonly Partial<SchedulePair>[] | null | undefined, columns: readonly [string, string]) {
+  const cleaned = cleanSchedulePairs(pairs);
+  return { [columns[0]]: cleaned.map((p) => p.label), [columns[1]]: cleaned.map((p) => p.text) };
+}
+
+function pairedCsvPatch(headers: readonly string[], row: Record<string, string | undefined>, columns: readonly [string, string], name: string): CsvPatch {
+  const [label, text] = columns;
+  const hasLabel = headers.includes(label);
+  const hasText = headers.includes(text);
   if (!hasLabel && !hasText) return { patch: {} };
-  if (hasLabel !== hasText) {
-    return {
-      patch: {},
-      warning: `The file has ${hasLabel ? "schedule_label" : "schedule"} but not ${hasLabel ? "schedule" : "schedule_label"}. Schedule left unchanged`,
-    };
-  }
-  const parsed = parseScheduleCells(row.schedule_label, row.schedule);
-  if (parsed.mismatch) {
-    const count = (c: unknown) => splitCell(c).length;
-    return {
-      patch: {},
-      warning: `schedule_label has ${count(row.schedule_label)} part(s) and schedule has ${count(row.schedule)}. They are matched by order, so both need the same number. Schedule left unchanged`,
-    };
-  }
-  return { patch: schedulePayload(parsed.pairs) };
+  if (hasLabel !== hasText) return {
+    patch: {},
+    warning: `The file has ${hasLabel ? label : text} but not ${hasLabel ? text : label}. ${name} left unchanged`,
+  };
+  const parsed = parseScheduleCells(row[label], row[text]);
+  if (parsed.mismatch) return {
+    patch: {},
+    warning: `${label} has ${splitCell(row[label]).length} part(s) and ${text} has ${splitCell(row[text]).length}. They are matched by order, so both need the same number. ${name} left unchanged`,
+  };
+  return { patch: pairPayload(parsed.pairs, columns) };
+}
+
+export function scheduleCsvPatch(headers: readonly string[], row: Record<string, string | undefined>): CsvPatch {
+  return pairedCsvPatch(headers, row, SCHEDULE_CSV_COLUMNS, "Schedule");
+}
+
+/** Price options are typed information only. No price parsing or conversion. */
+export function priceOptionsPayload(pairs: readonly Partial<SchedulePair>[] | null | undefined): { price_options_label: string[]; price_options: string[] } {
+  const values = pairPayload(pairs, PRICE_OPTIONS_CSV_COLUMNS);
+  return { price_options_label: values.price_options_label, price_options: values.price_options };
+}
+
+export function readPriceOptionPairs(row: { price_options_label?: unknown; price_options?: unknown } | null | undefined): SchedulePair[] {
+  return readPairs(row?.price_options_label, row?.price_options);
+}
+
+export function serializePriceOptionCells(pairs: readonly Partial<SchedulePair>[] | null | undefined): { price_options_label: string; price_options: string } {
+  const cells = serializePairCells(pairs);
+  return { price_options_label: cells.label, price_options: cells.text };
+}
+
+export function priceOptionsCsvPatch(headers: readonly string[], row: Record<string, string | undefined>): CsvPatch {
+  return pairedCsvPatch(headers, row, PRICE_OPTIONS_CSV_COLUMNS, "Price Options");
 }

@@ -28,6 +28,8 @@ import ListingContactPicker from "@/components/admin/ListingContactPicker";
 import IncludedChipsInput from "@/components/admin/IncludedChipsInput";
 import EventPriceFields from "@/components/admin/EventPriceFields";
 import { eventPriceFormPayload } from "@/lib/eventPriceFields";
+import EventPriceOptionsFields from "@/components/admin/EventPriceOptionsFields";
+import { priceOptionsPayload } from "@/lib/eventSchedulePairs";
 import EventScheduleFields from "@/components/admin/EventScheduleFields";
 import { schedulePayload, type SchedulePair } from "@/lib/eventSchedulePairs";
 import { sanitizeContactArray, sanitizeContactPairs } from "@/lib/contacts";
@@ -137,6 +139,7 @@ const EventCoverUpload = ({ value, onChange }: { value: string; onChange: (v: st
 const AdminEvents = () => {
   const qc = useQueryClient();
   const [open, setOpen] = useState(false);
+  const [priceOptionPairs, setPriceOptionPairs] = useState<SchedulePair[]>([]);
   const [schedulePairs, setSchedulePairs] = useState<SchedulePair[]>([]);
   const [editing, setEditing] = useState<Event | null>(null);
   const [form, setForm] = useState(emptyForm);
@@ -212,6 +215,7 @@ const AdminEvents = () => {
         included: Array.isArray((values as any).included) ? (values as any).included.map((s: string) => s.trim()).filter(Boolean) : [],
         not_included: Array.isArray((values as any).not_included) ? (values as any).not_included.map((s: string) => s.trim()).filter(Boolean) : [],
         ...schedulePayload(schedulePairs),
+        ...priceOptionsPayload(priceOptionPairs),
         notes: Array.isArray((values as any).notes) ? (values as any).notes.map((s: string) => s.trim()).filter(Boolean) : (typeof (values as any).notes === "string" && (values as any).notes.trim() ? [(values as any).notes.trim()] : []),
         price_notes: Array.isArray((values as any).price_notes) ? (values as any).price_notes.map((s: string) => s.trim()).filter(Boolean) : [],
         business_id: ((values as any).business_ids?.[0]) || values.business_id || null,
@@ -256,7 +260,7 @@ const AdminEvents = () => {
     },
   });
 
-  const resetForm = () => { setForm(emptyForm); setSchedulePairs([]); setEditing(null); setOpen(false); };
+  const resetForm = () => { setForm(emptyForm); setSchedulePairs([]); setPriceOptionPairs([]); setEditing(null); setOpen(false); };
 
   const openEdit = (ev: Event) => setEditing(ev);
 
@@ -400,6 +404,7 @@ const AdminEvents = () => {
                 amount={form.price_amount}
                 onChange={(patch) => setForm((f) => ({ ...f, ...patch }))}
               />
+              <EventPriceOptionsFields value={priceOptionPairs} onChange={setPriceOptionPairs} />
               <div className="grid gap-4 lg:grid-cols-2">
                 <div className="space-y-2">
                   <Label>What's Included</Label>
