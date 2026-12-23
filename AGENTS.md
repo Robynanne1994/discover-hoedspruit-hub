@@ -51,7 +51,7 @@
 - Past-events window/order: eventPastWindow.
 - Keep the event weekday tag in eventDayLabel's shortWeekday so listed cards and carousel cards share one bracketed form ("4 Nov (Wed)"); listed cards tag only one-day runs, carousel cards every card.
 - Carousel poster cards: one shared date/location row style (no time), one gap value.
-- Keep the specials page's section headings on the events page's group-heading treatment; neither specials heading carries an icon or a hairline rule, and the featured rail's gap equals the carousels'.
+- Specials section headings use the events group-heading treatment: no icon, no hairline; featured rail gap equals the carousels'.
 - Specials heading counts: dealCountLabel.
 - Featured deal photo column: FEATURED_PHOTO_FRACTION/RATIO, slide width in appLayout.
 - Keep pill icons and the filter-count digit on pillIcon; keep the listed event card's three rows on one shared set in Events.tsx (ROW_*).
@@ -94,4 +94,4 @@
 - Fuel: fuelStations/fuelStationImage; SuggestEditSheet. CSV preserves images.
 - Closing colour: closingTone; Open Now: OpenNowSwitch.
 - Skeletons/badges: SkeletonImage/POSTER_CARD_CHROME. Times/bars/nav: clockTime/DetailActionBar/navVisibility.
-- Event price text: database only (sync_event_price); app sends and validates the three fields via eventPriceFields.
+- Event price text: DB trigger only; app fields via eventPriceFields.
