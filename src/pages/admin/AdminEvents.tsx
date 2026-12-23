@@ -6,6 +6,7 @@ import { collectEventTags } from "@/lib/eventTags";
 import { sortAdminUpcomingEvents } from "@/lib/adminEventOrder";
 import { isLateEndTime, LATE_END_TIME } from "@/lib/eventEndTime";
 import { isEventPassedForAdmin } from "@/lib/eventLive";
+import { isRecurringEvent } from "@/lib/eventRefinements";
 import { useState, useRef } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -38,6 +39,12 @@ import { eventImageSlot } from "@/lib/eventImageSlots";
 
 type Event = Tables<"events">;
 const RECURRENCE_OPTIONS = ["", "Daily", "Weekly", "Biweekly", "Monthly", "Bimonthly", "Quarterly", "Annually"];
+const ADMIN_EVENT_TABS = [
+  { id: "active", label: "Upcoming Events", path: "/admin/events/upcoming", search: "Search upcoming events...", empty: "No upcoming events." },
+  { id: "passed", label: "Past Events", path: "/admin/events/past", search: "Search past events...", empty: "No past events." },
+  { id: "recurring", label: "Recurring Events", path: "/admin/events/recurring", search: "Search recurring events...", empty: "No recurring events." },
+] as const;
+type AdminEventTab = typeof ADMIN_EVENT_TABS[number]["id"];
 
 // All three host photos land in the same 48px circle, so they share one slot.
 const hostSlot = eventImageSlot("host");
@@ -143,15 +150,18 @@ const AdminEvents = () => {
   const [schedulePairs, setSchedulePairs] = useState<SchedulePair[]>([]);
   const [editing, setEditing] = useState<Event | null>(null);
   const [form, setForm] = useState(emptyForm);
-  // The sidebar's Upcoming / Past links own the tab, so the page follows the URL.
+  // The sidebar's Upcoming / Past / Recurring links own the tab, so the page follows the URL.
   const location = useLocation();
   const navigate = useNavigate();
   const [search, setSearch] = useState("");
-  const tab: "active" | "passed" = location.pathname.endsWith("/past")
+  const tab: AdminEventTab = location.pathname.endsWith("/past")
     ? "passed"
-    : "active";
-  const setTab = (next: "active" | "passed") =>
-    navigate(next === "passed" ? "/admin/events/past" : "/admin/events/upcoming");
+    : location.pathname.endsWith("/recurring")
+      ? "recurring"
+      : "active";
+  const tabCopy = ADMIN_EVENT_TABS.find((item) => item.id === tab)!;
+  const setTab = (next: AdminEventTab) =>
+    navigate(ADMIN_EVENT_TABS.find((item) => item.id === next)!.path);
 
   // An event whose date has gone belongs in Passed, using the same rule the
   // public cards use for "Event has Passed".
@@ -534,30 +544,38 @@ const AdminEvents = () => {
 
       {isLoading ? <p className="text-muted-foreground">Loading...</p> : (() => {
         const all = events ?? [];
-        const visible = all.filter((ev: any) => (tab === "active" ? isEventActive(ev) : !isEventActive(ev)) && matchesSearch(search, ev.title, ev.location, ev.tag, ev.date, ev.hosted_by_name));
-        // Upcoming: drafts on top, then soonest date first. Past keeps the
-        // newest-added order the query already returns.
+        const visible = all.filter((ev: any) => {
+          const inTab = tab === "recurring"
+            ? isRecurringEvent(ev)
+            : tab === "active"
+              ? isEventActive(ev)
+              : !isEventActive(ev);
+          return inTab && matchesSearch(search, ev.title, ev.location, ev.tag, ev.date, ev.hosted_by_name);
+        });
+        // Upcoming: drafts on top, then soonest date first. Past and Recurring
+        // keep the newest-added order the query already returns.
         const filtered = tab === "active" ? sortAdminUpcomingEvents(visible) : visible;
         const activeCount = all.filter(isEventActive).length;
         const passedCount = all.length - activeCount;
+        const recurringCount = all.filter(isRecurringEvent).length;
         return (
           <>
-            <div className="flex gap-2 mb-4">
-              {(["active", "passed"] as const).map((t) => (
+            <div className="flex flex-wrap gap-2 mb-4">
+              {ADMIN_EVENT_TABS.map((item) => (
                 <button
-                  key={t}
-                  onClick={() => setTab(t)}
+                  key={item.id}
+                  onClick={() => setTab(item.id)}
                   className={`px-4 h-9 rounded-full text-sm font-medium border transition-colors ${
-                    tab === t
+                    tab === item.id
                       ? "bg-primary text-primary-foreground border-primary"
                       : "bg-card text-foreground border-border hover:border-primary"
                   }`}
                 >
-                  {t === "active" ? "Upcoming Events" : "Past Events"} ({t === "active" ? activeCount : passedCount})
+                  {item.label} ({item.id === "active" ? activeCount : item.id === "passed" ? passedCount : recurringCount})
                 </button>
               ))}
             </div>
-            <AdminSearchBar value={search} onChange={setSearch} placeholder={tab === "active" ? "Search upcoming events..." : "Search past events..."} />
+            <AdminSearchBar value={search} onChange={setSearch} placeholder={tabCopy.search} />
             <div className="bg-card border border-border rounded-xl overflow-hidden overflow-x-auto">
               <table className="w-full table-fixed text-sm min-w-[820px]">
                 <thead className="bg-muted">
@@ -588,7 +606,7 @@ const AdminEvents = () => {
                   ))}
                   {filtered.length === 0 && (
                     <tr><td colSpan={6} className="p-8 text-center text-muted-foreground">
-                      {tab === "active" ? "No upcoming events." : "No past events."}
+                      {tabCopy.empty}
                     </td></tr>
                   )}
                 </tbody>

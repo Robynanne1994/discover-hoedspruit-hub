@@ -12,6 +12,12 @@ export const RECURRENCE_OPTIONS = [
 ] as const;
 export type RecurrenceFilter = typeof RECURRENCE_OPTIONS[number]["value"];
 
+/** Any explicit recurrence except "None", plus legacy recurrence in date text. */
+export function isRecurringEvent(event: EventScheduleLike): boolean {
+  const recurrence = event.recurrence?.trim().toLowerCase() ?? "";
+  return Boolean(recurrence && recurrence !== "none") || Boolean(resolveRecurrenceRule(event));
+}
+
 export const TIME_OPTIONS = [
   { value: "any", label: "Any" },
   { value: "morning", label: "Morning" },

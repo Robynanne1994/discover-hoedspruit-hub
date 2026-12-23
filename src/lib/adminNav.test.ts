@@ -10,17 +10,19 @@ const groupByLabel = (label: string) =>
   adminNavGroups.find((group) => group.label === label);
 
 describe("admin sidebar navigation", () => {
-  it("nests Upcoming Events, Past Events and Event Hosts under Events", () => {
+  it("nests Upcoming, Past and Recurring Events before Event Hosts under Events", () => {
     const events = groupByLabel("Events");
     expect(events).toBeDefined();
     expect(events?.children.map((child) => child.label)).toEqual([
       "Upcoming Events",
       "Past Events",
+      "Recurring Events",
       "Event Hosts",
     ]);
     expect(events?.children.map((child) => child.path)).toEqual([
       "/admin/events/upcoming",
       "/admin/events/past",
+      "/admin/events/recurring",
       "/admin/event-hosts",
     ]);
   });
@@ -113,6 +115,9 @@ describe("admin sidebar navigation", () => {
     expect(
       allAdminNavItems.find((item) => item.path === "/admin/events/past")?.label,
     ).toBe("Past Events");
+    expect(
+      allAdminNavItems.find((item) => item.path === "/admin/events/recurring")?.label,
+    ).toBe("Recurring Events");
     expect(
       allAdminNavItems.find((item) => item.path === "/admin/specials")?.label,
     ).toBe("Specials");

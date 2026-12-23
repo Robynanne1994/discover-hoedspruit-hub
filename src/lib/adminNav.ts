@@ -53,6 +53,7 @@ const userNavItems: NavItem[] = [
 const eventNavItems: NavItem[] = [
   { label: "Upcoming Events", path: "/admin/events/upcoming", icon: Calendar },
   { label: "Past Events", path: "/admin/events/past", icon: Calendar },
+  { label: "Recurring Events", path: "/admin/events/recurring", icon: Calendar },
   { label: "Event Hosts", path: "/admin/event-hosts", icon: Users },
 ];
 

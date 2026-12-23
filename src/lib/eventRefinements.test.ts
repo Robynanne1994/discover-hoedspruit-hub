@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { countEventRecurrence, countEventTimes, eventMatchesRecurrence, eventMatchesTime, eventTimeBucket } from "./eventRefinements";
+import { countEventRecurrence, countEventTimes, eventMatchesRecurrence, eventMatchesTime, eventTimeBucket, isRecurringEvent } from "./eventRefinements";
 
 describe("event recurrence", () => {
   it.each(["daily", "weekly", "biweekly", "monthly", "quarterly", "annually"] as const)("filters %s from stored recurrence", (frequency) => {
@@ -19,6 +19,17 @@ describe("event recurrence", () => {
     expect(eventMatchesRecurrence({ recurrence: "monthly-nth:1:6" }, "monthly")).toBe(true);
     expect(eventMatchesRecurrence({ date: "Every Tuesday" }, "weekly")).toBe(true);
     expect(eventMatchesRecurrence({ recurrence: "Biweekly", date: "Every Tuesday" }, "weekly")).toBe(false);
+  });
+  it("recognises every recurring admin event, including labels without date text", () => {
+    expect(isRecurringEvent({ recurrence: "Monthly" })).toBe(true);
+    expect(isRecurringEvent({ recurrence: "Bimonthly" })).toBe(true);
+    expect(isRecurringEvent({ recurrence: "weekly:3" })).toBe(true);
+    expect(isRecurringEvent({ date: "Every Tuesday" })).toBe(true);
+  });
+  it("keeps blank and None recurrence out of the recurring admin view", () => {
+    expect(isRecurringEvent({})).toBe(false);
+    expect(isRecurringEvent({ recurrence: "" })).toBe(false);
+    expect(isRecurringEvent({ recurrence: " None " })).toBe(false);
   });
 });
 
