@@ -22,6 +22,7 @@ import { eventPriceFormPayload } from "@/lib/eventPriceFields";
 import EventPriceOptionsFields from "@/components/admin/EventPriceOptionsFields";
 import { priceOptionsPayload, readPriceOptionPairs } from "@/lib/eventSchedulePairs";
 import EventScheduleFields from "@/components/admin/EventScheduleFields";
+import EventRecurrenceDates from "@/components/admin/EventRecurrenceDates";
 import { readSchedulePairs, schedulePayload, type SchedulePair } from "@/lib/eventSchedulePairs";
 import { sanitizeContactArray, sanitizeContactPairs } from "@/lib/contacts";
 import { BOOKING_LINK_TYPES, editorBookingLinkType } from "@/lib/bookingLink";
@@ -130,6 +131,9 @@ const EventEditDialog = ({ open, onOpenChange, event }: Props) => {
       const chipList = (v: any): string[] => (Array.isArray(v) ? v.map((s: string) => (s ?? "").toString().trim()).filter(Boolean) : []);
       payload.included = chipList(form.included);
       payload.not_included = chipList(form.not_included);
+      payload.recurrence_exclusions = Array.isArray(form.recurrence_exclusions)
+        ? Array.from(new Set<string>(form.recurrence_exclusions.filter((date: string) => /^\d{4}-\d{2}-\d{2}$/.test(date)))).sort()
+        : [];
       // Labels and text are saved as two lists of the same length, never null.
       Object.assign(payload, schedulePayload(schedulePairs), priceOptionsPayload(priceOptionPairs));
       payload.price_notes = Array.isArray(form.price_notes)
@@ -340,6 +344,11 @@ const EventEditDialog = ({ open, onOpenChange, event }: Props) => {
             <div><Label>Date Text</Label><Input value={form.date || ""} onChange={(e) => set("date", e.target.value)} placeholder="Optional fallback text" /></div>
             <div><Label>Recurrence</Label><Input value={form.recurrence || ""} onChange={(e) => set("recurrence", e.target.value)} placeholder="None / Weekly / Monthly..." /></div>
           </div>
+          <EventRecurrenceDates
+            event={form}
+            value={form.recurrence_exclusions}
+            onChange={(dates) => set("recurrence_exclusions", dates)}
+          />
           <div className="grid gap-3 lg:grid-cols-2 items-start">
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-2"><Label className="block">Start Time</Label><Input type="time" value={form.start_time || ""} onChange={(e) => set("start_time", e.target.value || null)} /></div>

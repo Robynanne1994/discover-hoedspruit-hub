@@ -533,6 +533,13 @@
       "when": 1798022933826,
       "tag": "0075_event_price_options",
       "breakpoints": true
+    },
+    {
+      "idx": 76,
+      "version": "7",
+      "when": 1798026591332,
+      "tag": "0076_event_recurrence_exclusions",
+      "breakpoints": true
     }
   ]
 }

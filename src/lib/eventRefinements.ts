@@ -24,13 +24,18 @@ export function isUndatedRecurringEvent(event: EventScheduleLike): boolean {
   return !hasFixedDates && Boolean(parseRecurrenceRule(event.date));
 }
 
-/** Next recurring calendar date, using Johannesburg today regardless of the browser timezone. */
-export function nextRecurringDateLabel(event: EventScheduleLike, now = new Date()): string | null {
+/** Johannesburg's current calendar date as a local Date for schedule calculations. */
+export function johannesburgCalendarDate(now = new Date()): Date {
   const today = new Intl.DateTimeFormat("en-CA", {
     timeZone: "Africa/Johannesburg", year: "numeric", month: "2-digit", day: "2-digit",
   }).format(now);
   const [year, month, day] = today.split("-").map(Number);
-  const next = getNextOccurrence(event, new Date(year, month - 1, day));
+  return new Date(year, month - 1, day);
+}
+
+/** Next recurring calendar date, using Johannesburg today regardless of the browser timezone. */
+export function nextRecurringDateLabel(event: EventScheduleLike, now = new Date()): string | null {
+  const next = getNextOccurrence(event, johannesburgCalendarDate(now));
   if (!next) return null;
   return new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric" }).format(next.date);
 }

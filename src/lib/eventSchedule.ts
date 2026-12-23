@@ -27,6 +27,7 @@ export interface EventScheduleLike {
   start_time?: string | null;
   end_time?: string | null;
   recurrence?: string | null;
+  recurrence_exclusions?: string[] | null;
   performances?: any; // jsonb — array of Performance or null
 }
 
@@ -240,6 +241,37 @@ function expandRecurrence(
 
 // ---------- Unified occurrence API ---------------------------------------
 
+function recurrenceDateKey(date: Date): string {
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+}
+
+function excludedRecurrenceDates(e: EventScheduleLike): Set<string> {
+  const values = Array.isArray(e.recurrence_exclusions) ? e.recurrence_exclusions : [];
+  return new Set(values.filter((value) => /^\d{4}-\d{2}-\d{2}$/.test(value)));
+}
+
+/** Upcoming recurrence dates. The editor includes excluded dates so they can be ticked again. */
+export function getUpcomingRecurringDates(
+  e: EventScheduleLike,
+  count = 5,
+  now: Date = new Date(),
+  includeExcluded = false,
+): Date[] {
+  if (count <= 0) return [];
+  const rule = resolveRecurrenceRule(e);
+  if (!rule) return [];
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const { start } = getEventDates(e);
+  const anchor = start ?? today;
+  const anchorEnd = parseISODateLocal(e.end_date ?? null);
+  const horizon = new Date(today);
+  horizon.setFullYear(horizon.getFullYear() + count + 1);
+  const excluded = excludedRecurrenceDates(e);
+  return expandRecurrence(rule, anchor, anchorEnd, today, horizon)
+    .filter((date) => includeExcluded || !excluded.has(recurrenceDateKey(date)))
+    .slice(0, count);
+}
+
 const MAX_WINDOW_DAYS = 365 * 2;
 
 function defaultWindow(now: Date): { from: Date; to: Date } {
@@ -275,7 +307,9 @@ export function getEventOccurrences(
     const { start } = getEventDates(e);
     const anchor = start ?? from;
     const anchorEnd = parseISODateLocal(e.end_date ?? null);
-    const dates = expandRecurrence(rule, anchor, anchorEnd, from, to);
+    const excluded = excludedRecurrenceDates(e);
+    const dates = expandRecurrence(rule, anchor, anchorEnd, from, to)
+      .filter((date) => !excluded.has(recurrenceDateKey(date)));
     return dates.map((d) => {
       const withTime = combine(
         `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`,
@@ -318,7 +352,9 @@ export function getNextOccurrence(e: EventScheduleLike, now: Date = new Date()):
     const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
     const horizon = new Date(today);
     horizon.setFullYear(horizon.getFullYear() + 2);
-    const dates = expandRecurrence(rule, anchor, anchorEnd, today, horizon);
+    const excluded = excludedRecurrenceDates(e);
+    const dates = expandRecurrence(rule, anchor, anchorEnd, today, horizon)
+      .filter((date) => !excluded.has(recurrenceDateKey(date)));
     if (dates.length === 0) return null;
     const d = dates[0];
     const withTime = combine(

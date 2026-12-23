@@ -1030,6 +1030,7 @@ export type Database = {
           price_options_label: string[]
           price_prefix: string | null
           recurrence: string | null
+          recurrence_exclusions: string[]
           saved_image_url: string | null
           schedule: string[]
           schedule_label: string[]
@@ -1109,6 +1110,7 @@ export type Database = {
           price_options_label?: string[]
           price_prefix?: string | null
           recurrence?: string | null
+          recurrence_exclusions?: string[]
           saved_image_url?: string | null
           schedule?: string[]
           schedule_label?: string[]
@@ -1187,6 +1189,7 @@ export type Database = {
           price_options_label?: string[]
           price_prefix?: string | null
           recurrence?: string | null
+          recurrence_exclusions?: string[]
           saved_image_url?: string | null
           schedule?: string[]
           schedule_label?: string[]
