@@ -2095,6 +2095,7 @@ export type Database = {
           primary_product_categories: string[]
           product_categories: string[] | null
           property_type: string | null
+          public_holiday_hours: string | null
           refresh_priority: string
           rooms_count: number | null
           saved_image_url: string | null
@@ -2280,6 +2281,7 @@ export type Database = {
           primary_product_categories?: string[]
           product_categories?: string[] | null
           property_type?: string | null
+          public_holiday_hours?: string | null
           refresh_priority?: string
           rooms_count?: number | null
           saved_image_url?: string | null
@@ -2464,6 +2466,7 @@ export type Database = {
           primary_product_categories?: string[]
           product_categories?: string[] | null
           property_type?: string | null
+          public_holiday_hours?: string | null
           refresh_priority?: string
           rooms_count?: number | null
           saved_image_url?: string | null
@@ -4056,6 +4059,7 @@ export type Database = {
           primary_product_categories: string[]
           product_categories: string[] | null
           property_type: string | null
+          public_holiday_hours: string | null
           refresh_priority: string
           rooms_count: number | null
           saved_image_url: string | null

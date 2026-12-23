@@ -1,4 +1,5 @@
 import { specialHoursTodaySets, johannesburgDate } from "./specialHours";
+import { hasPublicHolidayHours, holidayDayHours } from "./publicHolidayHours";
 
 const DAY_LABELS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
 
@@ -117,6 +118,7 @@ type HoursSource = {
   opening_hours_label?: unknown;
   additional_hours?: unknown;
   special_open_hours?: unknown;
+  public_holiday_hours?: unknown;
 };
 
 /**
@@ -142,16 +144,49 @@ export const getHoursSchedules = (listing: HoursSource | null | undefined, now: 
   // One set applies to every schedule; with several, set N replaces schedule N.
   // Dates not listed keep the standard hours.
   const sets = specialHoursTodaySets(listing.special_open_hours, now);
+  const todayIso = johannesburgDate(now);
+  const [y, m, d] = todayIso.split("-").map(Number);
+  const todayUtc = Date.UTC(y, m - 1, d);
+  const keyAt = (offset: number) => {
+    const dow = new Date(todayUtc + offset * 86400000).getUTCDay();
+    return DAY_KEYS[dow === 0 ? 6 : dow - 1];
+  };
+  const key = keyAt(0);
+  // Public holiday hours: only for a listing that filled them in, so every
+  // other listing takes exactly the path it always has. The seven day keys
+  // then stand for today and the six days after it, each holiday among them
+  // carrying its confirmed hours (special hours first), so "Opens ..." never
+  // names an opening on a holiday the business is closed for.
+  if (all.length > 0 && hasPublicHolidayHours(listing.public_holiday_hours)) {
+    const firstIndex = holidayScheduleOffset(listing);
+    return all.map((s, i) => {
+      const hours = { ...s.hours };
+      const special = sets.length === 1 ? sets[0] : sets[i];
+      if (special) hours[key] = special;
+      for (let offset = 0; offset < 7; offset++) {
+        const dayKey = keyAt(offset);
+        const iso = new Date(todayUtc + offset * 86400000).toISOString().slice(0, 10);
+        const confirmed = holidayDayHours(listing, i + firstIndex, iso, s.hours[dayKey], i);
+        if (confirmed && !(offset === 0 && special)) hours[dayKey] = confirmed;
+      }
+      return { ...s, hours };
+    });
+  }
   if (!sets.some(Boolean)) return all;
-  const [y, m, d] = johannesburgDate(now).split("-").map(Number);
-  const dow = new Date(Date.UTC(y, m - 1, d)).getUTCDay();
-  const key = DAY_KEYS[dow === 0 ? 6 : dow - 1];
   if (all.length === 0) return sets[0] ? [{ label: DEFAULT_HOURS_LABEL, hours: { [key]: sets[0] } }] : [];
   return all.map((s, i) => {
     const special = sets.length === 1 ? sets[0] : sets[i];
     return special ? { ...s, hours: { ...s.hours, [key]: special } } : s;
   });
 };
+
+/**
+ * Public holiday values follow the stored order (opening_hours first, then
+ * additional_hours). A listing with no main hours starts its schedules at the
+ * first extra set, which is value 1, not value 0.
+ */
+export const holidayScheduleOffset = (listing: HoursSource | null | undefined): number =>
+  listing && !hasAnyHours(cleanHoursMap(listing.opening_hours)) && parseAdditionalHours(listing.additional_hours).length > 0 ? 1 : 0;
 
 // True when *any* of the listing's schedules is open — the bar counts even
 // once the kitchen has closed. This is what the "Open Now" filter and the
@@ -179,13 +214,13 @@ export const headlineSchedule = (schedules: HoursSchedule[]): HoursSchedule | nu
 // columns can fall back to the ones that have always been there, and simply
 // shows single-schedule hours until the migration is applied.
 
-export const HOURS_COLUMNS = "opening_hours, opening_hours_label, additional_hours, special_open_hours";
+export const HOURS_COLUMNS = "opening_hours, opening_hours_label, additional_hours, special_open_hours, public_holiday_hours";
 export const LEGACY_HOURS_COLUMNS = "opening_hours";
 
 export const isMissingHoursColumn = (error: unknown): boolean => {
   if (!error || typeof error !== "object") return false;
   const e = error as { message?: string; details?: string; hint?: string };
-  return /opening_hours_label|additional_hours|special_open_hours/.test(
+  return /opening_hours_label|additional_hours|special_open_hours|public_holiday_hours/.test(
     `${e.message ?? ""} ${e.details ?? ""} ${e.hint ?? ""}`,
   );
 };

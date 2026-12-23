@@ -71,6 +71,8 @@ export const LISTING_FIELD_SPECS = {
   // same listing keeps — a kitchen that shuts at 21:00 and a bar that doesn't.
   opening_hours_label: { type: "str" },
   additional_hours: { type: "json" },
+  // General hours on any SA public holiday; see publicHolidayHours.
+  public_holiday_hours: { type: "str" },
   // One-off dates (festive season): "24 Dec 2026: 08:00 - 13:00|25 Dec 2026: Closed".
   special_hours_label: { type: "str" },
   special_open_hours: { type: "str" },
@@ -235,7 +237,7 @@ export const UNIVERSAL_FIELDS = [
   "google_maps_link", "google_rating", "google_reviews_count", "google_reviews_url",
   // Hours cells carry their own labels ("Restaurant {json}"); see listingHoursCsv.
   // details_display_mode is deliberately absent: it is set in the backend editor only.
-  "opening_hours", "additional_hours",
+  "opening_hours", "additional_hours", "public_holiday_hours",
   "special_hours_label", "special_open_hours",
   "app_name", "app_links",
   "menus", "menu_labels",

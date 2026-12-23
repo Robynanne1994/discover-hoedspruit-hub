@@ -37,7 +37,7 @@ const SmallSelect = ({ value, onChange, label, options, disabled }: {
 );
 
 /** Separate hour and minute pickers so neither list is a long scroll. */
-const HoursTimeSelect = ({ value, onChange, label, opening = false, disabled = false }: {
+export const HoursTimeSelect = ({ value, onChange, label, opening = false, disabled = false }: {
   value: string; onChange: (value: string) => void; label: string; opening?: boolean; disabled?: boolean;
 }) => {
   const t = parseTime(value);

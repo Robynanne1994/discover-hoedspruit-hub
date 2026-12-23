@@ -1,4 +1,5 @@
 import { parseSpecialHours, serializeSpecialHours } from "@/lib/specialHours";
+import { publicHolidayCsvCell } from "@/lib/publicHolidayHours";
 import { hoursCellsForExport, hoursPayloadFromCells } from "@/lib/listingHoursCsv";
 import { contactGroupForValue, contactPayloadFromCells, contactCellsForExport, isContactLabelColumn } from "@/lib/listingContactCsv";
 import { splitContactLabels } from "@/lib/eventContacts";
@@ -797,6 +798,12 @@ const AdminImport = () => {
             const hoursResult = hoursPayloadFromCells(row.opening_hours, row.additional_hours, isUpdate);
             hoursResult.errors.forEach((e) => results.errors.push(`Row ${i + 2}: ${e}`));
             Object.assign(payloadRecord, hoursResult.payload);
+            continue;
+          }
+          if (fieldName === "public_holiday_hours") {
+            const cell = publicHolidayCsvCell(row.public_holiday_hours, isUpdate);
+            if ("error" in cell) results.errors.push(`Row ${i + 2}: ${cell.error}`);
+            else if (cell.skip === false) payloadRecord.public_holiday_hours = cell.value;
             continue;
           }
           if (fieldName === "special_open_hours") {

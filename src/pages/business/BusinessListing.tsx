@@ -8,6 +8,8 @@ import NotFound from "@/pages/NotFound";
 import { supabase } from "@/integrations/supabase/client";
 import HoursEditor from "@/components/listing-editor/HoursEditor";
 import SpecialHoursEditor from "@/components/listing-editor/SpecialHoursEditor";
+import PublicHolidayHoursEditor from "@/components/listing-editor/PublicHolidayHoursEditor";
+import { removeHolidayValueAt } from "@/lib/publicHolidayHours";
 import LabelledContactList from "@/components/listing-editor/LabelledContactList";
 import PhoneContactList from "@/components/listing-editor/PhoneContactList";
 import { cardStyle, fieldLabel, INK, inputStyle, LINE, MUTED, textareaStyle } from "@/components/listing-editor/portalStyles";
@@ -105,7 +107,23 @@ function InstantSection({ listing }: { listing: ListingRow }) {
         <div style={cardStyle}>
           <HoursEditor label={form.opening_hours_label} hours={form.opening_hours} extraSets={form.additional_hours}
             renderHeader={(control) => <CardBar action={control}>Open Hours</CardBar>}
-            onChange={(n) => set({ opening_hours_label: n.label, opening_hours: n.hours, additional_hours: n.extraSets })} />
+            onChange={(n) => {
+              // A removed extra set takes its public holiday value with it, so the rest stay on their own sets.
+              const removed = n.extraSets.length === form.additional_hours.length - 1
+                ? form.additional_hours.findIndex((s, j) => s !== n.extraSets[j])
+                : -1;
+              set({
+                opening_hours_label: n.label, opening_hours: n.hours, additional_hours: n.extraSets,
+                ...(removed >= 0 ? { public_holiday_hours: removeHolidayValueAt(form.public_holiday_hours, removed) } : {}),
+              });
+            }} />
+        </div>
+        <div style={cardStyle}>
+          <CardBar>Public Holiday Hours</CardBar>
+          <PublicHolidayHoursEditor key={form.additional_hours.length}
+            values={form.public_holiday_hours}
+            labels={[form.opening_hours_label, ...form.additional_hours.map((s) => s.label)]}
+            onChange={(v) => set({ public_holiday_hours: v })} />
         </div>
         <div style={cardStyle}>
           <span style={{ ...fieldLabel, fontSize: 15 }}>Special Hours</span>

@@ -2,6 +2,7 @@
 // shape the admin editor writes) and the checks save_managed_listing repeats.
 import { parseSpecialHoursSets, serializeSpecialHoursSets, type SpecialHoursSet } from "@/lib/specialHours";
 import { parseAdditionalHours } from "@/lib/openHours";
+import { isValidPublicHolidayHours, publicHolidayFormValues, serializePublicHolidayForSets } from "@/lib/publicHolidayHours";
 
 export const PORTAL_DAYS = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"] as const;
 export const LONG_DESCRIPTION_MAX = 4000;
@@ -13,6 +14,8 @@ export type ManagedForm = {
   opening_hours: Record<string, string>;
   opening_hours_label: string;
   additional_hours: HoursSetForm[];
+  /** One value per set of hours, main hours first. */
+  public_holiday_hours: string[];
   special_sets: SpecialHoursSet[];
   contact_emails: string[]; contact_email_labels: string[];
   phone: string; phone_label: string; additional_phones: string[]; additional_phone_labels: string[];
@@ -50,6 +53,7 @@ export function formFromListing(l: Record<string, unknown>): ManagedForm {
     opening_hours: { ...emptyWeek(), ...hours },
     opening_hours_label: s("opening_hours_label"),
     additional_hours: parseAdditionalHours(l.additional_hours).map((set) => ({ label: set.label, hours: { ...emptyWeek(), ...set.hours } })),
+    public_holiday_hours: publicHolidayFormValues(l.public_holiday_hours, 1 + parseAdditionalHours(l.additional_hours).length),
     special_sets: parseSpecialHoursSets(l.special_hours_label, l.special_open_hours),
     contact_emails: em.values, contact_email_labels: em.labels,
     phone: s("phone"), phone_label: s("phone_label"), additional_phones: ph.values, additional_phone_labels: ph.labels,
@@ -95,6 +99,7 @@ export function buildManagedPayload(f: ManagedForm): Record<string, unknown> {
     opening_hours: f.opening_hours,
     opening_hours_label: f.opening_hours_label.trim() || null,
     additional_hours: sets.length ? sets : null,
+    public_holiday_hours: serializePublicHolidayForSets(f.public_holiday_hours ?? [], f.additional_hours) || null,
     special_hours_label: special.labels || null,
     special_open_hours: special.hours || null,
     contact_emails: ce, contact_email_labels: cel,
@@ -139,6 +144,7 @@ export function validateChanges(changes: Record<string, unknown>): string[] {
     if (["additional_phones", "additional_whatsapps"].includes(k) && !list(v).every(isValidPhone)) errors.add(PHONE_ERR);
     if (k === "contact_emails" && (!Array.isArray(v) || !v.every((email) => typeof email === "string" && email.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)))) errors.add("Enter a valid email address");
   }
+  if ("public_holiday_hours" in changes && !isValidPublicHolidayHours(changes.public_holiday_hours)) errors.add("Public holiday hours could not be read");
   if ("long_description" in changes && String(changes.long_description ?? "").length > LONG_DESCRIPTION_MAX) errors.add(`Long description is limited to ${LONG_DESCRIPTION_MAX} characters`);
   for (const [v, l] of Object.entries(LABEL_PAIRS)) {
     if (!(v in changes) && !(l in changes)) continue;

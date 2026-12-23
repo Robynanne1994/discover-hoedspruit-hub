@@ -98,10 +98,14 @@ export const serializeSpecialHours = (entries: SpecialHoursEntry[]): string =>
 export const johannesburgDate = (now: Date = new Date()): string =>
   new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Johannesburg", year: "numeric", month: "2-digit", day: "2-digit" }).format(now);
 
+/** The special hours covering one YYYY-MM-DD date, or null when none do. */
+export function specialHoursOn(raw: unknown, dateIso: string): string | null {
+  return expandSpecialHours(parseSpecialHours(raw).entries).find((e) => e.date === dateIso)?.hours ?? null;
+}
+
 /** The special hours that apply today, or null on a normal day. */
 export function specialHoursToday(raw: unknown, now: Date = new Date()): string | null {
-  const today = johannesburgDate(now);
-  return expandSpecialHours(parseSpecialHours(raw).entries).find((e) => e.date === today)?.hours ?? null;
+  return specialHoursOn(raw, johannesburgDate(now));
 }
 
 /** Entries from today onwards, for the listing page's Special Hours card. */

@@ -51,6 +51,8 @@ export function hoursRow(input: {
   holidayName?: string | null;
   /** The listing has special-date hours covering today, so the holiday is settled. */
   holidayHoursConfirmed?: boolean;
+  /** The listing's own public holiday hours apply today, so the status is real and the holiday name leads the line under it. */
+  holidayHoursSet?: boolean;
   /** Today's ordinary hours text, for the holiday subtitle. */
   usualToday?: string | null;
   whatsappHref?: string | null;
@@ -60,7 +62,8 @@ export function hoursRow(input: {
   if (!status) return null;
   const toHours: InfoTarget = { kind: "tab", tab: "hours" };
 
-  if (input.holidayName && !input.holidayHoursConfirmed && status.state !== "temporarily_closed") {
+  const holidayLead = input.holidayName && input.holidayHoursSet && !input.holidayHoursConfirmed ? input.holidayName : null;
+  if (input.holidayName && !holidayLead && !input.holidayHoursConfirmed && status.state !== "temporarily_closed") {
     const ask: InfoTarget | null = input.whatsappHref
       ? { kind: "link", href: input.whatsappHref, external: true }
       : input.callHref
@@ -78,7 +81,7 @@ export function hoursRow(input: {
 
   const named = (line?: string) => {
     const label = (input.scheduleLabel || "").trim();
-    return [label, line].filter(Boolean).join(" · ") || undefined;
+    return [holidayLead, label, line].filter(Boolean).join(" · ") || undefined;
   };
   const base = { key: "hours" as const, action: "Hours", target: toHours };
 

@@ -41,6 +41,7 @@ const FIELD_REFERENCE_OVERRIDES: Record<string, string> = {
   google_reviews_count: "integer, e.g. 128",
   opening_hours: `JSON, e.g. {"monday":"09:00 - 17:00","tuesday":"closed"}. When the listing has extra sets of hours, put this set's label first with one space, e.g. Restaurant {"monday":"10:30 - 21:00"}`,
   additional_hours: `extra sets of hours, label then one space then JSON, several separated by | with no spaces, e.g. Bar {"monday":"16:00 - 00:00"}|Lodge {"monday":"08:00 - 17:00"}. Leave blank to keep, "-" to clear`,
+  public_holiday_hours: `hours kept on any South African public holiday: Closed, Normal Hours, Always Open, By Appointment or times such as 08:00 - 13:00 (comma between sessions). With extra sets of hours, one value per set separated by || in the same order, e.g. 10:00 - 15:00||Closed. Leave blank to keep, "-" to clear`,
   special_hours_label: "title for each set of special hours, several separated by |, e.g. Kitchen Festive Hours|Bar Festive Hours",
   special_open_hours: "DD Mon YYYY: open - close, several separated by |, e.g. 24 Dec 2026: 08:00 - 13:00|25 Dec 2026: Closed; a second set follows ||",
   gallery_images: "pipe-separated image URLs",

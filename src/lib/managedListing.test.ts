@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { serializeSpecialHoursSets } from "@/lib/specialHours";
 import { sanitizeContactArray } from "@/lib/contacts";
+import { serializePublicHolidayForSets } from "@/lib/publicHolidayHours";
 import {
   alignLabels, buildManagedPayload, changedFields, cleanHoursSets, detailsFromListing, detailsRequest,
   formFromListing, splitClaimed, skippedClaimedMessage, validateChanges, type ManagedForm,
@@ -10,6 +11,7 @@ const listing = {
   long_description: "Long",
   opening_hours: { monday: "08:00 - 17:00", tuesday: "Closed" }, opening_hours_label: "Shop",
   additional_hours: [{ label: "Kitchen", hours: { monday: "11:00 - 15:00" } }],
+  public_holiday_hours: "10:00 - 15:00||Closed",
   special_hours_label: "Festive", special_open_hours: "24 Dec 2026: 08:00 - 12:00|25 - 26 Dec 2026: Closed",
   phone: "015 000 0000", phone_label: "Office", additional_phones: ["082 111 2222"], additional_phone_labels: ["Bookings"],
   whatsapp: "+27 82 000 0000", whatsapp_label: null, additional_whatsapps: [], additional_whatsapp_labels: [],
@@ -23,6 +25,7 @@ const adminSave = (values: ManagedForm) => ({
   opening_hours: values.opening_hours,
   opening_hours_label: (values.opening_hours_label || "").trim() || null,
   additional_hours: (() => { const s = cleanHoursSets(values.additional_hours); return s.length ? s : null; })(),
+  public_holiday_hours: serializePublicHolidayForSets(values.public_holiday_hours, values.additional_hours) || null,
   ...(() => { const o = serializeSpecialHoursSets(values.special_sets); return { special_hours_label: o.labels || null, special_open_hours: o.hours || null }; })(),
   contact_emails: values.contact_emails, contact_email_labels: values.contact_email_labels,
   phone: values.phone || null, phone_label: values.phone_label.trim() || null,
@@ -51,6 +54,20 @@ describe("portal save shape", () => {
     expect(p.special_open_hours).toBe(listing.special_open_hours);
     expect(p.special_hours_label).toBe("Festive");
     expect(p.additional_hours).toEqual([{ label: "Kitchen", hours: { monday: "11:00 - 15:00" } }]);
+  });
+
+  it("round-trips public holiday hours, sends only that field when it changes, and clears to null", () => {
+    const form = formFromListing(listing);
+    expect(form.public_holiday_hours).toEqual(["10:00 - 15:00", "Closed"]);
+    expect(buildManagedPayload(form).public_holiday_hours).toBe(listing.public_holiday_hours);
+    expect(changedFields(form, form)).toEqual({});
+    const changed = changedFields(form, { ...form, public_holiday_hours: ["Normal Hours", "Closed"] });
+    expect(changed).toEqual({ public_holiday_hours: "Normal Hours||Closed" });
+    expect(validateChanges(changed)).toEqual([]);
+    expect(changedFields(form, { ...form, public_holiday_hours: ["", ""] })).toEqual({ public_holiday_hours: null });
+    expect(formFromListing({ ...listing, public_holiday_hours: null }).public_holiday_hours).toEqual(["", ""]);
+    expect(buildManagedPayload(formFromListing({ ...listing, public_holiday_hours: null })).public_holiday_hours).toBeNull();
+    expect(validateChanges({ public_holiday_hours: "whenever" })).toEqual(["Public holiday hours could not be read"]);
   });
 
   it("drops a blank extra value together with its label", () => {

@@ -35,7 +35,8 @@ import ImageLightbox from "@/components/ImageLightbox";
 import { toast } from "sonner";
 import { getWeekPublicHolidays, getSADate } from "@/lib/southAfricaHolidays";
 import { upcomingSpecialHoursSets, specialHoursCover, specialHoursTitleCovering, formatSpecialDate, johannesburgDate } from "@/lib/specialHours";
-import { getHoursSchedules, DEFAULT_HOURS_LABEL, isByAppointment, schedulePillLabel, type HoursSchedule } from "@/lib/openHours";
+import { getHoursSchedules, holidayScheduleOffset, DEFAULT_HOURS_LABEL, isByAppointment, schedulePillLabel, type HoursSchedule } from "@/lib/openHours";
+import { holidayDayHours, publicHolidayValueFor } from "@/lib/publicHolidayHours";
 import { sanitizeDashes } from "@/lib/sanitizeListing";
 import { formatSAPhone } from "@/lib/formatPhone";
 import { collectContacts, isUsableSocialLink, isUsableWebsite, websiteHref, websiteKind } from "@/lib/contacts";
@@ -488,6 +489,12 @@ const ListingDetail = () => {
   // 21:00 while the bar runs to midnight, and stating just one of those is
   // what makes the card wrong. Nearly every listing has exactly one schedule.
   const hoursSchedules: HoursSchedule[] = getHoursSchedules(l);
+  // The Hours tab lists this Monday to Sunday, so its rows start from the
+  // everyday hours; public holiday hours are placed on their own row there.
+  const weekSchedules: HoursSchedule[] = getHoursSchedules({ ...l, public_holiday_hours: null });
+  // The listing's own public holiday hours for schedule N ("" when not set).
+  const holidayIndexOffset = holidayScheduleOffset(l);
+  const holidayValueAt = (scheduleIdx: number) => publicHolidayValueFor(l.public_holiday_hours, scheduleIdx + holidayIndexOffset);
   // Any listing with saved hours, including accommodation, gets its Hours tab.
   // A set whose last date has already passed drops out, so its card never
   // outlives the final special date.
@@ -670,6 +677,7 @@ const ListingDetail = () => {
           scheduleLabel: todaySpecialHours != null ? null : headlineHoursLabel,
           holidayName: todayHoliday?.name ?? null,
           holidayHoursConfirmed: todaySpecialHours != null,
+          holidayHoursSet: !!todayHoliday && !!holidayValueAt(headlineHoursIdx),
           usualToday: scheduleStatuses[headlineHoursIdx]?.hours?.[todayLabel.toLowerCase()] ?? null,
           whatsappHref: actionWhatsappClean ? `https://wa.me/${actionWhatsappClean}` : null,
           callHref: actionPhone ? `tel:${actionPhone}` : null,
@@ -1337,9 +1345,20 @@ const ListingDetail = () => {
     const multipleSchedules = scheduleStatuses.length > 1;
     const activeIdx = Math.min(hoursTab ?? headlineHoursIdx, scheduleStatuses.length - 1);
     const active = scheduleStatuses[activeIdx];
-    const activeHours = active.hours;
+    const activeHours = weekSchedules[activeIdx]?.hours ?? active.hours;
     const activeStatus = active.status;
-    const alwaysOpen = activeStatus?.state === "open" && activeStatus?.alwaysOpen;
+    // Read from the everyday rows, so holiday hours of "Always Open" on one
+    // day never repaint the whole week.
+    const weekStatus = computeOpenStatus(activeHours);
+    const alwaysOpen = weekStatus?.state === "open" && weekStatus?.alwaysOpen;
+    // This schedule's confirmed public holiday hours ("" when not set).
+    const holidayValue = holidayValueAt(activeIdx);
+    const hoursText = (raw: string) => {
+      const appt = isByAppointment(raw);
+      const always = /always\s*open|24\s*\/?\s*7|open\s*24|24\s*hours?|24h\b/i.test(raw);
+      const shut = !always && (!raw || raw.toLowerCase() === "closed");
+      return { muted: shut || appt, text: appt ? "By Appointment" : always ? "Always Open" : shut ? "Closed" : formatHoursText(raw) };
+    };
     // One named schedule still reads as its own thing ("Kitchen Hours"); the
     // unnamed everyday case keeps the heading it has always had.
     const heading = multipleSchedules
@@ -1416,17 +1435,28 @@ const ListingDetail = () => {
         )}
         <div style={{ padding: `${multipleSchedules ? 0 : 6}px 18px 6px` }}>
           {DAY_LABELS.map((day, i) => {
-            const v = activeHours[day.toLowerCase()] || "";
+            const holiday = weekHolidays[day.toLowerCase()];
+            const ordinary = activeHours[day.toLowerCase()] || "";
+            // On a public holiday row the listing's holiday hours (or special
+            // hours covering that date) are the row's hours; null keeps today's
+            // "Hours May Differ" behaviour.
+            const holidayIso = holiday
+              ? `${holiday.date.getFullYear()}-${String(holiday.date.getMonth() + 1).padStart(2, "0")}-${String(holiday.date.getDate()).padStart(2, "0")}`
+              : null;
+            const confirmedHoliday = holidayIso && holidayValue
+              ? holidayDayHours(l, activeIdx + holidayIndexOffset, holidayIso, ordinary, activeIdx)
+              : null;
+            const v = confirmedHoliday ?? ordinary;
             const appointment = isByAppointment(v);
             const isAlwaysOpenValue = /always\s*open|24\s*\/?\s*7|open\s*24|24\s*hours?|24h\b/i.test(v);
             const isClosed = !alwaysOpen && !isAlwaysOpenValue && (!v || v.toLowerCase() === "closed");
             const isToday = day === todayLabel;
-            const holiday = weekHolidays[day.toLowerCase()];
             // The list sits inside a small padding frame, so a highlighted row
             // at either end must reach out over that frame; otherwise a white
             // sliver of the card shows past the cream band.
             const topPad = multipleSchedules ? 0 : 6;
             const bottomPad = 6;
+            const lastRow = i === DAY_LABELS.length - 1 && !holidayValue;
             const displayValue = appointment ? "By Appointment" : alwaysOpen || isAlwaysOpenValue
               ? "Always Open"
               : isClosed
@@ -1443,7 +1473,7 @@ const ListingDetail = () => {
                   margin: "0 -18px",
                   padding: "0 18px",
                   ...(i === 0 && topPad ? { marginTop: -topPad, paddingTop: topPad } : {}),
-                  ...(i === DAY_LABELS.length - 1 && bottomPad
+                  ...(lastRow && bottomPad
                     ? { marginBottom: -bottomPad, paddingBottom: bottomPad }
                     : {}),
                 }),
@@ -1493,11 +1523,23 @@ const ListingDetail = () => {
                   <p title={holiday.name} style={{
                     margin: "-7px 0 12px", fontSize: 11, fontWeight: 400,
                     color: C.muted, lineHeight: 1.4,
-                  }}>Public Holiday - Hours May Differ</p>
+                  }}>{confirmedHoliday != null ? "Public Holiday" : "Public Holiday - Hours May Differ"}</p>
                 )}
               </div>
             );
           })}
+          {holidayValue && (() => {
+            const shown = holidayValue === "Normal Hours" ? { muted: false, text: "Normal Hours" } : hoursText(holidayValue);
+            return (
+              <div data-testid="public-holidays-row" style={{
+                display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12,
+                padding: "13px 0", borderTop: `1px solid ${C.divider}`,
+              }}>
+                <span style={{ fontSize: 15, color: C.muted, fontWeight: 400 }}>Public Holidays</span>
+                <span style={{ fontSize: 15, whiteSpace: "nowrap", color: shown.muted ? C.muted : C.text, fontWeight: 400 }}>{shown.text}</span>
+              </div>
+            );
+          })()}
         </div>
         </div>
         {leadsHours ? null : renderSpecialCards(true)}

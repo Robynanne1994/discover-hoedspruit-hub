@@ -23,7 +23,7 @@
 - Keep detail-page tab bars on flex:1 nowrap labels inside an overflow-x auto nav so they always fill the row and only slide sideways when they cannot fit; never cap the spread at a fixed tab count.
 - Specials booking and discount-type matching and counts: specialFilters.
 - Keep specials validity states (upcoming, ending soon, ongoing) in specialValue and specialVisibility so the top pill row and the drawer's Validity filter always count the same specials.
-- Keep event recurrence matching and start-time buckets and counts in eventRefinements, reusing the schedule parser for legacy patterns.
+- Event recurrence matching, start-time buckets and counts: eventRefinements.
 - Keep event contact CSV parsing, serialisation and labelled frontend pairs in eventContacts; combined cells map to primary/extras storage and actions use the first populated contact.
 - Keep the filter-pill toggle rule (clicking an already-lit pill returns its section to the default choice) in filterPill so every pill row and drawer option shares one behaviour.
 - Keep the "All" pill's lit state in filterPill's allPillActive so it lights only when nothing is narrowed, never while another filter or a search term is applied.
@@ -77,7 +77,7 @@
 - Keep portal edit payloads, validation and the claimed-listing skip in managedListing, mirroring the server checks; portal editors live in src/components/listing-editor and never touch AdminListings.
 - Keep portal hours as scrollable time selectors, preserving legacy values; dayHours joins the two selections into the existing stored range.
 - Keep portal phone and WhatsApp as a dialling code box and a number box with the label under each; phoneCode joins the two boxes into the existing stored value.
-- Keep occasions CSV column mapping, pipe lists and date parsing in occasionsCsv so import and export round-trip.
+- Occasions CSV mapping, pipe lists, dates: occasionsCsv.
 - Keep occasion Upcoming/Past placement and effective Active state in occasionVisibility, with the same inclusive Johannesburg Show Until cutoff enforced by the backend.
 - Occasion status, booking-closed, time slots, booking rows, menu parsing/links and listing title matching: occasionDetail.
 - Events page occasion items, tabs and card lines: occasionListing (event-shaped items).
@@ -95,3 +95,4 @@
 - Closing colour: closingTone; Open Now: OpenNowSwitch.
 - Skeletons/badges: SkeletonImage/POSTER_CARD_CHROME. Times/bars/nav: clockTime/DetailActionBar/navVisibility.
 - Event price text: DB trigger only; fields: eventPriceFields. Schedule pairs: eventSchedulePairs.
+- Public holiday hours: publicHolidayHours; getHoursSchedules decides which hours win.
