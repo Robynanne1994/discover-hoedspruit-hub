@@ -50,7 +50,7 @@
 - Featured Events carousel: featuredEventOrder.
 - Past-events window/order: eventPastWindow.
 - Keep the event weekday tag in eventDayLabel's shortWeekday so listed cards and carousel cards share one bracketed form ("4 Nov (Wed)"); listed cards tag only one-day runs, carousel cards every card.
-- Keep carousel poster card date/location rows on one shared style (no time) and carousel gaps on one value.
+- Carousel poster cards: one shared date/location row style (no time), one gap value.
 - Keep the specials page's section headings on the events page's group-heading treatment; neither specials heading carries an icon or a hairline rule, and the featured rail's gap equals the carousels'.
 - Specials heading counts: dealCountLabel.
 - Featured deal photo column: FEATURED_PHOTO_FRACTION/RATIO, slide width in appLayout.
@@ -94,4 +94,4 @@
 - Fuel: fuelStations/fuelStationImage; SuggestEditSheet. CSV preserves images.
 - Closing colour: closingTone; Open Now: OpenNowSwitch.
 - Skeletons/badges: SkeletonImage/POSTER_CARD_CHROME. Times/bars/nav: clockTime/DetailActionBar/navVisibility.
-- Event price text is written only by the database (event_price_text via the sync_event_price trigger); app code sends price_prefix, price_currency, price_amount and validates them in eventPriceFields, never building the text itself.
+- Event price text: database only (sync_event_price); app sends and validates the three fields via eventPriceFields.
