@@ -1,4 +1,4 @@
-import { hasPerformances, parseRecurrenceRule, resolveRecurrenceRule, type EventScheduleLike } from "./eventSchedule";
+import { getNextOccurrence, hasPerformances, parseRecurrenceRule, resolveRecurrenceRule, type EventScheduleLike } from "./eventSchedule";
 
 export const RECURRENCE_OPTIONS = [
   { value: "any", label: "Any" },
@@ -22,6 +22,17 @@ export function isRecurringEvent(event: EventScheduleLike): boolean {
 export function isUndatedRecurringEvent(event: EventScheduleLike): boolean {
   const hasFixedDates = Boolean(event.start_date?.trim() || event.end_date?.trim()) || hasPerformances(event);
   return !hasFixedDates && Boolean(parseRecurrenceRule(event.date));
+}
+
+/** Next recurring calendar date, using Johannesburg today regardless of the browser timezone. */
+export function nextRecurringDateLabel(event: EventScheduleLike, now = new Date()): string | null {
+  const today = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Africa/Johannesburg", year: "numeric", month: "2-digit", day: "2-digit",
+  }).format(now);
+  const [year, month, day] = today.split("-").map(Number);
+  const next = getNextOccurrence(event, new Date(year, month - 1, day));
+  if (!next) return null;
+  return new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric" }).format(next.date);
 }
 
 export const TIME_OPTIONS = [

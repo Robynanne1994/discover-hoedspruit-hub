@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { countEventRecurrence, countEventTimes, eventMatchesRecurrence, eventMatchesTime, eventTimeBucket, isRecurringEvent, isUndatedRecurringEvent } from "./eventRefinements";
+import { countEventRecurrence, countEventTimes, eventMatchesRecurrence, eventMatchesTime, eventTimeBucket, isRecurringEvent, isUndatedRecurringEvent, nextRecurringDateLabel } from "./eventRefinements";
 
 describe("event recurrence", () => {
   it.each(["daily", "weekly", "biweekly", "monthly", "quarterly", "annually"] as const)("filters %s from stored recurrence", (frequency) => {
@@ -39,6 +39,13 @@ describe("event recurrence", () => {
     expect(isUndatedRecurringEvent({ date: "Every Tuesday", performances: [{ date: "2026-12-29" }] })).toBe(false);
     expect(isUndatedRecurringEvent({ recurrence: "Monthly" })).toBe(false);
     expect(isUndatedRecurringEvent({ date: "23 December 2026", recurrence: "Monthly" })).toBe(false);
+  });
+  it("shows the next monthly weekday occurrence using Johannesburg calendar dates", () => {
+    const event = { date: "Last Thursday of Every Month", recurrence: "Monthly" };
+    expect(nextRecurringDateLabel(event, new Date("2026-12-23T10:00:00Z"))).toBe("31 Dec 2026");
+    expect(nextRecurringDateLabel(event, new Date("2026-12-31T10:00:00Z"))).toBe("31 Dec 2026");
+    expect(nextRecurringDateLabel(event, new Date("2026-12-31T23:30:00Z"))).toBe("28 Jan 2027");
+    expect(nextRecurringDateLabel({ date: "No recurrence" }, new Date("2026-12-23T10:00:00Z"))).toBeNull();
   });
 });
 

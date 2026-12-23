@@ -6,7 +6,7 @@ import { collectEventTags } from "@/lib/eventTags";
 import { sortAdminUpcomingEvents } from "@/lib/adminEventOrder";
 import { isLateEndTime, LATE_END_TIME } from "@/lib/eventEndTime";
 import { isEventPassedForAdmin } from "@/lib/eventLive";
-import { isUndatedRecurringEvent } from "@/lib/eventRefinements";
+import { isUndatedRecurringEvent, nextRecurringDateLabel } from "@/lib/eventRefinements";
 import { useState, useRef } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -592,7 +592,14 @@ const AdminEvents = () => {
                   {filtered.map((ev) => (
                     <tr key={ev.id} className="border-t border-border">
                       <td className="p-3 font-medium text-foreground max-w-0"><span className="block truncate" title={ev.title}>{ev.title}</span></td>
-                      <td className="p-3 text-muted-foreground truncate">{ev.date}</td>
+                      <td className="p-3 text-muted-foreground">
+                        <span className="block truncate" title={ev.date ?? undefined}>{ev.date}</span>
+                        {tab === "recurring" && (
+                          <span className="mt-1 block text-xs font-medium text-foreground">
+                            Next: {nextRecurringDateLabel(ev)}
+                          </span>
+                        )}
+                      </td>
                       <td className="p-3 text-muted-foreground truncate">{collectEventTags(ev).join(", ") || "—"}</td>
                       <td className="p-3"><FeaturedToggle table="events" id={ev.id} title={ev.title} featured={!!ev.is_featured} /></td>
                       <td className="p-3"><ActiveToggle table="events" id={ev.id} title={ev.title} active={ev.is_active !== false} /></td>
