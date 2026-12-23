@@ -94,3 +94,4 @@
 - Fuel: fuelStations/fuelStationImage; SuggestEditSheet. CSV preserves images.
 - Closing colour: closingTone; Open Now: OpenNowSwitch.
 - Skeletons/badges: SkeletonImage/POSTER_CARD_CHROME. Times/bars/nav: clockTime/DetailActionBar/navVisibility.
+- Event price text is written only by the database (event_price_text via the sync_event_price trigger); app code sends price_prefix, price_currency, price_amount and validates them in eventPriceFields, never building the text itself.
