@@ -7,7 +7,7 @@ import { sortAdminUpcomingEvents } from "@/lib/adminEventOrder";
 import { isLateEndTime, LATE_END_TIME } from "@/lib/eventEndTime";
 import { isEventPassedForAdmin } from "@/lib/eventLive";
 import { isUndatedRecurringEvent, nextRecurringDateLabel } from "@/lib/eventRefinements";
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -19,7 +19,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
 import { Plus, Pencil, Trash2, FileSpreadsheet, Upload, X, Image as ImageIcon } from "lucide-react";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import type { Tables, TablesInsert } from "@/integrations/supabase/types";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import ImageSlotField from "@/components/admin/ImageSlotField";
@@ -153,6 +153,7 @@ const AdminEvents = () => {
   // The sidebar's Upcoming / Past / Recurring links own the tab, so the page follows the URL.
   const location = useLocation();
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
   const [search, setSearch] = useState("");
   const tab: AdminEventTab = location.pathname.endsWith("/past")
     ? "passed"
@@ -175,6 +176,17 @@ const AdminEvents = () => {
       return data;
     },
   });
+
+  // Open an exact event from ?edit= once the full admin list has loaded.
+  useEffect(() => {
+    const editId = searchParams.get("edit");
+    if (!editId || !events) return;
+    const event = events.find((item) => item.id === editId);
+    if (event) setEditing(event);
+    const next = new URLSearchParams(searchParams);
+    next.delete("edit");
+    setSearchParams(next, { replace: true });
+  }, [events, searchParams, setSearchParams]);
 
   const { data: listings } = useQuery({
     queryKey: ["all-listings-for-events-admin"],

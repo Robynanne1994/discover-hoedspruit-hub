@@ -1,6 +1,6 @@
 import AdminSearchBar, { matchesSearch } from "@/components/admin/AdminSearchBar";
 import { BOOKING_LINK_TYPES, editorBookingLinkType } from "@/lib/bookingLink";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -17,7 +17,7 @@ import MultiContactField from "@/components/admin/MultiContactField";
 import ListingContactPicker from "@/components/admin/ListingContactPicker";
 import { sanitizeContactPairs } from "@/lib/contacts";
 import { Plus, Pencil, Trash2, X, FileSpreadsheet } from "lucide-react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { discountTypeHint, discountTypeUsesValue } from "@/lib/discountFields";
 import DayOfWeekPicker from "@/components/admin/DayOfWeekPicker";
 import SpecialEditDialog, { TermsEditor } from "@/components/admin/SpecialEditDialog";
@@ -154,6 +154,7 @@ const AdminSpecials = () => {
   // The sidebar's Active / Past links own the tab, so the page follows the URL.
   const location = useLocation();
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
   const [search, setSearch] = useState("");
   const tab: "active" | "passed" = location.pathname.endsWith("/past")
     ? "passed"
@@ -176,6 +177,17 @@ const AdminSpecials = () => {
       return data as unknown as Special[];
     },
   });
+
+  // Open an exact special from ?edit= once the full admin list has loaded.
+  useEffect(() => {
+    const editId = searchParams.get("edit");
+    if (!editId || !specials) return;
+    const special = specials.find((item) => item.id === editId);
+    if (special) setDialogSpecial(special);
+    const next = new URLSearchParams(searchParams);
+    next.delete("edit");
+    setSearchParams(next, { replace: true });
+  }, [specials, searchParams, setSearchParams]);
 
   const { data: listings } = useQuery({
     queryKey: ["admin-listings-minimal"],

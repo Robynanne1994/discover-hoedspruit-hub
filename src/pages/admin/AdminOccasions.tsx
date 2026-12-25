@@ -1,6 +1,6 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useLocation, useNavigate } from "react-router-dom";
+import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
@@ -22,6 +22,7 @@ const AdminOccasions = () => {
   const fileRef = useRef<HTMLInputElement>(null);
   const location = useLocation();
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
   const [search, setSearch] = useState("");
   const [result, setResult] = useState<{ created: number; updated: number; errors: string[] } | null>(null);
   const [imagesOccasion, setImagesOccasion] = useState<Occasion | null>(null);
@@ -38,6 +39,17 @@ const AdminOccasions = () => {
       return data as Occasion[];
     },
   });
+
+  // Open an exact occasion from ?edit= once the full admin list has loaded.
+  useEffect(() => {
+    const editId = searchParams.get("edit");
+    if (!editId || isLoading) return;
+    const occasion = occasions.find((item) => item.id === editId);
+    if (occasion) setEditing(occasion);
+    const next = new URLSearchParams(searchParams);
+    next.delete("edit");
+    setSearchParams(next, { replace: true });
+  }, [occasions, isLoading, searchParams, setSearchParams]);
 
   const update = useMutation({
     mutationFn: async ({ id, patch }: { id: string; patch: Partial<Occasion> }) => {
