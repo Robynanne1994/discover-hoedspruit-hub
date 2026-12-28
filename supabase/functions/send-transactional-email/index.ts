@@ -2,6 +2,8 @@ import * as React from 'npm:react@18.3.1'
 import { renderAsync } from 'npm:@react-email/components@0.0.22'
 import { createClient } from 'npm:@supabase/supabase-js@2.119.2'
 import { corsHeaders } from 'npm:@supabase/supabase-js@2.119.2/cors'
+import { z } from 'npm:zod@3.25.76'
+import { isServerToken } from '../_shared/contactSubmissionEmail.ts'
 import { TEMPLATES } from '../_shared/transactional-email-templates/registry.ts'
 
 // Configuration baked in at scaffold time — do NOT change these manually.
@@ -33,10 +35,7 @@ function generateToken(): string {
     .join('')
 }
 
-// Auth note: this function uses verify_jwt = true in config.toml, so Supabase's
-// gateway validates the caller's JWT (anon or service_role) before the request
-// reaches this code. No in-function auth check is needed.
-
+// Only this project's server can render and enqueue emails, regardless of gateway JWT settings.
 Deno.serve(async (req) => {
   // Handle CORS preflight
   if (req.method === 'OPTIONS') {
@@ -57,6 +56,15 @@ Deno.serve(async (req) => {
     )
   }
 
+  if (!isServerToken(req.headers.get('Authorization'), supabaseServiceKey)) {
+    return new Response(JSON.stringify({ error: 'Unauthorized' }), {
+      status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+    })
+  }
+  if (req.method !== 'POST') return new Response(JSON.stringify({ error: 'Method not allowed' }), {
+    status: 405, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+  })
+
   // Parse request body
   let templateName: string
   let recipientEmail: string
@@ -64,9 +72,15 @@ Deno.serve(async (req) => {
   let messageId: string
   let templateData: Record<string, any> = {}
   try {
-    const body = await req.json()
-    templateName = body.templateName || body.template_name
-    recipientEmail = body.recipientEmail || body.recipient_email
+    const schema = z.object({
+      templateName: z.string().max(100).optional(), template_name: z.string().max(100).optional(),
+      recipientEmail: z.string().email().optional(), recipient_email: z.string().email().optional(),
+      idempotencyKey: z.string().min(1).max(255).optional(), idempotency_key: z.string().min(1).max(255).optional(),
+      templateData: z.record(z.unknown()).optional(),
+    })
+    const body = schema.parse(await req.json())
+    templateName = body.templateName || body.template_name || ''
+    recipientEmail = body.recipientEmail || body.recipient_email || ''
     messageId = crypto.randomUUID()
     idempotencyKey = body.idempotencyKey || body.idempotency_key || messageId
     if (body.templateData && typeof body.templateData === 'object') {
@@ -127,6 +141,26 @@ Deno.serve(async (req) => {
 
   // Create Supabase client with service role (bypasses RLS)
   const supabase = createClient(supabaseUrl, supabaseServiceKey)
+
+  // Only this template opts into stable log ids and a reply address. Existing emails keep their ids/payloads.
+  if (template.messageId) {
+    const stableId = template.messageId(templateData)
+    if (!z.string().uuid().safeParse(stableId).success || stableId !== idempotencyKey) {
+      return new Response(JSON.stringify({ error: 'A matching submission id is required' }), {
+        status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      })
+    }
+    messageId = stableId
+    const { data: sent, error: sentError } = await supabase.from('email_send_log')
+      .select('id').eq('message_id', messageId).eq('status', 'sent').maybeSingle()
+    if (sentError) return new Response(JSON.stringify({ error: 'Could not check previous send' }), {
+      status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+    })
+    if (sent) return new Response(JSON.stringify({ success: true, alreadySent: true }), {
+      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+    })
+  }
+  const replyTo = template.replyTo?.(templateData)
 
   // 2. Check suppression list (fail-closed: if we can't verify, don't send)
   const { data: suppressed, error: suppressionError } = await supabase
@@ -330,6 +364,7 @@ Deno.serve(async (req) => {
       idempotency_key: idempotencyKey,
       unsubscribe_token: unsubscribeToken,
       queued_at: new Date().toISOString(),
+      ...(replyTo ? { reply_to: replyTo } : {}),
     },
   })
 

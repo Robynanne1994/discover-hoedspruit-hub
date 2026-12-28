@@ -1,11 +1,13 @@
 # Roadmap
 
 ## Pending
+- Suggest an Edit email: waiting for Robyn's listing and fuel-station phone tests to confirm inbox delivery and Reply-to. No test emails were sent during implementation.
 - Listing detail More options sheet: replace the remaining Suggest an Edit cards and gate the claim link with browser-only switch fixtures.
 - Specials gallery import: add the special target, SQL wrapper and log column; verify detail galleries and CSV preservation, then deploy the edge function.
 - Business portal step 5 payments: waiting on the Paystack test secret key and the webhook URL being added in Paystack, then a test payment.
 
 ## Done
+- Suggest an Edit email: server-only insert trigger hands row ids to the existing private email queue; fixed admin@hellohoedspruit.co template with sender Reply-to, Johannesburg time and preserved line breaks. Migration `contact_submission_email` locks queue functions to the server. Notification functions reject public callers; all five templates render; 1,362 full-suite tests, 22 focused notification checks and 4 template tests pass, with the app and server typechecks clean. No screens changed, no old suggestions emailed, nothing published.
 - Public Holiday Hours for listings: new field, shared which-hours-win rule (special, then public holiday, then weekday), Hours tab row and confirmed notes, info card status, admin editor control, CSV column, business portal control; migration `listing_public_holiday_hours`; blank listings unchanged.
 - Public Events filters now use non-excluded recurring occurrences inside each Johannesburg date period for both results and counts, counting each event once. Selected-period cards show a happening date inside that period; All and the event page's Next skip unticked dates. Editor saves refresh the public Events query. All 1,311 tests pass; browser-only fixtures confirmed the time-frame pills, Today/Weekend empty results, This Month and next-year dates, drawer category/recurrence/price counts and the individual event at 360px. No real events changed. Not published.
 - Recurring event exclusions now disappear from the editor immediately when unticked, with the next happening date filling the five-date list. The shared upcoming-date helper no longer has a mode that returns excluded dates, and the admin Next date continues to skip them. All 1,298 tests pass; a signed-in browser-only Wine & Wander fixture confirmed that unticking 31 Dec 2026 removes it, adds 27 May 2027, saves the exclusion, moves Next to 28 Jan 2027 and keeps the excluded date hidden after reopening. No real events changed. Not published.

@@ -96,3 +96,4 @@
 - Skeletons/badges: SkeletonImage/POSTER_CARD_CHROME. Times/bars/nav: clockTime/DetailActionBar/navVisibility.
 - Event price text: DB trigger only; fields: eventPriceFields. Schedule pairs: eventSchedulePairs.
 - Public holiday hours: publicHolidayHours; getHoursSchedules decides which hours win.
+- Email: private for safety.

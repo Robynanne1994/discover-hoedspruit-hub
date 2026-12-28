@@ -1,3 +1,4 @@
+import { dispatchQueuedSuggestion } from '../_shared/contactEmailJob.ts'
 import { sendLovableEmail } from 'npm:@lovable.dev/email-js'
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import type { SupabaseClient } from 'npm:@supabase/supabase-js@2'
@@ -256,6 +257,22 @@ Deno.serve(async (req) => {
       }
 
       try {
+        // Metadata-only suggestion jobs use the same private queue and retry rules.
+        // The sender then queues a fully rendered email with the same stable message id.
+        if (payload.job_type === 'contact_submission') {
+          await dispatchQueuedSuggestion(payload, async (id) => {
+            const response = await fetch(`${supabaseUrl}/functions/v1/contact-submission-email`, {
+              method: 'POST',
+              headers: { Authorization: `Bearer ${supabaseServiceKey}`, apikey: supabaseServiceKey, 'Content-Type': 'application/json' },
+              body: JSON.stringify({ submission_id: id }),
+            })
+            return { ok: response.ok, body: await response.json().catch(() => null) }
+          })
+          const { error } = await supabase.rpc('delete_email', { queue_name: queue, message_id: msg.msg_id })
+          if (error) throw new Error('Could not remove completed suggestion notification job')
+          totalProcessed++
+          continue
+        }
         await sendLovableEmail(
           {
             run_id: payload.run_id,
@@ -270,6 +287,7 @@ Deno.serve(async (req) => {
             idempotency_key: payload.idempotency_key,
             unsubscribe_token: payload.unsubscribe_token,
             message_id: payload.message_id,
+            ...(payload.reply_to ? { reply_to: payload.reply_to } : {}),
           },
           // sendUrl is optional — when LOVABLE_SEND_URL is not set, the library
           // falls back to the default Lovable API endpoint (https://api.lovable.dev).
