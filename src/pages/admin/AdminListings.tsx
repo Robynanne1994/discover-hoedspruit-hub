@@ -1823,7 +1823,7 @@ const AdminListings = () => {
                           </div>
                           );
                         })}
-                        {set.entries.length > 0 && <p className="pl-[100px] text-xs text-muted-foreground">Start date, optional end date for a run of days, then hours.</p>}
+                        {set.entries.length > 0 && <p className="pl-[100px] text-xs text-muted-foreground">{"\n"}</p>}
                         <Button type="button" variant="outline" size="sm" onClick={() => updateSet({ ...set, entries: [...set.entries, { date: "", hours: "" }] })}>
                           <Plus className="h-4 w-4" /> Add Date
                         </Button>
